@@ -7,6 +7,7 @@ import Dashboard from './components/Dashboard';
 import ChatCoach from './components/ChatCoach';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
+import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ui/ThemeToggle';
 import ExamCountdown from './components/ExamCountdown';
 import MyConversations from './components/MyConversations';
@@ -53,44 +54,12 @@ export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [toasts, setToasts] = useState([]);
   const isMobile = useIsMobile();
-
-  // تغيير ألوان الموقع بناءً على كلية الطالب
-  useEffect(() => {
-    if (!profile?.faculty_slug) {
-      document.documentElement.style.setProperty('--primary', '#8B5CF6');
-      document.documentElement.style.setProperty('--primary-hover', '#7C3AED');
-      return;
-    }
-
-    const colors = {
-      medicine: { primary: '#3B82F6', light: '#60A5FA' }, // أزرق
-      dentistry: { primary: '#10B981', light: '#34D399' }, // أخضر/تركواز
-      pharmacy: { primary: '#8B5CF6', light: '#A78BFA' }, // بنفسجي
-      step: { primary: '#F59E0B', light: '#FBBF24' }, // ذهبي/برتقالي
-    };
-
-    const theme = colors[profile.faculty_slug] || colors.medicine;
-
-    document.documentElement.style.setProperty('--primary', theme.primary);
-    document.documentElement.style.setProperty('--primary-hover', theme.light);
-  }, [profile?.faculty_slug]);
+  useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
 
   // تحديد ما إذا كان الطالب يستعد للامتحان الوطني (لإظهار العدّاد)
   const showCountdown =
     (profile?.faculty_slug === 'medicine' && profile?.year === '6') ||
     ((profile?.faculty_slug === 'dentistry' || profile?.faculty_slug === 'pharmacy') && profile?.year === '5');
-
-  // نظام الثيمات (الليلي والنهاري)
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    } else {
-      // تحديد الوضع بناءً على وقت النظام أو تفضيل المتصفح
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-    }
-  }, []);
 
   // نظام المصادقة
   useEffect(() => {
@@ -349,7 +318,7 @@ export default function App() {
 
       <div style={{
         minHeight: '100vh',
-        background: 'var(--bg)',
+        background: 'var(--surface-default)',
         direction: 'rtl',
       }}>
         {/* واجهة سطح المكتب - الشريط الجانبي */}
@@ -438,7 +407,7 @@ export default function App() {
               )}
 
               <main id="main-content" style={{
-                padding: '20px 24px',
+                padding: '20px 20px 110px',
                 position: 'relative',
               }}>
                 {renderContent()}

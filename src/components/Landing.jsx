@@ -77,21 +77,23 @@ export default function Landing({ onEnter }) {
               <Logo size={32} />
               <span className="font-extrabold text-lg tracking-tight">MEDDY BUDDY</span>
             </div>
-            <div className="flex items-center gap-4 hidden md:flex">
-              <Button variant="ghost" size="sm" className="text-sm">
-                المميزات
-              </Button>
-              <Button variant="ghost" size="sm" className="text-sm">
-                الأسعار
-              </Button>
+            <div className="flex items-center gap-2 md:gap-4">
+              <div className="hidden md:flex items-center gap-4">
+                <Button variant="ghost" size="sm" className="text-sm">
+                  المميزات
+                </Button>
+                <Button variant="ghost" size="sm" className="text-sm">
+                  الأسعار
+                </Button>
+              </div>
               <ThemeToggle variant="icon" />
-              <Button variant="primary" size="sm" onClick={() => onEnter(true)} className="px-4 py-2 text-sm">
+              <Button variant="primary" size="sm" onClick={() => onEnter(true)} className="hidden md:inline-flex px-4 py-2 text-sm">
                 <Send size={14} /> ابدأ الآن
               </Button>
+              <button onClick={() => onEnter(true)} className="md:hidden bg-brand text-white px-4 py-2 rounded-xl font-semibold transition-colors">
+                ابدأ
+              </button>
             </div>
-            <button onClick={() => onEnter(true)} className="md:hidden bg-brand text-white px-4 py-2 rounded-xl font-semibold transition-colors">
-              ابدأ
-            </button>
           </div>
         </div>
       </nav>

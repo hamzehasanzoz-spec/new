@@ -7,11 +7,12 @@
 }
 
 :root {
-  /* الألوان الأساسية - MEDDY BUDDY */
+  /* ألوان العلامة - MEDDY BUDDY */
   --brand: #8B5CF6;
   --brand-hover: #7C3AED;
   --brand-light: #EDE9FE;
   --brand-dark: #6D28D9;
+  --brand-rgb: 139 92 246;
 
   --accent: #10B981;
   --accent-hover: #059669;
@@ -29,17 +30,38 @@
   --info-hover: #2563EB;
   --info-light: #EFF6FF;
 
-  /* ألوان الأسطح */
-  --surface-default: #08090D;
-  --surface-card: #101219;
-  --surface-soft: #161925;
-  --surface-border: #242838;
+  /* الوضع الفاتح - مجموعة متكاملة ومتسقة */
+  --surface-default: #F5F6FA;
+  --surface-card: #FFFFFF;
+  --surface-soft: #EEF0F6;
+  --surface-border: #DDE1EC;
 
-  /* ألوان النصوص */
-  --content-default: #EEF0F6;
-  --content-muted: #9AA0B5;
-  --content-subtle: #666D84;
-  --content-inverse: #08090D;
+  --content-default: #171A26;
+  --content-muted: #596079;
+  --content-subtle: #8B91A6;
+  --content-inverse: #FFFFFF;
+
+  --surface-default-rgb: 245 246 250;
+  --surface-card-rgb: 255 255 255;
+  --surface-soft-rgb: 238 240 246;
+  --border-rgb: 221 225 236;
+  --content-default-rgb: 23 26 38;
+  --content-muted-rgb: 89 96 121;
+  --content-subtle-rgb: 139 145 166;
+  --content-inverse-rgb: 255 255 255;
+
+  /* أسماء توافقية للكود القديم */
+  --bg: var(--surface-default);
+  --bg-card: var(--surface-card);
+  --bg-soft: var(--surface-soft);
+  --bg-subtle: var(--surface-soft);
+  --border: var(--surface-border);
+  --text: var(--content-default);
+  --text-muted: var(--content-muted);
+  --text-subtle: var(--content-subtle);
+  --bg-elevated: var(--surface-card);
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
 
   /* نصف القطر */
   --radius-sm: 6px;
@@ -50,11 +72,11 @@
   --radius-full: 9999px;
 
   /* الظلال */
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --shadow-brand: 0 8px 24px -4px rgba(139, 92, 246, 0.35);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.08);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+  --shadow-brand: 0 8px 24px -4px rgba(139, 92, 246, 0.28);
 
   /* الانتقالات */
   --transition-fast: all 0.15s ease-out;
@@ -62,22 +84,33 @@
   --transition-slow: all 0.5s ease-out;
 }
 
-/* الوضع الليلي */
+/* الوضع الليلي - نفس البنية بألوان داكنة */
 [data-theme="dark"] {
-  --bg: #08090D;
-  --bg-card: #101219;
-  --bg-soft: #161925;
-  --border: #242838;
-  --text: #EEF0F6;
-  --text-muted: #9AA0B5;
-  --text-subtle: #666D84;
+  --surface-default: #08090D;
+  --surface-card: #101219;
+  --surface-soft: #161925;
+  --surface-border: #242838;
+
+  --content-default: #EEF0F6;
+  --content-muted: #9AA0B5;
+  --content-subtle: #7C849E;
+  --content-inverse: #08090D;
+
+  --surface-default-rgb: 8 9 13;
+  --surface-card-rgb: 16 18 25;
+  --surface-soft-rgb: 22 25 37;
+  --border-rgb: 36 40 56;
+  --content-default-rgb: 238 240 246;
+  --content-muted-rgb: 154 160 181;
+  --content-subtle-rgb: 124 132 158;
+  --content-inverse-rgb: 8 9 13;
 }
 
 html, body, #root {
   margin: 0;
   padding: 0;
   font-family: 'Tajawal', 'Inter', system-ui, sans-serif;
-  background: var(--bg);
+  background: var(--surface-default);
   color: var(--content-default);
   font-size: 15px;
   line-height: 1.6;
@@ -100,11 +133,11 @@ input, select, textarea, button {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--surface-soft);
+  background: var(--content-subtle);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--content-subtle);
+  background: var(--brand);
 }
 
 /* أنماط الأساس للعناصر */
@@ -138,7 +171,7 @@ input, select, textarea, button {
   color: var(--content-default);
 }
 .btn-ghost:hover {
-  background: var(--bg-card);
+  background: var(--surface-card);
 }
 
 .btn-outline {
@@ -147,7 +180,7 @@ input, select, textarea, button {
   color: var(--content-default);
 }
 .btn-outline:hover {
-  background: var(--bg-card);
+  background: var(--surface-card);
   color: var(--brand);
 }
 
@@ -212,9 +245,9 @@ input, select, textarea, button {
 
 /* أنماط البطاقات والخلفيات */
 .glass {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--surface-card-rgb) / 0.7);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--border-rgb) / 0.9);
 }
 
 /* أنماط التحميل (Skeleton) */

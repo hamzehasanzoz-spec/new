@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import Logo from './Logo';
 import { motion } from 'framer-motion';
-import CoachMascotPro from './CoachMascotPro';
 import { 
   Send
 } from 'lucide-react';
@@ -72,10 +71,6 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-content mb-2">احجز مقعدك في النسخة التجريبية</h1>
           <p className="text-sm text-content-muted">أول 1000 طالب فقط. أكمل بياناتك للانضمام إلينا!</p>
-        </div>
-
-        <div className="flex justify-center mb-4">
-          <CoachMascotPro state="idle" size={56} floating={true} breathing={true} interactive={true} aura={true} />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

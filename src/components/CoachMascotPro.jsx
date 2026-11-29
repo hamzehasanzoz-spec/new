@@ -19,6 +19,8 @@ const MASCOT_STATES = {
   SUCCESS: 'success',     // نجاح محدد
   ERROR: 'error',         // خطأ محدد
   WELCOME: 'welcome',     // ترحيب أولي
+  CURIOUS: 'listening',   // اسم بديل متوافق
+  CELEBRATE: 'success',   // اسم بديل متوافق
 };
 
 // خريطة الصور - صور من مجلد public/assets/

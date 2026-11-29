@@ -18,6 +18,26 @@ export default function FloatingCoachPro({
   const [isVisible, setIsVisible] = useState(visible);
   const [currentState, setCurrentState] = useState(MASCOT_STATES.IDLE);
 
+  // الاستماع لأحداث التطبيق (الدردشة، الاختبارات، الامتحان) من أي مكون
+  useEffect(() => {
+    const handleState = (event) => {
+      const next = event.detail?.state;
+      if (next) setCurrentState(next);
+    };
+    const handleHide = () => setIsVisible(false);
+    const handleShow = () => setIsVisible(true);
+
+    window.addEventListener('coach-mascot-state', handleState);
+    window.addEventListener('coach-mascot-hide', handleHide);
+    window.addEventListener('coach-mascot-show', handleShow);
+
+    return () => {
+      window.removeEventListener('coach-mascot-state', handleState);
+      window.removeEventListener('coach-mascot-hide', handleHide);
+      window.removeEventListener('coach-mascot-show', handleShow);
+    };
+  }, []);
+
   // دوال عامة يمكن استدعاؤها من أي مكان في التطبيق
   const setMascotState = useCallback((state) => {
     setCurrentState(state);
@@ -40,6 +60,7 @@ export default function FloatingCoachPro({
       {/* الماسوك نفسه */}
       {isVisible && (
         <CoachMascotPro
+          state={currentState}
           size={size}
           zIndex={zIndex}
           initialPosition={initialPosition}
@@ -61,7 +82,7 @@ export default function FloatingCoachPro({
       {isVisible && (
         <button
           onClick={hideMascot}
-          className="fixed bottom-4 left-4 z-[9999] p-2 rounded-full bg-surface-card border border-border text-content muted hover:bg-surface-soft shadow-lg transition-all duration-200 flex items-center justify-center"
+          className="fixed bottom-4 left-4 z-[9999] p-2 rounded-full bg-surface-card border border-border text-content-muted hover:text-brand hover:bg-surface-soft shadow-lg transition-all duration-200 flex items-center justify-center"
           title="إخفاء المساعد"
           aria-label="إخفاء المساعد"
           style={{

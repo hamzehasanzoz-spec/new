@@ -3,7 +3,8 @@ import { supabase } from '../lib/supabase';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
 import ExamCountdown from './ExamCountdown';
-import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
+import { MASCOT_STATES } from './CoachMascotPro';
+import { coachMascotAPI } from './FloatingCoachPro';
 import { 
   MessageSquare, AlertCircle, FolderOpen, BookOpen, Star, AlertTriangle, Library, TrendingUp 
 } from 'lucide-react';
@@ -27,6 +28,11 @@ export default function Dashboard({ profile, session }) {
     if (stats?.conversationsCount && stats.conversationsCount > 0) return MASCOT_STATES.LISTENING;
     return MASCOT_STATES.IDLE;
   }, [loading, stats]);
+
+  // المرافقة الوحيدة تستجيب لحالة اللوحة بدون نسخ إضافية
+  useEffect(() => {
+    coachMascotAPI.setState(mascotState);
+  }, [mascotState]);
 
   useEffect(() => {
     if (!session?.user?.id) return;
@@ -70,8 +76,8 @@ export default function Dashboard({ profile, session }) {
       <div className="max-w-6xl mx-auto pb-12" dir="rtl">
         <Card variant="elevated" className="p-8 text-center">
           <div className="flex items-center gap-4 mb-6">
-            <div className="w-14 h-14 rounded-3xl bg-brand/10 border border-brand/20 flex items-center justify-center flex-shrink-0">
-              <CoachMascotPro state="idle" size={64} floating={false} breathing={false} interactive={false} aura={false} />
+            <div className="w-14 h-14 rounded-3xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center flex-shrink-0 font-extrabold">
+              M
             </div>
             <div>
               <h2 className="text-xl font-bold text-content tracking-tight mb-1">لوحة التحكم</h2>
@@ -118,20 +124,9 @@ export default function Dashboard({ profile, session }) {
         <div className="absolute top-0 right-0 w-72 h-72 bg-brand/5 rounded-full blur-[100px] -z-10" />
         
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          {/* الماسوك الحي */}
           <div className="flex items-center gap-4 z-10">
-            <div className="w-16 h-16 rounded-3xl bg-brand/10 border border-brand/20 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
-              <CoachMascotPro 
-                state={mascotState} 
-                size={64} 
-                floating={true} 
-                breathing={true} 
-                interactive={true} 
-                aura={true} 
-                onClick={() => {
-                  coachMascotAPI.happy();
-                }}
-              />
+            <div className="w-16 h-16 rounded-3xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300 font-extrabold text-xl">
+              M
             </div>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-content tracking-tight mb-1">لوحة التحكم</h1>

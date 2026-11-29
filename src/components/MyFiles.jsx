@@ -9,7 +9,6 @@ import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
 import ToastContainer from './ui/Toast';
-import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
 
 export default function MyFiles({ session }) {
   const [documents, setDocuments] = useState([]);

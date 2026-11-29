@@ -8,47 +8,47 @@ export default {
   theme: {
     extend: {
       colors: {
-        // الألوان الأساسية لـ MEDDY BUDDY
+        // ثوابت العلامة (ثابتة في الوضعين)
         brand: {
-          DEFAULT: '#8B5CF6',      // بنفسجي أساسي
-          hover: '#7C3AED',        // بنفسجي داكن عند التمرير
-          light: '#EDE9FE',        // بنفسجي فاتح للخلفيات
-          dark: '#6D28D9',         // بنفسجي very dark
+          DEFAULT: '#8B5CF6',
+          hover: '#7C3AED',
+          light: '#EDE9FE',
+          dark: '#6D28D9',
         },
-        // الألوان الثانوية
+        primary: 'rgb(var(--brand-rgb) / <alpha-value>)',
         accent: {
-          DEFAULT: '#10B981',      // أخضر للنجاح والإيجابية
+          DEFAULT: '#10B981',
           hover: '#059669',
           light: '#D1FAE5',
         },
         warn: {
-          DEFAULT: '#F59E0B',      // برتقالي للتحذير
+          DEFAULT: '#F59E0B',
           hover: '#D97706',
           light: '#FEF3C7',
         },
         danger: {
-          DEFAULT: '#EF4444',      // أحمر للأخطاء
+          DEFAULT: '#EF4444',
           hover: '#DC2626',
           light: '#FEE2E2',
         },
         info: {
-          DEFAULT: '#3B82F6',      // أزرق للمعلومات
+          DEFAULT: '#3B82F6',
           hover: '#2563EB',
           light: '#EFF6FF',
         },
-        // ألوان السطح والخلفيات
+        // ألوان السطح والنصوص تتبع الوضع (فاتح/ليلي) تلقائياً
+        border: 'rgb(var(--border-rgb) / <alpha-value>)',
         surface: {
-          DEFAULT: '#08090D',      // خلفية رئيسية داكنة
-          card: '#101219',         // خلفية البطاقات
-          soft: '#161925',         // خلفية ناعمة للعناصر الفرعية
-          border: '#242838',       // حدود العناصر
+          DEFAULT: 'rgb(var(--surface-default-rgb) / <alpha-value>)',
+          card: 'rgb(var(--surface-card-rgb) / <alpha-value>)',
+          soft: 'rgb(var(--surface-soft-rgb) / <alpha-value>)',
+          border: 'rgb(var(--border-rgb) / <alpha-value>)',
         },
-        // ألوان النصوص
         content: {
-          DEFAULT: '#EEF0F6',      // نص أساسي أبيض خفيف
-          muted: '#9AA0B5',        // نص ثانوي رمادي
-          subtle: '#666D84',       // نص خفيف جداً
-          inverse: '#08090D',      // نص على خلفيات ملونة
+          DEFAULT: 'rgb(var(--content-default-rgb) / <alpha-value>)',
+          muted: 'rgb(var(--content-muted-rgb) / <alpha-value>)',
+          subtle: 'rgb(var(--content-subtle-rgb) / <alpha-value>)',
+          inverse: 'rgb(var(--content-inverse-rgb) / <alpha-value>)',
         },
       },
       fontFamily: {
@@ -64,11 +64,11 @@ export default {
         'full': '9999px',
       },
       boxShadow: {
-        'sm': '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-        'md': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
-        'lg': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-        'xl': '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
-        'brand': '0 8px 24px -4px rgba(139, 92, 246, 0.35)',
+        'sm': '0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.08)',
+        'md': '0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.08)',
+        'lg': '0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.08)',
+        'xl': '0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08)',
+        'brand': '0 8px 24px -4px rgba(139, 92, 246, 0.28)',
       },
       spacing: {
         'xs': '4px',

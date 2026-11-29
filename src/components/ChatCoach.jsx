@@ -1,10 +1,11 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { logActivity } from '../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../lib/chatStorage';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search } from 'lucide-react';
-import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
+import { MASCOT_STATES } from './CoachMascotPro';
+import { coachMascotAPI } from './FloatingCoachPro';
 import Button from './ui/Button';
 import Card from './ui/Card';
 import Skeleton from './ui/Skeleton';
@@ -30,16 +31,6 @@ export default function ChatCoach({ profile, session, addToast }) {
   const isMobile = useIsMobile();
   const [showSidebar, setShowSidebar] = useState(!isMobile);
   const userId = session?.user?.id;
-
-  // تحديد حالة الماسوك بناءً على حالة الدردشة
-  const mascotState = useMemo(() => {
-    if (loading) return MASCOT_STATES.THINKING;
-    if (isUserTyping) return MASCOT_STATES.LISTENING;
-    if (lastStatus === MASCOT_STATES.SUCCESS) return MASCOT_STATES.SUCCESS;
-    if (lastStatus === MASCOT_STATES.ERROR) return MASCOT_STATES.ERROR;
-    if (messages.length > 1) return MASCOT_STATES.HAPPY;
-    return MASCOT_STATES.IDLE;
-  }, [loading, isUserTyping, lastStatus, messages.length]);
 
   useEffect(() => { setShowSidebar(!isMobile); }, [isMobile]);
   useEffect(() => { if (userId) refreshConversations(); }, [userId]);
@@ -126,7 +117,7 @@ export default function ChatCoach({ profile, session, addToast }) {
 
     try {
       const { data: { session: freshSession } } = await supabase.auth.getSession();
-      if (!freshSession?.access_token) throw new Error('انتهت الجلسة');
+      if (!freshSession?.access_token) throw new Error('سجّل الدخول أولاً لإرسال الرسائل');
 
       const res = await fetch('/api/langgraph', {
         method: 'POST',
@@ -134,7 +125,10 @@ export default function ChatCoach({ profile, session, addToast }) {
         body: JSON.stringify({ query: userMessage, accessToken: freshSession.access_token }),
       });
 
-      if (!res.ok) throw new Error('فشل الاتصال');
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `فشل الاتصال (${res.status})`);
+      }
       const data = await res.json();
 
       if (data.success) {
@@ -267,22 +261,6 @@ export default function ChatCoach({ profile, session, addToast }) {
               <Menu size={20} />
             </button>
             
-            {/* المساعد الحي - ماسكوت تفاعلي */}
-            <div className="w-12 h-12 flex items-center justify-center shrink-0">
-              <CoachMascotPro 
-                state={mascotState} 
-                size={48} 
-                floating 
-                breathing 
-                interactive 
-                aura 
-                onClick={() => {
-                  setLastStatus(MASCOT_STATES.HAPPY);
-                  coachMascotAPI.happy();
-                }}
-              />
-            </div>
-
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1 mb-0.5">
                 <div className="font-bold text-sm text-content truncate">MEDDY BUDDY</div>
@@ -327,8 +305,8 @@ export default function ChatCoach({ profile, session, addToast }) {
             return (
               <div key={i} className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''} animate-fade-in`}>
                 {!isUser && isFirst ? (
-                  <div className="w-8 h-8 shrink-0 rounded-full bg-brand/10 border border-brand/20 flex items-center justify-center mt-1">
-                    <CoachMascotPro state="neutral" size={32} floating={false} breathing={false} interactive={false} aura={false} />
+                  <div className="w-8 h-8 shrink-0 rounded-full bg-brand/10 border border-brand/20 text-brand flex items-center justify-center mt-1 font-bold text-xs">
+                    M
                   </div>
                 ) : isUser && (
                   <div className="w-8 h-8 shrink-0 rounded-full bg-surface-soft text-content flex items-center justify-center mt-1">

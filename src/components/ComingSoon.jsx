@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Logo from './Logo';
-import CoachMascotPro from './CoachMascotPro';
 
 export default function ComingSoon({ name }) {
   return (
@@ -20,10 +19,6 @@ export default function ComingSoon({ name }) {
           <Logo size={80} showText={false} />
         </div>
         
-        <div className="flex justify-center mb-4">
-          <CoachMascotPro state="idle" size={64} floating={true} breathing={true} interactive={true} aura={true} />
-        </div>
-
         <motion.h1 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

@@ -9,7 +9,8 @@ import Input from './ui/Input';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
-import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
+import { MASCOT_STATES } from './CoachMascotPro';
+import { coachMascotAPI } from './FloatingCoachPro';
 
 export default function Profile({ profile, session, onUpdate }) {
   const [editing, setEditing] = useState(false);
@@ -95,10 +96,14 @@ export default function Profile({ profile, session, onUpdate }) {
     const avg = calculateAverage();
     if (grades.length === 0) return MASCOT_STATES.IDLE;
     if (parseFloat(avg) >= 90) return MASCOT_STATES.HAPPY;
-    if (parseFloat(avg) >= 70) return MASCOT_STATES.CURIOUS;
+    if (parseFloat(avg) >= 70) return MASCOT_STATES.LISTENING;
     if (parseFloat(avg) >= 50) return MASCOT_STATES.THINKING;
     return MASCOT_STATES.SAD;
   }, [grades]);
+
+  useEffect(() => {
+    coachMascotAPI.setState(mascotState);
+  }, [mascotState]);
 
   if (loading && grades.length === 0) {
     return (

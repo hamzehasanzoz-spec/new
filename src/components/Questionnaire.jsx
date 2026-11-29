@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
 
 const SECTIONS = [
   { id: 'basic',  title: 'معلوماتك الأساسية',  icon: '👤' },
@@ -131,13 +130,7 @@ export default function Questionnaire({ profile, session, onComplete }) {
 
   return (
     <div className="max-w-4xl mx-auto pb-12 space-y-6" dir="rtl">
-      {/* Header with Mascot */}
       <div className="flex items-center justify-between gap-6 mb-8">
-        <div className="flex-shrink-0">
-          <div className="w-14 h-14 rounded-3xl bg-brand/10 border border-brand/20 flex items-center justify-center">
-            <CoachMascotPro state="idle" size={48} floating={true} breathing={true} interactive={true} aura={true} />
-          </div>
-        </div>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-content mb-1">استبيان أولي</h1>
           <p className="text-sm text-content-muted">ساعدنا في معرفة المزيد عنك لتخصيص تجربتك مع MEDDY BUDDY</p>
