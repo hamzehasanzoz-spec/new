@@ -4,7 +4,7 @@ import Logo from './Logo';
 import { motion } from 'framer-motion';
 import CoachMascotPro from './CoachMascotPro';
 import { 
-  ChevronRight, Mail, Lock 
+  Send
 } from 'lucide-react';
 
 const FACULTIES = [
@@ -139,7 +139,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
             </button>
           </p>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -149,7 +149,7 @@ function Button({ children, variant = 'primary', type = 'button', loading = fals
     <button type={type} onClick={onClick} disabled={disabled || loading}
       className={`w-full py-3 rounded-xl font-medium transition-all duration-300 flex items-center justify-center gap-2
         ${variant === 'primary' ? 'bg-brand text-white hover:bg-brand-hover' : 'bg-surface-soft text-content hover:bg-surface'}`}>
-      {loading ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" /></span> <span>جاري المعالجة...</span></span> : children}
+      {loading ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" /><span>جاري المعالجة...</span></span> : children}
     </button>
   );
 }

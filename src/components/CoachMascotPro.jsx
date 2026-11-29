@@ -165,12 +165,18 @@ export default function CoachMascotPro({
         cursor: 'pointer',
         zIndex: zIndex,
       }}
+      initial={{ opacity: 0, scale: 0.8 }}
       animate={{
+        opacity: 1,
+        scale: 1,
         y: [0, -8, 0],
         rotateX: mousePosition.y * 0.4,
         rotateY: mousePosition.x * 0.4,
       }}
+      exit={{ opacity: 0, scale: 0.8 }}
       transition={{
+        opacity: { duration: 0.4, ease: 'easeOut' },
+        scale: { type: 'spring', stiffness: 200, damping: 20 },
         y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
         rotateX: { type: 'spring', stiffness: 80, damping: 25 },
         rotateY: { type: 'spring', stiffness: 80, damping: 25 },
@@ -179,10 +185,6 @@ export default function CoachMascotPro({
       onClick={handleClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.8 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
     >
       {/* الهالة الضوئية */}
       <motion.div
