@@ -377,7 +377,14 @@ export default function App() {
                 padding: '20px 24px',
                 position: 'relative',
               }}>
-                {renderContent()}
+                <Suspense fallback={
+                  <div className="flex flex-col items-center justify-center min-h-[400px] p-8">
+                    <div className="w-10 h-10 border-4 border-brand/30 border-t-brand rounded-full animate-spin" />
+                    <p className="mt-4 text-sm text-content-muted">جارٍ تحميل الصفحة...</p>
+                  </div>
+                }>
+                  {renderContent()}
+                </Suspense>
               </main>
 
               {/* الماسوك الطافي - مرافق حي في واجهة سطح المكتب */}
@@ -430,7 +437,14 @@ export default function App() {
                 padding: '20px 20px 110px',
                 position: 'relative',
               }}>
-                {renderContent()}
+                <Suspense fallback={
+                  <div className="flex flex-col items-center justify-center min-h-[400px] p-8">
+                    <div className="w-10 h-10 border-4 border-brand/30 border-t-brand rounded-full animate-spin" />
+                    <p className="mt-4 text-sm text-content-muted">جارٍ تحميل الصفحة...</p>
+                  </div>
+                }>
+                  {renderContent()}
+                </Suspense>
               </main>
 
               {/* الماسوك الطافي - مرافق حي في واجهة الجوال */}
