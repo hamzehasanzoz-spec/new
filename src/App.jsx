@@ -54,6 +54,7 @@ export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [toasts, setToasts] = useState([]);
   const isMobile = useIsMobile();
+  const [collapsedDesktop, setCollapsedDesktop] = useState(false);
   useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
 
   // تحديد ما إذا كان الطالب يستعد للامتحان الوطني (لإظهار العدّاد)
@@ -330,10 +331,11 @@ export default function App() {
               isMobile={false}
               isAdmin={profile?.role === 'admin'}
               onSignOut={() => supabase.auth.signOut()}
+              onCollapseChange={setCollapsedDesktop}
             />
 
             <div style={{
-              paddingRight: '280px',
+              paddingRight: collapsedDesktop ? '0' : '280px',
               transition: 'padding-right 0.3s ease',
               minHeight: '100vh',
             }}>
@@ -418,6 +420,15 @@ export default function App() {
 
               {/* إشعارات المنبثقة (Toast) - واجهة الجوال */}
               <ToastContainer toasts={toasts} />
+
+              {/* شريط التنقل السفلي للجوال */}
+              <Navigation
+                activeTab={activeTab}
+                switchTab={switchTab}
+                isMobile={true}
+                isAdmin={profile?.role === 'admin'}
+                onSignOut={() => supabase.auth.signOut()}
+              />
             </div>
           </>
         )}

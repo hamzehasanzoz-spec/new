@@ -81,11 +81,16 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
   );
 }
 
-export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = false, onSignOut }) {
+export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = false, onSignOut, onCollapseChange }) {
   const [collapsed, setCollapsed] = useState(false);
   const studyTabs = isAdmin
     ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#8B5CF6' }]
     : STUDY_TABS;
+
+  const handleCollapse = (next) => {
+    setCollapsed(next);
+    onCollapseChange?.(next);
+  };
 
   return (
     <>
@@ -135,7 +140,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               </div>
               <button
                 type="button"
-                onClick={() => setCollapsed(true)}
+                onClick={() => handleCollapse(true)}
                 title="تصغير القائمة"
                 aria-label="تصغير القائمة"
                 className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:bg-surface-soft hover:text-brand transition-all duration-200 flex items-center justify-center"
@@ -200,7 +205,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
           {collapsed && (
             <button
               type="button"
-              onClick={() => setCollapsed(false)}
+              onClick={() => handleCollapse(false)}
               title="توسيع القائمة"
               aria-label="توسيع القائمة"
               className="fixed top-4 right-4 z-[110] w-10 h-10 rounded-xl border border-border bg-surface-card text-brand shadow-lg flex items-center justify-center hover:bg-surface-soft transition-all duration-200"

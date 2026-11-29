@@ -137,7 +137,6 @@ export default function ChatCoach({ profile, session, addToast }) {
         coachMascotAPI.happy();
         updateLastAssistant(data.finalAnswer);
         await saveMessage(currentConvId, 'assistant', data.finalAnswer);
-        addToast?.('success', 'تم إرسال الرد بنجاح');
       } else {
         throw new Error(data.error || 'حدث خطأ');
       }
