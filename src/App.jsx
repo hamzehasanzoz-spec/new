@@ -325,6 +325,23 @@ export default function App() {
         {/* واجهة سطح المكتب - الشريط الجانبي */}
         {!isMobile && (
           <>
+            {/* رأس سطح المكتب مع زر الثيم */}
+            <header className="fixed inset-x-0 top-0 z-[200] bg-surface/90 backdrop-blur-md border-b border-border p-4">
+              <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Logo size={32} />
+                  <div className="flex flex-col leading-tight">
+                    <h1 className="text-sm font-extrabold text-content-default">MEDDY</h1>
+                    <span className="text-[11px] font-bold text-brand tracking-wider">BUDDY</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {showCountdown && <ExamCountdown />}
+                  <ThemeToggle variant="icon" />
+                </div>
+              </div>
+            </header>
+
             <Navigation
               activeTab={activeTab}
               switchTab={switchTab}
@@ -338,6 +355,7 @@ export default function App() {
               paddingRight: collapsedDesktop ? '0' : '280px',
               transition: 'padding-right 0.3s ease',
               minHeight: '100vh',
+              marginTop: '80px',
             }}>
               {activeWork && (
                 <div style={{

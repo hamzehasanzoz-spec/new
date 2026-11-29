@@ -208,7 +208,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               onClick={() => handleCollapse(false)}
               title="توسيع القائمة"
               aria-label="توسيع القائمة"
-              className="fixed top-4 right-4 z-[110] w-10 h-10 rounded-xl border border-border bg-surface-card text-brand shadow-lg flex items-center justify-center hover:bg-surface-soft transition-all duration-200"
+              className="fixed top-4 right-4 z-[110] w-10 h-10 rounded-xl border border-border bg-surface-card text-brand shadow-lg flex items-center justify-center hover:bg-surface-soft hover:border-brand hover:scale-110 transition-all duration-200"
             >
               <Menu size={20} />
             </button>
