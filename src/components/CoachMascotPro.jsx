@@ -1,41 +1,43 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 /**
- * CoachMascotPro - شخصية MEDDY BUDDY الاحترافية التفاعلية
- * مرافقة هادئة للطالب - لا تتحرك عشوائياً، لا تتقلب بشكل مزعج
- * فقط حركات طبيعية وخفيفة تجعلها تبدو "حية"
+ * CoachMascotPro - شخصية MEDDY BUDDY الحية التفاعلية
+ * مبنية من طبقات WebP من مجلد MEDBUDDY RIV/character/assets/
+ * لا تستخدم .riv file، بل تقلد سلوك Rive عبر CSS + React:
+ * تنفس، طفح، تتبع نظر، رمش، فم يتكلم، إمالة رأس، انتقالات ناعمة بين الحالات
  */
 
-// الحالات المدعومة - فقط الحالات المهمة
-const MASCOT_STATES = {
-  IDLE: 'idle',           // استراحة طبيعية (الوضع الافتراضي)
-  LISTENING: 'listening', // يستمع للطالب (يكتب)
-  THINKING: 'thinking',   // يفكر (الذكاء الاصطناعي يجيب)
-  TALKING: 'talking',     // يتكلم/يرد
-  HAPPY: 'happy',         // فرح (إجابة صحيحة/نجاح)
-  SAD: 'sad',             // حزن (إجابة خاطئة)
-  LOADING: 'loading',     // تحميل
-  SUCCESS: 'success',     // نجاح محدد
-  ERROR: 'error',         // خطأ محدد
-  WELCOME: 'welcome',     // ترحيب أولي
-  CURIOUS: 'listening',   // اسم بديل متوافق
-  CELEBRATE: 'success',   // اسم بديل متوافق
+// الحالات المدعومة - متوافقة مع كل الكود الحالي
+export const MASCOT_STATES = {
+  IDLE: 'idle',
+  LISTENING: 'listening',
+  THINKING: 'thinking',
+  TALKING: 'talking',
+  HAPPY: 'happy',
+  SAD: 'sad',
+  LOADING: 'loading',
+  SUCCESS: 'success',
+  ERROR: 'error',
+  WELCOME: 'welcome',
+  CURIOUS: 'curious',
+  CELEBRATE: 'celebrate',
 };
 
-// خريطة الصور - صور من مجلد public/assets/
-const STATE_IMAGES = {
-  [MASCOT_STATES.IDLE]: '/assets/neutral.png',
-  [MASCOT_STATES.LISTENING]: '/assets/curious.png',
-  [MASCOT_STATES.THINKING]: '/assets/thinking.png',
-  [MASCOT_STATES.TALKING]: '/assets/explining.png',
-  [MASCOT_STATES.HAPPY]: '/assets/happy.png',
-  [MASCOT_STATES.SAD]: '/assets/sleepy.png',
-  [MASCOT_STATES.LOADING]: '/assets/thinking.png',
-  [MASCOT_STATES.SUCCESS]: '/assets/cheerful.png',
-  [MASCOT_STATES.ERROR]: '/assets/sad close up.jfif',
-  [MASCOT_STATES.WELCOME]: '/assets/welcome.png',
-  BLINK: '/assets/sleepy.png', // للرمش
+// خريطة الحالات إلى أسماء ملفات الويب في MEDBUDDY RIV/character/assets/
+const STATE_ASSETS = {
+  [MASCOT_STATES.IDLE]: 'neutral',
+  [MASCOT_STATES.LISTENING]: 'curious',
+  [MASCOT_STATES.THINKING]: 'thinking',
+  [MASCOT_STATES.TALKING]: 'thinking',
+  [MASCOT_STATES.HAPPY]: 'happy',
+  [MASCOT_STATES.SAD]: 'sad',
+  [MASCOT_STATES.LOADING]: 'thinking',
+  [MASCOT_STATES.SUCCESS]: 'happy',
+  [MASCOT_STATES.ERROR]: 'sad',
+  [MASCOT_STATES.WELCOME]: 'neutral',
+  [MASCOT_STATES.CURIOUS]: 'curious',
+  [MASCOT_STATES.CELEBRATE]: 'happy',
 };
 
 // ألوان الهالة لكل حالة (خفيفة ومهذبة)
@@ -50,6 +52,8 @@ const STATE_AURA_COLORS = {
   [MASCOT_STATES.SUCCESS]: '#10B981',
   [MASCOT_STATES.ERROR]: '#EF4444',
   [MASCOT_STATES.WELCOME]: '#3B82F6',
+  [MASCOT_STATES.CURIOUS]: '#3B82F6',
+  [MASCOT_STATES.CELEBRATE]: '#22C55E',
 };
 
 // واجهة المكون
@@ -61,48 +65,36 @@ export default function CoachMascotPro({
   onMascotClick,
   onStateChange,
   visible = true,
+  floating = true,
+  breathing = true,
+  interactive = true,
+  aura = true,
 }) {
   const [isBlinking, setIsBlinking] = useState(false);
   const [isTalking, setIsTalking] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [bounceTrigger, setBounceTrigger] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  const containerRef = useRef(null);
+  const [currentAsset, setCurrentAsset] = useState('neutral');
 
-  // preload الصور
+  // تحديث اسم الأصل حسب الحالة مع انتقال ناعم
   useEffect(() => {
-    const images = Object.values(STATE_IMAGES);
-    images.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
-  }, []);
+    const asset = STATE_ASSETS[state] || 'neutral';
+    setCurrentAsset(asset);
+  }, [state]);
 
-  // تتبع الماوس (الرأس يميل خفيفاً naar الماوس)
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      const { innerWidth, innerHeight } = window;
-      const x = ((e.clientX / innerWidth) - 0.5) * 15;
-      const y = ((e.clientY / innerHeight) - 0.5) * 15;
-      setMousePosition({ x, y });
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  // الرمش التلقائي كل 4-7 ثوانٍ
+  // الرمش التلقائي كل 3-7 ثوانٍ
   useEffect(() => {
     const blink = () => {
       setIsBlinking(true);
-      setTimeout(() => setIsBlinking(false), 200);
-      const nextBlink = 4000 + Math.random() * 4000;
+      setTimeout(() => setIsBlinking(false), 180);
+      const nextBlink = 3000 + Math.random() * 5000;
       setTimeout(blink, nextBlink);
     };
-    const timer = setTimeout(blink, 4000);
+    const timer = setTimeout(blink, 3000);
     return () => clearTimeout(timer);
   }, []);
 
-  // حركة التكلم (فم نابض)
+  // حركة التكلم (فم يفتح ويغلق بسرعة)
   useEffect(() => {
     if (state === MASCOT_STATES.TALKING) {
       setIsTalking(true);
@@ -111,17 +103,20 @@ export default function CoachMascotPro({
     }
   }, [state]);
 
-  // تحديد الصورة المعروضة
-  const getImage = useCallback(() => {
-    if (isBlinking) {
-      return STATE_IMAGES.BLINK || STATE_IMAGES[MASCOT_STATES.IDLE];
-    }
-    return STATE_IMAGES[state] || STATE_IMAGES[MASCOT_STATES.IDLE];
-  }, [state, isBlinking]);
+  // تتبع الماوس (الرأس والعيون تميل نحو المؤشر)
+  useEffect(() => {
+    if (!interactive) return;
+    const handleMouseMove = (e) => {
+      const { innerWidth, innerHeight } = window;
+      const x = ((e.clientX / innerWidth) - 0.5) * 12;
+      const y = ((e.clientY / innerHeight) - 0.5) * 12;
+      setMousePosition({ x, y });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [interactive]);
 
-  const auraColor = STATE_AURA_COLORS[state] || STATE_AURA_COLORS[MASCOT_STATES.IDLE];
-
-  // دوال عامة
+  // دوال عامة يمكن استدعاؤها من أي مكان عبر coachMascotAPI (في FloatingCoachPro)
   const setMascotState = useCallback((newState) => {
     setState(newState);
     if (onStateChange) onStateChange(newState);
@@ -136,9 +131,9 @@ export default function CoachMascotPro({
     if (onMascotClick) onMascotClick();
   }, [triggerBounce, onMascotClick]);
 
-  // حساب موضع الثبات (ثابت في مكانه)
+  // حساب موضع الثبات
   const getPositionStyle = () => {
-    const offset = 25;
+    const offset = 24;
     switch (position) {
       case 'bottom-left':
         return { left: offset, bottom: offset, top: 'auto', right: 'auto' };
@@ -155,140 +150,259 @@ export default function CoachMascotPro({
 
   if (!visible) return null;
 
+  const baseSize = size;
+  const headWidth = baseSize * 0.55;
+  const headHeight = baseSize * 0.78;
+  const eyeHeight = baseSize * 0.14;
+  const mouthHeight = baseSize * 0.09;
+
+  // إحداثيات تقريبية للطبقات (تناسب manifest.js في MEDBUDDY RIV)
+  const headX = (baseSize - headWidth) / 2;
+  const headY = baseSize * 0.12;
+  const eyesY = headY + headHeight * 0.28;
+  const browsY = headY + headHeight * 0.18;
+  const mouthY = headY + headHeight * 0.62;
+  const blushY = headY + headHeight * 0.52;
+
+  const auraColor = STATE_AURA_COLORS[state] || STATE_AURA_COLORS[MASCOT_STATES.IDLE];
+
   return (
     <motion.div
-      ref={containerRef}
-      className="fixed pointer-events-auto"
-      style={{
-        ...getPositionStyle(),
-        width: size,
-        height: size,
-        perspective: 1200,
-        cursor: 'pointer',
-        zIndex: zIndex,
-      }}
       initial={{ opacity: 0, scale: 0.8 }}
-      animate={{
-        opacity: 1,
-        scale: 1,
-        y: [0, -8, 0],
-        rotateX: mousePosition.y * 0.4,
-        rotateY: mousePosition.x * 0.4,
-      }}
+      animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
-      transition={{
-        opacity: { duration: 0.4, ease: 'easeOut' },
-        scale: { type: 'spring', stiffness: 200, damping: 20 },
-        y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
-        rotateX: { type: 'spring', stiffness: 80, damping: 25 },
-        rotateY: { type: 'spring', stiffness: 80, damping: 25 },
+      transition={{ duration: 0.25 }}
+      style={{
+        position: 'fixed',
+        ...getPositionStyle(),
+        zIndex,
+        width: baseSize,
+        height: baseSize,
+        pointerEvents: interactive ? 'auto' : 'none',
+        userSelect: 'none',
+        willChange: 'transform',
       }}
-      whileTap={{ scale: 0.9 }}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
       onClick={handleClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
-      {/* الهالة الضوئية */}
-      <motion.div
-        className="absolute inset-0 rounded-full"
-        style={{
-          width: size * 1.5,
-          height: size * 1.5,
-          marginTop: -size * 0.25,
-          marginLeft: -size * 0.25,
-          background: `radial-gradient(circle at center, ${auraColor}25 0%, ${auraColor}00 70%)`,
-          filter: 'blur(16px)',
-          opacity: state === MASCOT_STATES.IDLE ? 0.3 : 0.5,
-          pointerEvents: 'none',
-          zIndex: 0,
-        }}
-        animate={{
-          opacity: state === MASCOT_STATES.IDLE ? [0.2, 0.5, 0.2] : [0.4, 0.7, 0.4],
-          scale: [0.9, 1.1, 0.9],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      />
+      {/* هالة الحالة حول الماسوك */}
+      {aura && (
+        <motion.div
+          className="absolute inset-0 rounded-full flex items-center justify-center"
+          animate={{
+            boxShadow: bounceTrigger % 2 === 0
+              ? `0 0 24px ${auraColor}44, 0 0 48px ${auraColor}22`
+              : `0 0 32px ${auraColor}66, 0 0 64px ${auraColor}33`,
+          }}
+          transition={{ duration: 2, repeat: Infinity, repeatType: 'mirror' }}
+          style={{ width: baseSize * 1.4, height: baseSize * 1.4, marginLeft: -baseSize * 0.2, marginTop: -baseSize * 0.2 }}
+        />
+      )}
 
-      {/* طبقة الشخصية */}
-      <motion.div
-        className="w-full h-full relative z-10"
-        animate={{
-          scale: [1, 1.03, 1],
-          ...(state === MASCOT_STATES.LISTENING && { x: [0, -2, 2, 0] }),
-          ...(state === MASCOT_STATES.THINKING && { rotate: [0, -2, 2, 0] }),
-        }}
-        transition={{
-          scale: { duration: 4, repeat: Infinity, ease: 'easeInOut' },
-          ...(state === MASCOT_STATES.LISTENING && {
-            x: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+      {/* حاوية الشخصية */}
+      <div
+        className="relative"
+        style={{
+          width: baseSize,
+          height: baseSize,
+          position: 'relative',
+          transformOrigin: '50% 100%',
+          // تنفس مستمر للجسم
+          ...(breathing && {
+            animation: `mascotBreath ${4 + Math.random() * 2}s ease-in-out infinite`,
           }),
-          ...(state === MASCOT_STATES.THINKING && {
-            rotate: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+          // طفح خفيف
+          ...(floating && {
+            animation: `mascotFloat ${5 + Math.random() * 3}s ease-in-out infinite`,
           }),
         }}
       >
-        {/* مؤشر التكلم */}
-        {isTalking && state === MASCOT_STATES.TALKING && (
-          <motion.div
-            className="absolute -bottom-5 left-1/2 -translate-x-1/2"
-            style={{
-              width: size * 0.25,
-              height: size * 0.25,
-              background: '#FFFFFF',
-              borderRadius: '50%',
-              boxShadow: `0 0 10px ${auraColor}`,
-              opacity: 0.7,
-            }}
-            animate={{
-              scale: [0.4, 1, 0.4],
-              opacity: [0.2, 0.7, 0.2],
-            }}
-            transition={{
-              duration: 0.2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        )}
-
-        {/* الصورة الرئيسية */}
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={getImage()}
-            src={getImage()}
-            alt={`Coach Mascot - ${state}`}
-            className="absolute inset-0 w-full h-full object-contain drop-shadow-lg filter drop-shadow-[0_0_8px_rgba(0,0,0,0.25)]"
-            style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            onError={(e) => {
-              e.target.style.display = 'none';
-            }}
-          />
-        </AnimatePresence>
-
-        {/* تأثير النقر */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{ scale: [1, 1.15, 1], opacity: [0, 0.25, 0] }}
-          transition={{ duration: 0.3, repeat: bounceTrigger }}
+        {/* الجسم + المعطف */}
+        <img
+          src="/assets/torso.webp"
+          alt="جسم الماسوك"
           style={{
+            position: 'absolute',
+            left: 0,
+            top: baseSize * 0.55,
+            width: baseSize,
+            height: baseSize * 0.45,
+            objectFit: 'contain',
             pointerEvents: 'none',
-            borderRadius: '50%',
-            background: 'rgba(255,255,255,0.3)',
-            mixBlendMode: 'screen',
+            zIndex: 1,
+            filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.25))',
           }}
         />
-      </motion.div>
+
+        {/* קבוצת الرأس (نفصلة عن الجسم لتميل بحرية) */}
+        <motion.div
+          className="absolute"
+          style={{
+            left: headX,
+            top: headY,
+            width: headWidth,
+            height: headHeight,
+            position: 'absolute',
+            transformOrigin: '50% 44%',
+            willChange: 'transform',
+            // ميلان الرأس نحو الماوس + ميلان حسب الحالة
+            transform: `rotate(${
+              mousePosition.x * 0.15 +
+              (state === MASCOT_STATES.THINKING ? -4 : state === MASCOT_STATES.CURIOUS ? 3 : 0)
+            }deg) translateY(${mousePosition.y * 0.1}px)`,
+            transition: 'transform 0.15s ease-out',
+          }}
+        >
+          {/* الرأس الأساسي */}
+          <img
+            src="/assets/head.webp"
+            alt="رأس الماسوك"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              pointerEvents: 'none',
+              zIndex: 2,
+            }}
+          />
+
+          {/* طبقة الحواجب (تتغير حسب الحالة) */}
+          <img
+            src={`/assets/${currentAsset}__brows.webp`}
+            alt="حاجبي الماسوك"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              pointerEvents: 'none',
+              zIndex: 3,
+              opacity: isBlinking ? 0 : 1,
+              transition: 'opacity 0.15s ease',
+            }}
+          />
+
+          {/* طبقة العيون (تتغير حسب الحالة + رمش) */}
+          <img
+            src={`/assets/${currentAsset}__eyes.webp`}
+            alt="عيني الماسوك"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              pointerEvents: 'none',
+              zIndex: 4,
+              // تتبع النظر خفيف
+              transform: `translate(${mousePosition.x * 0.3}px, ${mousePosition.y * 0.3}px)`,
+              // الرمش - ضغط رأسي
+              transformOrigin: '50% 50%',
+              ...(isBlinking && { transform: 'scaleY(0.15)' }),
+              transition: 'all 0.12s ease',
+            }}
+          />
+
+          {/* طبقة الفم (تفتح وتغلق عند التكلم) */}
+          <img
+            src={`/assets/${currentAsset}__mouth.webp`}
+            alt="فم الماسوك"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              pointerEvents: 'none',
+              zIndex: 5,
+              // حركة الفم عند التكلم
+              transform: isTalking ? 'scaleY(1.4)' : 'scaleY(1)',
+              transformOrigin: '50% 50%',
+              transition: 'transform 0.08s ease',
+            }}
+          />
+
+          {/* الخدود (تظهر في حالات الفرح والخجل) */}
+          {(state === MASCOT_STATES.HAPPY || state === MASCOT_STATES.SUCCESS || state === MASCOT_STATES.CELEBRATE) && (
+            <img
+              src="/assets/blush.webp"
+              alt="خدي الماسوك"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                pointerEvents: 'none',
+                zIndex: 6,
+                opacity: 0.6,
+              }}
+            />
+          )}
+
+          {/* الخدود (تظهر في حالات الفرح والخجل) */}
+          {(state === MASCOT_STATES.HAPPY || state === MASCOT_STATES.SUCCESS || state === MASCOT_STATES.CELEBRATE) && (
+            <img
+              src="/assets/medbuddy-blush.webp"
+              alt="خدي الماسوك"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                pointerEvents: 'none',
+                zIndex: 6,
+                opacity: 0.6,
+              }}
+            />
+          )}
+        </motion.div>
+
+        {/* ظل تفاعلي تحت الجسم */}
+        <div
+          className="absolute"
+          style={{
+            left: '50%',
+            bottom: baseSize * 0.02,
+            transform: 'translateX(-50%)',
+            width: baseSize * 0.6,
+            height: baseSize * 0.08,
+            background: 'radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.35), transparent 70%)',
+            filter: 'blur(4px)',
+            zIndex: 0,
+            pointerEvents: 'none',
+            ...(floating && {
+              animation: `mascotShadow ${5 + Math.random() * 3}s ease-in-out infinite`,
+            }),
+          }}
+        />
+      </div>
     </motion.div>
   );
 }
 
-// تصدير الحالات
-export { MASCOT_STATES };
+// أنماط التنفيس والطفح والظل تُحقن عبر CSS مرة واحدة
+if (typeof document !== 'undefined' && !document.getElementById('medbuddy-mascot-styles')) {
+  const style = document.createElement('style');
+  style.id = 'medbuddy-mascot-styles';
+  style.textContent = `
+    @keyframes mascotBreath {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.03); }
+    }
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes mascotShadow {
+      0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.35; }
+      50% { transform: translateX(-50%) scaleX(0.85); opacity: 0.2; }
+    }
+  `;
+  document.head.appendChild(style);
+}
