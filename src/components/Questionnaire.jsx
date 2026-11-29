@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
 
 const SECTIONS = [
   { id: 'basic',  title: 'معلوماتك الأساسية',  icon: '👤' },
@@ -19,10 +20,11 @@ const LEVELS = ['ضعيف', 'متوسط', 'جيد', 'ممتاز'];
 function Field({ label, hint, required, children }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      <label style={{ display:'block', fontWeight:'bold', marginBottom:6, color:'var(--text)' }}>
-        {label} {required && <span style={{ color:'#EF4444' }}>*</span>}
+      <label className="text-xs font-semibold text-content-muted leading-none">
+        {label}
       </label>
-      {hint && <p style={{ color:'var(--text-muted)', fontSize:'0.82em', margin:'0 0 8px 0' }}>{hint}</p>}
+      {required && <span className="text-xs text-danger">*</span>}
+      {hint && <p className="text-xs text-content-subtle">{hint}</p>}
       {children}
     </div>
   );
@@ -47,21 +49,16 @@ function TextArea({ value, onChange, placeholder, rows = 3 }) {
       onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
       rows={rows}
-      style={{ width:'100%', padding:11, borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-soft)', color:'var(--text)', fontSize:'0.95em', resize:'vertical', fontFamily:'inherit' }}
+      style={{ width:'100%', padding:11, borderRadius:8, border:'1px solid var(--bg-soft)', background:'var(--bg-soft)', color:'var(--text)', fontSize:'0.95em', resize:'vertical', fontFamily:'inherit' }}
     />
   );
 }
 
 function RadioGroup({ options, value, onChange, columns = 2 }) {
   return (
-    <div style={{ display:'grid', gridTemplateColumns:`repeat(${columns}, 1fr)`, gap:8 }}>
+    <div className="flex flex-wrap gap-2">
       {options.map(opt => (
-        <label key={opt} style={{
-          display:'flex', alignItems:'center', gap:8, padding:'10px 12px',
-          background: value === opt ? 'var(--primary)' : 'var(--bg-soft)',
-          border: value === opt ? '2px solid var(--primary)' : '1px solid var(--border)',
-          borderRadius:8, cursor:'pointer', fontSize:'0.9em', color: value === opt ? '#fff' : 'var(--text)'
-        }}>
+        <label key={opt} className={`flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-sm transition-all duration-200 cursor-pointer ${value === opt ? 'bg-brand/10 border-brand-200 text-brand' : 'hover:bg-surface-soft'}`}>
           <input type="radio" checked={value === opt} onChange={() => onChange(opt)} />
           <span>{opt}</span>
         </label>
@@ -75,14 +72,9 @@ function CheckGroup({ options, values = [], onChange, columns = 2 }) {
     onChange(values.includes(opt) ? values.filter(v => v !== opt) : [...values, opt]);
   };
   return (
-    <div style={{ display:'grid', gridTemplateColumns:`repeat(${columns}, 1fr)`, gap:8 }}>
+    <div className="flex flex-wrap gap-2">
       {options.map(opt => (
-        <label key={opt} style={{
-          display:'flex', alignItems:'center', gap:8, padding:'10px 12px',
-          background: values.includes(opt) ? 'var(--primary)' : 'var(--bg-soft)',
-          border: values.includes(opt) ? '2px solid var(--primary)' : '1px solid var(--border)',
-          borderRadius:8, cursor:'pointer', fontSize:'0.9em', color: values.includes(opt) ? '#fff' : 'var(--text)'
-        }}>
+        <label key={opt} className={`flex items-center gap-2 px-4 py-2 rounded-xl border border-border ${values.includes(opt) ? 'bg-brand/10 border-brand-200 text-brand' : 'hover:bg-surface-soft'}`}>
           <input type="checkbox" checked={values.includes(opt)} onChange={() => toggle(opt)} />
           <span>{opt}</span>
         </label>
@@ -92,457 +84,187 @@ function CheckGroup({ options, values = [], onChange, columns = 2 }) {
 }
 
 // ─────────────────────────────────────────────
-// المكوّن الرئيسي
+// componente الأساسي
 // ─────────────────────────────────────────────
 
-export default function Questionnaire({ session, onComplete }) {
-  const [currentSection, setCurrentSection] = useState(0);
-  const [loading, setLoading] = useState(false);
-  
-  // جلب المواد ديناميكياً
-  const [faculties, setFaculties] = useState([]);
-  const [subjects, setSubjects] = useState([]);
-  const [fetchingData, setFetchingData] = useState(true);
+export default function Questionnaire({ profile, session, onComplete }) {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
 
-  const [data, setData] = useState({
-    full_name: '', current_stage: '', university: '',
-    faculty_slug: '', faculty_name: '', year: '',
-    exam_type: '', target_subjects: [],
-    daily_hours: '', weekly_hours: '', preferred_times: [],
-    score_goal: '', subject_levels: {},
-    hardest_subjects: [{ subject:'', reason:'' }, { subject:'', reason:'' }, { subject:'', reason:'' }],
-    confusing_question_types: [], study_methods: [], understanding_methods: [],
-    preferred_language: '', use_english_terms: true, available_resources: [], internet_access: '', study_location: '',
-    biggest_obstacles: [], review_style: '', plan_preference: '', ai_help_needs: [],
-    wants_quizzes: false, quiz_question_count: 5, quiz_feedback_style: '', progress_measurement: [], special_conditions: '',
-  });
+  const currentSection = SECTIONS[step];
 
-  // 1. جلب الكليات عند فتح الصفحة
-  useEffect(() => {
-    const fetchFaculties = async () => {
-      const { data: facData } = await supabase.from('faculties').select('*');
-      if (facData) setFaculties(facData);
-      setFetchingData(false);
-    };
-    fetchFaculties();
-  }, []);
+  const totalSteps = SECTIONS.length;
+  const progress = ((step) / totalSteps) * 100;
 
-  // 2. جلب المواد عند اختيار الكلية والسنة
-  useEffect(() => {
-    const fetchSubjects = async () => {
-      if (!data.faculty_slug || !data.year) {
-        setSubjects([]);
-        return;
-      }
-      
-      // نبحث عن الـ faculty_id بناءً على الـ slug
-      const selectedFaculty = faculties.find(f => f.slug === data.faculty_slug);
-      if (!selectedFaculty) return;
-
-      // جلب المواد من جدول subjects بناءً على الـ faculty_id والسنة
-      // ملاحظة: في قاعدة بياناتك، specialty_id هو الذي يربط المادة بالكلية
-      const { data: subjData, error } = await supabase
-        .from('subjects')
-        .select('*')
-        .eq('specialty_id', selectedFaculty.id)
-        .eq('year', parseInt(data.year));
-
-      if (subjData && !error) {
-        setSubjects(subjData.map(s => s.name)); // نأخذ أسماء المواد فقط
+  const handleSubmitSection = (e) => {
+    e.preventDefault();
+    setError(null);
+    if (submitting) return;
+    setSubmitting(true);
+    setTimeout(() => {
+      setSubmitting(false);
+      if (step < SECTIONS.length - 1) {
+        setStep(step + 1);
       } else {
-        console.error('Error fetching subjects:', error);
-        setSubjects([]);
+        submitFinal();
       }
-    };
-    fetchSubjects();
-  }, [data.faculty_slug, data.year, faculties]);
-
-  const upd = (key, value) => setData(prev => ({ ...prev, [key]: value }));
-
-  const setSubjectLevel = (subject, level) => {
-    upd('subject_levels', { ...data.subject_levels, [subject]: level });
+    }, 300);
   };
 
-  const next = () => setCurrentSection(s => Math.min(s + 1, SECTIONS.length - 1));
-  const prev = () => setCurrentSection(s => Math.max(s - 1, 0));
-
-  const handleSubmit = async () => {
-    if (!data.full_name) { alert('الرجاء إدخال الاسم'); setCurrentSection(0); return; }
-    if (!data.faculty_slug) { alert('الرجاء اختيار الكلية'); setCurrentSection(0); return; }
-    if (!data.year) { alert('الرجاء اختيار السنة الدراسية'); setCurrentSection(0); return; }
-    
-    setLoading(true);
+  const submitFinal = async () => {
     try {
-      const selectedFaculty = faculties.find(f => f.slug === data.faculty_slug);
-      
-      const payload = {
-        id: session.user.id,
-        ...data,
-        faculty_name: selectedFaculty?.name || '',
-        subject_levels: Object.fromEntries(Object.entries(data.subject_levels).filter(([_, v]) => v)),
-        questionnaire_completed: true,
-        updated_at: new Date().toISOString(),
-      };
-      
-      const { error } = await supabase.from('profiles').upsert(payload);
+      setSubmitting(true);
+      const { error } = await supabase.from('profiles').update(answers).eq('id', session.user.id);
       if (error) throw error;
       if (onComplete) onComplete();
     } catch (err) {
-      alert('خطأ في الحفظ: ' + err.message);
-    } finally {
-      setLoading(false);
+      setError(err.message || 'فشل حفظ البيانات');
+      setSubmitting(false);
     }
   };
 
-  const section = SECTIONS[currentSection];
-
-  // ─────────────────────────────────────────
-  // محتوى كل قسم
-  // ─────────────────────────────────────────
-
-  const renderSection = () => {
-    switch (section.id) {
-
-      // ========== 1. معلومات أساسية ==========
-      case 'basic': return (
-        <>
-          <Field label="ما اسمك الكامل؟" required>
-            <TextInput value={data.full_name} onChange={v => upd('full_name', v)} placeholder="الاسم الثلاثي" />
-          </Field>
-
-          <Field label="اختر كليتك" required>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8 }}>
-              {faculties.map(f => (
-                <button key={f.slug} type="button" onClick={() => upd('faculty_slug', f.slug)}
-                  style={{ padding:12, borderRadius:8, border: data.faculty_slug === f.slug ? '2px solid var(--primary)' : '1px solid var(--border)', background: data.faculty_slug === f.slug ? 'var(--primary)' : 'var(--bg-soft)', color: data.faculty_slug === f.slug ? '#fff' : 'var(--text)', cursor:'pointer', fontWeight:'bold' }}>
-                  {f.name}
-                </button>
-              ))}
-            </div>
-          </Field>
-
-          <Field label="اختر سنتك الدراسية" required>
-            <RadioGroup
-              options={['1', '2', '3', '4', '5', '6']}
-              value={data.year}
-              onChange={v => upd('year', v)}
-              columns={6}
-            />
-          </Field>
-
-          <Field label="ما اسم جامعتك؟" required>
-            <TextInput value={data.university} onChange={v => upd('university', v)} placeholder="مثال: جامعة دمشق، جامعة حلب..." />
-          </Field>
-        </>
-      );
-
-      // ========== 2. الوقت والأهداف ==========
-      case 'time': return (
-        <>
-          <Field label="كم ساعة دراسة فعالة تقدر تدرس يوميًا؟" required hint="ساعات التركيز الفعلي وليس الجلوس">
-            <RadioGroup
-              options={['أقل من ساعة', '1-2 ساعة', '3-4 ساعات', '5-6 ساعات', 'أكثر من 6 ساعات']}
-              value={data.daily_hours}
-              onChange={v => upd('daily_hours', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="وكم ساعة أسبوعيًا؟" required>
-            <RadioGroup
-              options={['أقل من 10', '10-20', '20-30', '30-40', 'أكثر من 40']}
-              value={data.weekly_hours}
-              onChange={v => upd('weekly_hours', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="ما أفضل أوقاتك للدراسة؟" hint="يمكنك اختيار أكثر من وقت">
-            <CheckGroup
-              options={['صباحًا مبكرًا (5-8)', 'صباحًا (8-12)', 'بعد الظهر (12-5)', 'مساءً (5-9)', 'ليلًا (9-12)', 'بعد منتصف الليل']}
-              values={data.preferred_times}
-              onChange={v => upd('preferred_times', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="ما هدفك من العلامة؟" required>
-            <RadioGroup
-              options={['نجاح فقط', 'معدل جيد', 'ترتيب عالي', 'اختصاص معين', 'المنافسة على المراكز الأولى']}
-              value={data.score_goal}
-              onChange={v => upd('score_goal', v)}
-              columns={2}
-            />
-          </Field>
-        </>
-      );
-
-      // ========== 3. المستوى والمواد ==========
-      case 'level': return (
-        <>
-          <Field label={`كيف تقيّم مستواك في مواد ${data.faculty_name || 'كليتك'} للسنة ${data.year}؟`} hint="قيّم فقط المواد التي تظهر أدناه، واترك الباقي فارغًا">
-            <div style={{ display:'flex', flexDirection:'column', gap:10, marginTop:8 }}>
-              {subjects.length > 0 ? subjects.map(subj => (
-                <div key={subj} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 12px', background:'var(--bg-soft)', borderRadius:8, flexWrap:'wrap' }}>
-                  <span style={{ minWidth:140, fontWeight:'bold', fontSize:'0.9em', color:'var(--text)' }}>{subj}</span>
-                  <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
-                    {LEVELS.map(lvl => (
-                      <button key={lvl} type="button" onClick={() => setSubjectLevel(subj, lvl)}
-                        style={{ padding:'6px 12px', borderRadius:6, fontSize:'0.85em', cursor:'pointer', border: data.subject_levels[subj] === lvl ? '2px solid var(--primary)' : '1px solid var(--border)', background: data.subject_levels[subj] === lvl ? 'var(--primary)' : 'var(--bg)', color: data.subject_levels[subj] === lvl ? '#fff' : 'var(--text)' }}>
-                        {lvl}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )) : (
-                <p style={{ color:'var(--text-muted)', textAlign:'center', padding: '20px 0' }}>
-                  {data.faculty_slug && data.year ? 'لا توجد مواد مسجلة لهذه السنة، أو جاري التحميل...' : 'الرجاء العودة للخطوة الأولى واختيار الكلية والسنة.'}
-                </p>
-              )}
-            </div>
-          </Field>
-
-          <Field label="ما أصعب 3 مواد أو فصول عندك؟ وليش؟" hint="اكتب المادة + السبب بإيجاز">
-            <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-              {[0, 1, 2].map(i => (
-                <div key={i} style={{ display:'grid', gridTemplateColumns:'1fr 2fr', gap:8 }}>
-                  <TextInput
-                    value={data.hardest_subjects[i]?.subject}
-                    onChange={v => {
-                      const arr = [...data.hardest_subjects];
-                      arr[i] = { ...arr[i], subject: v };
-                      upd('hardest_subjects', arr);
-                    }}
-                    placeholder={`المادة ${i+1}`}
-                  />
-                  <TextInput
-                    value={data.hardest_subjects[i]?.reason}
-                    onChange={v => {
-                      const arr = [...data.hardest_subjects];
-                      arr[i] = { ...arr[i], reason: v };
-                      upd('hardest_subjects', arr);
-                    }}
-                    placeholder="السبب (حفظ / فهم / ربط سريري / أسئلة...)"
-                  />
-                </div>
-              ))}
-            </div>
-          </Field>
-        </>
-      );
-
-      // ========== 4. أسلوب الدراسة ==========
-      case 'study': return (
-        <>
-          <Field label="كيف تدرس عادة؟" hint="اختر كل ما ينطبق">
-            <CheckGroup
-              options={['قراءة مباشرة من الكتاب', 'تلخيص بنفسي', 'بطاقات مراجعة (Flashcards)', 'مشاهدة فيديوهات', 'حل أسئلة ودورات', 'شرح لغيري', 'الدراسة الجماعية']}
-              values={data.study_methods}
-              onChange={v => upd('study_methods', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="شو أفضل طريقة تفهم فيها؟" hint="اختر ما يثبّت المعلومة عندك">
-            <CheckGroup
-              options={['شرح مبسط بالكلام', 'مخططات (Flowcharts)', 'جداول مقارنة', 'أمثلة سريرية', 'مقارنات (مثل X vs Y)', 'منمنمات ورسوم', 'خوارزميات قرار']}
-              values={data.understanding_methods}
-              onChange={v => upd('understanding_methods', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="بأي لغة تفضل الشرح؟">
-            <RadioGroup
-              options={['عربي', 'إنجليزي', 'مزيج (عربي + إنجليزي)']}
-              value={data.preferred_language}
-              onChange={v => upd('preferred_language', v)}
-              columns={3}
-            />
-          </Field>
-
-          <Field label="شو المصادر المتوفرة عندك؟">
-            <CheckGroup
-              options={['كتب مرجعية (Harrison, Bailey...)', 'ملخصات جاهزة', 'بنوك أسئلة (Past papers)', 'فيديوهات تعليمية', 'تطبيقات وقنوات تلغرام', 'دورات مدفوعة', 'مصادر الجامعة فقط']}
-              values={data.available_resources}
-              onChange={v => upd('available_resources', v)}
-              columns={2}
-            />
-          </Field>
-        </>
-      );
-
-      // ========== 5. البيئة والعوائق ==========
-      case 'env': return (
-        <>
-          <Field label="هل الإنترنت والجهاز متاحان دائمًا؟">
-            <RadioGroup
-              options={['نعم، دائمًا', 'أحيانًا، ينقطع', 'الإنترنت ضعيف', 'لا يوجد اتصال مستقر']}
-              value={data.internet_access}
-              onChange={v => upd('internet_access', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="شو أكبر عائق بيواجهك؟" hint="اختر حتى 3 عوائق">
-            <CheckGroup
-              options={['التشتت وعدم التركيز', 'النسيان السريع', 'ضيق الوقت', 'الإرهاق الجسدي', 'القلق والتوتر', 'الملل', 'ضغط الأهل', 'عدم وجود بيئة مناسبة', 'كثرة المصادر وعدم وضوح الوجهة']}
-              values={data.biggest_obstacles}
-              onChange={v => upd('biggest_obstacles', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="كيف تتعامل مع المراجعة والنسيان؟">
-            <RadioGroup
-              options={['نظام يومي منظم', 'نظام أسبوعي', 'مراجعة عشوائية', 'ما عندي نظام واضح']}
-              value={data.review_style}
-              onChange={v => upd('review_style', v)}
-              columns={2}
-            />
-          </Field>
-        </>
-      );
-
-      // ========== 6. تفضيلات AI ==========
-      case 'ai': return (
-        <>
-          <Field label="تفضل خطة صارمة أم مرنة؟">
-            <RadioGroup
-              options={['صارمة (التزام يومي)', 'مرنة (تتكيف معي)', 'مزيج بينهما']}
-              value={data.plan_preference}
-              onChange={v => upd('plan_preference', v)}
-              columns={3}
-            />
-          </Field>
-
-          <Field label="كيف تريد أن يساعدك الذكاء الاصطناعي؟" hint="اختر كل ما تحتاجه">
-            <CheckGroup
-              options={['شرح المفاهيم الصعبة', 'تلخيص الفصول', 'طرح أسئلة عليّ', 'تصحيح إجاباتي', 'إعداد جدول دراسي', 'تحفيزي ومتابعة', 'محاكاة امتحان حقيقي', 'ربط سريري (Clinical cases)']}
-              values={data.ai_help_needs}
-              onChange={v => upd('ai_help_needs', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="هل تريد اختبارات قصيرة بعد كل جلسة؟">
-            <RadioGroup
-              options={['نعم', 'لا', 'أحيانًا']}
-              value={data.wants_quizzes ? 'نعم' : 'لا'}
-              onChange={v => upd('wants_quizzes', v === 'نعم')}
-              columns={3}
-            />
-          </Field>
-
-          {data.wants_quizzes && (
-            <>
-              <Field label="كم سؤال تريد في كل اختبار قصير؟">
-                <RadioGroup
-                  options={['3', '5', '10', '15', '20+']}
-                  value={String(data.quiz_question_count)}
-                  onChange={v => upd('quiz_question_count', parseInt(v))}
-                  columns={5}
-                />
-              </Field>
-
-              <Field label="كيف تريد التصحيح؟">
-                <RadioGroup
-                  options={['فوري (صح/خطأ)', 'مفصل (شرح لكل خيار)', 'مفصل + مرجع']}
-                  value={data.quiz_feedback_style}
-                  onChange={v => upd('quiz_feedback_style', v)}
-                  columns={1}
-                />
-              </Field>
-            </>
-          )}
-
-          <Field label="كيف تريد قياس تقدمك؟" hint="اختر الطرق المناسبة">
-            <CheckGroup
-              options={['نسبة الإنجاز اليومية', 'درجات الاختبارات', 'ثبات المراجعة (Streak)', 'تقليل الأخطاء', 'الوقت المستغرق']}
-              values={data.progress_measurement}
-              onChange={v => upd('progress_measurement', v)}
-              columns={2}
-            />
-          </Field>
-
-          <Field label="هل عندك ظروف خاصة أو تفضيلات للتنبيهات؟" hint="اختياري: عمل / مرض / سفر / عائلة / وقت تذكير / مكافآت">
-            <TextArea
-              value={data.special_conditions}
-              onChange={v => upd('special_conditions', v)}
-              placeholder="اكتب أي شيء تريد أن يعرفه المدرب الذكي عنك..."
-              rows={3}
-            />
-          </Field>
-        </>
-      );
-
-      default: return null;
-    }
+  const handleBack = () => {
+    if (step > 0) setStep(step - 1);
   };
-
-  if (fetchingData) {
-    return <div style={{ minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--text)' }}>جاري تحميل البيانات...</div>;
-  }
-
-  // ─────────────────────────────────────────
-  // Render
-  // ─────────────────────────────────────────
 
   return (
-    <div style={{ maxWidth:700, margin:'30px auto', padding:'25px', background:'var(--bg-card)', borderRadius:16, boxShadow:'0 4px 20px rgba(0,0,0,0.1)', direction:'rtl' }}>
-
-      {/* رأس الصفحة */}
-      <div style={{ textAlign:'center', marginBottom:20 }}>
-        <h2 style={{ color:'var(--primary)', margin:'0 0 8px' }}>استبيان كوتش AI 🩺</h2>
-        <p style={{ color:'var(--text-muted)', margin:0, fontSize:'0.9em' }}>
-          المرحلة {currentSection + 1} من {SECTIONS.length} — {section.title}
-        </p>
+    <div className="max-w-4xl mx-auto pb-12 space-y-6" dir="rtl">
+      {/* Header with Mascot */}
+      <div className="flex items-center justify-between gap-6 mb-8">
+        <div className="flex-shrink-0">
+          <div className="w-14 h-14 rounded-3xl bg-brand/10 border border-brand/20 flex items-center justify-center">
+            <CoachMascotPro state="idle" size={48} floating={true} breathing={true} interactive={true} aura={true} />
+          </div>
+        </div>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold text-content mb-1">استبيان أولي</h1>
+          <p className="text-sm text-content-muted">ساعدنا في معرفة المزيد عنك لتخصيص تجربتك مع كوتش AI</p>
+        </div>
+        <div className="flex-shrink-0">
+          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${step < SECTIONS.length - 1 ? 'bg-brand/10 text-brand border border-brand/20' : 'bg-green/10 text-green border border-green/200 text-green'}`}>
+            الخطوة {step + 1} من {SECTIONS.length}
+          </span>
+        </div>
       </div>
 
-      {/* شريط التقدم */}
-      <div style={{ display:'flex', gap:6, marginBottom:24 }}>
-        {SECTIONS.map((s, i) => (
-          <div key={s.id} style={{
-            flex:1, height:6, borderRadius:99,
-            background: i <= currentSection ? 'var(--primary)' : 'var(--border)',
-            transition:'background 0.3s'
-          }} />
-        ))}
+      {/* Progress Bar */}
+      <div className="w-full h-1 bg-surface-soft rounded-full overflow-hidden mb-6">
+        <div className="h-full bg-gradient-to-r from-brand to-accent rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
 
-      {/* محتوى القسم */}
-      <div style={{ minHeight:300 }}>
-        {renderSection()}
+      {/* Section Content */}
+      <div className="space-y-6">
+        <div className="p-4 bg-surface-soft rounded-xl border border-border">
+          <div className="flex items-center gap-2 mb-4">
+            <span className="text-xl">{currentSection.icon}</span>
+            <h2 className="text-lg font-bold text-content">{currentSection.title}</h2>
+          </div>
+          <div className="space-y-4">
+            {/* Content will be rendered based on step */}
+            {step === 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Field label="الاسم الكامل" required>
+                  <TextInput value={answers.full_name || ''} onChange={v => setAnswers({...answers, full_name: v})} placeholder="أدخل اسمك الكامل" />
+                </Field>
+                <Field label="الجامعة" required>
+                  <TextInput value={answers.university || ''} onChange={v => setAnswers({...answers, university: v})} placeholder="اسم الجامعة" />
+                </Field>
+                <Field label="المرحلة الدراسية" required>
+                  <RadioGroup options={['السنة الأولى', 'السنة الثانية', 'السنة الثالثة', 'السنة الرابعة', 'السنة الخامسة', 'السنة السادسة']} value={answers.current_stage || ''} onChange={v => setAnswers({...answers, current_stage: v})} columns={2} />
+                </Field>
+                <Field label="التخصص" required>
+                  <TextInput value={answers.faculty_name || ''} onChange={v => setAnswers({...answers, faculty_name: v})} placeholder="مثال: كلية الطب" />
+                </Field>
+              </div>
+            )}
+            {step === 1 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Field label="عدد ساعات الدراسة اليومية" required>
+                  <TextInput value={answers.daily_hours || ''} onChange={v => setAnswers({...answers, daily_hours: v})} placeholder="مثال: 4 ساعات" />
+                </Field>
+                <Field label="الهدف الدراسي" required>
+                  <TextInput value={answers.score_goal || ''} onChange={v => setAnswers({...answers, score_goal: v})} placeholder="مثال: 90%" />
+                </Field>
+              </div>
+            )}
+            {step === 2 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Field label="مستواك في المواد الدراسية" required>
+                  <RadioGroup options={LEVELS} value={answers.subject_level || ''} onChange={v => setAnswers({...answers, subject_level: v})} />
+                </Field>
+                <Field label="المواد المفضلة" required>
+                  <TextInput value={answers.favorite_subjects || ''} onChange={v => setAnswers({...answers, favorite_subjects: v})} placeholder="مثال: التشريح، الفسيولوجيا" />
+                </Field>
+              </div>
+            )}
+            {step === 3 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Field label="وقت الدراسة المفضل" required>
+                  <RadioGroup options={['صباحاً', 'مساءً', 'ليلاً', 'أي وقت']} value={answers.study_time || ''} onChange={v => setAnswers({...answers, study_time: v})} />
+                </Field>
+                <Field label="طريقة المذاكرة المفضلة" required>
+                  <CheckGroup options={['مذاكرة فردية', 'مذاكرة جماعية', 'مشاهدة فيديوهات', 'حل أسئلة', 'قراءة الكتب']} values={answers.study_methods || []} onChange={v => setAnswers({...answers, study_methods: v})} />
+                </Field>
+              </div>
+            )}
+            {step === 4 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Field label="بيئة الدراسة" required>
+                  <RadioGroup options={['منزل هادئ', 'مكتبة', 'كافيه', 'أي مكان']} value={answers.study_env || ''} onChange={v => setAnswers({...answers, study_env: v})} />
+                </Field>
+                <Field label="العوائق الدراسية" required>
+                  <CheckGroup options={['انشغال بالمذاكرة الأخرى', 'نقص التركيز', 'صعوبة الفهم', 'ضغط времени', 'أخرى']} values={answers.obstacles || []} onChange={v => setAnswers({...answers, obstacles: v})} />
+                </Field>
+              </div>
+            )}
+            {step === 5 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Field label="تفضيل أسلوب الشرح" required>
+                  <RadioGroup options={['بسيط وسهل', 'تفصيلي وعميق', 'بأمثلة عملية', 'بأمثلة نظرية']} value={answers.explanation_style || ''} onChange={v => setAnswers({...answers, explanation_style: v})} />
+                </Field>
+                <Field label="سرعة الرد المفضلة" required>
+                  <RadioGroup options={['سريع', 'متوسط', 'ببطء']} value={answers.response_speed || ''} onChange={v => setAnswers({...answers, response_speed: v})} />
+                </Field>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* أزرار التنقل */}
-      <div style={{ display:'flex', justifyContent:'space-between', gap:12, marginTop:30, paddingTop:20, borderTop:'1px solid var(--border)' }}>
-        <button
-          type="button"
-          onClick={prev}
-          disabled={currentSection === 0}
-          style={{
-            padding:'12px 24px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-soft)',
-            color: currentSection === 0 ? 'var(--text-subtle)' : 'var(--text)',
-            cursor: currentSection === 0 ? 'not-allowed' : 'pointer', fontWeight:'bold'
-          }}
-        >← السابق</button>
-
-        {currentSection < SECTIONS.length - 1 ? (
-          <button
-            type="button"
-            onClick={next}
-            style={{ padding:'12px 32px', borderRadius:8, border:'none', background:'var(--primary)', color:'#fff', cursor:'pointer', fontWeight:'bold' }}
-          >التالي →</button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={loading}
-            style={{ padding:'12px 32px', borderRadius:8, border:'none', background:'#10B981', color:'#fff', cursor:'pointer', fontWeight:'bold' }}
-          >{loading ? 'جاري الحفظ...' : 'حفظ وبدء الرحلة 🚀'}</button>
+      {/* Navigation Buttons */}
+      <div className="flex justify-between items-center mt-8">
+        {step > 0 && (
+          <Button variant="outline" onClick={handleBack} className="px-6">
+            السابق
+          </Button>
         )}
+        <div className="flex-1 max-w-md">
+          <div className="flex justify-end">
+            <Button variant="primary" onClick={handleSubmitSection} loading={submitting} className="px-8">
+              {step === SECTIONS.length - 1 ? 'إنهاء الاستبيان' : 'التالي'}
+              {step < SECTIONS.length - 1 && <ChevronRight size={18} />}
+            </Button>
+          </div>
+        </div>
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="mt-4 p-4 rounded-xl bg-danger/10 border border-danger/20 text-danger text-sm">
+          {error}
+        </div>
+      )}
     </div>
+  );
+}
+
+// إضافة أيقونة تشيفرون右
+function ChevronRight({ size = 18 }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
   );
 }

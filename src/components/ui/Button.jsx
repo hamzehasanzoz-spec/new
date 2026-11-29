@@ -1,20 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const variants = {
-  primary: 'bg-brand text-white shadow-brand hover:bg-brand-hover',
-  secondary: 'bg-surface-soft text-content border border-border hover:bg-surface',
-  ghost: 'bg-transparent text-content-muted hover:text-content hover:bg-surface-soft',
-  danger: 'bg-red-500 text-white hover:bg-red-600',
-  success: 'bg-medical-teal text-white hover:opacity-90',
-};
-
-const sizes = {
-  sm: 'px-3 py-1.5 text-xs rounded-lg',
-  md: 'px-5 py-2.5 text-sm rounded-xl',
-  lg: 'px-8 py-3.5 text-base rounded-xl font-bold',
-};
-
 export default function Button({
   children,
   variant = 'primary',
@@ -24,17 +10,34 @@ export default function Button({
   loading = false,
   icon,
   fullWidth = false,
+  onClick,
   ...props
 }) {
+  const variants = {
+    primary: 'bg-brand text-white shadow-brand hover:bg-brand-hover hover:shadow-brand-lg transition-all duration-300',
+    ghost: 'bg-surface-soft text-content-default border border-border hover:bg-surface transition-all duration-300',
+    outline: 'bg-transparent text-content-default border border-border hover:bg-surface hover:text-brand transition-all duration-300',
+    danger: 'bg-danger text-white hover:bg-danger-hover hover:shadow-danger transition-all duration-300',
+    success: 'bg-accent text-white hover:bg-accent-hover hover:shadow-accent transition-all duration-300',
+  };
+
+  const sizes = {
+    sm: 'px-4 py-2 text-xs rounded-lg',
+    md: 'px-6 py-3 text-sm rounded-xl',
+    lg: 'px-8 py-4 text-base rounded-xl font-semibold',
+  };
+
   return (
     <motion.button
-      whileHover={!disabled && !loading ? { scale: 1.02 } : {}}
-      whileTap={!disabled && !loading ? { scale: 0.98 } : {}}
+      type="button"
       disabled={disabled || loading}
+      onClick={onClick}
+      whileHover={!disabled && !loading ? { scale: 1.02, boxShadow: '0 8px 24px -4px rgba(0,0,0,0.15)' } : {}}
+      whileTap={!disabled && !loading ? { scale: 0.97 } : {}}
       className={`
         inline-flex items-center justify-center gap-2
-        transition-colors duration-200
-        focus:outline-none focus:ring-2 focus:ring-brand/50 focus:ring-offset-2 focus:ring-offset-surface
+        transition-all duration-300 ease-out
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2
         ${variants[variant]}
         ${sizes[size]}
         ${fullWidth ? 'w-full' : ''}
@@ -44,7 +47,7 @@ export default function Button({
       {...props}
     >
       {loading ? (
-        <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+        <motion.div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
       ) : (
         icon
       )}

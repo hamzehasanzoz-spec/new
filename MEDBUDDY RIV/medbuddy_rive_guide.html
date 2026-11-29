@@ -1,0 +1,391 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>medbuddy — الدليل الشامل لتحويل الشخصية إلى Rive متحرك</title>
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --bg-soft: #141414;
+    --bg-card: #1A1A1A;
+    --border: #262626;
+    --text: #FAFAFA;
+    --text-muted: #A1A1AA;
+    --text-subtle: #71717A;
+    --accent: #8B5CF6;
+    --accent-light: #A78BFA;
+    --success: #22C55E;
+    --warn: #F59E0B;
+    --danger: #EF4444;
+    --gold: #FBBF24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+  header {
+    padding: 80px 24px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, transparent 100%);
+  }
+  header h1 {
+    font-size: 2.5em;
+    font-weight: 800;
+    margin-bottom: 16px;
+    background: linear-gradient(180deg, #FAFAFA 0%, #A78BFA 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { color: var(--text-muted); font-size: 1.15em; max-width: 800px; margin: 0 auto; }
+  header .meta {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    font-size: 0.85em;
+    color: var(--text-subtle);
+    flex-wrap: wrap;
+  }
+  section { margin-bottom: 60px; }
+  h2 {
+    font-size: 1.6em;
+    font-weight: 700;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  h2 .num {
+    color: var(--accent);
+    font-size: 0.6em;
+    font-weight: 700;
+    background: rgba(139, 92, 246, 0.15);
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  h3 { font-size: 1.2em; font-weight: 600; margin: 28px 0 12px; color: var(--text); }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  table {
+    width: 100%; border-collapse: collapse; background: var(--bg-card);
+    border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin: 16px 0;
+  }
+  th, td { padding: 14px 16px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.9em; vertical-align: top; }
+  th { background: var(--bg-soft); color: var(--text-muted); font-size: 0.78em; font-weight: 600; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-soft); }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 5px; font-size: 0.75em; font-weight: 700; }
+  .badge-green { background: #052E16; color: #86EFAC; }
+  .badge-blue { background: #172554; color: #93C5FD; }
+  .badge-purple { background: #2E1065; color: #D8B4FE; }
+  .badge-gold { background: #451A03; color: #FCD34D; }
+  .callout { border-right: 4px solid var(--accent); background: var(--bg-soft); padding: 18px 22px; border-radius: 8px; margin: 18px 0; font-size: 0.95em; }
+  .callout-warn { border-right-color: var(--warn); }
+  .callout-success { border-right-color: var(--success); }
+  .callout-danger { border-right-color: var(--danger); }
+  .callout strong { color: var(--text); display: block; margin-bottom: 8px; font-size: 1.05em; }
+  ul, ol { padding-right: 24px; }
+  li { margin-bottom: 10px; color: var(--text-muted); font-size: 0.95em; }
+  li strong { color: var(--text); }
+  .highlight { color: var(--accent-light); font-weight: bold; }
+  .code { background: var(--bg-soft); padding: 3px 8px; border-radius: 4px; font-family: monospace; font-size: 0.85em; color: #93C5FD; direction: ltr; display: inline-block; }
+  .code-block { background-color: #020617; color: #A5B4FC; padding: 16px; border-radius: 8px; font-family: monospace; direction: ltr; text-align: left; font-size: 0.85rem; margin: 16px 0; overflow-x: auto; border: 1px solid #1E293B; line-height: 1.5; }
+  footer { text-align: center; padding: 50px; color: var(--text-subtle); font-size: 0.85em; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>الدليل الشامل: تحويل الmedbuddy إلى كائن حي باستخدام Rive MCP</h1>
+  <p>من صورة PNG ثابتة إلى شخصية تفاعلية تتحرك وتتفاعل مع الطلاب — بدون خبرة سابقة، وبدون تكاليف</p>
+  <div class="meta">
+    <span>📅 نوفمبر 2026</span>
+    <span>🎯 المسار: Rive MCP + React</span>
+    <span>💰 التكلفة: 0$ (أدوات مفتوحة المصدر)</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. لماذا Rive؟ -->
+  <section>
+    <h2><span class="num">01</span> لماذا Rive هو الحل الوحيد لشخصية حية؟</h2>
+    <div class="callout">
+      <strong>المشكلة:</strong> Lottie والصور المتحركة (PNG Swapping) تعطي إحساساً بـ"الشرائح" (Slideshow)، وليس كائناً حياً. الشخصية لا تتنفس، لا تنظر إليك، ولا تتفاعل مع أفعالك.
+    </div>
+    <div class="callout callout-success">
+      <strong>الحل (Rive):</strong> Rive هو محرك أنيميشن تفاعلي (Interactive Animation Engine) يعتمد على <span class="highlight">الهيكل العظمي (Skeletal Rigging)</span> و<span class="highlight">آلة الحالة (State Machine)</span>. أنت لا تصنع "حركة جاهزة"، بل تبني "دمية رقمية" لها عظام ومفاصل، وتبرمج "دماغاً" يتحكم بها في الوقت الفعلي (Real-time) بناءً على مدخلات المستخدم.
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">🧠 ماذا يعني "الهيكل العظمي"؟</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">الmedbuddy سيكون له رأس يمكن إمالته، عيون ترمش، وذراع تلوّح. كل جزء يتحرك بشكل مستقل، مما يخلق إحساساً بالحياة.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">🎛️ ماذا تعني "آلة الحالة"؟</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">يمكنك برمجة حالات مثل: "خمول" (Idle)، "تفكير" (Thinking)، "سعادة" (Happy). الكود في React يرسل أمراً مثل <code>setState('thinking')</code>، فيتحول الmedbuddy فوراً.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">⚡ الأداء والحجم</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">ملفات Rive للشخصيات الواحدة تتراوح عادةً بين <span class="highlight">5-50 كيلوبايت</span> فقط، وتُعرض عبر WebGL، مما يجعلها أسرع بكثير من Lottie (20-200 كيلوبايت) أو الفيديو[reference:0][reference:1].</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">🔄 التفاعل الحقيقي</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">يدعم Rive أحداث التفاعل الأصلية (Native Interaction Events) مثل النقر، التمرير، وحركة الماوس، مما يسمح للmedbuddy بـ"النظر" إلى المستخدم وتتبع مؤشره[reference:2].</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Rive MCP: الأداة السحرية -->
+  <section>
+    <h2><span class="num">02</span> Rive MCP: إنشاء الشخصية بالذكاء الاصطناعي (بدون فتح محرر Rive)</h2>
+    <div class="callout">
+      <strong>ما هو Rive MCP؟</strong> هو خادم MCP (Model Context Protocol) <span class="highlight">مجاني ومفتوح المصدر</span> يمنح أي عميل ذكاء اصطناعي (مثل Cline) القدرة على إنشاء وتعديل ملفات Rive (<code>.riv</code>) مباشرةً، دون الحاجة لفتح محرر Rive أو دفع أي اشتراكات[reference:3].
+    </div>
+
+    <h3>🛠️ الأدوات الرئيسية داخل Rive MCP</h3>
+    <table>
+      <thead><tr><th>الأداة</th><th>الوظيفة</th><th>متى تستخدمها؟</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>riv_slice_image</code></td>
+          <td>تقطيع صورة PNG إلى أجزاء منفصلة (رأس، أذن، ذيل، إلخ) باستخدام مضلعات (Polygons).</td>
+          <td>عندما تريد تحريك أجزاء محددة من الشخصية (مثل أذن تتحرك).</td>
+        </tr>
+        <tr>
+          <td><code>riv_rig_character</code></td>
+          <td><span class="highlight">الأداة السحرية:</span> تحول صورة PNG كاملة إلى ملف <code>.riv</code> متكامل في استدعاء واحد. تقوم تلقائياً بتقطيع الأجزاء، إنشاء هيكل عظمي للرأس، إضافة رمش للعين، حركات خمول وسعادة، وبناء آلة حالة جاهزة[reference:4][reference:5].</td>
+          <td>الخيار الأسرع والأسهل لبناء الشخصية من الصفر.</td>
+        </tr>
+        <tr>
+          <td><code>riv_inspect</code></td>
+          <td>عرض بيانات كاملة عن ملف <code>.riv</code>: أسماء اللوحات (Artboards)، الحركات، آلات الحالة، والمدخلات (Inputs).</td>
+          <td>لمعرفة أسماء المدخلات التي ستستخدمها في كود React.</td>
+        </tr>
+        <tr>
+          <td><code>riv_studio</code></td>
+          <td>يفتح واجهة ويب محلية تشبه محرر Rive (3 لوحات) مع معاينة حية وتعديل مباشر.</td>
+          <td>لتعديل الحركات أو الألوان يدوياً بعد التوليد الآلي[reference:6].</td>
+        </tr>
+        <tr>
+          <td><code>riv_generate_code</code></td>
+          <td>توليد كود التكامل (React / Vue / JS) بأسماء اللوحات والمدخلات الفعلية.</td>
+          <td>لتسريع عملية الدمج في مشروع React.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>⚙️ معاملات <code>riv_rig_character</code> (لتحكم دقيق)</h3>
+    <table>
+      <thead><tr><th>المعامل</th><th>النوع</th><th>الوصف</th></tr></thead>
+      <tbody>
+        <tr><td><code>pngPath</code></td><td>مطلوب</td><td>مسار صورة الشخصية (يفضل بخلفية شفافة).</td></tr>
+        <tr><td><code>outPath</code></td><td>مطلوب</td><td>مسار ملف <code>.riv</code> الناتج.</td></tr>
+        <tr><td><code>eyes</code></td><td>اختياري</td><td>إحداثيات مستطيلات العيون بالبكسل (لإنشاء رمش العين).</td></tr>
+        <tr><td><code>parts</code></td><td>اختياري</td><td>أجزاء مسماة للتقطيع (مثل <code>{earL, earR, tail}</code>). الأسماء التي تحتوي على "ear" تُربط بالرأس.</td></tr>
+        <tr><td><code>headRatio</code></td><td>اختياري</td><td>نسبة الجزء العلوي من الصورة الذي يُعتبر "رأساً" (افتراضي 0.45).</td></tr>
+        <tr><td><code>furColor</code></td><td>اختياري</td><td>لون الجفون (لرمز العين).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. تجهيز البيئة -->
+  <section>
+    <h2><span class="num">03</span> تجهيز البيئة (مرة واحدة فقط)</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">1. تثبيت Node.js (الإصدار 20+)</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">هو المحرك الذي يشغل خادم Rive MCP. حمله من الموقع الرسمي لـ Node.js.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">2. تثبيت VS Code + إضافة Cline</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">Cline هو عميل MCP <span class="highlight">مجاني ومفتوح المصدر</span> يعمل داخل VS Code، ويُعد بديلاً ممتازاً لـ Claude Desktop المدفوع. يمكنك تثبيته من قسم الإضافات (Extensions) في VS Code.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">3. تثبيت خادم Rive MCP</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">افتح Terminal ونفذ:</p>
+        <div class="code-block">npm install -g rive-mcp-server</div>
+        <p style="font-size:0.85em; color:var(--text-subtle);">هذا الأمر يقوم بتثبيت الخادم على جهازك. لا يحتاج لفتح Rive أو دفع أي اشتراك[reference:7].</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">4. ربط Cline بخادم Rive MCP</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">في VS Code، افتح إعدادات Cline، اذهب إلى MCP Servers، وأضف التالي إلى ملف التكوين (JSON):</p>
+        <div class="code-block">{
+  "mcpServers": {
+    "rive": {
+      "command": "rive-mcp",
+      "args": []
+    }
+  }
+}</div>
+        <p style="font-size:0.85em; color:var(--text-subtle);">بعد الحفظ، أعد تشغيل VS Code. ستجد خادم "rive" متاحاً في Cline[reference:8].</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. التوليد الآلي -->
+  <section>
+    <h2><span class="num">04</span> التوليد الآلي: من PNG إلى شخصية متحركة في استدعاء واحد</h2>
+    <div class="callout callout-success">
+      <strong>الخطوة السحرية:</strong> ضع صورة الmedbuddy (مثلاً <code>neutral.png</code>) في مجلد المشروع، ثم اكتب في Cline:
+      <div class="code-block" style="margin-top:12px;">Use riv_rig_character to convert neutral.png into a rigged .riv. Make the head tiltable, eyes blink, and add idle + happy animations with a state machine. Output to medbuddy.riv.</div>
+      <p style="margin-top:12px; font-size:0.9em;">سيقوم Cline باستدعاء الأداة تلقائياً، وستحصل على ملف <code>medbuddy.riv</code> جاهز خلال ثوانٍ[reference:9].</p>
+    </div>
+    <div class="callout callout-warn">
+      <strong>نصيحة:</strong> استخدم خيار <code>eyes</code> لتحديد إحداثيات العيون بدقة، و<code>parts</code> لتسمية الأجزاء التي تريد تحريكها (مثل الأذنين). هذا يمنحك تحكماً أفضل في النتيجة النهائية.
+    </div>
+  </section>
+
+  <!-- 5. الدمج في React -->
+  <section>
+    <h2><span class="num">05</span> الدمج في React: التحكم الكامل في الشخصية</h2>
+    <div class="card">
+      <h3 style="margin-top:0;">1. تثبيت المكتبة</h3>
+      <div class="code-block">npm install @rive-app/react-canvas</div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">2. إنشاء مكون MedbuddyMascot.jsx</h3>
+      <p style="font-size:0.9em; color:var(--text-muted);">استخدم هذا الكود. لاحظ استخدام <code>useStateMachineInput</code> لربط حالة React بمدخل في Rive[reference:10].</p>
+      <div class="code-block">
+import React, { useEffect } from 'react';
+import { useRive, useStateMachineInput } from '@rive-app/react-canvas';
+
+export default function Mascot({ state = 'idle' }) {
+  const { rive, RiveComponent } = useRive({
+    src: '/animations/medbuddy.riv',
+    stateMachines: 'MainStateMachine', // تحقق من الاسم باستخدام riv_inspect
+    autoplay: true,
+  });
+
+  const isHappyInput = useStateMachineInput(rive, 'MainStateMachine', 'isHappy');
+  const isThinkingInput = useStateMachineInput(rive, 'MainStateMachine', 'isThinking');
+
+  useEffect(() => {
+    if (isHappyInput) isHappyInput.value = (state === 'happy');
+    if (isThinkingInput) isThinkingInput.value = (state === 'thinking');
+  }, [state, isHappyInput, isThinkingInput]);
+
+  return <RiveComponent style={{ width: 200, height: 200 }} />;
+}
+      </div>
+    </div>
+    <div class="callout">
+      <strong>كيف تعرف أسماء المدخلات؟</strong> استخدم أداة <code>riv_inspect</code> في Cline:
+      <div class="code-block" style="margin-top:8px;">Inspect medbuddy.riv and list all state machines and their inputs.</div>
+      <p style="margin-top:8px; font-size:0.9em;">ستحصل على قائمة دقيقة بالأسماء التي تستخدمها في <code>useStateMachineInput</code>[reference:11].</p>
+    </div>
+  </section>
+
+  <!-- 6. أفضل الممارسات -->
+  <section>
+    <h2><span class="num">06</span> أفضل الممارسات (لأداء احترافي)</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">📦 حجم الملف</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">استهدف أن يكون ملف <code>.riv</code> أقل من <span class="highlight">100 كيلوبايت</span> لكل شخصية. استخدم WebP للصور المدمجة بدلاً من PNG لتقليل الحجم[reference:12][reference:13].</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">🖼️ جودة الصور</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">لا تستخدم صوراً بأبعاد ضخمة (مثلاً 3000px) لشخصية تُعرض بحجم 200px. Rive يوصي بتصدير الأصول بصيغة WebP للحصول على أفضل توازن بين الجودة والحجم[reference:14].</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">⚡ الأداء</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">تجنب استخدام أنماط الدمج (Blend Modes) بكثرة لأنها مكلفة على الويب. استخدم <code>rive.cleanup()</code> عند إلغاء تحميل المكون لمنع تسرب الذاكرة[reference:15].</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">📱 الجوال</h3>
+        <p style="font-size:0.9em; color:var(--text-muted);">يمكنك تحميل نسخة أصغر من الصور للجوال باستخدام <code>LoadAsset</code> في Rive Runtime، مما يوفر البيانات[reference:16].</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. خارطة الطريق -->
+  <section>
+    <h2><span class="num">07</span> خارطة الطريق (من الصفر إلى شخصية حية)</h2>
+    <table>
+      <thead><tr><th>المرحلة</th><th>المهمة</th><th>الأدوات</th><th>التكلفة</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>1. التجهيز</strong></td>
+          <td>تثبيت Node.js، VS Code، Cline، وخادم Rive MCP.</td>
+          <td>Node.js, Cline, rive-mcp-server</td>
+          <td><span class="badge badge-green">مجاني</span></td>
+        </tr>
+        <tr>
+          <td><strong>2. التوليد الآلي</strong></td>
+          <td>استخدام <code>riv_rig_character</code> لتحويل صورتك إلى ملف <code>.riv</code>.</td>
+          <td>Rive MCP (أداة riv_rig_character)</td>
+          <td><span class="badge badge-green">مجاني</span></td>
+        </tr>
+        <tr>
+          <td><strong>3. الدمج</strong></td>
+          <td>تثبيت <code>@rive-app/react-canvas</code> وبناء مكون <code>MedbuddyMascot.jsx</code>.</td>
+          <td>React, Rive React Runtime</td>
+          <td><span class="badge badge-green">مجاني</span></td>
+        </tr>
+        <tr>
+          <td><strong>4. التخصيص</strong></td>
+          <td>استخدام <code>riv_studio</code> لتعديل الحركات والألوان يدوياً.</td>
+          <td>Rive MCP (أداة riv_studio)</td>
+          <td><span class="badge badge-green">مجاني</span></td>
+        </tr>
+        <tr>
+          <td><strong>5. التحسين</strong></td>
+          <td>ضغط الصور إلى WebP، والتأكد من أن حجم الملف أقل من 100KB.</td>
+          <td>أدوات تحسين الصور</td>
+          <td><span class="badge badge-green">مجاني</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 8. نصائح إضافية -->
+  <section>
+    <h2><span class="num">08</span> نصائح ذهبية لنتيجة احترافية</h2>
+    <div class="callout callout-success">
+      <strong>1. ابدأ بصورة نظيفة:</strong> استخدم صورة PNG بخلفية شفافة وبدقة عالية (لكن ليست ضخمة). كلما كانت الصورة أوضح، كان التقطيع والـ Rigging أفضل.
+    </div>
+    <div class="callout">
+      <strong>2. استخدم <code>riv_inspect</code> دائماً:</strong> بعد توليد الملف، اطلب من Cline فحصه لمعرفة أسماء آلات الحالة والمدخلات. هذا يوفر عليك ساعات من التخمين.
+    </div>
+    <div class="callout callout-warn">
+      <strong>3. لا تخف من التعديل اليدوي:</strong> أداة <code>riv_studio</code> تفتح لك واجهة ويب محلية. يمكنك تعديل الحركات، الألوان، والتوقيتات مباشرة، وسترى التغييرات فوراً في المتصفح[reference:17].
+    </div>
+    <div class="callout callout-danger">
+      <strong>4. تجنب التعقيد الزائد:</strong> لا تحاول إضافة كل الحركات دفعة واحدة. ابدأ بـ "خمول" (Idle) و"سعادة" (Happy)، ثم أضف "تفكير" (Thinking) و"نعاس" (Sleepy) تدريجياً.
+    </div>
+    <div class="callout callout-success">
+      <strong>5. اختبر على الأجهزة:</strong> تأكد من أن الشخصية تعمل بسلاسة على الجوال والتابلت. Rive مصمم للأداء العالي، لكن اختبر دائماً[reference:18].
+    </div>
+    <div class="callout callout-success">
+      <strong>6. رأس أملس إلزامي:</strong> في medbuddy يجب أن يكون رأس الشخصية <span class="highlight">أملساً بالكامل</span> بلا حواف متموجة أو نتوءات، لأن ذلك يحسّن الـ skinning ويمنع تشوّه الحركة عند إمالة الرأس ورمش العين. استخدم صورة نظيفة بخلفية شفافة واضبط <code>headRatio</code> بدقة، ثم افحص النتيجة بـ <code>riv_render_frame</code>.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>💙 medbuddy — الدليل الشامل لتحويل الشخصية إلى Rive متحرك</p>
+  <p style="margin-top: 8px;">كل الأدوات المذكورة مجانية ومفتوحة المصدر. ابدأ اليوم، وستحصل على شخصية حية خلال ساعات.</p>
+</footer>
+
+</body>
+</html>

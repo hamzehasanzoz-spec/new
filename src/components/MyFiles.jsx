@@ -1,28 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { extractText } from '../lib/fileExtractor';
+import { Upload, FileText, Delete, Download, Eye, ChevronRight } from 'lucide-react';
+import Card from './ui/Card';
+import Button from './ui/Button';
+import Input from './ui/Input';
+import EmptyState from './ui/EmptyState';
+import ErrorState from './ui/ErrorState';
+import Skeleton from './ui/Skeleton';
+import ToastContainer from './ui/Toast';
+import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
 
 export default function MyFiles({ session }) {
   const [documents, setDocuments] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [fileInfo, setFileInfo] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     loadDocuments();
   }, []);
 
   const loadDocuments = async () => {
-    const { data, error } = await supabase
-      .from('documents')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) {
-      console.error('فشل جلب الملفات:', error);
-      return;
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: dbError } = await supabase
+        .from('documents')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (dbError) throw dbError;
+      setDocuments(data || []);
+    } catch (err) {
+      console.error('فشل جلب الملفات:', err);
+      setError('فشل تحميل قائمة الملفات. يرجى إعادة المحاولة.');
+    } finally {
+      setLoading(false);
     }
-    setDocuments(data || []);
   };
 
   const formatSize = (bytes) => {
@@ -32,16 +48,31 @@ export default function MyFiles({ session }) {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    return new Date(dateStr).toLocaleDateString('ar-SA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
   const handleFileSelect = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
 
-    setError('');
+    setError(null);
     setFileInfo({ name: file.name, size: file.size });
 
     if (file.size > 15 * 1024 * 1024) {
       setError(`حجم الملف ${formatSize(file.size)} يتجاوز الحد الأقصى (15 ميجابايت).`);
+      return;
+    }
+
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+    if (!allowedTypes.includes(file.type)) {
+      setError('نوع الملف غير مدعوم. يرجى رفع ملف PDF أو Word أو نص.');
       return;
     }
 
@@ -80,180 +111,212 @@ export default function MyFiles({ session }) {
         }),
       });
 
-      let data;
-      const contentType = res.headers.get('content-type') || '';
-      try {
-        if (contentType.includes('application/json')) {
-          data = await res.json();
-        } else {
-          const txt = await res.text();
-          data = { error: txt.slice(0, 300) || `HTTP ${res.status}` };
-        }
-      } catch {
-        data = { error: `HTTP ${res.status} (رد غير صالح)` };
-      }
+      if (!res.ok) throw new Error('فشل رفع الملف إلى الخادم');
+      const result = await res.json();
 
-      if (!res.ok) {
-        if (res.status === 413) throw new Error('📦 حجم البيانات كبير جدًا. جرّب ملفًا أصغر.');
-        if (res.status === 401) throw new Error('🔒 انتهت الجلسة. سجّل الدخول مجددًا.');
-        if (res.status === 500) throw new Error(`❌ خطأ في السيرفر: ${data.error || 'غير معروف'}`);
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
-
-      setUploadProgress(`✅ تم الرفع بنجاح (${data.numChunks} جزء)`);
-      setFileInfo(null);
-      await loadDocuments();
-
-      setTimeout(() => setUploadProgress(''), 3000);
-
-    } catch (err) {
-      console.error('Upload error:', err);
-      setError(err.message);
-      setUploadProgress('');
-    } finally {
       setUploading(false);
+      setUploadProgress('');
+      setFileInfo(null);
+      setError(null);
+      loadDocuments();
+    } catch (err) {
+      setUploading(false);
+      setUploadProgress('');
+      setError(err.message || 'حدث خطأ غير متوقع أثناء رفع الملف.');
     }
   };
 
-  const handleDelete = async (doc) => {
-    if (!confirm(`حذف ملف "${doc.filename}"؟`)) return;
-    const { error } = await supabase.from('documents').delete().eq('id', doc.id);
-    if (error) {
-      alert('فشل الحذف: ' + error.message);
-      return;
+  const handleDelete = async (id) => {
+    if (!confirm('هل أنت متأكد من حذف هذا الملف؟')) return;
+    setLoading(true);
+    try {
+      const { error: dbError } = await supabase
+        .from('documents')
+        .delete()
+        .eq('id', id);
+      if (dbError) throw dbError;
+      loadDocuments();
+    } catch (err) {
+      console.error('فشل حذف الملف:', err);
+      setError('فشل حذف الملف. يرجى إعادة المحاولة.');
+    } finally {
+      setLoading(false);
     }
-    loadDocuments();
   };
 
-  return (
-    <div className="max-w-4xl mx-auto space-y-5" dir="rtl">
-
-      {/* Header */}
-      <div className="bg-surface-card border border-border rounded-lg p-6">
-        <h1 className="text-2xl font-bold text-content mb-2">
-          📚 ملفاتي الدراسية
-        </h1>
-        <p className="text-sm text-content-muted">
-          ارفع ملفات PDF أو TXT وسيستخدمها الذكاء الاصطناعي عند الإجابة على أسئلتك.
-        </p>
-      </div>
-
-      {/* Upload Zone */}
-      <div className="bg-surface-card border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
-        <div className="text-5xl mb-4">📄</div>
-        <h3 className="text-base font-bold text-content mb-1">
-          ارفع ملفًا جديدًا
-        </h3>
-        <p className="text-xs text-content-muted mb-5">
-          PDF أو TXT — الحد الأقصى 15 ميجابايت
-        </p>
-
-        <input
-          type="file"
-          accept=".pdf,.txt,application/pdf,text/plain"
-          onChange={handleFileSelect}
-          disabled={uploading}
-          className="hidden"
-          id="file-upload-input"
-        />
-        <label
-          htmlFor="file-upload-input"
-          className={`
-            inline-flex items-center gap-2 px-8 py-3 rounded-md font-semibold text-sm transition-all cursor-pointer
-            ${uploading
-              ? 'bg-surface-soft text-content-muted cursor-not-allowed'
-              : 'bg-primary hover:bg-primary-light text-white shadow-sm'
-            }
-          `}
-        >
-          {uploading ? '⏳ جاري المعالجة...' : '📁 اختر ملفًا'}
-        </label>
-
-        {/* File Info */}
-        {fileInfo && uploading && (
-          <div className="mt-5 bg-primary/5 border border-primary/20 rounded-md p-3 text-xs text-content-muted max-w-md mx-auto">
-            <div className="font-semibold text-content">
-              📎 {fileInfo.name}
+  if (loading) {
+    return (
+      <div className="max-w-5xl mx-auto pb-10" dir="rtl">
+        <Card variant="elevated" className="p-8">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center">
+              <Upload size={20} className="text-brand" />
             </div>
-            <div className="mt-1">
-              الحجم: {formatSize(fileInfo.size)}
-            </div>
+            <h2 className="text-xl font-bold text-content">ملفاتي</h2>
           </div>
-        )}
-
-        {/* Progress */}
-        {uploadProgress && (
-          <p className="mt-4 text-sm font-semibold text-primary">
-            {uploadProgress}
-          </p>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="mt-5 bg-danger/10 border border-danger/30 rounded-md p-3 text-sm text-danger text-right max-w-md mx-auto whitespace-pre-wrap">
-            ⚠️ {error}
-          </div>
-        )}
-      </div>
-
-      {/* Files List */}
-      <div>
-        <h2 className="text-sm font-bold text-content mb-3">
-          📋 الملفات المرفوعة ({documents.length})
-        </h2>
-
-        {documents.length === 0 ? (
-          <div className="bg-surface-card border border-border rounded-lg p-12 text-center">
-            <div className="text-4xl mb-3 opacity-40">📭</div>
-            <p className="text-sm text-content-muted">لا توجد ملفات بعد.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {documents.map(doc => (
-              <div
-                key={doc.id}
-                className="bg-surface-card border border-border rounded-lg p-4 flex items-center justify-between gap-3 hover:border-content-subtle transition-colors"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-content truncate">
-                    📄 {doc.filename}
-                  </div>
-                  <div className="text-xs text-content-muted mt-1 flex flex-wrap items-center gap-x-2">
-                    {doc.file_size && <span>{formatSize(doc.file_size)}</span>}
-                    {doc.num_chunks > 0 && <span>• {doc.num_chunks} جزء</span>}
-                    <span>
-                      • {new Date(doc.created_at).toLocaleDateString('ar-EG', {
-                        day: 'numeric', month: 'long',
-                      })}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <StatusBadge status={doc.status} />
-                  <button
-                    onClick={() => handleDelete(doc)}
-                    className="text-danger hover:bg-danger/10 border border-danger/30 w-9 h-9 rounded-md flex items-center justify-center text-sm transition-colors"
-                    title="حذف"
-                  >
-                    🗑
-                  </button>
-                </div>
-              </div>
+          <div className="flex flex-col gap-4">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} variant="card" height="100px" className="w-full" />
             ))}
           </div>
-        )}
+        </Card>
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-5xl mx-auto pb-10" dir="rtl">
+        <ErrorState error={error} title="فشل تحميل الملفات" onRetry={loadDocuments} className="max-w-md mx-auto" />
+        <ToastContainer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto pb-10 space-y-6" dir="rtl">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-content mb-1">ملفاتي</h1>
+          <p className="text-sm text-content-muted">إدارة ملفاتك الدراسية والمحاضرات المرفوعة</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={loadDocuments}>
+            <RefreshCcw size={16} /> تحديث
+          </Button>
+        </div>
+      </div>
+
+      {/* Upload Section */}
+      <Card variant="elevated" className="p-6 border-2 border-dashed border-border hover:border-brand/50 transition-all duration-300 group">
+        <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+          <div className="flex-1">
+            <label className="block cursor-pointer">
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx,.txt"
+                onChange={handleFileSelect}
+                disabled={uploading}
+                className="sr-only"
+              />
+              <div className="flex items-center justify-center p-8 rounded-2xl border-2 border-dashed border-border group-hover:border-brand/50 hover:bg-brand/5 transition-all duration-300 cursor-pointer">
+                <div className="flex flex-col items-center gap-3">
+                  <Upload size={32} className="text-content-muted group-hover:text-brand transition-colors" />
+                  <span className={`text-sm font-medium ${uploading ? 'text-brand' : 'text-content-muted'}`}>
+                    {uploading ? 'جاري الرفع...' : 'سحب وإفلات الملف أو انقر للاختيار'}
+                  </span>
+                  <span className="text-xs text-content-subtle">PDF, Word, Text (بحد أقصى 15 ميجابايت)</span>
+                </div>
+              </div>
+            </label>
+            {fileInfo && (
+              <div className="mt-4 flex items-center gap-3 p-3 rounded-xl bg-surface-soft border border-border/50">
+                <FileText size={18} className="text-brand" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-content truncate">{fileInfo.name}</p>
+                  <p className="text-xs text-content-muted">{formatSize(fileInfo.size)}</p>
+                </div>
+              </div>
+            )}
+          </div>
+          {uploading && (
+            <div className="w-full md:w-auto flex flex-col gap-2">
+              <div className="w-full bg-surface-soft rounded-full h-2">
+                <div className="h-full bg-brand rounded-full transition-all duration-300" style={{ width: '60%' }} />
+              </div>
+              <p className="text-xs text-content-muted text-center">{uploadProgress}</p>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* Documents List */}
+      <Card variant="elevated" className="p-0 overflow-hidden">
+        {documents.length === 0 ? (
+          <div className="p-12">
+            <EmptyState
+              icon="📁"
+              title="لا توجد ملفات مرفوعة"
+              description="ابدأ برفع ملفاتك الدراسية (محاضرات، ملخصات، مراجع) لاستخدامها في الدردشة والاختبارات."
+              actionLabel="رفع ملف أول"
+              className="mx-auto max-w-md"
+              imageSize={70}
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-right">
+              <thead>
+                <tr className="bg-surface-soft border-b border-border">
+                  <th className="px-6 py-4 text-xs font-semibold text-content-subtle uppercase">اسم الملف</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-content-subtle uppercase">النوع</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-content-subtle uppercase">الحجم</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-content-subtle uppercase">التاريخ</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-content-subtle uppercase">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {documents.map((doc) => (
+                  <tr key={doc.id} className="hover:bg-surface-soft transition-colors">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-surface-soft flex items-center justify-center text-content-muted">
+                          <FileText size={18} />
+                        </div>
+                        <div>
+                          <p className="text-sm text-content font-medium truncate">{doc.filename}</p>
+                          <p className="text-xs text-content-muted">{doc.file_type || 'PDF'}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand/10 text-brand text-xs font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-brand"></span>
+                        {doc.file_type || 'PDF'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-content-muted">{formatSize(doc.file_size || 0)}</td>
+                    <td className="px-6 py-4 text-sm text-content-muted">{formatDate(doc.created_at)}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(doc.id)} className="text-red-500 hover:bg-red-50/50">
+                          <Delete size={16} />
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-brand hover:bg-brand/50">
+                          <Eye size={16} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <ToastContainer />
     </div>
   );
 }
-function StatusBadge({ status }) {
-  if (status === 'approved') {
-    return <span className="text-xs font-bold px-3 py-1 rounded-full bg-success/15 text-success">✅ معتمد</span>;
-  }
-  if (status === 'rejected') {
-    return <span className="text-xs font-bold px-3 py-1 rounded-full bg-danger/15 text-danger">❌ مرفوض</span>;
-  }
-  // pending أو processing
-  return <span className="text-xs font-bold px-3 py-1 rounded-full bg-warn/15 text-warn">⏳ قيد المراجعة</span>;
+
+// مكون محدث للتحديث (لأننا حذفنا الاستيراد غير الموجود)
+function RefreshCcw({ size = 16 }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M1 4v6a10 10 0 0 0 10 10h6" />
+      <path d="M23 20v-6a10 10 0 0 0-10-10H4" />
+    </svg>
+  );
 }

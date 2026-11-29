@@ -1,12 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Logo from './Logo';
+import CoachMascotPro from './CoachMascotPro';
 
 export default function ComingSoon({ name }) {
   return (
-    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4 text-center overflow-hidden relative" dir="rtl">
-      {/* خلفية نارية متحركة */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl opacity-50 animate-pulse" />
+    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4 overflow-hidden relative" dir="rtl">
+      {/* خلفية متحركة */}
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand/20 rounded-full blur-3xl opacity-50 animate-pulse" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl opacity-50 animate-pulse delay-1000" />
 
       <motion.div 
@@ -15,10 +16,14 @@ export default function ComingSoon({ name }) {
         transition={{ duration: 0.5, type: "spring" }}
         className="max-w-md relative z-10"
       >
-        <div className="flex justify-center mb-8">
+        <div className="flex justify-center mb-6">
           <Logo size={80} showText={false} />
         </div>
         
+        <div className="flex justify-center mb-4">
+          <CoachMascotPro state="idle" size={64} floating={true} breathing={true} interactive={true} aura={true} />
+        </div>
+
         <motion.h1 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -37,7 +42,7 @@ export default function ComingSoon({ name }) {
           نحن نعمل بجد الآن لإطلاق النسخة التجريبية بأفضل شكل ممكن. 
           فريقنا يجهز كل التفاصيل لتنطلق تجربتك الدراسية بأقوى مما تتخيل.
           <br /><br />
-          <strong className="text-primary font-bold">ترقبوا الإطلاق قريباً جداً! 🚀</strong>
+          <strong className="text-brand font-bold">ترقبوا الإطلاق قريباً جداً! 🚀</strong>
         </motion.p>
         
         <motion.div 

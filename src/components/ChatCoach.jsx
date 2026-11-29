@@ -1,24 +1,45 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { logActivity } from '../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../lib/chatStorage';
 import { useIsMobile } from '../hooks/useMediaQuery';
-import { Send, User, Menu, Plus } from 'lucide-react';
-import Mascot from './Mascot';
+import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search } from 'lucide-react';
+import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
+import Button from './ui/Button';
+import Card from './ui/Card';
+import Skeleton from './ui/Skeleton';
+import EmptyState from './ui/EmptyState';
+import ErrorState from './ui/ErrorState';
+import Input from './ui/Input';
+import ToastContainer from './ui/Toast';
 
-export default function ChatCoach({ profile, session }) {
+export default function ChatCoach({ profile, session, addToast }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isUserTyping, setIsUserTyping] = useState(false); // حالة لمراقبة كتابة المستخدم
+  const [isUserTyping, setIsUserTyping] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [conversations, setConversations] = useState([]);
+  const [lastStatus, setLastStatus] = useState('idle');
+  const [chatError, setChatError] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
 
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
   const isMobile = useIsMobile();
   const [showSidebar, setShowSidebar] = useState(!isMobile);
   const userId = session?.user?.id;
+
+  // تحديد حالة الماسوك بناءً على حالة الدردشة
+  const mascotState = useMemo(() => {
+    if (loading) return MASCOT_STATES.THINKING;
+    if (isUserTyping) return MASCOT_STATES.LISTENING;
+    if (lastStatus === MASCOT_STATES.SUCCESS) return MASCOT_STATES.SUCCESS;
+    if (lastStatus === MASCOT_STATES.ERROR) return MASCOT_STATES.ERROR;
+    if (messages.length > 1) return MASCOT_STATES.HAPPY;
+    return MASCOT_STATES.IDLE;
+  }, [loading, isUserTyping, lastStatus, messages.length]);
 
   useEffect(() => { setShowSidebar(!isMobile); }, [isMobile]);
   useEffect(() => { if (userId) refreshConversations(); }, [userId]);
@@ -30,41 +51,44 @@ export default function ChatCoach({ profile, session }) {
     }
   }, []);
 
-  useEffect(() => {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    ta.style.height = 'auto';
-    ta.style.height = Math.min(ta.scrollHeight, 150) + 'px';
-  }, [input]);
-
-  const refreshConversations = async () => {
+  const refreshConversations = useCallback(async () => {
     try { const list = await listConversations(userId); setConversations(list); } catch (err) {}
-  };
+  }, [userId]);
 
-  const handleNewChat = () => {
+  const handleNewChat = useCallback(() => {
     setConversationId(null);
     setMessages([{ role: 'assistant', content: 'محادثة جديدة. كيف يمكنني مساعدتك؟' }]);
-  };
+    setLastStatus(MASCOT_STATES.IDLE);
+    setChatError(null);
+    setSearchQuery('');
+  }, []);
 
   const handleSelectConversation = async (id) => {
     if (id === conversationId) return;
     try {
       setLoading(true);
+      setLastStatus(MASCOT_STATES.LOADING);
+      setChatError(null);
       const msgs = await loadMessages(id);
       setConversationId(id);
       setMessages(msgs.length > 0 ? msgs.map(m => ({ role: m.role, content: m.content })) : []);
+      setLastStatus(MASCOT_STATES.IDLE);
       if (isMobile) setShowSidebar(false);
-    } catch (err) {} finally { setLoading(false); }
+    } catch (err) {
+      setLastStatus(MASCOT_STATES.ERROR);
+      setChatError('فشل تحميل المحادثة');
+      addToast?.('error', 'فشل تحميل المحادثة');
+    } finally { setLoading(false); }
   };
 
-  const updateLastAssistant = (content) => {
+  const updateLastAssistant = useCallback((content) => {
     setMessages(prev => {
       const copy = [...prev];
       const lastIdx = copy.length - 1;
       if (copy[lastIdx].role === 'assistant') copy[lastIdx] = { ...copy[lastIdx], content };
       return copy;
     });
-  };
+  }, []);
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
@@ -82,12 +106,18 @@ export default function ChatCoach({ profile, session }) {
         currentConvId = newConv.id;
         setConversationId(currentConvId);
         refreshConversations();
-      } catch (err) { alert('فشل إنشاء محادثة'); return; }
+      } catch (err) {
+        addToast?.('error', 'فشل إنشاء محادثة');
+        return;
+      }
     }
 
     const userMsg = { role: 'user', content: userMessage };
     setMessages([...messages, userMsg, { role: 'assistant', content: '' }]);
     setLoading(true);
+    setLastStatus(MASCOT_STATES.THINKING);
+    coachMascotAPI.thinking();
+    setChatError(null);
 
     try {
       await saveMessage(currentConvId, 'user', userMessage);
@@ -106,44 +136,122 @@ export default function ChatCoach({ profile, session }) {
 
       if (!res.ok) throw new Error('فشل الاتصال');
       const data = await res.json();
-      
+
       if (data.success) {
+        setLastStatus(MASCOT_STATES.SUCCESS);
+        setTimeout(() => setLastStatus(MASCOT_STATES.IDLE), 2000);
+        coachMascotAPI.happy();
         updateLastAssistant(data.finalAnswer);
         await saveMessage(currentConvId, 'assistant', data.finalAnswer);
+        addToast?.('success', 'تم إرسال الرد بنجاح');
       } else {
         throw new Error(data.error || 'حدث خطأ');
       }
     } catch (err) {
+      setLastStatus(MASCOT_STATES.ERROR);
+      setChatError(err.message || 'حدث خطأ غير متوقع');
+      setTimeout(() => setLastStatus(MASCOT_STATES.IDLE), 3000);
+      coachMascotAPI.error();
       updateLastAssistant('عذراً، حدث خطأ: ' + err.message);
+      addToast?.('error', err.message || 'فشل إرسال الرسالة');
     } finally {
       setLoading(false);
     }
   };
 
-  // تحديد حالة الكوتش (حياة)
-  let mascotState = 'neutral';
-  if (loading) mascotState = 'thinking';
-  else if (isUserTyping) mascotState = 'curious'; // إذا كان المستخدم يكتب، الكوتش يبدو فضولياً
-  else if (messages.length > 1) mascotState = 'happy'; // إذا كانت هناك محادثة، يبدو سعيداً
+  const handleDeleteConversation = async (id) => {
+    if (!confirm('هل أنت متأكد من حذف هذه المحادثة؟')) return;
+    try {
+      await supabase.from('conversations').delete().eq('id', id);
+      refreshConversations();
+      if (conversationId === id) {
+        handleNewChat();
+      }
+      addToast?.('success', 'تم حذف المحادثة');
+    } catch (err) {
+      addToast?.('error', 'فشل حذف المحادثة');
+    }
+  };
+
+  const filteredConversations = conversations.filter(conv =>
+    conv.title.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // عرض شاشة تحميل أولية عندما يكون هناك تحميل ولا توجد رسائل بعد
+  const isInitialLoading = loading && messages.length <= 1;
 
   return (
-    <div className="flex h-[calc(100vh-80px)] md:h-[85vh] w-full max-w-7xl mx-auto overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div className="flex h-[calc(100vh-80px)] md:h-[85vh] w-full max-w-7xl mx-auto overflow-hidden rounded-3xl border border-border bg-surface shadow-xl">
       
-      {/* Sidebar */}
+      {/* Sidebar - الجوال وسطح المكتب */}
       {showSidebar && (
-        <div className={`${isMobile ? 'fixed inset-0 z-50 bg-black/50' : 'w-72 border-l border-border bg-surface-soft'} flex flex-col`}>
+        <div className={`${isMobile ? 'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm' : 'w-80 border-l border-border bg-surface-soft'} flex flex-col transition-all duration-300`}>
           {isMobile && <div className="absolute inset-0" onClick={() => setShowSidebar(false)} />}
-          <div className={`${isMobile ? 'absolute right-0 w-72 h-full bg-surface flex flex-col' : 'flex-1 flex flex-col'}`}>
+          <div className={`${isMobile ? 'absolute right-0 w-80 h-full bg-surface flex flex-col' : 'flex-1 flex flex-col'}`}>
             <div className="p-4 border-b border-border flex items-center justify-between">
-              <h2 className="font-bold text-sm text-content">محادثاتي</h2>
-              <button onClick={handleNewChat} className="p-2 hover:bg-surface rounded-lg text-brand transition-colors"><Plus size={18} /></button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-2 space-y-1">
-              {conversations.map(conv => (
-                <div key={conv.id} onClick={() => handleSelectConversation(conv.id)} className={`p-3 rounded-lg text-sm cursor-pointer truncate transition-colors ${conversationId === conv.id ? 'bg-brand/10 text-brand font-medium' : 'hover:bg-surface text-content-muted'}`}>
-                  {conv.title}
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
+                  <Bot size={16} />
                 </div>
-              ))}
+                <div className="flex flex-col">
+                  <h2 className="font-bold text-sm text-content tracking-tight">محادثاتي</h2>
+                  <span className="text-xs text-content-muted">MEDDY BUDDY</span>
+                </div>
+              </div>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="sm" onClick={handleNewChat} className="p-2">
+                  <Plus size={16} />
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setShowSearch(!showSearch)} className="p-2">
+                  <Search size={16} />
+                </Button>
+              </div>
+            </div>
+
+            {/* البحث في المحادثات */}
+            {showSearch && (
+              <div className="p-3 border-b border-border">
+                <Input
+                  label="البحث في المحادثات"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="ابحث في محادثاتك..."
+                  size="sm"
+                />
+              </div>
+            )}
+
+            {/* قائمة المحادثات */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-1">
+              {filteredConversations.length === 0 ? (
+                <EmptyState
+                  icon="💬"
+                  title={showSearch ? 'لا توجد نتائج بحث' : 'لا توجد محادثات بعد'}
+                  description={showSearch ? 'جرب مصطلح بحث آخر' : 'ابدأ محادثة جديدة بطرح أي سؤال طبي على كوتش AI.'}
+                  actionLabel="محادثة جديدة"
+                  onAction={handleNewChat}
+                  className="mx-4 mt-4"
+                  imageSize={50}
+                />
+              ) : (
+                <div className="space-y-1">
+                  {filteredConversations.map(conv => (
+                    <div
+                      key={conv.id}
+                      onClick={() => handleSelectConversation(conv.id)}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm cursor-pointer truncate transition-all duration-200 group ${conversationId === conv.id ? 'bg-brand/10 text-brand font-medium border border-brand/20' : 'hover:bg-surface-soft text-content-muted'}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Clock size={14} className="text-content-muted" />
+                        <span className="truncate">{conv.title}</span>
+                      </div>
+                      {conversationId === conv.id && (
+                        <div className="w-2 h-2 rounded-full bg-brand"></div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -153,42 +261,85 @@ export default function ChatCoach({ profile, session }) {
       <div className="flex-1 flex flex-col bg-surface relative">
         
         {/* Header with LIVING Mascot */}
-        <div className="h-20 border-b border-border flex items-center px-4 md:px-6 bg-surface/80 backdrop-blur-md sticky top-0 z-10">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setShowSidebar(!showSidebar)} className="p-2 -ml-2 text-content-muted hover:text-content"><Menu size={20} /></button>
+        <div className="h-18 border-b border-border flex items-center px-4 md:px-6 bg-surface/80 backdrop-blur-md sticky top-0 z-20">
+          <div className="flex items-center gap-3 w-full">
+            <button onClick={() => setShowSidebar(!showSidebar)} className="p-2 -ml-2 text-content-muted hover:text-content transition-all duration-200">
+              <Menu size={20} />
+            </button>
             
-            {/* الكوتش هنا، بحجم أكبر ومتحرك */}
-            <div className="w-14 h-14 flex items-center justify-center">
-               <Mascot state={mascotState} size={56} />
+            {/* الكوتش الحي - Mackot تفاعلي */}
+            <div className="w-12 h-12 flex items-center justify-center shrink-0">
+              <CoachMascotPro 
+                state={mascotState} 
+                size={48} 
+                floating 
+                breathing 
+                interactive 
+                aura 
+                onClick={() => {
+                  setLastStatus(MASCOT_STATES.HAPPY);
+                  coachMascotAPI.happy();
+                }}
+              />
             </div>
 
-            <div>
-              <div className="font-bold text-base text-content">Coach AI</div>
-              <div className="text-xs text-brand font-medium">
-                {loading ? 'جاري التفكير...' : isUserTyping ? 'يستمع إليك...' : 'متصل وجاهز'}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1 mb-0.5">
+                <div className="font-bold text-sm text-content truncate">MEDDY BUDDY</div>
+                <div className="w-2 h-2 rounded-full bg-accent"></div>
               </div>
+              <div className="text-xs text-brand font-medium flex items-center gap-1">
+                {loading ? 'جاري التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === MASCOT_STATES.SUCCESS ? 'رد بنجاح ✓' : 'متصل وجاهز'}
+              </div>
+            </div>
+
+            <div className="flex gap-1 ml-2">
+              <Button variant="ghost" size="sm" onClick={handleNewChat} className="p-1.5">
+                <RefreshCcw size={16} />
+              </Button>
             </div>
           </div>
         </div>
 
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" data-lenis-prevent>
+          
+          {/* حالة الخطأ في الدردشة */}
+          {chatError && (
+            <div className="flex justify-center">
+              <ErrorState
+                error={chatError}
+                title="خطأ في الإرسال"
+                onRetry={() => {
+                  setChatError(null);
+                  if (input.trim()) sendMessage();
+                }}
+                className="w-full max-w-md"
+              />
+            </div>
+          )}
+
           {messages.map((msg, i) => {
             const isUser = msg.role === 'user';
             const isEmpty = !isUser && msg.content === '' && loading;
+            const isFirst = i === 0;
 
             return (
-              <div key={i} className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
-                {isUser && (
+              <div key={i} className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''} animate-fade-in`}>
+                {!isUser && isFirst ? (
+                  <div className="w-8 h-8 shrink-0 rounded-full bg-brand/10 border border-brand/20 flex items-center justify-center mt-1">
+                    <CoachMascotPro state="neutral" size={32} floating={false} breathing={false} interactive={false} aura={false} />
+                  </div>
+                ) : isUser && (
                   <div className="w-8 h-8 shrink-0 rounded-full bg-surface-soft text-content flex items-center justify-center mt-1">
                     <User size={16} />
                   </div>
                 )}
                 
-                <div className={`flex flex-col max-w-[85%] md:max-w-[80%] ${isUser ? 'items-end' : 'items-start'}`}>
+                <div className={`flex flex-col max-w-[90%] md:max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
                   <div className={`
                     ${isUser 
-                      ? 'bg-brand text-white px-5 py-3 rounded-2xl rounded-tr-sm shadow-sm' 
+                      ? 'bg-brand text-white px-5 py-3.5 rounded-3xl rounded-tr-sm shadow-brand' 
                       : 'text-content text-[15px] leading-relaxed pt-1'
                     }
                   `}>
@@ -199,36 +350,54 @@ export default function ChatCoach({ profile, session }) {
                         <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                       </div>
                     ) : (
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                     )}
                   </div>
                 </div>
               </div>
             );
           })}
+          
+          {/* شاشة تحميل أولية عندما لا توجد رسائل بعد */}
+          {isInitialLoading && messages.length <= 1 && (
+            <div className="flex justify-center items-center h-full">
+              <Skeleton variant="text" count={3} className="w-full max-w-md mx-4" />
+            </div>
+          )}
+          
           <div ref={bottomRef} />
         </div>
 
         {/* Input Area */}
         <div className="p-4 bg-surface border-t border-border">
-          <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="max-w-3xl mx-auto relative flex items-end gap-2 bg-surface-card border border-border rounded-2xl p-2 focus-within:ring-1 focus-within:ring-brand transition-all shadow-sm">
-            <textarea
-              ref={textareaRef}
-              value={input}
-              onChange={e => {
-                setInput(e.target.value);
-                setIsUserTyping(e.target.value.length > 0);
-              }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
-              placeholder="اسأل عن أي شيء طبي..."
-              disabled={loading}
-              rows={1}
-              className="flex-1 bg-transparent px-3 py-2 text-sm text-content resize-none placeholder:text-content-muted focus:outline-none max-h-[150px]"
-            />
-            <button type="submit" disabled={loading || !input.trim()} className="p-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl disabled:opacity-50 transition-opacity">
-              <Send size={18} />
-            </button>
-          </form>
+          <Card variant="outlined" hover={false} className="border-border">
+            <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="relative flex items-end gap-2 p-1 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand/50 transition-all duration-300">
+              <Input
+                ref={textareaRef}
+                value={input}
+                onChange={e => {
+                  setInput(e.target.value);
+                  setIsUserTyping(e.target.value.length > 0);
+                }}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+                placeholder="اسأل عن أي شيء طبي..."
+                disabled={loading}
+                rows={1}
+                className="flex-1 bg-transparent px-4 py-3.5 text-sm text-content resize-none placeholder:text-content-muted focus:outline-none max-h-[160px]"
+                size="sm"
+              />
+              <Button 
+                type="submit" 
+                variant="primary" 
+                size="md" 
+                disabled={loading || !input.trim()}
+                loading={loading}
+                className="px-6"
+              >
+                {loading ? null : <Send size={18} />}
+              </Button>
+            </form>
+          </Card>
         </div>
       </div>
     </div>
