@@ -140,7 +140,7 @@ export default function Questionnaire({ profile, session, onComplete }) {
         </div>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-content mb-1">استبيان أولي</h1>
-          <p className="text-sm text-content-muted">ساعدنا في معرفة المزيد عنك لتخصيص تجربتك مع كوتش AI</p>
+          <p className="text-sm text-content-muted">ساعدنا في معرفة المزيد عنك لتخصيص تجربتك مع MEDDY BUDDY</p>
         </div>
         <div className="flex-shrink-0">
           <span className={`px-3 py-1 rounded-full text-xs font-semibold ${step < SECTIONS.length - 1 ? 'bg-brand/10 text-brand border border-brand/20' : 'bg-green/10 text-green border border-green/200 text-green'}`}>

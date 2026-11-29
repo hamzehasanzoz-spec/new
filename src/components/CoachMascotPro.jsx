@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /**
- * CoachMascotPro - شخصية كوتش احترافية تفاعلية
+ * CoachMascotPro - شخصية MEDDY BUDDY الاحترافية التفاعلية
  * مرافقة هادئة للطالب - لا تتحرك عشوائياً، لا تتقلب بشكل مزعج
  * فقط حركات طبيعية وخفيفة تجعلها تبدو "حية"
  */

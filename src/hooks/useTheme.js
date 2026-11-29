@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const STORAGE_KEY = 'coach-ai-theme';
+const STORAGE_KEY = 'meddy-buddy-theme';
 
 export function useTheme() {
   const [theme, setThemeState] = useState(() => {

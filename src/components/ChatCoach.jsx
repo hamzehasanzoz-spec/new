@@ -227,7 +227,7 @@ export default function ChatCoach({ profile, session, addToast }) {
                 <EmptyState
                   icon="💬"
                   title={showSearch ? 'لا توجد نتائج بحث' : 'لا توجد محادثات بعد'}
-                  description={showSearch ? 'جرب مصطلح بحث آخر' : 'ابدأ محادثة جديدة بطرح أي سؤال طبي على كوتش AI.'}
+                  description={showSearch ? 'جرب مصطلح بحث آخر' : 'ابدأ محادثة جديدة بطرح أي سؤال طبي على MEDDY BUDDY.'}
                   actionLabel="محادثة جديدة"
                   onAction={handleNewChat}
                   className="mx-4 mt-4"
@@ -267,7 +267,7 @@ export default function ChatCoach({ profile, session, addToast }) {
               <Menu size={20} />
             </button>
             
-            {/* الكوتش الحي - Mackot تفاعلي */}
+            {/* المساعد الحي - ماسكوت تفاعلي */}
             <div className="w-12 h-12 flex items-center justify-center shrink-0">
               <CoachMascotPro 
                 state={mascotState} 

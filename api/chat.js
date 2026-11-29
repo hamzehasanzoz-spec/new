@@ -126,7 +126,7 @@ export default async function handler(req) {
             Authorization: `Bearer ${openrouterKey}`,
             'Content-Type': 'application/json',
             'HTTP-Referer': process.env.SITE_URL || 'https://new-theta-five-73.vercel.app',
-            'X-Title': 'Coach AI',
+            'X-Title': 'MEDDY BUDDY',
           },
           body: JSON.stringify({
             model,

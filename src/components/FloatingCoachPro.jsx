@@ -62,8 +62,8 @@ export default function FloatingCoachPro({
         <button
           onClick={hideMascot}
           className="fixed bottom-4 left-4 z-[9999] p-2 rounded-full bg-surface-card border border-border text-content muted hover:bg-surface-soft shadow-lg transition-all duration-200 flex items-center justify-center"
-          title="إخفاء الكوتش"
-          aria-label="إخفاء الكوتش"
+          title="إخفاء المساعد"
+          aria-label="إخفاء المساعد"
           style={{
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',
@@ -78,8 +78,8 @@ export default function FloatingCoachPro({
         <button
           onClick={showMascot}
           className="fixed bottom-4 left-4 z-[9999] p-2 rounded-full bg-brand/10 text-brand border border-brand/20 hover:bg-brand/20 shadow-lg transition-all duration-200 flex items-center justify-center"
-          title="إظهار الكوتش"
-          aria-label="إظهار الكوتش"
+          title="إظهار المساعد"
+          aria-label="إظهار المساعد"
           style={{
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',

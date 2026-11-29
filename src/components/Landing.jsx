@@ -59,7 +59,7 @@ export default function Landing({ onEnter }) {
     },
     {
       q: 'كيف يعمل الذكاء الاصطناعي في الإجابة؟',
-      a: 'يعتمد MEDBUDDY على نظام RAG متقدم يقرأ ملفاتك المرفوعة ويقدم إجابات مبنية على محتواها بدقة عالية.',
+      a: 'يعتمد MEDDY BUDDY على نظام RAG متقدم يقرأ ملفاتك المرفوعة ويقدم إجابات مبنية على محتواها بدقة عالية.',
     },
     {
       q: 'هل بياناتي آمنة؟',
@@ -75,7 +75,7 @@ export default function Landing({ onEnter }) {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-2">
               <Logo size={32} />
-              <span className="font-extrabold text-lg tracking-tight">MEDBUDDY</span>
+              <span className="font-extrabold text-lg tracking-tight">MEDDY BUDDY</span>
             </div>
             <div className="flex items-center gap-4 hidden md:flex">
               <Button variant="ghost" size="sm" className="text-sm">
@@ -115,7 +115,7 @@ export default function Landing({ onEnter }) {
 
         <Reveal direction="up" delay={0.1} duration={0.8}>
           <p className="text-lg md:text-xl text-content-muted max-w-2xl mx-auto mb-10 leading-relaxed">
-            كوتش AI يساعدك على رفع ملفاتك، توليد اختبارات ذكية، محاكاة الامتحانات، وتتبع تقدمك — كل ذلك في منصة واحدة أنيقة وموجهة لطلاب الطب والعلوم الصحية.
+            MEDDY BUDDY يساعدك على رفع ملفاتك، توليد اختبارات ذكية، محاكاة الامتحانات، وتتبع تقدمك — كل ذلك في منصة واحدة أنيقة وموجهة لطلاب الطب والعلوم الصحية.
           </p>
         </Reveal>
 

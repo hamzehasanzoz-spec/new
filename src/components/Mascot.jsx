@@ -66,7 +66,7 @@ export default function Mascot({
   aura = true,
   onClick,
   blinkInterval = 4000, // كل كم ميلوثانية يرمش الماسكوت
-  'aria-label': ariaLabel = 'مساعد كوتش AI التفاعلي',
+  'aria-label': ariaLabel = 'مساعد MEDDY BUDDY التفاعلي',
   ...props
 }) {
   const [isBlinking, setIsBlinking] = useState(false);

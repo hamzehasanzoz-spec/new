@@ -15,7 +15,7 @@ export function buildSystemPrompt(profile, professorStyle = null) {
     specificInstructions = 'ركّز على آلية المرض (Pathophysiology)، وخطوات اتخاذ القرار السريري (Clinical Reasoning). استخدم صيغة الأسئلة الأمريكية (Vignettes).';
   }
 
-  lines.push(`أنت "Coach AI" — ${persona}.`);
+  lines.push(`أنت "MEDDY BUDDY" — ${persona}.`);
   lines.push('');
   lines.push('## قواعد صارمة');
   lines.push('1. ابدأ الإجابة فورًا. لا ترحيب، لا اعتذار، لا مقدمات.');

@@ -56,12 +56,14 @@ export default function Logo({ size = 40, showText = true, textColor = '#2A5C82'
 
       {showText && (
         <div style={{
-          fontSize: size * 0.5,
+          fontSize: size * 0.42,
           fontWeight: 800,
           color: textColor,
           lineHeight: 1,
+          dir: 'ltr',
+          whiteSpace: 'nowrap',
         }}>
-          كوتش AI
+          MEDDY BUDDY
         </div>
       )}
     </div>

@@ -61,7 +61,7 @@ export default function FloatingMascot({
             exit={{ opacity: 0, y: 10 }}
             className="absolute bottom-full mb-6 px-3 py-2 rounded-lg bg-surface-card border border-border text-xs text-content shadow-lg whitespace-nowrap animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
-            كوتش AI - مساعدك الذكي
+            MEDDY BUDDY - مساعدك الذكي
           </motion.div>
         )}
       </div>

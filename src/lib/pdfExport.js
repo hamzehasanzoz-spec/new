@@ -166,7 +166,7 @@ export async function exportHTMLToPDF(htmlContent, options = {}) {
       li { margin-bottom: 4px; }
     </style>
     <div class="header">
-      <div class="header-title">🩺 كوتش AI</div>
+      <div class="header-title">🩺 MEDDY BUDDY</div>
       <div class="header-subtitle">${title || 'منصة الامتحان الوطني للطب في سوريا'}</div>
       <div class="header-subtitle" style="margin-top: 8px; font-size: 12px;">
         ${new Date().toLocaleDateString('ar-EG', {
@@ -176,7 +176,7 @@ export async function exportHTMLToPDF(htmlContent, options = {}) {
     </div>
     ${htmlContent}
     <div class="footer">
-      تم إنشاء هذا الملف بواسطة كوتش AI — ${new Date().toLocaleString('ar-EG')}
+      تم إنشاء هذا الملف بواسطة MEDDY BUDDY — ${new Date().toLocaleString('ar-EG')}
     </div>
   `;
 
@@ -243,7 +243,7 @@ export async function exportConversationPDF(messages, profile) {
       return `
         <div class="message ${isUser ? 'message-user' : 'message-assistant'}">
           <div class="message-role">
-            ${isUser ? '👤 أنت' : '🩺 Coach AI'}
+            ${isUser ? '👤 أنت' : '🩺 MEDDY BUDDY'}
           </div>
           <div style="white-space: pre-wrap;">${escapeHTML(msg.content)}</div>
         </div>
