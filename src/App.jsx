@@ -349,8 +349,7 @@ export default function App() {
             />
 
             <div style={{
-              paddingRight: collapsedDesktop ? '0' : '280px',
-              transition: 'padding-right 0.3s ease',
+              paddingRight: '280px',
               minHeight: '100vh',
               marginTop: '80px',
             }}>
