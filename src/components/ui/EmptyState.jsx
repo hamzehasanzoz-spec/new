@@ -30,7 +30,7 @@ export default function EmptyState({
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="bg-brand text-white px-6 py-3 rounded-2xl font-semibold hover:bg-brand-hover transition-all duration-300 shadow-brand hover:shadow-brand-lg"
+          className="bg-brand text-white px-6 py-3 rounded-2xl font-semibold hover:bg-brand-hover transition-all duration-300"
         >
           {actionLabel}
         </button>

@@ -13,7 +13,6 @@ import ExamCountdown from './components/ExamCountdown';
 import MyConversations from './components/MyConversations';
 import Landing from './components/Landing';
 import AdminDashboard from './components/AdminDashboard';
-import FloatingCoachPro from './components/FloatingCoachPro';
 import Navigation from './components/ui/Navigation';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
@@ -54,7 +53,6 @@ export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [toasts, setToasts] = useState([]);
   const isMobile = useIsMobile();
-  const [collapsedDesktop, setCollapsedDesktop] = useState(false);
   useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
 
   // تحديد ما إذا كان الطالب يستعد للامتحان الوطني (لإظهار العدّاد)
@@ -348,7 +346,6 @@ export default function App() {
               isMobile={false}
               isAdmin={profile?.role === 'admin'}
               onSignOut={() => supabase.auth.signOut()}
-              onCollapseChange={setCollapsedDesktop}
             />
 
             <div style={{
@@ -387,11 +384,6 @@ export default function App() {
                 </Suspense>
               </main>
 
-              {/* الماسوك الطافي - مرافق حي في واجهة سطح المكتب */}
-              <FloatingCoachPro size={100} zIndex={200} />
-
-              {/* إشعارات المنبثقة (Toast) - واجهة سطح المكتب */}
-              <ToastContainer toasts={toasts} />
             </div>
           </>
         )}
@@ -446,12 +438,6 @@ export default function App() {
                   {renderContent()}
                 </Suspense>
               </main>
-
-              {/* الماسوك الطافي - مرافق حي في واجهة الجوال */}
-              <FloatingCoachPro size={80} zIndex={200} />
-
-              {/* إشعارات المنبثقة (Toast) - واجهة الجوال */}
-              <ToastContainer toasts={toasts} />
 
               {/* شريط التنقل السفلي للجوال */}
               <Navigation

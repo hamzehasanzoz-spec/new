@@ -14,7 +14,7 @@ export default function Button({
   ...props
 }) {
   const variants = {
-    primary: 'bg-brand text-white shadow-brand hover:bg-brand-hover hover:shadow-brand-lg transition-all duration-300',
+    primary: 'bg-brand text-white hover:bg-brand-hover transition-all duration-300',
     ghost: 'bg-surface-soft text-content-default border border-border hover:bg-surface transition-all duration-300',
     outline: 'bg-transparent text-content-default border border-border hover:bg-surface hover:text-brand transition-all duration-300',
     danger: 'bg-danger text-white hover:bg-danger-hover hover:shadow-danger transition-all duration-300',

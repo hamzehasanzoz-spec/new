@@ -127,7 +127,7 @@ export default function Landing({ onEnter }) {
               variant="primary" 
               size="lg" 
               onClick={() => onEnter(true)} 
-              className="px-8 py-4 text-lg font-bold shadow-brand btn-glow"
+              className="px-8 py-4 text-lg font-bold"
             >
               <Play size={20} /> ابدأ مجاناً الآن
             </Button>

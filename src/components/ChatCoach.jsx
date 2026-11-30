@@ -316,7 +316,7 @@ export default function ChatCoach({ profile, session, addToast }) {
                 <div className={`flex flex-col max-w-[90%] md:max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
                   <div className={`
                     ${isUser 
-                      ? 'bg-brand text-white px-5 py-3.5 rounded-3xl rounded-tr-sm shadow-brand' 
+                      ? 'bg-brand text-white px-5 py-3.5 rounded-3xl rounded-tr-sm' 
                       : 'text-content text-[15px] leading-relaxed pt-1'
                     }
                   `}>
