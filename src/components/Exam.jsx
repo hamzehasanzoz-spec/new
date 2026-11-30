@@ -14,7 +14,6 @@ import {
   Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw, 
   Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft 
 } from 'lucide-react';
-import { coachMascotAPI } from './FloatingCoachPro';
 
 const EXAM_PRESETS = [
   { label: 'قصير', sub: '30 سؤال - 45 د', numQuestions: 30, minutes: 45 },
@@ -160,7 +159,6 @@ export default function Exam({ profile, session, setActiveWork }) {
       setBatches(prev => prev.map((b, i) => i === 0 ? { ...b, status: 'ready' } : b));
       setStage('running');
       if (setActiveWork) setActiveWork({ type: 'محاكاة امتحان' });
-      coachMascotAPI.thinking();
 
       let allQuestions = [...first];
 
@@ -198,9 +196,7 @@ export default function Exam({ profile, session, setActiveWork }) {
     const currentQuestion = questions[currentQ];
     if (currentQuestion && currentQuestion.correct !== undefined) {
       if (optIdx === currentQuestion.correct) {
-        coachMascotAPI.happy();
       } else {
-        coachMascotAPI.sad();
       }
     }
   };
@@ -251,11 +247,8 @@ export default function Exam({ profile, session, setActiveWork }) {
     const timeUsed = totalTime - timeLeft;
 
     if (percentage >= 80) {
-      coachMascotAPI.celebrate();
     } else if (percentage >= 60) {
-      coachMascotAPI.happy();
     } else {
-      coachMascotAPI.sad();
     }
 
     try {

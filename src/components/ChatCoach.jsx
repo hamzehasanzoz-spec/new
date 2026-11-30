@@ -4,8 +4,6 @@ import { logActivity } from '../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../lib/chatStorage';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search } from 'lucide-react';
-import { MASCOT_STATES } from './CoachMascotPro';
-import { coachMascotAPI } from './FloatingCoachPro';
 import Button from './ui/Button';
 import Card from './ui/Card';
 import Skeleton from './ui/Skeleton';
@@ -49,7 +47,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const handleNewChat = useCallback(() => {
     setConversationId(null);
     setMessages([{ role: 'assistant', content: 'محادثة جديدة. كيف يمكنني مساعدتك؟' }]);
-    setLastStatus(MASCOT_STATES.IDLE);
+    setLastStatus('idle');
     setChatError(null);
     setSearchQuery('');
   }, []);
@@ -58,15 +56,15 @@ export default function ChatCoach({ profile, session, addToast }) {
     if (id === conversationId) return;
     try {
       setLoading(true);
-      setLastStatus(MASCOT_STATES.LOADING);
+      setLastStatus('loading');
       setChatError(null);
       const msgs = await loadMessages(id);
       setConversationId(id);
       setMessages(msgs.length > 0 ? msgs.map(m => ({ role: m.role, content: m.content })) : []);
-      setLastStatus(MASCOT_STATES.IDLE);
+      setLastStatus('idle');
       if (isMobile) setShowSidebar(false);
     } catch (err) {
-      setLastStatus(MASCOT_STATES.ERROR);
+      setLastStatus('error');
       setChatError('فشل تحميل المحادثة');
       addToast?.('error', 'فشل تحميل المحادثة');
     } finally { setLoading(false); }
@@ -106,8 +104,7 @@ export default function ChatCoach({ profile, session, addToast }) {
     const userMsg = { role: 'user', content: userMessage };
     setMessages([...messages, userMsg, { role: 'assistant', content: '' }]);
     setLoading(true);
-    setLastStatus(MASCOT_STATES.THINKING);
-    coachMascotAPI.thinking();
+    setLastStatus('thinking');
     setChatError(null);
 
     try {
@@ -132,19 +129,17 @@ export default function ChatCoach({ profile, session, addToast }) {
       const data = await res.json();
 
       if (data.success) {
-        setLastStatus(MASCOT_STATES.SUCCESS);
-        setTimeout(() => setLastStatus(MASCOT_STATES.IDLE), 2000);
-        coachMascotAPI.happy();
+        setLastStatus('success');
+        setTimeout(() => setLastStatus('idle'), 2000);
         updateLastAssistant(data.finalAnswer);
         await saveMessage(currentConvId, 'assistant', data.finalAnswer);
       } else {
         throw new Error(data.error || 'حدث خطأ');
       }
     } catch (err) {
-      setLastStatus(MASCOT_STATES.ERROR);
+      setLastStatus('error');
       setChatError(err.message || 'حدث خطأ غير متوقع');
-      setTimeout(() => setLastStatus(MASCOT_STATES.IDLE), 3000);
-      coachMascotAPI.error();
+      setTimeout(() => setLastStatus('idle'), 3000);
       updateLastAssistant('عذراً، حدث خطأ: ' + err.message);
       addToast?.('error', err.message || 'فشل إرسال الرسالة');
     } finally {
@@ -266,7 +261,7 @@ export default function ChatCoach({ profile, session, addToast }) {
                 <div className="w-2 h-2 rounded-full bg-accent"></div>
               </div>
               <div className="text-xs text-brand font-medium flex items-center gap-1">
-                {loading ? 'جاري التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === MASCOT_STATES.SUCCESS ? 'رد بنجاح ✓' : 'متصل وجاهز'}
+                {loading ? 'جاري التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === 'success' ? 'رد بنجاح ✓' : 'متصل وجاهز'}
               </div>
             </div>
 

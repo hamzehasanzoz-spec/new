@@ -3,8 +3,6 @@ import { supabase } from '../lib/supabase';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
 import ExamCountdown from './ExamCountdown';
-import { MASCOT_STATES } from './CoachMascotPro';
-import { coachMascotAPI } from './FloatingCoachPro';
 import { 
   MessageSquare, AlertCircle, FolderOpen, BookOpen, Star, AlertTriangle, Library, TrendingUp 
 } from 'lucide-react';
@@ -20,19 +18,6 @@ export default function Dashboard({ profile, session }) {
   const [error, setError] = useState(null);
 
   // تحديد حالة الماسوك بناءً على إحصائيات الطالب
-  const mascotState = useMemo(() => {
-    if (loading) return MASCOT_STATES.THINKING;
-    if (!stats) return MASCOT_STATES.IDLE;
-    if (stats?.wrongAnswersCount && stats.wrongAnswersCount > 5) return MASCOT_STATES.SAD;
-    if (stats?.documentsCount && stats.documentsCount > 5) return MASCOT_STATES.HAPPY;
-    if (stats?.conversationsCount && stats.conversationsCount > 0) return MASCOT_STATES.LISTENING;
-    return MASCOT_STATES.IDLE;
-  }, [loading, stats]);
-
-  // المرافقة الوحيدة تستجيب لحالة اللوحة بدون نسخ إضافية
-  useEffect(() => {
-    coachMascotAPI.setState(mascotState);
-  }, [mascotState]);
 
   useEffect(() => {
     if (!session?.user?.id) return;

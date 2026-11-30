@@ -9,8 +9,6 @@ import Input from './ui/Input';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
-import { MASCOT_STATES } from './CoachMascotPro';
-import { coachMascotAPI } from './FloatingCoachPro';
 
 export default function Profile({ profile, session, onUpdate }) {
   const [editing, setEditing] = useState(false);
@@ -90,20 +88,6 @@ export default function Profile({ profile, session, onUpdate }) {
     const total = grades.reduce((acc, curr) => acc + ((curr.theory_grade || 0) + (curr.practical_grade || 0)) / 2, 0);
     return (total / grades.length).toFixed(1);
   };
-
-  // تحديد حالة الماسوك بناءً على أداء الطالب
-  const mascotState = useMemo(() => {
-    const avg = calculateAverage();
-    if (grades.length === 0) return MASCOT_STATES.IDLE;
-    if (parseFloat(avg) >= 90) return MASCOT_STATES.HAPPY;
-    if (parseFloat(avg) >= 70) return MASCOT_STATES.LISTENING;
-    if (parseFloat(avg) >= 50) return MASCOT_STATES.THINKING;
-    return MASCOT_STATES.SAD;
-  }, [grades]);
-
-  useEffect(() => {
-    coachMascotAPI.setState(mascotState);
-  }, [mascotState]);
 
   if (loading && grades.length === 0) {
     return (

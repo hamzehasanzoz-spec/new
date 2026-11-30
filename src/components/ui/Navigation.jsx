@@ -81,7 +81,7 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
   );
 }
 
-export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = false, onSignOut }) {
+export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = false, onSignOut, collapsed, onCollapseChange }) {
   const studyTabs = isAdmin
     ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#8B5CF6' }]
     : STUDY_TABS;
@@ -112,76 +112,104 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
         </motion.nav>
       )}
 
-      {/* الشريط الجانبي لسطح المكتب - دائمًا ظاهر */}
+      {/* الشريط الجانبي لسطح المكتب - قابل للانهيار والتوسيع */}
       {!isMobile && (
-        <aside
-          aria-label="القائمة الجانبية"
-          className="fixed inset-y-0 right-0 z-[100] flex flex-col w-[280px] bg-surface-card border-l border-border shadow-xl"
-        >
-          <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
-                <ShieldAlert size={18} />
+        <>
+          <motion.aside
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: collapsed ? 0 : 280 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+            aria-label="القائمة الجانبية"
+            className="fixed inset-y-0 right-0 z-[100] flex flex-col w-[280px] bg-surface-card border-l border-border shadow-xl"
+          >
+            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
+                  <ShieldAlert size={18} />
+                </div>
+                <div className="flex flex-col leading-tight">
+                  <h1 className="text-sm font-extrabold text-content-default">MEDDY</h1>
+                  <span className="text-[11px] font-bold text-brand tracking-wider">BUDDY</span>
+                </div>
               </div>
-              <div className="flex flex-col leading-tight">
-                <h1 className="text-sm font-extrabold text-content-default">MEDDY</h1>
-                <span className="text-[11px] font-bold text-brand tracking-wider">BUDDY</span>
-              </div>
-            </div>
-          </div>
-
-          <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3" aria-label="القائمة الرئيسية">
-            <div className="mb-4">
-              <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الرئيسية</h6>
-              <div className="space-y-1">
-                {MAIN_TABS.map((tab) => (
-                  <NavItem
-                    key={tab.id}
-                    tab={tab}
-                    isActive={activeTab === tab.id}
-                    onClick={() => switchTab(tab.id)}
-                  />
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() => onCollapseChange?.(true)}
+                title="تصغير القائمة"
+                aria-label="تصغير القائمة"
+                className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:bg-surface-soft hover:text-brand transition-all duration-200 flex items-center justify-center"
+              >
+                ›
+              </button>
             </div>
 
-            <div className="mb-4">
-              <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الدراسة</h6>
-              <div className="space-y-1">
-                {studyTabs.map((tab) => (
-                  <NavItem
-                    key={tab.id}
-                    tab={tab}
-                    isActive={activeTab === tab.id}
-                    onClick={() => switchTab(tab.id)}
-                  />
-                ))}
-              </div>
-            </div>
+            {collapsed ? null : (
+              <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3" aria-label="القائمة الرئيسية">
+                <div className="mb-4">
+                  <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الرئيسية</h6>
+                  <div className="space-y-1">
+                    {MAIN_TABS.map((tab) => (
+                      <NavItem
+                        key={tab.id}
+                        tab={tab}
+                        isActive={activeTab === tab.id}
+                        onClick={() => switchTab(tab.id)}
+                      />
+                    ))}
+                  </div>
+                </div>
 
-            <div className="mb-2">
-              <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">شخصي</h6>
-              <div className="space-y-1">
-                <NavItem
-                  tab={MAIN_TABS[4]}
-                  isActive={activeTab === 'profile'}
-                  onClick={() => switchTab('profile')}
-                />
-              </div>
-            </div>
-          </nav>
+                <div className="mb-4">
+                  <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الدراسة</h6>
+                  <div className="space-y-1">
+                    {studyTabs.map((tab) => (
+                      <NavItem
+                        key={tab.id}
+                        tab={tab}
+                        isActive={activeTab === tab.id}
+                        onClick={() => switchTab(tab.id)}
+                      />
+                    ))}
+                  </div>
+                </div>
 
-          <div className="p-4 border-t border-border shrink-0">
+                <div className="mb-2">
+                  <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">شخصي</h6>
+                  <div className="space-y-1">
+                    <NavItem
+                      tab={MAIN_TABS[4]}
+                      isActive={activeTab === 'profile'}
+                      onClick={() => switchTab('profile')}
+                    />
+                  </div>
+                </div>
+              </nav>
+            )}
+
+            <div className="p-4 border-t border-border shrink-0">
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-danger/10 border border-danger/20 text-danger hover:bg-danger/20 transition-all duration-200 font-semibold text-sm"
+              >
+                <LogOut size={18} />
+                <span>تسجيل الخروج</span>
+              </button>
+            </div>
+          </motion.aside>
+
+          {collapsed && (
             <button
               type="button"
-              onClick={onSignOut}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-danger/10 border border-danger/20 text-danger hover:bg-danger/20 transition-all duration-200 font-semibold text-sm"
+              onClick={() => onCollapseChange?.(false)}
+              title="توسيع القائمة"
+              aria-label="توسيع القائمة"
+              className="fixed top-4 right-4 z-[110] w-10 h-10 rounded-xl border border-border bg-surface-card text-brand shadow-lg flex items-center justify-center hover:bg-surface-soft hover:border-brand hover:scale-110 transition-all duration-200"
             >
-              <LogOut size={18} />
-              <span>تسجيل الخروج</span>
+              <Menu size={20} />
             </button>
-          </div>
-        </aside>
+          )}
+        </>
       )}
     </>
   );

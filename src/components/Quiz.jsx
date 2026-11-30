@@ -13,7 +13,6 @@ import {
   Target, BookOpen, Clock, AlertCircle, CheckCircle2, X, 
   RefreshCcw, TrendingUp, Mail, FileText 
 } from 'lucide-react';
-import { coachMascotAPI } from './FloatingCoachPro';
 
 const DIFFICULTIES = ['سهل', 'متوسط', 'صعب'];
 const NUM_OPTIONS = [5, 10, 15, 20];
@@ -120,7 +119,6 @@ export default function Quiz({ profile, setActiveWork }) {
         setShowAnswer(false);
         setStage('quiz');
         setActiveWork({ type: 'اختبار ذكي' });
-        coachMascotAPI.thinking();
       } else {
         throw new Error(data.error || 'حدث خطأ');
       }
@@ -143,9 +141,7 @@ export default function Quiz({ profile, setActiveWork }) {
     const currentQuestion = questions[currentQuestionIndex];
     if (currentQuestion && currentQuestion.correctAnswerIndex !== undefined) {
       if (optionIndex === currentQuestion.correctAnswerIndex) {
-        coachMascotAPI.happy();
       } else {
-        coachMascotAPI.sad();
       }
     }
   };
@@ -171,11 +167,8 @@ export default function Quiz({ profile, setActiveWork }) {
     setStage('result');
 
     if (finalScore >= 80) {
-      coachMascotAPI.celebrate();
     } else if (finalScore >= 60) {
-      coachMascotAPI.happy();
     } else {
-      coachMascotAPI.sad();
     }
 
     // Save wrong answers
