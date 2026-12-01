@@ -4,7 +4,7 @@ import { logActivity } from '../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../lib/chatStorage';
 import { sanitizeAiText } from '../lib/sanitize';
 import { useIsMobile } from '../hooks/useMediaQuery';
-import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search } from 'lucide-react';
+import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search, X, ChevronDown } from 'lucide-react';
 import Button from './ui/Button';
 import Card from './ui/Card';
 import Skeleton from './ui/Skeleton';
@@ -25,6 +25,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [depth, setDepth] = useState('simple');
+  const [depthOpen, setDepthOpen] = useState(false);
 
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
@@ -189,6 +190,9 @@ export default function ChatCoach({ profile, session, addToast }) {
                 </div>
               </div>
               <div className="flex gap-1">
+                <Button variant="ghost" size="sm" onClick={() => setShowSidebar(false)} className="p-2" aria-label="إغلاق القائمة">
+                  <X size={16} />
+                </Button>
                 <Button variant="ghost" size="sm" onClick={handleNewChat} className="p-2">
                   <Plus size={16} />
                 </Button>
@@ -345,30 +349,29 @@ export default function ChatCoach({ profile, session, addToast }) {
         {/* Input Area */}
         <div className="p-4 bg-surface border-t border-border">
           {/* اختيار عمق الإجابة */}
-          <div className="flex items-center gap-3 mb-3 px-1">
-            <div className="flex items-center gap-1 bg-surface-soft border border-border rounded-xl p-1">
-              <button
-                type="button"
-                onClick={() => setDepth('simple')}
-                aria-pressed={depth === 'simple'}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                  depth === 'simple' ? 'bg-brand text-white' : 'text-content-muted hover:text-content'
-                }`}
-              >
-                بسيط
-              </button>
-              <button
-                type="button"
-                onClick={() => setDepth('deep')}
-                aria-pressed={depth === 'deep'}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                  depth === 'deep' ? 'bg-brand text-white' : 'text-content-muted hover:text-content'
-                }`}
-              >
-                عميق
-              </button>
-            </div>
-            <span className="text-xs text-content-subtle">عمق رد المساعد</span>
+          <div className="relative mb-3 px-1">
+            <button
+              type="button"
+              onClick={() => setDepthOpen((v) => !v)}
+              className="w-full flex items-center justify-between gap-2 bg-surface-soft border border-border rounded-xl px-4 py-3 text-sm font-semibold text-content hover:border-brand/40 transition-all duration-200"
+            >
+              <span>عمق الإجابة: {depth === 'simple' ? 'بسيط' : depth === 'medium' ? 'متوسط' : 'عميق'}</span>
+              <ChevronDown size={16} className={`text-content-subtle transition-transform duration-300 ${depthOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {depthOpen && (
+              <div className="absolute top-full right-0 left-0 mt-2 bg-surface-card border border-border rounded-xl shadow-xl z-30 overflow-hidden">
+                {['simple', 'medium', 'deep'].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => { setDepth(d); setDepthOpen(false); }}
+                    className={`w-full text-start px-4 py-3 text-sm font-semibold transition-colors duration-200 ${depth === d ? 'bg-brand/10 text-brand' : 'text-content-muted hover:bg-surface'}`}
+                  >
+                    {d === 'simple' ? 'بسيط' : d === 'medium' ? 'متوسط' : 'عميق'}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <Card variant="outlined" hover={false} className="border-border">
@@ -391,9 +394,9 @@ export default function ChatCoach({ profile, session, addToast }) {
                 type="submit" 
                 variant="primary" 
                 size="md" 
-                disabled={loading || !input.trim()}
-                loading={loading}
-                className="px-6"
+                disabled={loading || !input.trim()} 
+                loading={loading} 
+                className="px-3"
               >
                 {loading ? null : <Send size={18} />}
               </Button>

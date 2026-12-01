@@ -56,7 +56,9 @@ async function generateAnswer(query, chunks, depth = 'simple') {
   const depthInstruction =
     depth === 'deep'
       ? '\n\nقواعد الإجابة العميقة: يجب أن تكون الإجابة شرحاً مفصلاً وشاملاً ودقيقاً علمياً، مع تقديم الأساسيات والتفاصيل والتطبيق العملي. اجعل الرد مفصلاً وحسب الحاجة.'
-      : '\n\nقواعد الإجابة البسيطة: يجب أن تكون الإجابة قصيرة وجواباً مباشراً، جملة أو جملتين أو ثلاث بس.';
+      : depth === 'medium'
+        ? '\n\nقواعد الإجابة المتوسطة: يجب أن تكون الإجابة متوسطة التفصيل — شرح واضح ومفيد مع سياق علمي موجز.'
+        : '\n\nقواعد الإجابة البسيطة: يجب أن تكون الإجابة قصيرة وجواباً مباشراً، جملة أو جملتين أو ثلاث بس.';
 
   if (keys.length === 0) {
     throw new Error('مفتاح الذكاء الاصطناعي GROQ_API_KEYS غير مضبوط على الخادم.');
@@ -145,7 +147,7 @@ export default async function handler(req, res) {
       }
     }
 
-    const finalAnswer = await generateAnswer(query, chunks, req.body?.depth === 'deep' ? 'deep' : 'simple');
+    const finalAnswer = await generateAnswer(query, chunks, req.body?.depth === 'medium' || req.body?.depth === 'deep' ? req.body.depth : 'simple');
 
     return res.status(200).json({
       success: true,

@@ -9,7 +9,6 @@ import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ui/ThemeToggle';
-import ExamCountdown from './components/ExamCountdown';
 import MyConversations from './components/MyConversations';
 import Landing from './components/Landing';
 import AdminDashboard from './components/AdminDashboard';
@@ -56,11 +55,6 @@ export default function App() {
   const isMobile = useIsMobile();
   const [collapsedDesktop, setCollapsedDesktop] = useState(false);
   useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
-
-  // تحديد ما إذا كان الطالب يستعد للامتحان الوطني (لإظهار العدّاد)
-  const showCountdown =
-    (profile?.faculty_slug === 'medicine' && profile?.year === '6') ||
-    ((profile?.faculty_slug === 'dentistry' || profile?.faculty_slug === 'pharmacy') && profile?.year === '5');
 
   // نظام المصادقة
   useEffect(() => {
@@ -336,7 +330,6 @@ export default function App() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {showCountdown && <ExamCountdown />}
                   <ThemeToggle variant="icon" />
                 </div>
               </div>
@@ -410,7 +403,6 @@ export default function App() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      {showCountdown && <ExamCountdown />}
                       <ThemeToggle variant="icon" />
                     </div>
                   </div>

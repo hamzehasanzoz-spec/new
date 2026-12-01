@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
-import ExamCountdown from './ExamCountdown';
 import { 
   MessageSquare, AlertCircle, FolderOpen, BookOpen, Star, AlertTriangle, Library, TrendingUp 
 } from 'lucide-react';
@@ -122,10 +121,6 @@ export default function Dashboard({ profile, session }) {
           </div>
           
           <div className="flex items-center gap-4 md:gap-6 w-full md:w-auto justify-end z-10 flex-wrap">
-            {(profile?.faculty_slug === 'medicine' && profile?.year === '6') || 
-            ((profile?.faculty_slug === 'dentistry' || profile?.faculty_slug === 'pharmacy') && profile?.year === '5') && (
-              <ExamCountdown />
-            )}
             <StreakCard userId={session?.user?.id} />
           </div>
         </div>

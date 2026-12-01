@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Menu,
   LogOut,
+  X,
 } from 'lucide-react';
 
 const MAIN_TABS = [
@@ -139,15 +140,26 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
                   <span className="text-[11px] font-bold text-brand tracking-wider">BUDDY</span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onCollapseChange?.(true)}
-                title="تصغير القائمة"
-                aria-label="تصغير القائمة"
-                className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:bg-surface-soft hover:text-brand transition-all duration-200 flex items-center justify-center"
-              >
-                ›
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onCollapseChange?.(true)}
+                  title="تصغير القائمة"
+                  aria-label="تصغير القائمة"
+                  className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:bg-surface-soft hover:text-brand transition-all duration-200 flex items-center justify-center"
+                >
+                  ›
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onCollapseChange?.(true)}
+                  title="إغلاق القائمة"
+                  aria-label="إغلاق القائمة"
+                  className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:bg-surface-soft hover:text-danger transition-all duration-200 flex items-center justify-center"
+                >
+                  <X size={14} />
+                </button>
+              </div>
             </div>
 
             {!collapsed && (
