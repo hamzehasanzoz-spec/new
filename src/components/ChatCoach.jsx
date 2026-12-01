@@ -248,7 +248,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col bg-surface relative">
         
-        {/* Header with LIVING Mascot */}
+        {/* Header with coach status */}
         <div className="h-18 border-b border-border flex items-center px-4 md:px-6 bg-surface/80 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-3 w-full">
             <button onClick={() => setShowSidebar(!showSidebar)} className="p-2 -ml-2 text-content-muted hover:text-content transition-all duration-200">
