@@ -47,11 +47,16 @@ async function getEmbedding(text) {
   }
 }
 
-async function generateAnswer(query, chunks) {
+async function generateAnswer(query, chunks, depth = 'simple') {
   const keys = (firstEnv('GROQ_API_KEYS', 'VITE_GROQ_API_KEYS') || '')
     .split(',')
     .map((k) => k.trim())
     .filter(Boolean);
+
+  const depthInstruction =
+    depth === 'deep'
+      ? '\n\nقواعد الإجابة العميقة: يجب أن تكون الإجابة شرحاً مفصلاً وشاملاً ودقيقاً علمياً، مع تقديم الأساسيات والتفاصيل والتطبيق العملي. اجعل الرد مفصلاً وحسب الحاجة.'
+      : '\n\nقواعد الإجابة البسيطة: يجب أن تكون الإجابة قصيرة وجواباً مباشراً، جملة أو جملتين أو ثلاث بس.';
 
   if (keys.length === 0) {
     throw new Error('مفتاح الذكاء الاصطناعي GROQ_API_KEYS غير مضبوط على الخادم.');
@@ -62,8 +67,8 @@ async function generateAnswer(query, chunks) {
     : '';
 
   const systemPrompt = contextText
-    ? `أنت مساعد طبي ذكي. أجب بناءً على ملفات الطالب أولاً، ثم أكمل من معرفتك الطبية إن لزم.\n\nالنصوص:\n${contextText}`
-    : 'أنت مساعد طبي ذكي وشامل. أجب على سؤال الطالب بأسلوب أكاديمي دقيق وواضح.';
+    ? `أنت مساعد طبي ذكي. أجب بناءً على ملفات الطالب أولاً، ثم أكمل من معرفتك الطبية إن لزم.\n\nالنصوص:\n${contextText}\n\n${depthInstruction}`
+    : 'أنت مساعد طبي ذكي وشامل. أجب على سؤال الطالب بأسلوب أكاديمي دقيق وواضح.\n\n' + depthInstruction;
 
   const errors = [];
   for (const apiKey of keys) {
@@ -140,7 +145,7 @@ export default async function handler(req, res) {
       }
     }
 
-    const finalAnswer = await generateAnswer(query, chunks);
+    const finalAnswer = await generateAnswer(query, chunks, req.body?.depth === 'deep' ? 'deep' : 'simple');
 
     return res.status(200).json({
       success: true,

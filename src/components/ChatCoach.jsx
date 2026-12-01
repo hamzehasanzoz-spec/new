@@ -24,6 +24,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const [chatError, setChatError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [depth, setDepth] = useState('simple');
 
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
@@ -120,7 +121,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       const res = await fetch('/api/langgraph', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: userMessage, accessToken: freshSession.access_token }),
+        body: JSON.stringify({ query: userMessage, accessToken: freshSession.access_token, depth }),
       });
 
       if (!res.ok) {
@@ -343,6 +344,33 @@ export default function ChatCoach({ profile, session, addToast }) {
 
         {/* Input Area */}
         <div className="p-4 bg-surface border-t border-border">
+          {/* اختيار عمق الإجابة */}
+          <div className="flex items-center gap-3 mb-3 px-1">
+            <div className="flex items-center gap-1 bg-surface-soft border border-border rounded-xl p-1">
+              <button
+                type="button"
+                onClick={() => setDepth('simple')}
+                aria-pressed={depth === 'simple'}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  depth === 'simple' ? 'bg-brand text-white' : 'text-content-muted hover:text-content'
+                }`}
+              >
+                بسيط
+              </button>
+              <button
+                type="button"
+                onClick={() => setDepth('deep')}
+                aria-pressed={depth === 'deep'}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  depth === 'deep' ? 'bg-brand text-white' : 'text-content-muted hover:text-content'
+                }`}
+              >
+                عميق
+              </button>
+            </div>
+            <span className="text-xs text-content-subtle">عمق رد المساعد</span>
+          </div>
+
           <Card variant="outlined" hover={false} className="border-border">
             <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="relative flex items-end gap-2 p-1 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand/50 transition-all duration-300">
               <Input
@@ -356,7 +384,7 @@ export default function ChatCoach({ profile, session, addToast }) {
                 placeholder="اسأل عن أي شيء طبي..."
                 disabled={loading}
                 rows={1}
-                className="flex-1 bg-transparent px-4 py-3.5 text-sm text-content resize-none placeholder:text-content-muted focus:outline-none max-h-[160px]"
+                className="flex-1 bg-transparent !py-4 !text-base text-content resize-none placeholder:text-content-muted focus:outline-none max-h-[200px] min-h-[56px]"
                 size="sm"
               />
               <Button 
