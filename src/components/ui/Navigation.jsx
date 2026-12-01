@@ -117,7 +117,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
         <>
           <motion.aside
             initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: collapsed ? 0 : 280 }}
+            animate={{ opacity: 1, x: collapsed ? 280 : 0 }}
             transition={{ type: 'spring', stiffness: 280, damping: 28 }}
             aria-label="القائمة الجانبية"
             className="fixed inset-y-0 right-0 z-[100] flex flex-col w-[280px] bg-surface-card border-l border-border shadow-xl"
