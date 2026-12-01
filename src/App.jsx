@@ -14,6 +14,7 @@ import MyConversations from './components/MyConversations';
 import Landing from './components/Landing';
 import AdminDashboard from './components/AdminDashboard';
 import Navigation from './components/ui/Navigation';
+import ErrorBoundary from './components/ErrorBoundary';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
@@ -383,7 +384,9 @@ export default function App() {
                     <p className="mt-4 text-sm text-content-muted">جارٍ تحميل الصفحة...</p>
                   </div>
                 }>
-                  {renderContent()}
+                  <ErrorBoundary>
+                    {renderContent()}
+                  </ErrorBoundary>
                 </Suspense>
               </main>
 
@@ -438,7 +441,9 @@ export default function App() {
                     <p className="mt-4 text-sm text-content-muted">جارٍ تحميل الصفحة...</p>
                   </div>
                 }>
-                  {renderContent()}
+                  <ErrorBoundary>
+                    {renderContent()}
+                  </ErrorBoundary>
                 </Suspense>
               </main>
 

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { logActivity } from '../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../lib/chatStorage';
+import { sanitizeAiText } from '../lib/sanitize';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search } from 'lucide-react';
 import Button from './ui/Button';
@@ -131,7 +132,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       if (data.success) {
         setLastStatus('success');
         setTimeout(() => setLastStatus('idle'), 2000);
-        updateLastAssistant(data.finalAnswer);
+        updateLastAssistant(sanitizeAiText(data.finalAnswer));
         await saveMessage(currentConvId, 'assistant', data.finalAnswer);
       } else {
         throw new Error(data.error || 'حدث خطأ');
@@ -140,7 +141,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       setLastStatus('error');
       setChatError(err.message || 'حدث خطأ غير متوقع');
       setTimeout(() => setLastStatus('idle'), 3000);
-      updateLastAssistant('عذراً، حدث خطأ: ' + err.message);
+      updateLastAssistant('عذراً، حدث خطأ: ' + sanitizeAiText(err.message));
       addToast?.('error', err.message || 'فشل إرسال الرسالة');
     } finally {
       setLoading(false);
