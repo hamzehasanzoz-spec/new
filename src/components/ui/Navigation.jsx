@@ -37,11 +37,9 @@ function iconColor(tab, isActive) {
 function NavItem({ tab, isActive, onClick, compact = false }) {
   const Icon = tab.icon;
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
-      whileHover={compact ? { scale: 1.03 } : { x: 4 }}
-      whileTap={{ scale: 0.97 }}
       aria-current={isActive ? 'page' : undefined}
       className={
         compact
@@ -77,7 +75,7 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
       >
         {tab.label}
       </span>
-    </motion.button>
+    </button>
   );
 }
 
@@ -90,9 +88,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
     <>
       {/* شريط التنقل السفلي للجوال */}
       {isMobile && (
-        <motion.nav
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <nav
           aria-label="التنقل السفلي"
           className="fixed bottom-0 left-0 right-0 z-[100] pointer-events-auto"
         >
@@ -109,19 +105,29 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               ))}
             </div>
           </div>
-        </motion.nav>
+        </nav>
       )}
 
       {/* الشريط الجانبي لسطح المكتب - قابل للانهيار والتوسيع */}
       {!isMobile && (
         <>
-          <motion.aside
-            key={collapsed ? 'collapsed-sidebar' : 'expanded-sidebar'}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: collapsed ? 280 : 0 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+          <aside
             aria-label="القائمة الجانبية"
-            className="fixed inset-y-0 right-0 z-[100] flex flex-col w-[280px] bg-surface-card border-l border-border shadow-xl"
+            style={{
+              position: 'fixed',
+              top: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 100,
+              width: '280px',
+              backgroundColor: 'var(--surface-card)',
+              borderLeft: '1px solid var(--surface-border)',
+              boxShadow: 'var(--shadow-xl)',
+              display: 'flex',
+              flexDirection: 'column',
+              transform: collapsed ? 'translateX(280px)' : 'translateX(0)',
+              transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
           >
             <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
@@ -144,7 +150,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               </button>
             </div>
 
-            {collapsed ? null : (
+            {!collapsed && (
               <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3" aria-label="القائمة الرئيسية">
                 <div className="mb-4">
                   <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الرئيسية</h6>
@@ -197,7 +203,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
                 <span>تسجيل الخروج</span>
               </button>
             </div>
-          </motion.aside>
+          </aside>
 
           {collapsed && (
             <button
@@ -205,7 +211,23 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               onClick={() => onCollapseChange?.(false)}
               title="توسيع القائمة"
               aria-label="توسيع القائمة"
-              className="fixed top-4 right-4 z-[110] w-10 h-10 rounded-xl border border-border bg-surface-card text-brand shadow-lg flex items-center justify-center hover:bg-surface-soft hover:border-brand hover:scale-110 transition-all duration-200"
+              style={{
+                position: 'fixed',
+                top: '16px',
+                right: '16px',
+                zIndex: 110,
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                border: '1px solid var(--surface-border)',
+                backgroundColor: 'var(--surface-card)',
+                color: 'var(--brand)',
+                boxShadow: 'var(--shadow-lg)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
             >
               <Menu size={20} />
             </button>
