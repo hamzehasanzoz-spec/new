@@ -116,6 +116,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
       {!isMobile && (
         <>
           <motion.aside
+            key={collapsed ? 'collapsed-sidebar' : 'expanded-sidebar'}
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: collapsed ? 280 : 0 }}
             transition={{ type: 'spring', stiffness: 280, damping: 28 }}
