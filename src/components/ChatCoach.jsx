@@ -119,11 +119,25 @@ export default function ChatCoach({ profile, session, addToast }) {
       const { data: { session: freshSession } } = await supabase.auth.getSession();
       if (!freshSession?.access_token) throw new Error('سجّل الدخول أولاً لإرسال الرسائل');
 
-      const res = await fetch('/api/langgraph', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: userMessage, accessToken: freshSession.access_token, depth }),
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+      let res;
+      try {
+        res = await fetch('/api/langgraph', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: userMessage, accessToken: freshSession.access_token, depth }),
+          signal: controller.signal,
+        });
+      } catch (fetchErr) {
+        if (fetchErr.name === 'AbortError') {
+          throw new Error('استغرقت الاستجابة وقتاً طويلاً. حاول مرة أخرى.');
+        }
+        throw fetchErr;
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -322,10 +336,13 @@ export default function ChatCoach({ profile, session, addToast }) {
                     }
                   `}>
                     {isEmpty ? (
-                      <div className="flex gap-1 items-center h-6">
-                        <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                        <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                        <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                      <div className="flex items-center gap-2 h-6 text-content-muted text-sm">
+                        <span className="flex gap-1">
+                          <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                          <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                          <span className="w-1.5 h-1.5 bg-brand rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                        </span>
+                        <span>يكتب الآن...</span>
                       </div>
                     ) : (
                       <p className="whitespace-pre-wrap break-words">{msg.content}</p>

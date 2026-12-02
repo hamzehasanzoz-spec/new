@@ -63,21 +63,20 @@ export default function StreakCard({ userId }) {
 
       {/* Popover */}
       {open && (
-        // ابحث عن هذا الجزء داخل كود النافذة (div)
-<     div style={{
-         position: 'absolute',
-         top: 'calc(100% + 8px)',
-          right: 0, // يثبت في اليمين
-         left: 'auto',
-         width: '300px', 
-         maxWidth: '90vw', // يمنع خروجه عن الشاشة في الجوال
+        <div style={{
+          position: 'absolute',
+          top: 'calc(100% + 8px)',
+          right: 0,
+          left: 'auto',
+          width: '300px',
+          maxWidth: '90vw',
           background: 'var(--bg-elevated)',
           border: '1px solid var(--border)',
           borderRadius: 16,
-         padding: 16,
-         boxShadow: 'var(--shadow-lg)',
-         zIndex: 9999,
-          }}>
+          padding: 16,
+          boxShadow: 'var(--shadow-lg)',
+          zIndex: 9999,
+        }}>
           {/* رأس */}
           <div style={{
             display: 'flex',
