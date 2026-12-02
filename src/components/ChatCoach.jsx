@@ -280,8 +280,8 @@ export default function ChatCoach({ profile, session, addToast }) {
         </div>
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" data-lenis-prevent>
-          
+        <div className="flex-1 overflow-y-auto p-4 md:p-6" data-lenis-prevent>
+          <div className="max-w-3xl mx-auto space-y-6">
           {/* حالة الخطأ في الدردشة */}
           {chatError && (
             <div className="flex justify-center">
@@ -314,10 +314,10 @@ export default function ChatCoach({ profile, session, addToast }) {
                   </div>
                 )}
                 
-                <div className={`flex flex-col max-w-[90%] md:max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
+                <div className={`flex flex-col max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
                   <div className={`
                     ${isUser 
-                      ? 'bg-brand text-white px-5 py-3.5 rounded-3xl rounded-tr-sm' 
+                      ? 'bg-brand text-white px-5 py-3 rounded-2xl rounded-tr-sm' 
                       : 'text-content text-[15px] leading-relaxed pt-1'
                     }
                   `}>
@@ -335,73 +335,79 @@ export default function ChatCoach({ profile, session, addToast }) {
               </div>
             );
           })}
-          
+           
           {/* شاشة تحميل أولية عندما لا توجد رسائل بعد */}
           {isInitialLoading && messages.length <= 1 && (
             <div className="flex justify-center items-center h-full">
               <Skeleton variant="text" count={3} className="w-full max-w-md mx-4" />
             </div>
           )}
-          
+           
           <div ref={bottomRef} />
+          </div>
         </div>
 
         {/* Input Area */}
-        <div className="p-4 bg-surface border-t border-border">
-          {/* اختيار عمق الإجابة */}
-          <div className="relative mb-3 px-1">
-            <button
-              type="button"
-              onClick={() => setDepthOpen((v) => !v)}
-              className="w-full flex items-center justify-between gap-2 bg-surface-soft border border-border rounded-xl px-4 py-3 text-sm font-semibold text-content hover:border-brand/40 transition-all duration-200"
-            >
-              <span>عمق الإجابة: {depth === 'simple' ? 'بسيط' : depth === 'medium' ? 'متوسط' : 'عميق'}</span>
-              <ChevronDown size={16} className={`text-content-subtle transition-transform duration-300 ${depthOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {depthOpen && (
-              <div className="absolute top-full right-0 left-0 mt-2 bg-surface-card border border-border rounded-xl shadow-xl z-30 overflow-hidden">
-                {['simple', 'medium', 'deep'].map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => { setDepth(d); setDepthOpen(false); }}
-                    className={`w-full text-start px-4 py-3 text-sm font-semibold transition-colors duration-200 ${depth === d ? 'bg-brand/10 text-brand' : 'text-content-muted hover:bg-surface'}`}
-                  >
-                    {d === 'simple' ? 'بسيط' : d === 'medium' ? 'متوسط' : 'عميق'}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <Card variant="outlined" hover={false} className="border-border">
-            <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="relative flex items-end gap-2 p-1 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand/50 transition-all duration-300">
-              <Input
+        <div className="p-3 md:p-4 bg-surface border-t border-border">
+          <div className="max-w-3xl mx-auto">
+            <div className="relative flex items-end gap-2 bg-surface-soft border border-border rounded-2xl px-3 py-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all duration-300">
+              <textarea
                 ref={textareaRef}
                 value={input}
-                onChange={e => {
+                onChange={(e) => {
                   setInput(e.target.value);
                   setIsUserTyping(e.target.value.length > 0);
+                  const el = e.target;
+                  el.style.height = 'auto';
+                  el.style.height = Math.min(el.scrollHeight, 200) + 'px';
                 }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
                 placeholder="اسأل عن أي شيء طبي..."
                 disabled={loading}
                 rows={1}
-                className="flex-1 bg-transparent !py-4 !text-base text-content resize-none placeholder:text-content-muted focus:outline-none max-h-[200px] min-h-[56px]"
-                size="sm"
+                className="flex-1 bg-transparent text-base text-content resize-none placeholder:text-content-muted focus:outline-none max-h-[200px] leading-relaxed py-2"
               />
-              <Button 
-                type="submit" 
-                variant="primary" 
-                size="md" 
-                disabled={loading || !input.trim()} 
-                loading={loading} 
-                className="px-3"
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={sendMessage}
+                disabled={loading || !input.trim()}
+                loading={loading}
+                className="shrink-0 w-9 h-9 !px-0 rounded-xl"
+                aria-label="إرسال"
               >
-                {loading ? null : <Send size={18} />}
+                {loading ? null : <Send size={16} />}
               </Button>
-            </form>
-          </Card>
+            </div>
+            <div className="flex items-center justify-between mt-2 px-1">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setDepthOpen((v) => !v)}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-content-muted hover:text-brand transition-colors duration-200"
+                >
+                  <span>عمق الإجابة: {depth === 'simple' ? 'بسيط' : depth === 'medium' ? 'متوسط' : 'عميق'}</span>
+                  <ChevronDown size={14} className={`transition-transform duration-300 ${depthOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {depthOpen && (
+                  <div className="absolute bottom-full right-0 mb-2 w-40 bg-surface-card border border-border rounded-xl shadow-xl z-30 overflow-hidden">
+                    {['simple', 'medium', 'deep'].map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => { setDepth(d); setDepthOpen(false); }}
+                        className={`w-full text-start px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ${depth === d ? 'bg-brand/10 text-brand' : 'text-content-muted hover:bg-surface'}`}
+                      >
+                        {d === 'simple' ? 'بسيط' : d === 'medium' ? 'متوسط' : 'عميق'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <span className="text-[11px] text-content-subtle">Enter للإرسال · Shift+Enter لسطر جديد</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

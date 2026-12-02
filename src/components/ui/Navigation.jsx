@@ -116,10 +116,10 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
             aria-label="القائمة الجانبية"
             style={{
               position: 'fixed',
-              top: 0,
+              top: '80px',
               right: 0,
               bottom: 0,
-              zIndex: 100,
+              zIndex: 150,
               width: '280px',
               backgroundColor: 'var(--surface-card)',
               borderLeft: '1px solid var(--surface-border)',
@@ -225,9 +225,9 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               aria-label="توسيع القائمة"
               style={{
                 position: 'fixed',
-                top: '16px',
+                top: '96px',
                 right: '16px',
-                zIndex: 110,
+                zIndex: 160,
                 width: '40px',
                 height: '40px',
                 borderRadius: '12px',

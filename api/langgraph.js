@@ -53,12 +53,29 @@ async function generateAnswer(query, chunks, depth = 'simple') {
     .map((k) => k.trim())
     .filter(Boolean);
 
-  const depthInstruction =
-    depth === 'deep'
-      ? '\n\nقواعد الإجابة العميقة: يجب أن تكون الإجابة شرحاً مفصلاً وشاملاً ودقيقاً علمياً، مع تقديم الأساسيات والتفاصيل والتطبيق العملي. اجعل الرد مفصلاً وحسب الحاجة.'
-      : depth === 'medium'
-        ? '\n\nقواعد الإجابة المتوسطة: يجب أن تكون الإجابة متوسطة التفصيل — شرح واضح ومفيد مع سياق علمي موجز.'
-        : '\n\nقواعد الإجابة البسيطة: يجب أن تكون الإجابة قصيرة وجواباً مباشراً، جملة أو جملتين أو ثلاث بس.';
+  // إعدادات مختلفة جذرياً لكل مستوى عمق
+  const depthConfig = {
+    simple: {
+      maxTokens: 220,
+      instruction:
+        'قواعد الإجابة البسيطة: أجب بإجابة قصيرة جداً ومباشرة، جملة واحدة أو جملتين أو ثلاث على الأكثر. لا تشرح أكثر من اللازم.',
+    },
+    medium: {
+      maxTokens: 700,
+      instruction:
+        'قواعد الإجابة المتوسطة: أجب بإجابة متوسطة الطول (حوالي فقرة إلى فقرتين)، مع شرح واضح ومفيد وأمثلة موجزة عند الحاجة.',
+    },
+    deep: {
+      maxTokens: 2000,
+      instruction:
+        'قواعد الإجابة العميقة: أجب بشرح كامل وشامل ودقيق علمياً، مع الأساسيات والتفاصيل والتطبيق العملي والأمثلة. رتب الإجابة في نقاط وفقرات واضحة.',
+    },
+  }[depth] || { maxTokens: 220, instruction: 'أجب بإيجاز.' };
+
+  const formatRule =
+    '\n\nقواعد التنسيق المهمة: نظّم إجابتك بفقرات منفصلة. ضع سطراً فارغاً قبل كل فكرة أو نقطة جديدة. لا تكتب كل النص في سطر واحد. استخدم نقاطاً قصيرة عند تعداد الأفكار. لا تستخدم أي رموز markdown مثل ** أو ## أو * .';
+
+  const depthInstruction = '\n\n' + depthConfig.instruction + formatRule;
 
   if (keys.length === 0) {
     throw new Error('مفتاح الذكاء الاصطناعي GROQ_API_KEYS غير مضبوط على الخادم.');
@@ -85,7 +102,7 @@ async function generateAnswer(query, chunks, depth = 'simple') {
             { role: 'user', content: query },
           ],
           temperature: 0.4,
-          max_tokens: 2000,
+          max_tokens: depthConfig.maxTokens,
         }),
       });
 
