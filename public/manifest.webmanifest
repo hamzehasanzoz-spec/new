@@ -1,0 +1,21 @@
+{
+  "name": "MEDDY BUDDY - منصة التعليم الذكي",
+  "short_name": "MEDDY BUDDY",
+  "description": "منصة الدراسة الذكية لطلاب الجامعات السورية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#08090D",
+  "theme_color": "#8B5CF6",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

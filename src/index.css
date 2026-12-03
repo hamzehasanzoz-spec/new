@@ -313,3 +313,34 @@ input, select, textarea, button {
     scroll-behavior: auto !important;
   }
 }
+
+/* تحسين الخط العربي: أرقام لاتينية واضحة + kerning */
+html[lang='ar'] body {
+  font-feature-settings: 'kern' 1;
+  text-rendering: optimizeLegibility;
+}
+html[lang='ar'] .tabular-nums,
+html[lang='ar'] [style*='tabular-nums'] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* وضع LTR (اختياري للمستخدم) */
+html[dir='ltr'] body {
+  direction: ltr;
+}
+
+/* #4 أهداف لمس لا تقل عن 44px على الجوال (WCAG 2.5.5) */
+@media (max-width: 767px) {
+  button:not([data-small]),
+  [role='button']:not([data-small]),
+  a[href] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* احترام الأزرار الصغيرة المخصصة */
+  button[data-small],
+  .touch-target-sm {
+    min-height: 32px;
+    min-width: 32px;
+  }
+}

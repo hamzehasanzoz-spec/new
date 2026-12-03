@@ -1,6 +1,3 @@
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-
 /**
  * تصدير HTML إلى PDF
  * @param {string} htmlContent - محتوى HTML
@@ -183,6 +180,12 @@ export async function exportHTMLToPDF(htmlContent, options = {}) {
   document.body.appendChild(container);
 
   try {
+    // تحميل المكتبات عند الطلب فقط (تقليل حجم الحزمة الأولية)
+    const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+      import('html2canvas'),
+      import('jspdf'),
+    ]);
+
     // 3. حوّل إلى canvas
     const canvas = await html2canvas(container, {
       scale: 2,
