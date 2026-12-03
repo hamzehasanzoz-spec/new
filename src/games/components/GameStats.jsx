@@ -52,7 +52,7 @@ export default function GameStats({ userId, profile }) {
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-lg font-bold text-content">ألعابي</h2>
         <span className="text-xs font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full">
-          streak: {streakDays} أيام
+          المتتالية: {streakDays} أيام
         </span>
       </div>
 
@@ -73,7 +73,7 @@ export default function GameStats({ userId, profile }) {
           </div>
         </div>
         <div className="bg-surface-soft rounded-xl p-3 border border-border">
-          <div className="text-[10px] text-content-subtle uppercase font-bold"> streak مستمرة</div>
+          <div className="text-[10px] text-content-subtle font-bold">المتتالية</div>
           <div className="text-2xl font-bold text-warn">{streakDays}</div>
         </div>
       </div>

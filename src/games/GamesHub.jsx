@@ -75,7 +75,7 @@ export default function GamesHub({ session, profile }) {
           <div className="flex items-center gap-2 bg-surface-card border border-border rounded-xl px-3 py-2">
             <Flame size={16} className="text-warn" />
             <span className="text-sm font-bold text-content">{streak?.current || 0}</span>
-            <span className="text-[10px] text-content-subtle">streak</span>
+            <span className="text-[10px] text-content-subtle">المتتالية</span>
           </div>
         </div>
       </div>
