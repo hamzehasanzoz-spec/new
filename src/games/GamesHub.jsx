@@ -8,6 +8,7 @@ import QuizGame from './modes/QuizGame';
 import MedWordle from './modes/MedWordle';
 import TriageGame from './modes/TriageGame';
 import { getGameProfile, hasPlayedToday } from './lib/store';
+import { getStreak } from '../lib/streak';
 
 const GAMES = [
   { id: 'daily', name: 'التحدي اليومي', desc: 'حالة سريرية كاملة كل يوم.', icon: Sparkles, featured: true },
@@ -21,13 +22,14 @@ export default function GamesHub({ session, profile }) {
   const userId = session?.user?.id;
   const [selected, setSelected] = useState(null);
   const [gp, setGp] = useState(null);
+  const [streak, setStreak] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dailyDone, setDailyDone] = useState(false);
 
   useEffect(() => {
     if (!userId) { setLoading(false); return; }
-    Promise.all([getGameProfile(userId), hasPlayedToday(userId, 'daily')])
-      .then(([p, d]) => { setGp(p); setDailyDone(d); })
+    Promise.all([getGameProfile(userId), hasPlayedToday(userId, 'daily'), getStreak(userId)])
+      .then(([p, d, s]) => { setGp(p); setDailyDone(d); setStreak(s); })
       .finally(() => setLoading(false));
   }, [userId]);
 
@@ -69,6 +71,11 @@ export default function GamesHub({ session, profile }) {
             <Sparkles size={16} className="text-brand" />
             <span className="text-sm font-bold text-content">{gp?.totalXp || 0}</span>
             <span className="text-[10px] text-content-subtle">XP</span>
+          </div>
+          <div className="flex items-center gap-2 bg-surface-card border border-border rounded-xl px-3 py-2">
+            <Flame size={16} className="text-warn" />
+            <span className="text-sm font-bold text-content">{streak?.current || 0}</span>
+            <span className="text-[10px] text-content-subtle">streak</span>
           </div>
         </div>
       </div>
