@@ -24,11 +24,11 @@ export function sanitizeAiText(raw) {
     .replace(/`{1,3}.*?`{1,3}/gs, '')
     .replace(/~~/g, '');
 
-  // إزالة الأحرف التحكم غير المسموحة ثم دمج النص
+  // إزالة الأحرف التحكم غير المسموحة (مع الحفاظ على \n و \t)
   text = Array.from(text)
     .filter((ch) => {
       const code = ch.codePointAt(0) || 0;
-      return code > 31 && code !== 127;
+      return code === 9 || code === 10 || (code > 31 && code !== 127);
     })
     .join('');
 

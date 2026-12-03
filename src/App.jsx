@@ -44,7 +44,10 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState(() => {
+    const h = (typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '') || 'dashboard';
+    return PAGE_TITLES[h] ? h : 'dashboard';
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
@@ -56,6 +59,16 @@ export default function App() {
   const isMobile = useIsMobile();
   const [collapsedDesktop, setCollapsedDesktop] = useState(false);
   useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
+
+  // مزامنة activeTab مع الـ hash (يدعم back/forward + 404)
+  useEffect(() => {
+    const onHash = () => {
+      const h = window.location.hash.replace(/^#\/?/, '') || 'dashboard';
+      setActiveTab(PAGE_TITLES[h] ? h : '__notfound__');
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   // نظام المصادقة
   useEffect(() => {
@@ -125,6 +138,7 @@ export default function App() {
     }
 
     setActiveTab(newTab);
+    if (typeof window !== 'undefined') window.location.hash = '/' + newTab;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -162,6 +176,14 @@ export default function App() {
       {activeTab === 'admin' && profile?.role === 'admin' && <AdminDashboard />}
       {activeTab === 'profile' && (
         <Profile profile={profile} session={session} onUpdate={() => fetchProfile(session.user.id)} />
+      )}
+      {activeTab === '__notfound__' && (
+        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-4">
+          <div className="text-6xl font-extrabold text-brand">404</div>
+          <h2 className="text-xl font-bold text-content">الصفحة غير موجودة</h2>
+          <p className="text-sm text-content-muted">الرابط الذي طلبته غير صحيح أو تم نقله.</p>
+          <Button variant="primary" onClick={() => switchTab('dashboard')}>العودة للرئيسية</Button>
+        </div>
       )}
     </>
   );
