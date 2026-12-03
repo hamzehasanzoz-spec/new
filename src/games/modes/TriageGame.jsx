@@ -101,7 +101,7 @@ export default function TriageGame({ session, profile, onBack }) {
         <p className="text-base font-semibold text-content leading-relaxed">{patient.presentation}</p>
 
         <div className="grid gap-2">
-          {TRIAGE_CASES.categories.map((c) => {
+          {TRIAGE_CATEGORIES.map((c) => {
             const chosen = categorized[patient.id] === c.id;
             return (
               <button key={c.id} type="button" disabled={chosen || Object.keys(categorized).length >= total} onClick={() => pick(patient.id, c.id)}
@@ -120,7 +120,7 @@ export default function TriageGame({ session, profile, onBack }) {
         </div>
 
         <p className="text-xs text-content-muted border-t border-border pt-3">
-          ملاحظة: classifies {patient.presentation.substring(0, 60)}...
+          ملاحظة: تفكير السرير في {patient.presentation.substring(0, 60)}...
         </p>
       </Card>
     </div>
