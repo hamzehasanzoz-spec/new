@@ -22,17 +22,17 @@ import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
 const Profile = lazy(() => import('./components/Profile'));
 const MyFiles = lazy(() => import('./components/MyFiles'));
-const Quiz = lazy(() => import('./components/Quiz'));
 const QuizBank = lazy(() => import('./components/QuizBank'));
 const WeeklyCheckin = lazy(() => import('./components/WeeklyCheckin'));
 const Exam = lazy(() => import('./components/Exam'));
+const Games = lazy(() => import('./games/GamesHub'));
 
 const PAGE_TITLES = {
   dashboard: 'الرئيسية',
   chat: 'الدردشة',
   'my-chats': 'محادثاتي',
   files: 'ملفاتي',
-  quiz: 'اختبارات',
+  games: 'الألعاب',
   exam: 'محاكاة امتحان',
   bank: 'بنك الأخطاء',
   weekly: 'التقرير الأسبوعي',
@@ -169,7 +169,7 @@ export default function App() {
         />
       )}
       {activeTab === 'files' && <MyFiles session={session} />}
-      {activeTab === 'quiz' && <Quiz profile={profile} setActiveWork={setActiveWork} />}
+      {activeTab === 'games' && <Games session={session} profile={profile} />}
       {activeTab === 'bank' && <QuizBank session={session} />}
       {activeTab === 'weekly' && <WeeklyCheckin session={session} profile={profile} />}
       {activeTab === 'exam' && <Exam profile={profile} session={session} setActiveWork={setActiveWork} />}

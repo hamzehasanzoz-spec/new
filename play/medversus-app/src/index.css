@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 214 45% 5%;
+    --foreground: 210 40% 96%;
+    --card: 214 38% 8%;
+    --card-foreground: 210 40% 96%;
+    --popover: 214 42% 8%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 172 68% 45%;
+    --primary-foreground: 214 55% 6%;
+    --secondary: 213 28% 14%;
+    --secondary-foreground: 210 35% 92%;
+    --muted: 213 26% 13%;
+    --muted-foreground: 212 16% 61%;
+    --accent: 213 30% 16%;
+    --accent-foreground: 210 35% 94%;
+    --destructive: 356 70% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 212 26% 17%;
+    --input: 212 26% 20%;
+    --ring: 172 68% 45%;
+    --radius: 0.9rem;
+    --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --chart-1: 172 68% 45%;
+    --chart-2: 199 80% 55%;
+    --chart-3: 42 85% 60%;
+    --chart-4: 268 60% 65%;
+    --chart-5: 350 75% 62%;
+    --sidebar-background: 214 42% 6%;
+    --sidebar-foreground: 210 30% 88%;
+    --sidebar-primary: 172 68% 45%;
+    --sidebar-primary-foreground: 214 55% 6%;
+    --sidebar-accent: 213 30% 12%;
+    --sidebar-accent-foreground: 210 35% 94%;
+    --sidebar-border: 212 26% 15%;
+    --sidebar-ring: 172 68% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    background-image:
+      radial-gradient(900px 520px at 10% -12%, hsl(172 68% 45% / 0.11), transparent 62%),
+      radial-gradient(760px 440px at 96% -4%, hsl(202 84% 52% / 0.08), transparent 66%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: hsl(172 68% 45% / 0.28);
+    color: hsl(var(--foreground));
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+    border: 3px solid hsl(var(--background));
+  }
+}
+
+@layer utilities {
+  .panel {
+    @apply rounded-2xl border border-border/70 bg-card/60 backdrop-blur-sm;
+  }
+
+  .label-mono {
+    @apply font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground;
+  }
+
+  .grid-hairline {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .animate-rise {
+    animation: rise 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .animate-sheen {
+    animation: sheen 7s ease-in-out infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheen {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translateX(-8%);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateX(8%);
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "name": "GeneratedQuestion",
+  "type": "object",
+  "properties": {
+    "material_id": {
+      "type": "string",
+      "description": "StudyMaterial record the question was drafted from"
+    },
+    "material_name": {
+      "type": "string",
+      "description": "File name of the uploaded document"
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "pharmacy",
+        "dental"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "description": "Track the student was on when the question was drafted"
+    },
+    "prompt": {
+      "type": "string",
+      "description": "The question stem"
+    },
+    "options_json": {
+      "type": "string",
+      "description": "JSON list of four answer options"
+    },
+    "answer_index": {
+      "type": "number",
+      "description": "Index of the correct option"
+    },
+    "explanation": {
+      "type": "string",
+      "description": "Why the correct answer is correct"
+    },
+    "excerpt": {
+      "type": "string",
+      "description": "Verbatim source extract from the uploaded file that the question is grounded in"
+    },
+    "source_label": {
+      "type": "string",
+      "description": "Provenance shown on the question, e.g. From uploaded file: lecture.pdf"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "reviewed",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending",
+      "description": "Draft awaiting review, approved for play, or discarded"
+    },
+    "checks_json": {
+      "type": "string",
+      "description": "JSON of the reviewer checklist answers"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "description": "ISO timestamp of the review decision"
+    }
+  },
+  "required": [
+    "material_id",
+    "prompt",
+    "options_json",
+    "answer_index",
+    "explanation",
+    "source_label",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

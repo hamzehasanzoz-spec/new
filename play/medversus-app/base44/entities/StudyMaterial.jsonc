@@ -1,0 +1,97 @@
+{
+  "name": "StudyMaterial",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Display title of the uploaded document"
+    },
+    "file_name": {
+      "type": "string",
+      "description": "Original file name including extension"
+    },
+    "file_uri": {
+      "type": "string",
+      "description": "Private storage URI of the uploaded document"
+    },
+    "file_type": {
+      "type": "string",
+      "enum": [
+        "pdf",
+        "pptx",
+        "docx"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue"
+      ],
+      "description": "Document format"
+    },
+    "file_size": {
+      "type": "number",
+      "description": "File size in bytes"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "processing",
+        "ready",
+        "failed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "processing",
+      "description": "Whether the document is indexed for the question engine"
+    }
+  },
+  "required": [
+    "title",
+    "file_uri",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

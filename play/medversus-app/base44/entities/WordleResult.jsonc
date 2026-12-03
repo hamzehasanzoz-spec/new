@@ -1,0 +1,96 @@
+{
+  "name": "WordleResult",
+  "type": "object",
+  "properties": {
+    "puzzle_date": {
+      "type": "string",
+      "description": "Local date (YYYY-MM-DD) the puzzle belongs to"
+    },
+    "puzzle_number": {
+      "type": "number",
+      "description": "Sequential puzzle number shown on the share card"
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "pharmacy",
+        "dental"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "description": "Track the puzzle was played on"
+    },
+    "solved": {
+      "type": "boolean",
+      "description": "Whether the diagnosis was guessed"
+    },
+    "clues_used": {
+      "type": "number",
+      "description": "Number of clues revealed before the puzzle ended"
+    },
+    "guess_count": {
+      "type": "number",
+      "description": "Number of guesses made"
+    },
+    "grid": {
+      "type": "string",
+      "description": "Emoji result grid, one square per guess"
+    },
+    "xp": {
+      "type": "number",
+      "description": "XP awarded for the puzzle"
+    }
+  },
+  "required": [
+    "puzzle_date",
+    "track",
+    "solved",
+    "clues_used",
+    "grid"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

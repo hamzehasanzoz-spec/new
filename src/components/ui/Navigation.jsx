@@ -12,13 +12,14 @@ import {
   Menu,
   LogOut,
   X,
+  Gamepad2,
 } from 'lucide-react';
 
 const MAIN_TABS = [
   { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#8B5CF6' },
   { id: 'chat', label: 'الدردشة', icon: MessageSquare, color: '#8B5CF6' },
   { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#8B5CF6' },
-  { id: 'quiz', label: 'اختبارات', icon: Target, color: '#8B5CF6' },
+  { id: 'games', label: 'الألعاب', icon: Gamepad2, color: '#8B5CF6' },
   { id: 'profile', label: 'حسابي', icon: User, color: '#8B5CF6' },
 ];
 

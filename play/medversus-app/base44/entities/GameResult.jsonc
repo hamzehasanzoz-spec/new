@@ -1,0 +1,105 @@
+{
+  "name": "GameResult",
+  "type": "object",
+  "properties": {
+    "mode_id": {
+      "type": "string",
+      "description": "Identifier of the played mode, or daily-simulation"
+    },
+    "mode_name": {
+      "type": "string",
+      "description": "Human readable mode name"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "practice",
+        "simulation"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "description": "Practice drill or the daily full simulation"
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "pharmacy",
+        "dental"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "description": "Track the session was played on"
+    },
+    "correct": {
+      "type": "number",
+      "description": "Questions answered correctly"
+    },
+    "total": {
+      "type": "number",
+      "description": "Questions in the session"
+    },
+    "xp": {
+      "type": "number",
+      "description": "XP awarded for the session"
+    },
+    "played_on": {
+      "type": "string",
+      "description": "Local date of the session (YYYY-MM-DD)"
+    }
+  },
+  "required": [
+    "mode_id",
+    "kind",
+    "correct",
+    "total",
+    "xp",
+    "played_on"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

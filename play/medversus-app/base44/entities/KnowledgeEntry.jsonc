@@ -1,0 +1,67 @@
+{
+  "name": "KnowledgeEntry",
+  "type": "object",
+  "properties": {
+    "topic": {
+      "type": "string",
+      "description": "Clinical domain the entry belongs to, e.g. Cardiology"
+    },
+    "title": {
+      "type": "string",
+      "description": "Short name of the concept the tutor can explain"
+    },
+    "summary": {
+      "type": "string",
+      "description": "One or two sentence core teaching statement"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Fuller explanation the tutor grounds its answers in"
+    },
+    "keywords": {
+      "type": "string",
+      "description": "Comma separated search terms for retrieval"
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "pharmacy",
+        "dental",
+        "all"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "gray"
+      ],
+      "default": "all",
+      "description": "Track the entry is most relevant to"
+    }
+  },
+  "required": [
+    "topic",
+    "title",
+    "summary",
+    "detail"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

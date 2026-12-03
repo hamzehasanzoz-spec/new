@@ -1,0 +1,145 @@
+{
+  "name": "SimulationRun",
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "Identifier of the authored case"
+    },
+    "case_date": {
+      "type": "string",
+      "description": "UTC date (YYYY-MM-DD) the case was unlocked for"
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "pharmacy",
+        "dental"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "description": "Track the student was on when the case was opened"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "submitted",
+        "expired"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red"
+      ],
+      "default": "active",
+      "description": "Whether the case is still running, handed in, or ran out of time"
+    },
+    "node_id": {
+      "type": "string",
+      "description": "Current decision point in the case tree"
+    },
+    "expires_at": {
+      "type": "string",
+      "description": "ISO timestamp when the 24-hour window closes"
+    },
+    "decisions_json": {
+      "type": "string",
+      "description": "JSON list of the decisions made so far"
+    },
+    "orders_json": {
+      "type": "string",
+      "description": "JSON list of ordered tests with their ready times"
+    },
+    "seen_json": {
+      "type": "string",
+      "description": "JSON list of results the student has already reviewed"
+    },
+    "notes": {
+      "type": "string",
+      "description": "The student's clinical note while waiting for results"
+    },
+    "delays": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of delaying decisions taken so far"
+    },
+    "deterioration": {
+      "type": "number",
+      "default": 0,
+      "description": "Highest deterioration threshold that has fired"
+    },
+    "score": {
+      "type": "number",
+      "default": 0,
+      "description": "Points earned from decisions"
+    },
+    "diagnosis": {
+      "type": "string",
+      "description": "Final diagnosis submitted by the student"
+    },
+    "plan": {
+      "type": "string",
+      "description": "Final management plan submitted by the student"
+    },
+    "xp_earned": {
+      "type": "number",
+      "default": 0,
+      "description": "XP awarded when the case was submitted"
+    },
+    "submitted_at": {
+      "type": "string",
+      "description": "ISO timestamp of the final submission"
+    }
+  },
+  "required": [
+    "case_id",
+    "case_date",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

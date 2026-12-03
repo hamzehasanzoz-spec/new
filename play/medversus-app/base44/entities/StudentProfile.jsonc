@@ -1,0 +1,123 @@
+{
+  "name": "StudentProfile",
+  "type": "object",
+  "properties": {
+    "display_name": {
+      "type": "string",
+      "description": "Student name shown across the app and on league boards"
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "medicine",
+        "pharmacy",
+        "dental"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "description": "Chosen study track, set once at onboarding"
+    },
+    "xp": {
+      "type": "number",
+      "default": 0,
+      "description": "Lifetime experience points"
+    },
+    "weekly_xp": {
+      "type": "number",
+      "default": 0,
+      "description": "XP earned in the current league week"
+    },
+    "streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Consecutive days with at least one completed session"
+    },
+    "best_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Longest streak ever recorded"
+    },
+    "last_played_date": {
+      "type": "string",
+      "description": "Local date (YYYY-MM-DD) of the last completed session"
+    },
+    "week_start": {
+      "type": "string",
+      "description": "Monday (YYYY-MM-DD) the weekly XP counter belongs to"
+    },
+    "last_week_xp": {
+      "type": "number",
+      "description": "XP total of the last completed league week"
+    },
+    "last_week_start": {
+      "type": "string",
+      "description": "Week the last_week_xp total belongs to"
+    },
+    "settled_week": {
+      "type": "string",
+      "description": "Week whose promotion or demotion has already been applied"
+    },
+    "league_tier": {
+      "type": "string",
+      "enum": [
+        "bronze",
+        "silver",
+        "gold"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "purple"
+      ],
+      "default": "bronze",
+      "description": "League tier the student currently competes in"
+    }
+  },
+  "required": [
+    "track"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
