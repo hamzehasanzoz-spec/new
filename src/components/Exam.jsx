@@ -7,6 +7,7 @@ import { exportExamPDF } from '../lib/pdfExport';
 import Card from './ui/Card';
 import Button from './ui/Button';
 import Input from './ui/Input';
+import SubjectSelect from './ui/SubjectSelect';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
@@ -102,7 +103,7 @@ export default function Exam({ profile, session, setActiveWork }) {
     const { data: { session: freshSession } } = await supabase.auth.getSession();
     if (!freshSession?.access_token) throw new Error('انتهت الجلسة');
 
-    const activeSubject = isCustomSubject ? customSubject : subject;
+    const activeSubject = subject;
     if (!activeSubject) throw new Error('الرجاء اختيار أو كتابة اسم المادة');
 
     const res = await fetch('/api/generate-quiz', {
@@ -338,28 +339,12 @@ export default function Exam({ profile, session, setActiveWork }) {
         <Card variant="elevated" className="p-6">
           <div className="space-y-6">
             <div>
-              <Input
-                label="المادة الدراسية"
-                value={isCustomSubject ? customSubject : subject}
-                onChange={e => {
-                  if (e.target.value === 'custom') {
-                    setIsCustomSubject(true);
-                  } else {
-                    setIsCustomSubject(false);
-                    setSubject(e.target.value);
-                  }
-                }}
-                placeholder="اختر أو اكتب اسم المادة..."
+              <SubjectSelect
+                subjectsList={subjectsList}
+                value={subject}
+                onChange={(val) => setSubject(val)}
                 error={error}
               />
-              {isCustomSubject && (
-                <Input
-                  label="اسم المادة المخصص"
-                  value={customSubject}
-                  onChange={e => setCustomSubject(e.target.value)}
-                  placeholder="مثال: الطب النووي"
-                />
-              )}
             </div>
 
             <div>

@@ -324,10 +324,6 @@ export default function App() {
               <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Logo size={32} />
-                  <div className="flex flex-col leading-tight">
-                    <h1 className="text-sm font-extrabold text-content-default">MEDDY</h1>
-                    <span className="text-[11px] font-bold text-brand tracking-wider">BUDDY</span>
-                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <ThemeToggle variant="icon" />
@@ -397,10 +393,6 @@ export default function App() {
                   <div className="flex items-center justify-between h-16">
                     <div className="flex items-center gap-2">
                       <Logo size={32} />
-                      <div className="flex flex-col">
-                        <h1 className="text-sm font-bold text-content-default">MEDDY</h1>
-                        <span className="text-xs text-content-muted">BUDDY</span>
-                      </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <ThemeToggle variant="icon" />

@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React from 'react';
 import {
   Home,
   MessageSquare,
@@ -16,11 +15,11 @@ import {
 } from 'lucide-react';
 
 const MAIN_TABS = [
-  { id: 'dashboard', label: 'الرئيسية', icon: Home, color: 'text-brand' },
-  { id: 'chat', label: 'الدردشة', icon: MessageSquare, color: 'text-brand' },
-  { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: 'text-brand' },
-  { id: 'quiz', label: 'اختبارات', icon: Target, color: 'text-brand' },
-  { id: 'profile', label: 'حسابي', icon: User, color: 'text-brand' },
+  { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#8B5CF6' },
+  { id: 'chat', label: 'الدردشة', icon: MessageSquare, color: '#8B5CF6' },
+  { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#8B5CF6' },
+  { id: 'quiz', label: 'اختبارات', icon: Target, color: '#8B5CF6' },
+  { id: 'profile', label: 'حسابي', icon: User, color: '#8B5CF6' },
 ];
 
 const STUDY_TABS = [
@@ -32,7 +31,7 @@ const STUDY_TABS = [
 
 function iconColor(tab, isActive) {
   if (!isActive) return 'var(--content-muted)';
-  return tab.color.startsWith('#') ? tab.color : 'var(--brand)';
+  return tab.color;
 }
 
 function NavItem({ tab, isActive, onClick, compact = false }) {
@@ -45,7 +44,7 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
       className={
         compact
           ? 'flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl transition-colors duration-200'
-          : `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+          : `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
               isActive
                 ? 'bg-brand/10 text-brand border border-brand/20'
                 : 'text-content-muted hover:bg-surface hover:text-content-default'
@@ -61,7 +60,7 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
             : 'w-5 h-5 flex items-center justify-center shrink-0'
         }
       >
-        <Icon size={compact ? 18 : 18} color={iconColor(tab, isActive)} />
+        <Icon size={18} color={iconColor(tab, isActive)} />
       </span>
       <span
         className={
@@ -109,7 +108,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
         </nav>
       )}
 
-      {/* الشريط الجانبي لسطح المكتب - قابل للانهيار والتوسيع */}
+      {/* الشريط الجانبي لسطح المكتب */}
       {!isMobile && (
         <>
           <aside
@@ -131,39 +130,24 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
             }}
           >
             <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
-                  <ShieldAlert size={18} />
-                </div>
-                <div className="flex flex-col leading-tight">
-                  <h1 className="text-sm font-extrabold text-content-default">MEDDY</h1>
-                  <span className="text-[11px] font-bold text-brand tracking-wider">BUDDY</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onCollapseChange?.(true)}
-                  title="تصغير القائمة"
-                  aria-label="تصغير القائمة"
-                  className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:bg-surface-soft hover:text-brand transition-all duration-200 flex items-center justify-center"
-                >
-                  ›
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onCollapseChange?.(true)}
-                  title="إغلاق القائمة"
-                  aria-label="إغلاق القائمة"
-                  className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:bg-surface-soft hover:text-danger transition-all duration-200 flex items-center justify-center"
-                >
-                  <X size={14} />
-                </button>
-              </div>
+              <span className="text-sm font-extrabold text-content-default">القائمة</span>
+              <button
+                type="button"
+                onClick={() => onCollapseChange?.(true)}
+                title="إغلاق القائمة"
+                aria-label="إغلاق القائمة"
+                className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:text-danger transition-all duration-200 flex items-center justify-center"
+              >
+                <X size={16} />
+              </button>
             </div>
 
             {!collapsed && (
-              <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3" aria-label="القائمة الرئيسية">
+              <nav
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3"
+                aria-label="القائمة الرئيسية"
+                data-lenis-prevent
+              >
                 <div className="mb-4">
                   <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الرئيسية</h6>
                   <div className="space-y-1">
@@ -189,17 +173,6 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
                         onClick={() => switchTab(tab.id)}
                       />
                     ))}
-                  </div>
-                </div>
-
-                <div className="mb-2">
-                  <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">شخصي</h6>
-                  <div className="space-y-1">
-                    <NavItem
-                      tab={MAIN_TABS[4]}
-                      isActive={activeTab === 'profile'}
-                      onClick={() => switchTab('profile')}
-                    />
                   </div>
                 </div>
               </nav>

@@ -6,6 +6,7 @@ import { exportQuizPDF } from '../lib/pdfExport';
 import Card from './ui/Card';
 import Button from './ui/Button';
 import Input from './ui/Input';
+import SubjectSelect from './ui/SubjectSelect';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
@@ -79,7 +80,7 @@ export default function Quiz({ profile, setActiveWork }) {
     setError(null);
     setStage('loading');
 
-    const activeSubject = isCustomSubject ? customSubject : subject;
+    const activeSubject = subject;
     if (!activeSubject) {
       setError('الرجاء اختيار أو كتابة اسم المادة');
       setStage('setup');
@@ -240,11 +241,10 @@ export default function Quiz({ profile, setActiveWork }) {
             <h2 className="text-lg font-bold text-content mb-6">إعداد الاختبار</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <Input
-                label="المادة الدراسية"
+              <SubjectSelect
+                subjectsList={subjectsList}
                 value={subject}
-                onChange={e => setSubject(e.target.value)}
-                placeholder="أدخل اسم المادة..."
+                onChange={(val) => setSubject(val)}
                 error={error}
               />
               
