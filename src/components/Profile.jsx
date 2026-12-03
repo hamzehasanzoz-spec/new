@@ -9,6 +9,8 @@ import Input from './ui/Input';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
+import GameStats from '../games/components/GameStats';
+import GameHistory from '../games/components/GameHistory';
 import { toast, confirmDialog } from '../lib/toast';
 
 export default function Profile({ profile, session, onUpdate }) {
@@ -338,6 +340,17 @@ export default function Profile({ profile, session, onUpdate }) {
         </Card>
       </div>
 
+    {/* ألعاب المستخدم */}
+    <div className="max-w-4xl mx-auto pb-12 space-y-6" dir="rtl">
+      <h2 className="text-xl font-bold text-content mb-3">ألعابي</h2>
+      <GameStats userId={session?.user?.id} profile={profile} />
+      <div className="border-t border-border pt-6">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-bold text-content">نتائج الألعاب</h3>
+        </div>
+        <GameHistory userId={session?.user?.id} onBack={() => {}} />
+      </div>
+    </div>
     </div>
   );
 }
