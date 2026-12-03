@@ -24,6 +24,14 @@ export default function Profile({ profile, session, onUpdate }) {
     score_goal: profile?.score_goal || '',
   });
 
+  const facultyColors = {
+    medicine: { primary: '#3B82F6', bg: 'bg-blue-50/50', text: 'text-blue-600', dark: 'text-blue-700' },
+    dentistry: { primary: '#10B981', bg: 'bg-emerald-50/50', text: 'text-emerald-600', dark: 'text-emerald-700' },
+    pharmacy: { primary: '#8B5CF6', bg: 'bg-purple-50/50', text: 'text-purple-600', dark: 'text-purple-700' },
+    step: { primary: '#F59E0B', bg: 'bg-amber-50/50', text: 'text-amber-600', dark: 'text-amber-700' },
+  };
+  const facultyColor = facultyColors[profile?.faculty_slug || 'medicine'] || facultyColors.medicine;
+
   useEffect(() => {
     fetchGrades();
   }, [session?.user?.id]);
@@ -229,7 +237,7 @@ export default function Profile({ profile, session, onUpdate }) {
           </div>
         </Card>
 
-        <Card variant="elevated" className="p-6 text-center border-t-4 border-t-shield-check">
+        <Card variant="elevated" className="p-6 text-center border-t-4 border-t-brand">
           <div className="flex items-center justify-center gap-2 mb-3">
             <ShieldCheck size={20} className="text-brand" />
             <span className="text-xs font-bold text-content-muted uppercase">الحالة</span>
