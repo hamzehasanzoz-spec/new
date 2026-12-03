@@ -9,6 +9,7 @@ import Input from './ui/Input';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
+import { toast, confirmDialog } from '../lib/toast';
 
 export default function Profile({ profile, session, onUpdate }) {
   const [editing, setEditing] = useState(false);
@@ -79,13 +80,14 @@ export default function Profile({ profile, session, onUpdate }) {
   };
 
   const handleDeleteGrade = async (id) => {
-    if (!confirm('هل أنت متأكد من حذف هذه المادة؟')) return;
+    if (!(await confirmDialog('هل أنت متأكد من حذف هذه المادة؟'))) return;
     setLoading(true);
     try {
       await supabase.from('student_grades').delete().eq('id', id);
       fetchGrades();
+      toast.success('تم حذف المادة');
     } catch (err) {
-      setError('فشل حذف المادة');
+      toast.error('فشل حذف المادة');
     } finally {
       setLoading(false);
     }

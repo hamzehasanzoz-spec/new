@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useIsMobile } from '../hooks/useMediaQuery';
+import { confirmDialog } from '../lib/toast';
 
 export default function Avatar({ 
   profile, 
@@ -33,7 +34,7 @@ export default function Avatar({
   };
 
   const handleDelete = async () => {
-    if (!confirm('حذف الصورة الرمزية؟')) return;
+    if (!(await confirmDialog('حذف الصورة الرمزية؟'))) return;
     setError('');
     setUploading(true);
     try {

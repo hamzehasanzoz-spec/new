@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { logActivity } from '../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../lib/chatStorage';
-import { sanitizeAiText } from '../lib/sanitize';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search, X, ChevronDown } from 'lucide-react';
 import Button from './ui/Button';
@@ -11,6 +10,8 @@ import Skeleton from './ui/Skeleton';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Input from './ui/Input';
+import MarkdownLite from './ui/MarkdownLite';
+import { toast, confirmDialog } from '../lib/toast';
 import ToastContainer from './ui/Toast';
 
 export default function ChatCoach({ profile, session, addToast }) {
@@ -148,7 +149,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       if (data.success) {
         setLastStatus('success');
         setTimeout(() => setLastStatus('idle'), 2000);
-        updateLastAssistant(sanitizeAiText(data.finalAnswer));
+        updateLastAssistant(data.finalAnswer);
         await saveMessage(currentConvId, 'assistant', data.finalAnswer);
       } else {
         throw new Error(data.error || 'حدث خطأ');
@@ -157,7 +158,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       setLastStatus('error');
       setChatError(err.message || 'حدث خطأ غير متوقع');
       setTimeout(() => setLastStatus('idle'), 3000);
-      updateLastAssistant('عذراً، حدث خطأ: ' + sanitizeAiText(err.message));
+      updateLastAssistant('عذراً، حدث خطأ: ' + (err.message || 'حدث خطأ غير متوقع'));
       addToast?.('error', err.message || 'فشل إرسال الرسالة');
     } finally {
       setLoading(false);
@@ -165,16 +166,16 @@ export default function ChatCoach({ profile, session, addToast }) {
   };
 
   const handleDeleteConversation = async (id) => {
-    if (!confirm('هل أنت متأكد من حذف هذه المحادثة؟')) return;
+    if (!(await confirmDialog('هل أنت متأكد من حذف هذه المحادثة؟'))) return;
     try {
       await supabase.from('conversations').delete().eq('id', id);
       refreshConversations();
       if (conversationId === id) {
         handleNewChat();
       }
-      addToast?.('success', 'تم حذف المحادثة');
+      toast.success('تم حذف المحادثة');
     } catch (err) {
-      addToast?.('error', 'فشل حذف المحادثة');
+      toast.error('فشل حذف المحادثة');
     }
   };
 
@@ -344,8 +345,10 @@ export default function ChatCoach({ profile, session, addToast }) {
                         </span>
                         <span>يكتب الآن...</span>
                       </div>
-                    ) : (
+                    ) : isUser ? (
                       <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                    ) : (
+                      <MarkdownLite text={msg.content} />
                     )}
                   </div>
                 </div>

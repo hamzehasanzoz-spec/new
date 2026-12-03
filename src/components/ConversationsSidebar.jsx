@@ -1,4 +1,5 @@
 import React from 'react';
+import { confirmDialog } from '../lib/toast';
 
 export default function ConversationsSidebar({
   conversations,
@@ -59,9 +60,9 @@ export default function ConversationsSidebar({
                   </div>
 
                   <button
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.stopPropagation();
-                      if (confirm('حذف هذه المحادثة؟')) onDelete(conv.id);
+                      if (await confirmDialog('حذف هذه المحادثة؟')) onDelete(conv.id);
                     }}
                     className="opacity-0 group-hover:opacity-100 text-danger hover:bg-danger/10 w-7 h-7 rounded-md flex items-center justify-center text-xs transition-all"
                     title="حذف"

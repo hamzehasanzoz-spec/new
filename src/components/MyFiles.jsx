@@ -9,6 +9,7 @@ import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
 import ToastContainer from './ui/Toast';
+import { toast, confirmDialog } from '../lib/toast';
 
 export default function MyFiles({ session }) {
   const [documents, setDocuments] = useState([]);
@@ -126,7 +127,7 @@ export default function MyFiles({ session }) {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('هل أنت متأكد من حذف هذا الملف؟')) return;
+    if (!(await confirmDialog('هل أنت متأكد من حذف هذا الملف؟'))) return;
     setLoading(true);
     try {
       const { error: dbError } = await supabase
@@ -135,9 +136,10 @@ export default function MyFiles({ session }) {
         .eq('id', id);
       if (dbError) throw dbError;
       loadDocuments();
+      toast.success('تم حذف الملف');
     } catch (err) {
       console.error('فشل حذف الملف:', err);
-      setError('فشل حذف الملف. يرجى إعادة المحاولة.');
+      toast.error('فشل حذف الملف. يرجى إعادة المحاولة.');
     } finally {
       setLoading(false);
     }

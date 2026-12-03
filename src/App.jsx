@@ -13,6 +13,8 @@ import Landing from './components/Landing';
 import AdminDashboard from './components/AdminDashboard';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
+import GlobalToastHost from './components/ui/GlobalToastHost';
+import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
@@ -98,24 +100,24 @@ export default function App() {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
-        alert('تم التسجيل!');
+        toast.success('تم التسجيل!');
         setIsSignUp(false);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
     } catch (err) {
-      alert('خطأ في المصادقة: ' + err.message);
+      toast.error('خطأ في المصادقة: ' + err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  const switchTab = (newTab) => {
+  const switchTab = async (newTab) => {
     if (newTab === activeTab) return;
 
     if (activeWork) {
-      const confirmed = window.confirm(
+      const confirmed = await confirmDialog(
         `⚠️ أنت في وسط ${activeWork.type}.\n\nإذا غادرت الآن، ستفقد كل التقدم.\n\nهل تريد المغادرة؟`
       );
       if (!confirmed) return;
@@ -437,6 +439,7 @@ export default function App() {
           </>
         )}
       </div>
+      <GlobalToastHost />
     </ReactLenis>
   );
 }

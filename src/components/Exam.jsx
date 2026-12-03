@@ -8,6 +8,7 @@ import Card from './ui/Card';
 import Button from './ui/Button';
 import Input from './ui/Input';
 import SubjectSelect from './ui/SubjectSelect';
+import { toast, confirmDialog } from '../lib/toast';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
@@ -222,18 +223,18 @@ export default function Exam({ profile, session, setActiveWork }) {
 
   const handleSubmit = async () => {
     if (batches.some(b => b.status === 'loading' || b.status === 'pending')) {
-      if (!confirm('بعض الأسئلة لا تزال قيد التوليد. هل تريد التسليم بالإجابات الحالية؟')) return;
+      if (!(await confirmDialog('بعض الأسئلة لا تزال قيد التوليد. هل تريد التسليم بالإجابات الحالية؟'))) return;
     }
 
     const unanswered = answers.filter(a => a === -1).length;
     if (unanswered > 0) {
-      if (!confirm(`لديك ${unanswered} سؤال غير مُجاب. تسليم الامتحان؟`)) return;
+      if (!(await confirmDialog(`لديك ${unanswered} سؤال غير مُجاب. تسليم الامتحان؟`))) return;
     }
     await finishExam();
   };
 
   const handleAutoSubmit = async () => {
-    alert('⏰ انتهى الوقت! سيتم تسليم الامتحان تلقائيًا.');
+    toast.warning('⏰ انتهى الوقت! سيتم تسليم الامتحان تلقائيًا.');
     await finishExam();
   };
 

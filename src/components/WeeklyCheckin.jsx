@@ -9,6 +9,7 @@ import {
   computeAccuracy,
   formatWeek,
 } from '../lib/weeklyCheckin';
+import { toast, confirmDialog } from '../lib/toast';
 
 const MOODS = [
   { value: 'ممتاز', emoji: '😄', color: 'text-success' },
@@ -66,7 +67,7 @@ export default function WeeklyCheckin({ session, profile }) {
 
   const handleSubmit = async () => {
     if (!form.hours_studied && !form.questions_attempted) {
-      return alert('الرجاء إدخال ساعات الدراسة أو عدد الأسئلة');
+      return toast.warning('الرجاء إدخال ساعات الدراسة أو عدد الأسئلة');
     }
     setSaving(true);
     try {
@@ -85,20 +86,22 @@ export default function WeeklyCheckin({ session, profile }) {
         subjects_studied: [], mood: 'جيد', challenges: '', achievements: '',
       });
       loadData();
+      toast.success('تم حفظ التقرير');
     } catch (err) {
-      alert('فشل الحفظ: ' + err.message);
+      toast.error('فشل الحفظ: ' + err.message);
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('حذف هذا التقرير؟')) return;
+    if (!(await confirmDialog('حذف هذا التقرير؟'))) return;
     try {
       await deleteWeeklyReport(id);
       loadData();
+      toast.success('تم الحذف');
     } catch (err) {
-      alert('فشل الحذف: ' + err.message);
+      toast.error('فشل الحذف: ' + err.message);
     }
   };
 

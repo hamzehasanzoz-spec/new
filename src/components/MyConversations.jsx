@@ -4,6 +4,7 @@ import {
   deleteConversations,
   renameConversation,
 } from '../lib/chatStorage';
+import { toast, confirmDialog } from '../lib/toast';
 
 export default function MyConversations({ session, onOpenConversation }) {
   const [conversations, setConversations] = useState([]);
@@ -71,24 +72,26 @@ export default function MyConversations({ session, onOpenConversation }) {
 
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
-    if (!confirm(`حذف ${selectedIds.length} محادثة؟ لا يمكن التراجع.`)) return;
+    if (!(await confirmDialog(`حذف ${selectedIds.length} محادثة؟ لا يمكن التراجع.`))) return;
     try {
       await deleteConversations(selectedIds);
       setSelectedIds([]);
       setSelectionMode(false);
       loadData();
+      toast.success('تم الحذف');
     } catch (err) {
-      alert('فشل الحذف: ' + err.message);
+      toast.error('فشل الحذف: ' + err.message);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('حذف هذه المحادثة؟')) return;
+    if (!(await confirmDialog('حذف هذه المحادثة؟'))) return;
     try {
       await deleteConversations([id]);
       loadData();
+      toast.success('تم الحذف');
     } catch (err) {
-      alert('فشل الحذف: ' + err.message);
+      toast.error('فشل الحذف: ' + err.message);
     }
   };
 
@@ -98,8 +101,9 @@ export default function MyConversations({ session, onOpenConversation }) {
     try {
       await renameConversation(id, newTitle.trim());
       loadData();
+      toast.success('تم تعديل العنوان');
     } catch (err) {
-      alert('فشل التعديل: ' + err.message);
+      toast.error('فشل التعديل: ' + err.message);
     }
   };
 

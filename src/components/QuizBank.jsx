@@ -7,6 +7,7 @@ import {
 } from '../lib/wrongAnswers';
 import { supabase } from '../lib/supabase';
 import { exportWrongAnswersPDF } from '../lib/pdfExport';
+import { toast, confirmDialog } from '../lib/toast';
 
 export default function QuizBank({ session }) {
   const [loading, setLoading] = useState(true);
@@ -37,25 +38,27 @@ export default function QuizBank({ session }) {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('حذف هذا السؤال؟')) return;
+    if (!(await confirmDialog('حذف هذا السؤال؟'))) return;
     try {
       await deleteWrongAnswer(id);
       setAnswers(prev => prev.filter(a => a.id !== id));
       const newStats = await getWrongAnswersStats(userId);
       setStats(newStats);
+      toast.success('تم الحذف');
     } catch (err) {
-      alert('فشل الحذف: ' + err.message);
+      toast.error('فشل الحذف: ' + err.message);
     }
   };
 
   const handleClearAll = async () => {
-    if (!confirm('حذف جميع الأسئلة الخاطئة؟ لا يمكن التراجع.')) return;
+    if (!(await confirmDialog('حذف جميع الأسئلة الخاطئة؟ لا يمكن التراجع.'))) return;
     try {
       await clearAllWrongAnswers(userId);
       setAnswers([]);
       setStats({});
+      toast.success('تم حذف جميع الأسئلة');
     } catch (err) {
-      alert('فشل الحذف: ' + err.message);
+      toast.error('فشل الحذف: ' + err.message);
     }
   };
 
@@ -120,8 +123,9 @@ export default function QuizBank({ session }) {
               onClick={async () => {
                 try {
                   await exportWrongAnswersPDF(answers, null, filterSubject);
+                  toast.success('تم تصدير الملف');
                 } catch (err) {
-                  alert('فشل التصدير: ' + err.message);
+                  toast.error('فشل التصدير: ' + err.message);
                 }
               }}
               className="text-xs bg-primary hover:bg-primary-light text-white font-semibold px-4 py-2 rounded-md transition-colors"
