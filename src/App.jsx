@@ -1,7 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { supabase } from './lib/supabase';
 import Waitlist from './components/Waitlist';
-import ComingSoon from './components/ComingSoon';
 import Questionnaire from './components/Questionnaire';
 import Dashboard from './components/Dashboard';
 import ChatCoach from './components/ChatCoach';
@@ -296,11 +295,6 @@ export default function App() {
   // ═══ Questionnaire ═══
   if (!profile || !profile.questionnaire_completed) {
     return <Questionnaire session={session} onComplete={() => fetchProfile(session.user.id)} />;
-  }
-
-  // ═══ Admin Gate ═══
-  if (profile && profile.role !== 'admin') {
-    return <ComingSoon name={profile?.full_name || 'يا صديقي'} />;
   }
 
   // ═══ Main Application Layout ═══
