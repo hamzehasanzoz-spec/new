@@ -9,6 +9,8 @@ function defaultProgress() {
     version: 2,
     completed: {},   // sessionId -> { score, xp, passed, at }
     mistakes: {},    // questionId -> { id, prompt, explanation, source, subjectId, at, times }
+    challenges: {},  // subjectId -> { score, xp, at }  (تحدي المادة — أول اجتياز فقط)
+    dailyChallenge: { date: null, score: 0, total: 0, xp: 0, at: null },
     xp: 0,
     gems: 0,
     hearts: 5,
@@ -119,10 +121,12 @@ function read() {
     changed = true;
   }
   if (!p.mistakes || typeof p.mistakes !== 'object') { p.mistakes = {}; changed = true; }
+  if (!p.challenges || typeof p.challenges !== 'object') { p.challenges = {}; changed = true; }
 
   p.daily = { ...defaultProgress().daily, ...(p.daily || {}) };
   p.weekly = { ...defaultProgress().weekly, ...(p.weekly || {}) };
   p.streak = { ...defaultProgress().streak, ...(p.streak || {}) };
+  p.dailyChallenge = { ...defaultProgress().dailyChallenge, ...(p.dailyChallenge || {}) };
 
   if (p.daily.date !== todayStr()) {
     p.daily = { date: todayStr(), lessons: 0, highScores: 0, xp: 0, claimed: {} };
@@ -157,6 +161,15 @@ export function isCompleted(sessionId) {
 }
 
 /* ── إكمال الجلسات ────────────────────────────────────────────────────────── */
+function touchStreak(p) {
+  const today = todayStr();
+  if (p.streak.lastActive === today) return;
+  const y = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  p.streak.current = p.streak.lastActive === y ? p.streak.current + 1 : 1;
+  p.streak.longest = Math.max(p.streak.longest, p.streak.current);
+  p.streak.lastActive = today;
+}
+
 /**
  * يُسجّل نتيجة جلسة. لا يُحتسب XP/الشارة إلا عند أول نجاح.
  * @returns {{firstPass:boolean, awardedXp:number}}
@@ -177,17 +190,60 @@ export function completeSession(sessionId, { score = 0, xp = 0, passed = false }
     if (score >= 80) p.daily.highScores += 1;
     p.weekly.xp += xp;
 
-    const today = todayStr();
-    if (p.streak.lastActive !== today) {
-      const y = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-      p.streak.current = p.streak.lastActive === y ? p.streak.current + 1 : 1;
-      p.streak.longest = Math.max(p.streak.longest, p.streak.current);
-      p.streak.lastActive = today;
-    }
+    touchStreak(p);
     write(p);
   }
 
   return { firstPass, awardedXp, progress: read() };
+}
+
+/* ── تحدي المادة / التحدي اليومي ──────────────────────────────────────────── */
+/** تحدي المادة: مكافأة أول اجتياز فقط (بلا قلوب). */
+export function completeChallenge(subjectId, { score = 0, xp = 0, passed = false } = {}) {
+  const p = read();
+  let firstPass = false;
+  let awardedXp = 0;
+
+  if (passed && subjectId && !p.challenges[subjectId]) {
+    p.challenges[subjectId] = { score, xp, at: new Date().toISOString() };
+    firstPass = true;
+    awardedXp = xp;
+    p.xp += xp;
+    p.gems += Math.round(xp / 10);
+    p.daily.xp += xp;
+    p.weekly.xp += xp;
+    touchStreak(p);
+    write(p);
+  }
+
+  return { firstPass, awardedXp, progress: read() };
+}
+
+export function getChallengeResult(subjectId) {
+  return read().challenges[subjectId] || null;
+}
+
+/** التحدي اليومي: محاولة واحدة مسجّلة يومياً، بلا مضاعفة XP. */
+export function completeDailyChallenge({ score = 0, total = 0, xp = 0 } = {}) {
+  const p = read();
+  const today = todayStr();
+  if (p.dailyChallenge.date === today) {
+    return { already: true, awardedXp: 0, progress: read() };
+  }
+  p.dailyChallenge = { date: today, score, total, xp, at: new Date().toISOString() };
+  p.xp += xp;
+  p.gems += Math.round(xp / 10);
+  p.daily.xp += xp;
+  p.weekly.xp += xp;
+  touchStreak(p);
+  write(p);
+  return { already: false, awardedXp: xp, progress: read() };
+}
+
+/** نتيجة التحدي اليومي إن لُعب اليوم، وإلا null. */
+export function getDailyChallengeResult() {
+  const p = read();
+  return p.dailyChallenge?.date === todayStr() ? p.dailyChallenge : null;
 }
 
 /** توافق خلفي مع LessonPlayer القديم */

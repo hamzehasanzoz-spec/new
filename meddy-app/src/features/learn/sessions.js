@@ -158,6 +158,96 @@ export function buildFreeSession(subject) {
   };
 }
 
+/* ── تحديات وأنشطة ─────────────────────────────────────────────────────────── */
+const CHALLENGE_SIZE = 20;
+const DAILY_SIZE = 10;
+const RAPID_SIZE = 10;
+
+/** تحدي المادة: 20 سؤالاً مختلطاً (أو كل المتوفر)، النجاح 80%، بلا قلوب. */
+export function buildStageChallenge(subject) {
+  const pool = poolForSubject(subject);
+  if (!pool.length) return null;
+  const rng = mulberry32(hashStr(`${subject.id}:challenge`));
+  const questions = shuffle(pool, rng).slice(0, CHALLENGE_SIZE);
+  return {
+    id: `${subject.id}#challenge`,
+    index: 0,
+    subjectId: subject.id,
+    title: 'تحدي المادة',
+    questions,
+    partial: questions.length < CHALLENGE_SIZE,
+    passScore: 80,
+    challenge: true,
+  };
+}
+
+/** التحدي اليومي: 10 أسئلة مختلطة ثابتة لكل الكلية في اليوم نفسه. */
+export function buildDailyChallenge(subjects, seedKey = 'global') {
+  const seen = new Set();
+  const pool = [];
+  (subjects || []).forEach((s) => {
+    poolForSubject(s).forEach((q) => {
+      if (!q?.id || seen.has(q.id)) return;
+      seen.add(q.id);
+      pool.push(q);
+    });
+  });
+  if (!pool.length) return null;
+
+  const today = new Date().toISOString().split('T')[0];
+  const rng = mulberry32(hashStr(`${today}:${seedKey}:daily`));
+  const questions = shuffle(pool, rng).slice(0, DAILY_SIZE);
+  return {
+    id: `daily#${today}`,
+    index: 0,
+    title: 'التحدي اليومي',
+    questions,
+    partial: questions.length < DAILY_SIZE,
+    passScore: 60,
+    daily: true,
+  };
+}
+
+/** نشاط Rapid Fire: 10 أسئلة سريعة من المادة. */
+export function buildRapidActivity(subject) {
+  const pool = poolForSubject(subject);
+  if (pool.length < 3) return null;
+  const rng = mulberry32(hashStr(`${subject.id}:rapid`));
+  return {
+    id: `${subject.id}#rapid`,
+    type: 'rapid',
+    subjectId: subject.id,
+    title: 'Rapid Fire',
+    questions: shuffle(pool, rng).slice(0, RAPID_SIZE),
+    secondsPerQuestion: 15,
+  };
+}
+
+/** نشاط مطابقة المصطلحات: 4–6 أزواج من أسئلة المصطلحات في المادة. */
+export function buildMatchActivity(subject) {
+  const pool = poolForSubject(subject);
+  const pairs = [];
+  const used = new Set();
+  pool.forEach((q) => {
+    if (q.type !== 'term' || !q.options || typeof q.answer !== 'number') return;
+    const m = String(q.prompt || '').match(/«(.+?)»/);
+    const left = m ? m[1] : '';
+    const right = q.options[q.answer];
+    if (!left || !right || used.has(left)) return;
+    used.add(left);
+    pairs.push({ left, right });
+  });
+  if (pairs.length < 3) return null;
+  const rng = mulberry32(hashStr(`${subject.id}:match`));
+  return {
+    id: `${subject.id}#match`,
+    type: 'match',
+    subjectId: subject.id,
+    title: 'مطابقة المصطلحات',
+    pairs: shuffle(pairs, rng).slice(0, 6),
+  };
+}
+
 /* ── التقدّم ───────────────────────────────────────────────────────────────── */
 export function isSessionPassed(completed, sessionId) {
   const entry = completed?.[sessionId];

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Heart, Flame, Gem, Sparkles, Play, Check, Lock, ArrowLeft, BookOpen,
-  Bookmark, ChevronLeft, ChevronDown, GraduationCap, Layers,
+  Bookmark, ChevronLeft, ChevronDown, GraduationCap, Layers, Trophy, Zap, Puzzle,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -13,12 +13,16 @@ import {
 } from '../../content/curriculum';
 import { getSystem, facultySlugToKey } from '../../content';
 import {
-  buildFreeSession, subjectProgress, sessionState,
+  buildFreeSession, buildStageChallenge, buildRapidActivity, buildMatchActivity,
+  subjectProgress, sessionState,
 } from './sessions';
-import { getProgress, getMaxHearts, getLevel, levelInfo, nextHeartIn } from './progress';
+import {
+  getProgress, getMaxHearts, getLevel, levelInfo, nextHeartIn, getChallengeResult,
+} from './progress';
 import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
 import { LeagueCard, DailyQuests, HeartsShop } from './Gamification';
 import SessionPlayer from './SessionPlayer';
+import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
 import { t } from '../../lib/i18n';
 import { toast } from '../../lib/toast';
@@ -42,6 +46,7 @@ export default function LearnPath({ profile, session }) {
   });
   const [openSubjectId, setOpenSubjectId] = useState(null);
   const [active, setActive] = useState(null); // { subject, session, mode }
+  const [activity, setActivity] = useState(null); // { subject, data }
   const [showMistakes, setShowMistakes] = useState(false);
   const [primerOpen, setPrimerOpen] = useState(true);
   const [progress, setProgress] = useState(() => getProgress());
@@ -120,7 +125,7 @@ export default function LearnPath({ profile, session }) {
 
   const startSession = (subj, sess, mode = 'normal') => {
     const p = getProgress();
-    if (mode !== 'free' && p.hearts <= 0) {
+    if (mode !== 'free' && mode !== 'challenge' && p.hearts <= 0) {
       toast.error('لا توجد قلوب — تتجدد قلباً كل ساعة أو اشحنها بالجواهر');
       return;
     }
@@ -136,6 +141,25 @@ export default function LearnPath({ profile, session }) {
     startSession(subj, s, 'free');
   };
 
+  const startActivity = (subj, type) => {
+    const data = type === 'rapid' ? buildRapidActivity(subj) : buildMatchActivity(subj);
+    if (!data) {
+      toast.info('لا يوجد محتوى كافٍ لهذا النشاط بعد');
+      return;
+    }
+    setActivity({ subject: subj, data });
+  };
+
+  if (activity) {
+    return (
+      <ActivityPlayer
+        activity={activity.data}
+        subject={activity.subject}
+        onBack={() => setActivity(null)}
+      />
+    );
+  }
+
   if (active) {
     return (
       <SessionPlayer
@@ -144,6 +168,7 @@ export default function LearnPath({ profile, session }) {
         mode={active.mode}
         userId={session?.user?.id}
         onBack={() => setActive(null)}
+        onActivity={(type) => startActivity(active.subject, type)}
       />
     );
   }
@@ -314,6 +339,57 @@ export default function LearnPath({ profile, session }) {
             <Button variant="outline" size="sm" onClick={() => startFree(subject)}>ابدأ</Button>
           </Card>
         )}
+
+        {st.total > 0 && (() => {
+          const chal = buildStageChallenge(subject);
+          const best = getChallengeResult(subject.id);
+          const canChallenge = st.allPassed && chal && chal.questions.length >= 4;
+          const rapid = buildRapidActivity(subject);
+          const match = buildMatchActivity(subject);
+          return (
+            <>
+              <Card variant="default" className="p-4 space-y-3" hover={false}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-bold text-content text-sm flex items-center gap-2">
+                      <Trophy size={15} className="text-warn" /> تحدي المادة
+                      {best && <span className="text-[10px] text-accent font-bold">أُجتيز {best.score}%</span>}
+                    </div>
+                    <div className="text-[11px] text-content-subtle mt-0.5">
+                      {chal ? `${chal.questions.length} سؤالاً مختلطاً · النجاح 80% · بلا قلوب` : 'بانتظار المحتوى'}
+                      {!st.allPassed && ' · يُفتح بعد إكمال كل الجلسات'}
+                    </div>
+                  </div>
+                  {canChallenge ? (
+                    <Button variant="primary" size="sm" onClick={() => startSession(subject, chal, 'challenge')}>
+                      <Play size={14} /> ابدأ
+                    </Button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-content-subtle bg-surface-soft border border-border rounded-lg px-2 py-1">
+                      <Lock size={12} /> {st.allPassed ? 'محتوى غير كافٍ' : 'مغلق'}
+                    </span>
+                  )}
+                </div>
+                {best && <div className="text-[11px] text-content-subtle">المكافأة تُمنح مرة واحدة عند أول اجتياز.</div>}
+              </Card>
+
+              <Card variant="default" className="p-4 space-y-2" hover={false}>
+                <div className="font-bold text-content text-sm flex items-center gap-2">
+                  <Sparkles size={15} className="text-accent" /> أنشطة سريعة
+                </div>
+                <div className="text-[11px] text-content-subtle">بدون قلوب وبدون XP — نشاط داخل المادة.</div>
+                <div className="flex gap-2 flex-wrap pt-1">
+                  <Button variant="outline" size="sm" disabled={!rapid} onClick={() => startActivity(subject, 'rapid')}>
+                    <Zap size={14} /> Rapid Fire
+                  </Button>
+                  <Button variant="outline" size="sm" disabled={!match} onClick={() => startActivity(subject, 'match')}>
+                    <Puzzle size={14} /> مطابقة المصطلحات
+                  </Button>
+                </div>
+              </Card>
+            </>
+          );
+        })()}
 
         {showMistakes && <MistakesBank onClose={() => setShowMistakes(false)} />}
       </div>

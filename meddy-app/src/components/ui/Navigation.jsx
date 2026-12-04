@@ -13,15 +13,15 @@ import {
   Menu,
   LogOut,
   X,
-  Gamepad2,
   BookOpen,
+  Trophy,
 } from 'lucide-react';
 
 const MAIN_TABS = [
   { id: 'learn', label: 'تعلّم', icon: BookOpen, color: '#8B5CF6' },
   { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#8B5CF6' },
   { id: 'chat', label: 'الدردشة', icon: MessageSquare, color: '#8B5CF6' },
-  { id: 'games', label: 'الألعاب', icon: Gamepad2, color: '#8B5CF6' },
+  { id: 'challenge', label: 'التحدي', icon: Trophy, color: '#F5B301' },
   { id: 'profile', label: 'حسابي', icon: User, color: '#8B5CF6' },
 ];
 

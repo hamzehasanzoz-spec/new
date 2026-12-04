@@ -7,7 +7,8 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Confetti from '../../components/ui/Confetti';
 import {
-  completeSession, loseHeart, getProgress, addMistakes, getMaxHearts, getLevel,
+  completeSession, completeChallenge, completeDailyChallenge,
+  loseHeart, getProgress, addMistakes, getMaxHearts, getLevel,
 } from './progress';
 import { syncLesson } from './sync';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
@@ -52,8 +53,11 @@ function correctLabel(question) {
   return '—';
 }
 
-export default function SessionPlayer({ subject, session, userId, mode = 'normal', onBack }) {
+export default function SessionPlayer({ subject, session, userId, mode = 'normal', onBack, onActivity }) {
   const isFree = mode === 'free';
+  const isChallenge = mode === 'challenge';
+  const isDaily = mode === 'daily';
+  const noHearts = isFree || isChallenge || isDaily;
   const questions = session?.questions || [];
 
   const [index, setIndex] = useState(0);
@@ -104,7 +108,19 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
 
     let awardedXp = 0;
     let firstPass = false;
-    if (passed && !isFree) {
+    let already = false;
+    if (isChallenge && passed) {
+      const xp = 100 + Math.round(score / 2);
+      const res = completeChallenge(session.subjectId || subject?.id, { score, xp, passed: true });
+      firstPass = res.firstPass;
+      awardedXp = res.awardedXp;
+    } else if (isDaily) {
+      const xp = answered.length === total ? Math.round(score) : 0;
+      const res = completeDailyChallenge({ score, total, xp });
+      already = res.already;
+      firstPass = !res.already;
+      awardedXp = res.awardedXp;
+    } else if (passed && !isFree) {
       const xp = 20 + Math.round(score / 5);
       const res = completeSession(session.id, { score, xp, passed: true });
       firstPass = res.firstPass;
@@ -118,7 +134,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
 
     setResult({
       total, answered: answered.length, correct, score, passed, timedOut,
-      awardedXp, firstPass, wrong,
+      awardedXp, firstPass, already, wrong,
     });
     setSelectedBank(preselect);
     setSavedBank(false);
@@ -145,7 +161,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
       coachMascotAPI.success();
     } else {
       coachMascotAPI.error();
-      if (!isFree && !heartLostRef.current) {
+      if (!noHearts && !heartLostRef.current) {
         heartLostRef.current = true;
         const left = loseHeart();
         setHearts(left);
@@ -168,7 +184,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
   };
 
   const retry = () => {
-    if (!isFree && getProgress().hearts <= 0) {
+    if (!noHearts && getProgress().hearts <= 0) {
       toast.error('لا توجد قلوب — انتظر التجديد أو اشحن القلوب');
       return;
     }
@@ -210,7 +226,11 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
               {passed ? <CheckCircle2 size={34} /> : <XCircle size={34} />}
             </div>
             <h2 className="text-2xl font-extrabold text-content">
-              {passed ? 'أحسنت!' : result.timedOut ? 'نفدت قلوبك' : 'لم تجتز الجلسة'}
+              {passed
+                ? (isChallenge ? 'اجتزت تحدي المادة!' : isDaily ? 'أتممت تحدي اليوم!' : 'أحسنت!')
+                : result.timedOut
+                  ? 'نفدت قلوبك'
+                  : isChallenge ? 'لم تجتز التحدي' : isDaily ? 'انتهى التحدي اليومي' : 'لم تجتز الجلسة'}
             </h2>
             <p className="text-sm text-content-muted">
               {result.correct} من {result.answered} إجابة صحيحة
@@ -227,7 +247,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
                 <div className="text-3xl font-black nums text-brand">{result.awardedXp || 0}</div>
                 <div className="text-[10px] text-content-subtle">XP مكتسبة</div>
               </div>
-              {!isFree && (
+              {!noHearts && (
                 <>
                   <div className="w-px h-10 bg-border" />
                   <div>
@@ -241,16 +261,38 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             {isFree && (
               <p className="text-[11px] text-content-subtle">تدريب حر — لا يمنح XP ولا يستهلك قلوباً.</p>
             )}
-            {!isFree && passed && result.awardedXp === 0 && (
+            {isChallenge && passed && result.awardedXp > 0 && (
+              <p className="text-[11px] text-accent font-semibold">مكافأة أول اجتياز: +{result.awardedXp} XP</p>
+            )}
+            {isChallenge && passed && result.awardedXp === 0 && (
+              <p className="text-[11px] text-content-subtle">أعدت التحدي — المكافأة تُمنح مرة واحدة فقط.</p>
+            )}
+            {isChallenge && !passed && (
+              <p className="text-[11px] text-content-subtle">تحتاج 80% لاجتياز تحدي المادة. راجع الأخطاء ثم أعد المحاولة.</p>
+            )}
+            {isDaily && result.already && (
+              <p className="text-[11px] text-content-subtle">لعبت تحدي اليوم مسبقاً — عد غداً لتحدٍ جديد.</p>
+            )}
+            {isDaily && !result.already && result.awardedXp > 0 && (
+              <p className="text-[11px] text-accent font-semibold">مكافأة التحدي اليومي — بلا مضاعفة XP.</p>
+            )}
+            {!isFree && !isChallenge && !isDaily && passed && result.awardedXp === 0 && (
               <p className="text-[11px] text-content-subtle">أعدت الجلسة بنجاح — لا XP إضافية بعد أول اجتياز.</p>
             )}
-            {!passed && !result.timedOut && (
+            {!isFree && !isChallenge && !isDaily && !passed && !result.timedOut && (
               <p className="text-[11px] text-content-subtle">تحتاج 60% للنجاح. راجع الأخطاء ثم أعد المحاولة.</p>
             )}
 
-            <div className="flex gap-2 justify-center pt-1">
+            <div className="flex gap-2 justify-center flex-wrap pt-1">
               <Button variant="outline" size="sm" onClick={retry}><RotateCcw size={15} /> إعادة</Button>
-              <Button variant="primary" size="sm" onClick={onBack}>العودة للمادة</Button>
+              <Button variant="primary" size="sm" onClick={onBack}>
+                {isDaily || isChallenge ? 'العودة للتحدي' : 'العودة للمادة'}
+              </Button>
+              {onActivity && passed && !isDaily && (
+                <Button variant="ghost" size="sm" onClick={() => onActivity('rapid')}>
+                  <Sparkles size={15} /> نشاط سريع
+                </Button>
+              )}
             </div>
           </Card>
         </motion.div>
@@ -314,6 +356,10 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
         <div className="flex items-center gap-2">
           {isFree ? (
             <span className="text-[11px] font-bold text-accent bg-accent/10 border border-accent/20 rounded-full px-2.5 py-1">تدريب حر</span>
+          ) : isChallenge ? (
+            <span className="text-[11px] font-bold text-warn bg-warn/10 border border-warn/20 rounded-full px-2.5 py-1">تحدي المادة</span>
+          ) : isDaily ? (
+            <span className="text-[11px] font-bold text-brand bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">التحدي اليومي</span>
           ) : (
             <span className="flex items-center gap-1 text-danger font-bold text-sm nums">
               <Heart size={15} className="fill-danger" /> {hearts}/{maxHearts}
@@ -329,7 +375,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
 
       <div className="flex items-center gap-2 text-[11px]">
         <span className="font-bold text-brand bg-brand/10 rounded-full px-2.5 py-1">{TYPE_LABEL[question.type] || 'سؤال'}</span>
-        <span className="text-content-subtle">{subject?.ar} · {session.title}</span>
+        <span className="text-content-subtle">{[subject?.ar, session.title].filter(Boolean).join(' · ')}</span>
         {session.partial && <span className="text-warn">· محتوى مبدئي</span>}
       </div>
 
@@ -388,7 +434,12 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
       </AnimatePresence>
 
       <div className="flex items-center justify-between text-[11px] text-content-subtle">
-        <span>{isFree ? 'بدون قلوب وبدون XP' : 'النجاح 60% · قلب لكل خطأ'}</span>
+        <span>
+          {isFree ? 'بدون قلوب وبدون XP'
+            : isChallenge ? 'النجاح 80% · بلا قلوب · مكافأة أول اجتياز'
+              : isDaily ? '10 أسئلة · مرة واحدة يومياً · بلا مضاعفة XP'
+                : 'النجاح 60% · قلب لكل خطأ'}
+        </span>
         {isLast && <span className="inline-flex items-center gap-1 text-brand font-semibold"><Sparkles size={13} /> آخر سؤال</span>}
       </div>
     </div>

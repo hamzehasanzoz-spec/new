@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import CoverageDashboard from '../features/admin/CoverageDashboard';
+import FilesLibrary from '../features/admin/FilesLibrary';
+import ReviewQueue from '../features/admin/ReviewQueue';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview'); 
@@ -222,8 +225,10 @@ export default function AdminDashboard() {
       <div className="bg-surface-card border border-border rounded-lg p-4 flex gap-2 flex-wrap">
         {[
           { id: 'overview', label: 'النظرة العامة' },
+          { id: 'coverage', label: 'التغطية' },
           { id: 'students', label: 'الطلاب' },
           { id: 'subjects', label: 'المواد' },
+          { id: 'library', label: 'المكتبة' },
           { id: 'files', label: 'كل الملفات' },
           { id: 'professors', label: 'الدكاترة' },
           { id: 'review', label: 'طلبات التدقيق' }
@@ -259,7 +264,10 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* 2. الطلاب */}
+      {/* 2. التغطية */}
+      {activeTab === 'coverage' && <CoverageDashboard />}
+
+      {/* 3. الطلاب */}
       {activeTab === 'students' && (
         <div className="bg-surface-card border border-border rounded-lg overflow-hidden">
           <table className="w-full text-right text-sm">
@@ -348,7 +356,10 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* 4. كل الملفات */}
+      {/* 5. المكتبة */}
+      {activeTab === 'library' && <FilesLibrary adminMode />}
+
+      {/* 6. كل الملفات */}
       {activeTab === 'files' && (
         <div className="bg-surface-card border border-border rounded-lg overflow-hidden">
           <table className="w-full text-right text-sm">
@@ -424,24 +435,29 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* 6. طلبات التدقيق */}
+      {/* 7. طلبات التدقيق */}
       {activeTab === 'review' && (
-        <div className="space-y-4">
-          {pendingDocs.length === 0 ? <div className="p-12 text-center text-content-muted bg-surface-card border border-border rounded-lg">🎉 لا توجد ملفات للتدقيق</div> : 
-            pendingDocs.map(doc => (
-              <div key={doc.id} className="bg-surface-card border border-border rounded-lg p-5 flex justify-between items-center gap-4">
-                <div>
-                  <div className="font-bold text-lg">📄 {doc.filename}</div>
-                  <div className="text-sm text-content-muted">رفعه: {doc.profiles?.full_name}</div>
+        <div className="space-y-6">
+          <ReviewQueue />
+
+          <div className="space-y-3">
+            <h2 className="text-lg font-extrabold text-content">ملفات الطلاب المرفوعة</h2>
+            {pendingDocs.length === 0 ? <div className="p-8 text-center text-content-muted bg-surface-card border border-border rounded-lg">🎉 لا توجد ملفات للتدقيق</div> : 
+              pendingDocs.map(doc => (
+                <div key={doc.id} className="bg-surface-card border border-border rounded-lg p-5 flex justify-between items-center gap-4">
+                  <div>
+                    <div className="font-bold text-lg">📄 {doc.filename}</div>
+                    <div className="text-sm text-content-muted">رفعه: {doc.profiles?.full_name}</div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => handlePreview(doc)} className="bg-surface-soft border border-border px-4 py-2 rounded-md text-sm font-semibold">🔍 معاينة</button>
+                    <button onClick={() => handleReview(doc.id, 'approved')} className="bg-success text-white px-4 py-2 rounded-md text-sm font-semibold">✅ قبول</button>
+                    <button onClick={() => handleReview(doc.id, 'rejected')} className="bg-danger text-white px-4 py-2 rounded-md text-sm font-semibold">❌ رفض</button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={() => handlePreview(doc)} className="bg-surface-soft border border-border px-4 py-2 rounded-md text-sm font-semibold">🔍 معاينة</button>
-                  <button onClick={() => handleReview(doc.id, 'approved')} className="bg-success text-white px-4 py-2 rounded-md text-sm font-semibold">✅ قبول</button>
-                  <button onClick={() => handleReview(doc.id, 'rejected')} className="bg-danger text-white px-4 py-2 rounded-md text-sm font-semibold">❌ رفض</button>
-                </div>
-              </div>
-            ))
-          }
+              ))
+            }
+          </div>
         </div>
       )}
 

@@ -13,6 +13,7 @@ import { applyLang, getLang } from './lib/i18n';
 import MyConversations from './components/MyConversations';
 import Landing from './components/Landing';
 import AdminDashboard from './components/AdminDashboard';
+import FilesLibrary from './features/admin/FilesLibrary';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
@@ -26,20 +27,21 @@ import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
 const Profile = lazy(() => import('./components/Profile'));
-const MyFiles = lazy(() => import('./components/MyFiles'));
 const QuizBank = lazy(() => import('./components/QuizBank'));
 const WeeklyCheckin = lazy(() => import('./components/WeeklyCheckin'));
 const Exam = lazy(() => import('./components/Exam'));
-const Games = lazy(() => import('./games/GamesHub'));
+const Challenge = lazy(() => import('./features/challenge/ChallengeHub'));
 const Learn = lazy(() => import('./features/learn/LearnPath'));
+
+const TAB_ALIASES = { games: 'challenge' };
 
 const PAGE_TITLES = {
   learn: 'مسار التعلّم',
   dashboard: 'الرئيسية',
   chat: 'الدردشة',
   'my-chats': 'محادثاتي',
-  files: 'ملفاتي',
-  games: 'الألعاب',
+  files: 'المكتبة',
+  challenge: 'التحدي',
   exam: 'محاكاة امتحان',
   bank: 'بنك الأخطاء',
   weekly: 'التقرير الأسبوعي',
@@ -52,7 +54,8 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(() => {
-    const h = (typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '') || 'dashboard';
+    const raw = (typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '') || 'dashboard';
+    const h = TAB_ALIASES[raw] || raw;
     return PAGE_TITLES[h] ? h : 'dashboard';
   });
   const [email, setEmail] = useState('');
@@ -81,7 +84,8 @@ export default function App() {
   // مزامنة activeTab مع الـ hash (يدعم back/forward + 404)
   useEffect(() => {
     const onHash = () => {
-      const h = window.location.hash.replace(/^#\/?/, '') || 'dashboard';
+      const raw = window.location.hash.replace(/^#\/?/, '') || 'dashboard';
+      const h = TAB_ALIASES[raw] || raw;
       setActiveTab(PAGE_TITLES[h] ? h : '__notfound__');
     };
     window.addEventListener('hashchange', onHash);
@@ -145,7 +149,8 @@ export default function App() {
   };
 
   const switchTab = async (newTab) => {
-    if (newTab === activeTab) return;
+    const target = TAB_ALIASES[newTab] || newTab;
+    if (target === activeTab) return;
 
     if (activeWork) {
       const confirmed = await confirmDialog(
@@ -155,8 +160,8 @@ export default function App() {
       setActiveWork(null);
     }
 
-    setActiveTab(newTab);
-    if (typeof window !== 'undefined') window.location.hash = '/' + newTab;
+    setActiveTab(target);
+    if (typeof window !== 'undefined') window.location.hash = '/' + target;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -187,8 +192,8 @@ export default function App() {
           }}
         />
       )}
-      {activeTab === 'files' && <MyFiles session={session} />}
-      {activeTab === 'games' && <Games session={session} profile={profile} />}
+      {activeTab === 'files' && <FilesLibrary session={session} profile={profile} />}
+      {activeTab === 'challenge' && <Challenge session={session} profile={profile} switchTab={switchTab} />}
       {activeTab === 'bank' && <QuizBank session={session} />}
       {activeTab === 'weekly' && <WeeklyCheckin session={session} profile={profile} />}
       {activeTab === 'exam' && <Exam profile={profile} session={session} setActiveWork={setActiveWork} />}
