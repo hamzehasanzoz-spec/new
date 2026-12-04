@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import Avatar from './Avatar';
 import { uploadAvatar, deleteAvatar } from '../lib/avatar';
-import { Plus, Trash2, Save, User, BookOpen, GraduationCap, Mail, ShieldCheck, Building2 } from 'lucide-react';
-import Card from './ui/Card';
+import {
+  Plus, Trash2, Save, User, BookOpen, GraduationCap, Mail, ShieldCheck, Pencil, X,
+} from 'lucide-react';
+import {
+  Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar,
+} from './ui/Page';
 import Button from './ui/Button';
 import Input from './ui/Input';
 import EmptyState from './ui/EmptyState';
-import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
 import { toast, confirmDialog } from '../lib/toast';
 
@@ -24,14 +27,6 @@ export default function Profile({ profile, session, onUpdate }) {
     current_stage: profile?.current_stage || '',
     score_goal: profile?.score_goal || '',
   });
-
-  const facultyColors = {
-    medicine: { primary: '#3B82F6', bg: 'bg-blue-50/50', text: 'text-blue-600', dark: 'text-blue-700' },
-    dentistry: { primary: '#10B981', bg: 'bg-emerald-50/50', text: 'text-emerald-600', dark: 'text-emerald-700' },
-    pharmacy: { primary: '#8B5CF6', bg: 'bg-purple-50/50', text: 'text-purple-600', dark: 'text-purple-700' },
-    step: { primary: '#F59E0B', bg: 'bg-amber-50/50', text: 'text-amber-600', dark: 'text-amber-700' },
-  };
-  const facultyColor = facultyColors[profile?.faculty_slug || 'medicine'] || facultyColors.medicine;
 
   useEffect(() => {
     fetchGrades();
@@ -99,181 +94,172 @@ export default function Profile({ profile, session, onUpdate }) {
     return (total / grades.length).toFixed(1);
   };
 
+  const hasGrades = grades.length > 0;
+  const average = Number(calculateAverage());
+  const averageTone = !hasGrades ? 'text-content-muted' : average >= 90 ? 'text-accent' : average >= 70 ? 'text-brand' : 'text-danger';
+
   if (loading && grades.length === 0) {
     return (
-      <div className="max-w-5xl mx-auto pb-10" dir="rtl">
-        <Card variant="elevated" className="p-8 text-center">
-          <Skeleton variant="card" height="400px" className="w-full mx-auto" />
-        </Card>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="max-w-5xl mx-auto pb-10" dir="rtl">
-        <ErrorState error={error} title="فشل تحميل الصفحة" onRetry={() => window.location.reload()} className="max-w-md mx-auto" />
-      </div>
+      <Page>
+        <Skeleton variant="card" height="320px" className="w-full" />
+      </Page>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto pb-12 space-y-8" dir="rtl">
-      
-      {/* Header Section */}
-      <Card variant="elevated" className="p-6 md:p-8 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full blur-[80px] -z-10" />
-        
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-8">
-          <div className="flex-shrink-0">
-            <Avatar profile={profile} size={100} editable={true} 
-              onUpload={async (file) => { 
-                setLoading(true); 
-                try { 
-                  await uploadAvatar(session.user.id, file); 
-                  if(onUpdate) onUpdate(); 
-                } finally { setLoading(false); } 
+    <Page>
+      <PageHeader
+        title="حسابي"
+        description="بياناتك الأكاديمية وعلاماتك الدراسية في مكان واحد."
+        actions={(
+          <Button
+            variant={editing ? 'outline' : 'primary'}
+            size="sm"
+            onClick={() => setEditing((v) => !v)}
+          >
+            {editing ? <X size={15} /> : <Pencil size={15} />}
+            {editing ? 'إلغاء التعديل' : 'تعديل البيانات'}
+          </Button>
+        )}
+      />
+
+      {error && (
+        <div className="rounded-lg border border-warn/30 bg-warn/10 px-3.5 py-2.5 text-xs font-medium text-warn">
+          {error}
+        </div>
+      )}
+
+      {/* بطاقة الهوية */}
+      <Panel className="relative overflow-hidden p-5 sm:p-6">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-brand/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div className="flex justify-center sm:justify-start">
+            <Avatar
+              profile={profile}
+              size={88}
+              editable
+              onUpload={async (file) => {
+                setLoading(true);
+                try {
+                  await uploadAvatar(session.user.id, file);
+                  if (onUpdate) onUpdate();
+                } finally { setLoading(false); }
               }}
-              onDelete={async (file) => { 
-                setLoading(true); 
-                try { 
-                  await deleteAvatar(session.user.id); 
-                  if(onUpdate) onUpdate(); 
-                } finally { setLoading(false); } 
+              onDelete={async () => {
+                setLoading(true);
+                try {
+                  await deleteAvatar(session.user.id);
+                  if (onUpdate) onUpdate();
+                } finally { setLoading(false); }
               }}
             />
           </div>
 
-          <div className="flex-1 text-center md:text-right space-y-2">
-            <div className="flex items-center justify-center md:justify-end gap-2">
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${facultyColor.bg} ${facultyColor.dark}`}>
-                {profile?.faculty_name || 'غير محدد'}
-              </span>
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${facultyColor.bg} ${facultyColor.dark}`}>
-                السنة {profile?.year || '-'}
-              </span>
+          <div className="min-w-0 flex-1 text-center sm:text-right">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <h2 className="text-xl font-bold text-content">{profile?.full_name || 'طالب جديد'}</h2>
+              <Badge tone="brand">{profile?.faculty_name || 'كلية غير محددة'}</Badge>
+              <Badge>السنة {profile?.year || '—'}</Badge>
+              <Badge tone={profile?.status === 'active' ? 'success' : 'danger'}>
+                <ShieldCheck size={12} /> {profile?.status === 'active' ? 'نشط' : 'غير نشط'}
+              </Badge>
             </div>
-            
-            <h1 className="text-2xl md:text-3xl font-bold text-content tracking-tight">{profile?.full_name || 'طالب جديد'}</h1>
-            <p className="text-sm text-content-muted">{profile?.current_stage} — {profile?.university}</p>
-            <p className="text-xs text-content-subtle flex items-center justify-center md:justify-end gap-1">
-              <Mail size={14} className="text-content-muted" /> {session?.user?.email}
+            <p className="mt-1 text-sm text-content-muted">
+              {[profile?.current_stage, profile?.university].filter(Boolean).join(' — ') || 'لم تُضف بيانات الجامعة بعد'}
+            </p>
+            <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-content-subtle sm:justify-start">
+              <Mail size={13} /> {session?.user?.email}
             </p>
           </div>
-
-          <div className="flex gap-3 justify-center md:justify-end">
-            <button 
-              onClick={() => setEditing(!editing)} 
-              className={`px-5 py-2.5 rounded-xl font-medium text-sm transition-all duration-300 ${editing ? 'bg-red-50 text-red-600 border border-red-100 hover:bg-red-100' : 'bg-brand text-white border border-brand hover:bg-brand-hover'}`}
-            >
-              {editing ? 'إلغاء' : 'تعديل البيانات'}
-            </button>
-          </div>
         </div>
-      </Card>
+      </Panel>
 
-      {/* Editing Form */}
+      {/* نموذج التعديل */}
       {editing && (
-        <Card variant="elevated" className="p-6">
-          <div className="flex items-center gap-2 mb-6">
-            <User size={20} className="text-brand" />
-            <h3 className="font-bold text-content">تعديل المعلومات الأساسية</h3>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Panel className="p-5">
+          <SectionHeader icon={User} title="تعديل المعلومات الأساسية" />
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
             <Input
               label="الاسم الكامل"
               value={form.full_name}
-              onChange={e => setForm({...form, full_name: e.target.value})}
+              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
               placeholder="أدخل اسمك الكامل"
               required
             />
             <Input
               label="الجامعة"
               value={form.university}
-              onChange={e => setForm({...form, university: e.target.value})}
+              onChange={(e) => setForm({ ...form, university: e.target.value })}
               placeholder="اسم الجامعة"
             />
             <Input
               label="المرحلة الدراسية"
               value={form.current_stage}
-              onChange={e => setForm({...form, current_stage: e.target.value})}
+              onChange={(e) => setForm({ ...form, current_stage: e.target.value })}
               placeholder="مثال: السنة الخامسة"
             />
             <Input
               label="الهدف الدراسي"
               value={form.score_goal}
-              onChange={e => setForm({...form, score_goal: e.target.value})}
+              onChange={(e) => setForm({ ...form, score_goal: e.target.value })}
               placeholder="مثال: 90%"
             />
           </div>
-
-          <div className="mt-6 flex justify-end">
-            <Button variant="outline" onClick={() => setEditing(false)} className="px-6">
-              إلغاء
-            </Button>
-            <Button variant="primary" onClick={handleSaveProfile} disabled={loading} loading={loading} className="px-8">
-              <Save size={18} /> حفظ التعديلات
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setEditing(false)}>إلغاء</Button>
+            <Button variant="primary" size="sm" onClick={handleSaveProfile} disabled={loading} loading={loading}>
+              <Save size={15} /> حفظ التعديلات
             </Button>
           </div>
-        </Card>
+        </Panel>
       )}
 
-      {/* Academic Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card variant="elevated" className="p-6 text-center border-t-4 border-t-brand">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <BookOpen size={20} className="text-brand" />
-            <span className="text-xs font-bold text-content-muted uppercase">المواد المسجلة</span>
+      {/* ملخص أكاديمي */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Panel className="p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-content-muted">المواد المسجلة</span>
+            <BookOpen size={16} className="text-brand" />
           </div>
-          <div className="text-3xl font-bold text-content">{profile?.target_subjects?.length || 0}</div>
-        </Card>
+          <div className="mt-1 text-2xl font-bold text-content nums">{profile?.target_subjects?.length || 0}</div>
+        </Panel>
 
-        <Card variant="elevated" className="p-6 text-center border-t-4 border-t-emerald-500">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <GraduationCap size={20} className="text-emerald-500" />
-            <span className="text-xs font-bold text-content-muted uppercase">المعدل الأكاديمي</span>
+        <Panel className="p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-content-muted">المعدل الأكاديمي</span>
+            <GraduationCap size={16} className="text-accent" />
           </div>
-          <div className={`text-3xl font-bold ${calculateAverage() >= 90 ? 'text-emerald-600' : calculateAverage() >= 70 ? 'text-brand' : 'text-red-600'}`}>
-            {calculateAverage()}%
-          </div>
-        </Card>
+          <div className={`mt-1 text-2xl font-bold nums ${averageTone}`}>{hasGrades ? `${average}%` : '—'}</div>
+        </Panel>
 
-        <Card variant="elevated" className="p-6 text-center border-t-4 border-t-brand">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <ShieldCheck size={20} className="text-brand" />
-            <span className="text-xs font-bold text-content-muted uppercase">الحالة</span>
+        <Panel className="p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-content-muted">المواد المضافة</span>
+            <ShieldCheck size={16} className="text-brand" />
           </div>
-          <div className={`text-3xl font-bold ${profile?.status === 'active' ? 'text-brand' : 'text-red-500'}`}>
-            {profile?.status === 'active' ? 'نشيط' : 'غير نشط'}
-          </div>
-        </Card>
+          <div className="mt-1 text-2xl font-bold text-content nums">{grades.length}</div>
+        </Panel>
       </div>
 
-      {/* Grades Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Add Grade Form */}
-        <Card variant="elevated" className="p-6 lg:col-span-1">
-          <div className="flex items-center gap-2 mb-6">
-            <Plus size={20} className="text-brand" />
-            <h3 className="font-bold text-content">إضافة علامة مادة</h3>
-          </div>
-          
-          <form onSubmit={handleAddGrade} className="space-y-4">
+      {/* العلامات */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Panel className="p-5 lg:col-span-1">
+          <SectionHeader icon={Plus} title="إضافة علامة مادة" />
+          <form onSubmit={handleAddGrade} className="mt-4 space-y-3">
             <Input
               label="اسم المادة"
               value={newGrade.subject_name}
-              onChange={e => setNewGrade({...newGrade, subject_name: e.target.value})}
+              onChange={(e) => setNewGrade({ ...newGrade, subject_name: e.target.value })}
               placeholder="مثال: تشريح"
               required
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <Input
                 label="العلامة النظرية"
                 type="number"
                 step="0.1"
                 value={newGrade.theory_grade}
-                onChange={e => setNewGrade({...newGrade, theory_grade: e.target.value})}
+                onChange={(e) => setNewGrade({ ...newGrade, theory_grade: e.target.value })}
                 required
               />
               <Input
@@ -281,62 +267,66 @@ export default function Profile({ profile, session, onUpdate }) {
                 type="number"
                 step="0.1"
                 value={newGrade.practical_grade}
-                onChange={e => setNewGrade({...newGrade, practical_grade: e.target.value})}
+                onChange={(e) => setNewGrade({ ...newGrade, practical_grade: e.target.value })}
                 required
               />
             </div>
-            
-            <Button variant="primary" type="submit" fullWidth loading={loading} className="px-6">
+            <Button variant="primary" type="submit" size="sm" fullWidth loading={loading}>
               إضافة المادة
             </Button>
           </form>
-        </Card>
+        </Panel>
 
-        {/* Grades List */}
-        <Card variant="elevated" className="p-6 lg:col-span-2">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-2">
-              <GraduationCap size={20} className="text-brand" />
-              <h3 className="font-bold text-content">سجلك الأكاديمي</h3>
-            </div>
-            <div className={`px-3 py-1 rounded-full text-xs font-bold ${facultyColor.bg} ${facultyColor.dark}`}>
-              المعدل: {calculateAverage()}%
-            </div>
-          </div>
+        <Panel className="p-5 lg:col-span-2">
+          <SectionHeader
+            icon={GraduationCap}
+            title="سجلك الأكاديمي"
+            actions={<Badge tone="brand">المعدل {hasGrades ? `${average}%` : '—'}</Badge>}
+          />
 
           {grades.length === 0 ? (
-            <EmptyState
-              icon="📊"
-              title="لا توجد علامات مضافة"
-              description="ابدأ بإضافة علامات موادك الدراسية لتتبع أدائك الأكاديمي."
-              className="mx-auto max-w-md"
-              imageSize={60}
-            />
+            <div className="mt-4">
+              <EmptyState
+                icon="📊"
+                title="لا توجد علامات مضافة"
+                description="ابدأ بإضافة علامات موادك الدراسية لتتبع أدائك الأكاديمي."
+                className="mx-auto max-w-md"
+                imageSize={56}
+              />
+            </div>
           ) : (
-            <div className="space-y-3">
-              {grades.map(g => (
-                <div key={g.id} className="p-3 rounded-xl bg-surface-soft border border-border flex items-center justify-between group">
-                  <div className="flex-1">
-                    <div className="font-semibold text-content text-sm">{g.subject_name}</div>
-                    <div className="text-xs text-content-muted mt-1">
-                      نظري: {g.theory_grade} | عملي: {g.practical_grade}
+            <div className="mt-4 divide-y divide-border overflow-hidden rounded-lg border border-border">
+              {grades.map((g) => {
+                const avg = ((g.theory_grade || 0) + (g.practical_grade || 0)) / 2;
+                return (
+                  <div key={g.id} className="flex items-center gap-3 px-3.5 py-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold text-content">{g.subject_name}</div>
+                      <div className="mt-0.5 text-[11px] text-content-muted">
+                        نظري <span className="nums">{g.theory_grade}</span> · عملي <span className="nums">{g.practical_grade}</span>
+                      </div>
+                      <ProgressBar value={avg} className="mt-2 max-w-[220px]" tone={avg >= 70 ? 'bg-brand-gradient' : 'bg-danger'} />
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className={`nums text-sm font-bold ${avg >= 90 ? 'text-accent' : avg >= 70 ? 'text-brand' : 'text-danger'}`}>
+                        {avg.toFixed(1)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteGrade(g.id)}
+                        aria-label={`حذف ${g.subject_name}`}
+                        className="rounded-md p-1.5 text-content-subtle transition-colors hover:bg-danger/10 hover:text-danger"
+                      >
+                        <Trash2 size={15} />
+                      </button>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-bold text-lg text-content">{((g.theory_grade + g.practical_grade) / 2).toFixed(1)}</div>
-                    <button 
-                      onClick={() => handleDeleteGrade(g.id)} 
-                      className="text-red-500 hover:bg-red-50 p-1.5 rounded-md transition-colors"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
-        </Card>
+        </Panel>
       </div>
-    </div>
+    </Page>
   );
 }
