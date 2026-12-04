@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, XCircle, RotateCcw, Sparkles, Heart } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import Confetti from '../../components/ui/Confetti';
 import { completeLesson, loseHeart, getProgress } from './progress';
 
 export default function LessonPlayer({ lesson, onBack }) {
@@ -43,10 +44,11 @@ export default function LessonPlayer({ lesson, onBack }) {
     return (
       <div className="max-w-2xl mx-auto" dir="rtl">
         {header}
-        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }}>
-          <Card variant="elevated" className="p-8 text-center space-y-4">
-            <motion.div initial={{ rotate: -20 }} animate={{ rotate: 0 }} transition={{ delay: 0.1, type: 'spring' }} className="text-6xl">🎉</motion.div>
-            <h2 className="text-2xl font-extrabold text-gradient">أحسنت!</h2>
+        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }} className="relative">
+          <Confetti />
+          <Card variant="elevated" className="p-8 text-center space-y-4 relative overflow-hidden">
+            <motion.div initial={{ rotate: -20, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ delay: 0.1, type: 'spring', stiffness: 300 }} className="text-6xl">🎉</motion.div>
+            <motion.h2 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="text-2xl font-extrabold text-gradient">أحسنت!</motion.h2>
             <p className="text-content-muted"> أكملت الدرس · <span className="text-brand font-bold nums">+{xp} XP</span></p>
             <div className="flex gap-3 justify-center pt-2">
               <Button variant="outline" onClick={() => { setDone(false); setPicked(null); setFlipped({}); }}><RotateCcw size={16} /> إعادة</Button>

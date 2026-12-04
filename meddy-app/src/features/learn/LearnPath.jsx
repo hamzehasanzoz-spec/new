@@ -7,6 +7,7 @@ import { FACULTIES, getCurriculum, getTrack, flattenTrackLessons, getSystem, fac
 import { getProgress } from './progress';
 import { LeagueCard, DailyQuests, HeartsShop } from './Gamification';
 import { t } from '../../lib/i18n';
+import AnimatedNumber from '../../components/ui/AnimatedNumber';
 import LessonPlayer from './LessonPlayer';
 
 export default function LearnPath({ profile, session }) {
@@ -48,7 +49,10 @@ export default function LearnPath({ profile, session }) {
   let runningIndex = -1;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-10" dir="rtl">
+    <div className="max-w-3xl mx-auto space-y-6 pb-10 relative" dir="rtl">
+      {/* خلفية زخرفية حيوية */}
+      <div className="pointer-events-none absolute -top-10 right-0 w-64 h-64 rounded-full bg-brand/10 blur-3xl" />
+      <div className="pointer-events-none absolute top-40 -left-10 w-56 h-56 rounded-full bg-accent/10 blur-3xl" />
       {/* الرأس: الكلية + المسار + الإحصائيات */}
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -130,22 +134,41 @@ export default function LearnPath({ profile, session }) {
                   const locked = myIndex > currentIndex;
                   const offset = idx % 2 === 0 ? '-translate-x-6' : 'translate-x-6';
                   return (
-                    <motion.button
-                      key={it.lesson.id}
-                      type="button"
-                      disabled={locked}
-                      onClick={() => setActiveLesson(it.lesson)}
-                      whileTap={locked ? undefined : { scale: 0.92 }}
-                      animate={isCurrent ? { scale: [1, 1.06, 1] } : { scale: 1 }}
-                      transition={isCurrent ? { repeat: Infinity, duration: 2 } : {}}
-                      className={`relative w-16 h-16 rounded-full flex items-center justify-center text-white shadow-elevated ${offset} ${
-                        completed ? 'bg-accent' : isCurrent ? 'bg-brand-gradient' : 'bg-surface-soft text-content-subtle border border-border'
-                      }`}
-                      aria-label={it.lesson.title}
-                    >
-                      {completed ? <Check size={28} strokeWidth={3} /> : locked ? <Lock size={24} /> : <Play size={26} className="fill-white" />}
-                      <span className="absolute -bottom-6 text-[10px] font-bold text-content-muted whitespace-nowrap">{it.stageTitle}</span>
-                    </motion.button>
+                    <div key={it.lesson.id} className={`relative ${offset}`}>
+                      {isCurrent && (
+                        <>
+                          <motion.span
+                            className="absolute inset-0 rounded-full"
+                            style={{ border: '3px solid var(--brand)' }}
+                            animate={{ scale: [1, 1.35], opacity: [0.6, 0] }}
+                            transition={{ repeat: Infinity, duration: 1.6, ease: 'easeOut' }}
+                          />
+                          <motion.span
+                            className="absolute -top-7 left-1/2 -translate-x-1/2 text-brand"
+                            animate={{ y: [0, -5, 0] }}
+                            transition={{ repeat: Infinity, duration: 1.2 }}
+                          >
+                            <Play size={14} className="fill-brand rotate-180" />
+                          </motion.span>
+                        </>
+                      )}
+                      <motion.button
+                        type="button"
+                        disabled={locked}
+                        onClick={() => setActiveLesson(it.lesson)}
+                        whileHover={locked ? undefined : { scale: 1.08 }}
+                        whileTap={locked ? undefined : { scale: 0.92 }}
+                        animate={isCurrent ? { scale: [1, 1.05, 1] } : { scale: 1 }}
+                        transition={isCurrent ? { repeat: Infinity, duration: 2 } : { type: 'spring', stiffness: 300 }}
+                        className={`relative w-16 h-16 rounded-full flex items-center justify-center text-white shadow-elevated ${
+                          completed ? 'bg-accent' : isCurrent ? 'bg-brand-gradient' : 'bg-surface-soft text-content-subtle border border-border'
+                        }`}
+                        aria-label={it.lesson.title}
+                      >
+                        {completed ? <Check size={28} strokeWidth={3} /> : locked ? <Lock size={24} /> : <Play size={26} className="fill-white" />}
+                      </motion.button>
+                      <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-content-muted whitespace-nowrap">{it.stageTitle}</span>
+                    </div>
                   );
                 })}
               </div>
@@ -159,9 +182,15 @@ export default function LearnPath({ profile, session }) {
 
 function Stat({ icon: Icon, value, color }) {
   return (
-    <div className="flex items-center gap-1 bg-surface-card border border-border rounded-xl px-2.5 py-1.5">
+    <motion.div
+      key={value}
+      initial={{ scale: 1.25 }}
+      animate={{ scale: 1 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+      className="flex items-center gap-1 bg-surface-card border border-border rounded-xl px-2.5 py-1.5"
+    >
       <Icon size={16} className={color} />
-      <span className="text-sm font-bold text-content nums">{value}</span>
-    </div>
+      <AnimatedNumber value={value} className="text-sm font-bold text-content nums" />
+    </motion.div>
   );
 }
