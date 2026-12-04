@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
@@ -10,6 +11,7 @@ import Skeleton from './ui/Skeleton';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Button from './ui/Button';
+import AnimatedNumber from './ui/AnimatedNumber';
 
 export default function Dashboard({ profile, session }) {
   const [stats, setStats] = useState(null);
@@ -172,7 +174,7 @@ export default function Dashboard({ profile, session }) {
               <span className="font-bold text-content text-sm">مواد ممتازة</span>
             </div>
             <span className="text-2xl font-bold text-accent tabular-nums">
-              {Object.values(profile?.subject_levels || {}).filter(l => l === 'ممتاز').length}
+              <AnimatedNumber value={Object.values(profile?.subject_levels || {}).filter(l => l === 'ممتاز').length} />
             </span>
           </div>
           <p className="text-sm text-content-muted">لقد أتقنت هذه المواد بنجاح</p>
@@ -186,7 +188,7 @@ export default function Dashboard({ profile, session }) {
               <span className="font-bold text-content text-sm">مواد ضعيفة</span>
             </div>
             <span className="text-2xl font-bold text-danger-600 tabular-nums">
-              {Object.values(profile?.subject_levels || {}).filter(l => l === 'ضعيف').length}
+              <AnimatedNumber value={Object.values(profile?.subject_levels || {}).filter(l => l === 'ضعيف').length} />
             </span>
           </div>
           <p className="text-sm text-content-muted">تحتاج إلى مراجعة وتركيز إضافي</p>
@@ -200,7 +202,7 @@ export default function Dashboard({ profile, session }) {
               <span className="font-bold text-content text-sm">مواد مسجلة</span>
             </div>
             <span className="text-2xl font-bold text-brand-600 tabular-nums">
-              {profile?.target_subjects?.length || 0}
+              <AnimatedNumber value={profile?.target_subjects?.length || 0} />
             </span>
           </div>
           <p className="text-sm text-content-muted">موادك الدراسية المسجلة في النظام</p>
@@ -260,12 +262,27 @@ export default function Dashboard({ profile, session }) {
 
 function StatCard({ icon, value, label, color, bgColor, iconColor }) {
   return (
-    <Card variant="elevated" className="p-5 hover:border-brand/30 transition-all duration-300 group">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.97 }}
+      className="bg-surface-card border border-border rounded-2xl p-5 shadow-elevated group"
+    >
       <div className={`w-10 h-10 rounded-xl ${bgColor} ${iconColor} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300`}>
         {icon}
       </div>
-      <div className={`text-2xl font-bold ${color} mb-1 tabular-nums`}>{value}</div>
+      <motion.div
+        className={`text-2xl font-bold ${color} mb-1 tabular-nums`}
+        key={value}
+        initial={{ scale: 0.6 }}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+      >
+        <AnimatedNumber value={value} />
+      </motion.div>
       <div className="text-xs text-content-muted">{label}</div>
-    </Card>
+    </motion.div>
   );
 }
