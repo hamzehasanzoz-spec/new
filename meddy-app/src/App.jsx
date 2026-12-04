@@ -14,9 +14,11 @@ import AdminDashboard from './components/AdminDashboard';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
+import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
 import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
@@ -58,9 +60,15 @@ export default function App() {
   const [waitlistName, setWaitlistName] = useState('');
   const [showLanding, setShowLanding] = useState(true);
   const [toasts, setToasts] = useState([]);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const isMobile = useIsMobile();
   const [collapsedDesktop, setCollapsedDesktop] = useState(false);
   useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
+
+  // إظهار التعريف المتحرك مرة واحدة بعد الدخول
+  useEffect(() => {
+    if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
+  }, [session, profile]);
 
   // مزامنة activeTab مع الـ hash (يدعم back/forward + 404)
   useEffect(() => {
@@ -395,7 +403,17 @@ export default function App() {
                   </div>
                 }>
                   <ErrorBoundary>
-                    {renderContent()}
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeTab}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                      >
+                        {renderContent()}
+                      </motion.div>
+                    </AnimatePresence>
                   </ErrorBoundary>
                 </Suspense>
               </main>
@@ -447,7 +465,17 @@ export default function App() {
                   </div>
                 }>
                   <ErrorBoundary>
-                    {renderContent()}
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeTab}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                      >
+                        {renderContent()}
+                      </motion.div>
+                    </AnimatePresence>
                   </ErrorBoundary>
                 </Suspense>
               </main>
@@ -465,6 +493,7 @@ export default function App() {
         )}
       </div>
       <GlobalToastHost />
+      {showOnboarding && session && <Onboarding onDone={() => setShowOnboarding(false)} />}
     </ReactLenis>
   );
 }
