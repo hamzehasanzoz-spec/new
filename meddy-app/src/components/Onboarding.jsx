@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Gamepad2, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
+import { BookOpen, Trophy, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 import Button from './ui/Button';
 import { t } from '../lib/i18n';
 
@@ -8,7 +8,7 @@ const KEY = 'meddy_onboarded_v1';
 
 const SLIDES = [
   { icon: BookOpen, color: '#8B5CF6', n: 1 },
-  { icon: Gamepad2, color: '#14B8A6', n: 2 },
+  { icon: Trophy, color: '#14B8A6', n: 2 },
   { icon: Sparkles, color: '#F5B301', n: 3 },
 ];
 
@@ -64,16 +64,15 @@ export default function Onboarding({ onDone }) {
             className="space-y-6"
           >
             <motion.div
-              initial={{ scale: 0.6, rotate: -12 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 14, delay: 0.05 }}
-              className="w-28 h-28 mx-auto rounded-3xl flex items-center justify-center text-white shadow-elevated"
-              style={{ background: `linear-gradient(135deg, ${slide.color}, #6366F1)` }}
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.05 }}
+              className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand"
             >
-              <Icon size={52} />
+              <Icon size={36} />
             </motion.div>
-            <h2 className="text-2xl font-extrabold text-content">{title}</h2>
-            <p className="text-content-muted leading-relaxed">{text}</p>
+            <h2 className="text-xl font-bold tracking-tight text-content sm:text-2xl">{title}</h2>
+            <p className="mx-auto max-w-sm text-sm leading-relaxed text-content-muted">{text}</p>
           </motion.div>
         </AnimatePresence>
 
