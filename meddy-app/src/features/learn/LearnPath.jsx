@@ -5,6 +5,7 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import { FACULTIES, getCurriculum, getTrack, flattenTrackLessons, getSystem, facultySlugToKey } from '../../content';
 import { getProgress } from './progress';
+import { LeagueCard, DailyQuests, HeartsShop } from './Gamification';
 import LessonPlayer from './LessonPlayer';
 
 export default function LearnPath({ profile, session }) {
@@ -94,6 +95,13 @@ export default function LearnPath({ profile, session }) {
           ))}
         </div>
       </div>
+
+      {/* التحفيز: الدوري + متجر القلوب + المهام اليومية */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <LeagueCard />
+        <HeartsShop />
+      </div>
+      <DailyQuests />
 
       {/* المسار */}
       <div className="space-y-8">
