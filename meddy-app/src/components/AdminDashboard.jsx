@@ -305,6 +305,18 @@ export default function AdminDashboard() {
             ))}
           </div>
 
+          <a
+            href="/curriculum-template.html"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between gap-3 bg-surface-card border border-border rounded-lg p-3 hover:border-primary transition-colors"
+          >
+            <span className="text-sm text-content-muted">
+              قالب المنهاج: ابنِ مواد الكليات والسنوات ثم صدّرها JSON لرفعها إلى النظام.
+            </span>
+            <span className="text-primary text-xs font-bold whitespace-nowrap">فتح القالب ↗</span>
+          </a>
+
           <div className="bg-surface-card border border-border rounded-lg overflow-hidden">
             <table className="w-full text-right text-sm">
               <thead className="bg-surface-soft text-content-muted border-b border-border">

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#8B5CF6" />
+<title>قالب المنهاج — MEDDY BUDDY</title>
+<style>
+  :root{
+    --brand:#8B5CF6;
+    --brand-2:#6366F1;
+    --teal:#14B8A6;
+    --gold:#F5B301;
+    --bg:#F6F6FB;
+    --card:#FFFFFF;
+    --border:#E6E6F0;
+    --text:#1F2430;
+    --muted:#6B7280;
+    --danger:#EF4444;
+    --ok:#10B981;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(31,36,48,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI","Tahoma","Arial",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 400px at 90% -10%, rgba(139,92,246,.10), transparent 60%),
+      radial-gradient(700px 350px at 0% 0%, rgba(20,184,166,.08), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+  }
+  header.app{
+    position:sticky;top:0;z-index:50;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;
+    padding:18px 22px;
+    box-shadow:0 8px 24px rgba(99,102,241,.25);
+  }
+  .head-row{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:44px;height:44px;border-radius:14px;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:22px;
+  }
+  .brand h1{font-size:1.15rem;margin:0;font-weight:800;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:.78rem;opacity:.85}
+  .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:0;border-radius:12px;padding:10px 14px;cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:.84rem;
+    display:inline-flex;align-items:center;gap:7px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-light{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
+  .btn-light:hover{background:rgba(255,255,255,.26)}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(139,92,246,.3)}
+  .btn-primary:hover{background:#7C4DFF}
+  .btn-ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{background:#F3F1FF;border-color:#D9D3FF}
+  .btn-danger{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+  .btn-danger:hover{background:#FEE2E2}
+  .btn-sm{padding:7px 10px;font-size:.78rem;border-radius:10px}
+
+  .layout{max-width:1400px;margin:0 auto;padding:20px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start}
+  .layout > *{min-width:0}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  aside .card{padding:14px;position:sticky;top:96px}
+  .side-title{font-size:.78rem;color:var(--muted);font-weight:800;letter-spacing:.4px;margin:4px 6px 10px}
+  .tree{display:flex;flex-direction:column;gap:4px}
+  .tree button{
+    text-align:right;border:0;background:transparent;cursor:pointer;
+    padding:9px 10px;border-radius:10px;font-family:inherit;font-size:.86rem;color:var(--text);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .tree button:hover{background:#F4F2FF}
+  .tree button.active{background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(99,102,241,.10));color:#5B21B6;font-weight:800}
+  .tree .year{padding-right:22px;font-size:.82rem;color:var(--muted)}
+  .tree .year.active{color:#5B21B6;font-weight:800}
+  .tree .cnt{font-size:.72rem;background:#EEF0F7;color:#4B5563;border-radius:999px;padding:1px 8px;min-width:24px;text-align:center}
+  .tree .year .cnt{background:#F4F2FF;color:#7C3AED}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media (max-width: 700px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{padding:14px 16px}
+  .stat .v{font-size:1.5rem;font-weight:900;line-height:1}
+  .stat .l{font-size:.74rem;color:var(--muted);margin-top:6px;font-weight:700}
+  .stat.s1 .v{color:var(--brand)} .stat.s2 .v{color:var(--teal)} .stat.s3 .v{color:var(--gold)} .stat.s4 .v{color:var(--brand-2)}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px;border-bottom:1px solid var(--border)}
+  .toolbar .grow{flex:1}
+  input[type="search"], input[type="text"], input[type="number"], select, textarea{
+    font-family:inherit;font-size:.85rem;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:#fff;
+    outline:none;transition:border-color .15s ease, box-shadow .15s ease;
+    min-height:40px;
+  }
+  input:focus, select:focus, textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(139,92,246,.14)}
+  .toolbar select{min-width:150px}
+
+  .table-wrap{overflow:auto;max-height:calc(100vh - 330px)}
+  table{width:100%;border-collapse:separate;border-spacing:0;min-width:1050px}
+  thead th{
+    position:sticky;top:0;z-index:5;background:#FAFAFE;
+    font-size:.74rem;color:var(--muted);text-align:right;
+    padding:11px 10px;border-bottom:1px solid var(--border);font-weight:800;white-space:nowrap;
+  }
+  tbody td{padding:8px 8px;border-bottom:1px solid #F1F1F7;vertical-align:middle}
+  tbody tr:hover{background:#FBFAFF}
+  tbody tr.invalid{background:#FFF7F7}
+  tbody tr.invalid input[data-field="ar"]{border-color:#FCA5A5}
+  td input, td select{width:100%;min-height:38px;padding:7px 9px;font-size:.83rem}
+  td input[data-field="ar"]{font-weight:700}
+  td .row-actions{display:flex;gap:6px;justify-content:center}
+  .icon-btn{
+    border:1px solid var(--border);background:#fff;border-radius:9px;width:34px;height:34px;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#6B7280;
+    transition:all .15s ease;
+  }
+  .icon-btn:hover{color:var(--danger);border-color:#FECACA;background:#FEF2F2}
+  .empty{padding:48px 20px;text-align:center;color:var(--muted)}
+  .empty .big{font-size:2.2rem;margin-bottom:10px}
+  .hint{font-size:.76rem;color:var(--muted);padding:10px 14px;border-top:1px dashed var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#F4F2FF;color:#5B21B6;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700}
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#111827;color:#fff;padding:11px 18px;border-radius:12px;font-size:.85rem;font-weight:700;
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.25)
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{max-width:1400px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.78rem;text-align:center}
+
+  .table-wrap.is-empty{overflow:hidden}
+  .table-wrap.is-empty table{min-width:0}
+
+  /* Tablet/mobile: single column, no nested scroll traps */
+  @media (max-width: 980px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    aside .card{position:static;top:auto}
+    .tree{max-height:290px;overflow:auto}
+    .table-wrap{max-height:none}
+    thead th{position:static}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+
+  @media print{
+    header.app{position:static;background:#fff;color:#111;box-shadow:none;border-bottom:2px solid #8B5CF6}
+    .head-actions, aside, .toolbar, .row-actions, footer .no-print{display:none !important}
+    .layout{display:block;padding:0}
+    .table-wrap{max-height:none;overflow:visible}
+    table{min-width:0}
+    input,select{border:0 !important;background:transparent !important;padding:0 !important;box-shadow:none !important;min-height:auto}
+    thead th{background:#F3F4F6}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="head-row">
+    <div class="brand">
+      <div class="logo">M</div>
+      <div>
+        <h1>MEDDY BUDDY — قالب المنهاج</h1>
+        <p>ابنِ هيكل الكليات والسنوات والمواد، ثم صدّره JSON/CSV</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-light" id="btnImport" title="استيراد ملف JSON">📥 استيراد</button>
+      <button class="btn btn-light" id="btnExportJson">⬇️ تصدير JSON</button>
+      <button class="btn btn-light" id="btnExportCsv">⬇️ تصدير CSV</button>
+      <button class="btn btn-light" id="btnPrint">🖨️ طباعة</button>
+      <button class="btn btn-light" id="btnReset" title="مسح كل البيانات">🗑️ تصفير</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="card">
+      <div class="side-title">الكليات والسنوات</div>
+      <div class="tree" id="tree"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="stats">
+      <div class="card stat s1"><div class="v" id="statSubjects">0</div><div class="l">مادة مضافة</div></div>
+      <div class="card stat s2"><div class="v" id="statFaculties">0</div><div class="l">كلية/مسار</div></div>
+      <div class="card stat s3"><div class="v" id="statTopics">0</div><div class="l">موضوع/مصطلح</div></div>
+      <div class="card stat s4"><div class="v" id="statDone">0%</div><div class="l">نسبة الاكتمال</div></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="ابحث عن مادة (عربي/إنجليزي)..." style="min-width:240px;flex:1" />
+        <select id="filterFaculty" title="تصفية الكلية"></select>
+        <select id="filterYear" title="تصفية السنة"></select>
+        <button class="btn btn-primary" id="btnAdd">＋ إضافة مادة</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:130px">الكلية</th>
+              <th style="width:80px">السنة</th>
+              <th style="width:190px">المادة (عربي)</th>
+              <th style="width:170px">Subject (EN)</th>
+              <th style="width:110px">النوع</th>
+              <th style="width:80px">الفصل</th>
+              <th style="width:80px">الساعات</th>
+              <th style="width:230px">المواضيع / الكلمات المفتاحية</th>
+              <th style="width:70px">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="hint">
+        <span class="chip">💾 يُحفظ تلقائياً في هذا المتصفح</span>
+        <span>الأسطر الحمراء = مادة بلا اسم عربي.</span>
+        <span>يمكنك تصدير JSON لإرساله لفريق MEDDY ثم استيراده لاحقاً.</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  MEDDY BUDDY — قالب المنهاج (v1) · يعمل دون إنترنت · التصدير JSON/CSV · آخر تحديث 2026
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const LS_KEY = "meddy_curriculum_v1";
+
+  const FACULTIES = [
+    { id:"medicine",  name:"الطب البشري", short:"Medicine",  years:[1,2,3,4,5,6] },
+    { id:"dentistry", name:"طب الأسنان",  short:"Dentistry", years:[1,2,3,4,5] },
+    { id:"pharmacy",  name:"الصيدلة",     short:"Pharmacy",  years:[1,2,3,4,5] },
+    { id:"step1",     name:"Step 1",      short:"USMLE Step 1", years:[1] },
+    { id:"step2",     name:"Step 2",      short:"USMLE Step 2", years:[1] }
+  ];
+
+  const TYPES = [
+    { id:"academic", name:"أكاديمية" },
+    { id:"clinical", name:"سريرية" },
+    { id:"mixed",    name:"مختلطة (سريري + أكاديمي)" }
+  ];
+
+  // هيكل أولي: Step 1 حسب الأجهزة، Step 2 حسب التخصصات (قابل للتعديل/الحذف)
+  const SEED_STEP1 = [
+    ["Cardiovascular","القلب والأوعية"],
+    ["Renal","الكلية والجهاز البولي"],
+    ["Respiratory","الجهاز التنفسي"],
+    ["Gastrointestinal","الجهاز الهضمي"],
+    ["Endocrine","الغدد الصم"],
+    ["Neurology","الجهاز العصبي"],
+    ["Musculoskeletal","العضلي الهيكلي"],
+    ["Hematology & Oncology","الدم والأورام"],
+    ["Reproductive","التناسلي"],
+    ["Behavioral Science","العلوم السلوكية"],
+    ["Biostatistics & Epidemiology","الإحصاء والوبائيات"],
+    ["Biochemistry & Genetics","الكيمياء الحيوية والوراثة"],
+    ["Microbiology & Immunology","الأحياء الدقيقة والمناعة"],
+    ["Pharmacology","علم الأدوية"],
+    ["Pathology","الباثولوجيا"]
+  ];
+  const SEED_STEP2 = [
+    ["Internal Medicine","الباطنة"],
+    ["Surgery","الجراحة"],
+    ["Pediatrics","الأطفال"],
+    ["Obstetrics & Gynecology","النساء والتوليد"],
+    ["Psychiatry","الطب النفسي"],
+    ["Neurology","الأعصاب"],
+    ["Family Medicine","طب الأسرة"],
+    ["Emergency Medicine","الطوارئ"],
+    ["Dermatology","الجلدية"],
+    ["Preventive Medicine","الطب الوقائي"]
+  ];
+
+  let state = {
+    rows: [],
+    filter: { faculty: "all", year: "all" },
+    search: ""
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const tbody = $("#tbody");
+  const treeEl = $("#tree");
+  const searchEl = $("#search");
+  const filterFacultyEl = $("#filterFaculty");
+  const filterYearEl = $("#filterYear");
+
+  function uid(){
+    try { return crypto.randomUUID(); }
+    catch(e){ return "r_" + Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  function facultyById(id){ return FACULTIES.find(f => f.id === id); }
+  function typeName(id){ const t = TYPES.find(t => t.id === id); return t ? t.name : id; }
+
+  function seedRows(){
+    const rows = [];
+    SEED_STEP1.forEach(([en, ar]) => {
+      rows.push({ id:uid(), faculty:"step1", year:1, ar, en, type:"academic", semester:"", credits:"", topics:"" });
+    });
+    SEED_STEP2.forEach(([en, ar]) => {
+      rows.push({ id:uid(), faculty:"step2", year:1, ar, en, type:"clinical", semester:"", credits:"", topics:"" });
+    });
+    return rows;
+  }
+
+  function load(){
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.rows)) { state.rows = parsed.rows; return; }
+      }
+    } catch(e){}
+    state.rows = seedRows();
+  }
+
+  let saveTimer = null;
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(LS_KEY, JSON.stringify({ rows: state.rows })); } catch(e){}
+    }, 250);
+  }
+
+  function toast(msg){
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function facultyName(id){
+    const f = facultyById(id);
+    return f ? f.name : id;
+  }
+
+  function yearLabel(f, y){
+    if (f && (f.id === "step1" || f.id === "step2")) return "المسار";
+    return "السنة " + y;
+  }
+
+  function rowsFor(faculty, year){
+    return state.rows.filter(r => {
+      if (faculty !== "all" && r.faculty !== faculty) return false;
+      if (year !== "all" && String(r.year) !== String(year)) return false;
+      return true;
+    });
+  }
+
+  function visibleRows(){
+    const q = state.search.trim().toLowerCase();
+    return rowsFor(state.filter.faculty, state.filter.year).filter(r => {
+      if (!q) return true;
+      return (r.ar || "").toLowerCase().includes(q) || (r.en || "").toLowerCase().includes(q) || (r.topics || "").toLowerCase().includes(q);
+    });
+  }
+
+  function updateStats(){
+    const subjects = state.rows.length;
+    const facCount = new Set(state.rows.map(r => r.faculty)).size || 0;
+    const topics = state.rows.reduce((acc, r) => {
+      return acc + (r.topics ? r.topics.split(/[,،;؛\n]/).map(s => s.trim()).filter(Boolean).length : 0);
+    }, 0);
+    const complete = state.rows.filter(r => (r.ar || "").trim() && (r.en || "").trim()).length;
+    const pct = subjects ? Math.round((complete / subjects) * 100) : 0;
+    $("#statSubjects").textContent = subjects;
+    $("#statFaculties").textContent = facCount;
+    $("#statTopics").textContent = topics;
+    $("#statDone").textContent = pct + "%";
+  }
+
+  function buildTree(){
+    const counts = {};
+    state.rows.forEach(r => {
+      const key = r.faculty + ":" + r.year;
+      counts[key] = (counts[key] || 0) + 1;
+    });
+
+    let html = "";
+    html += `<button data-faculty="all" data-year="all" class="${state.filter.faculty === "all" ? "active" : ""}">
+      <span>📚 كل الكليات</span><span class="cnt">${state.rows.length}</span></button>`;
+
+    FACULTIES.forEach(f => {
+      const fCount = state.rows.filter(r => r.faculty === f.id).length;
+      const activeF = state.filter.faculty === f.id && state.filter.year === "all";
+      html += `<button data-faculty="${f.id}" data-year="all" class="${activeF ? "active" : ""}">
+        <span>${esc(f.name)}</span><span class="cnt">${fCount}</span></button>`;
+      f.years.forEach(y => {
+        const c = counts[f.id + ":" + y] || 0;
+        const activeY = state.filter.faculty === f.id && String(state.filter.year) === String(y);
+        html += `<button class="year ${activeY ? "active" : ""}" data-faculty="${f.id}" data-year="${y}">
+          <span>${yearLabel(f, y)}</span><span class="cnt">${c}</span></button>`;
+      });
+    });
+    treeEl.innerHTML = html;
+  }
+
+  function buildFilters(){
+    let fHtml = `<option value="all">كل الكليات</option>`;
+    FACULTIES.forEach(f => { fHtml += `<option value="${f.id}">${esc(f.name)}</option>`; });
+    filterFacultyEl.innerHTML = fHtml;
+    filterFacultyEl.value = state.filter.faculty;
+
+    rebuildYearFilter();
+  }
+
+  function rebuildYearFilter(){
+    const fac = state.filter.faculty;
+    let html = `<option value="all">كل السنوات</option>`;
+    if (fac === "all") {
+      html = `<option value="all">كل السنوات</option>`;
+    } else {
+      const f = facultyById(fac);
+      (f ? f.years : []).forEach(y => { html += `<option value="${y}">${yearLabel(f, y)}</option>`; });
+    }
+    filterYearEl.innerHTML = html;
+    filterYearEl.value = state.filter.year;
+    filterYearEl.disabled = fac === "all";
+  }
+
+  function renderTable(){
+    const rows = visibleRows();
+    const wrap = document.querySelector(".table-wrap");
+    if (wrap) wrap.classList.toggle("is-empty", rows.length === 0);
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9">
+        <div class="empty"><div class="big">🗂️</div>
+        <div style="font-weight:800;color:#374151;margin-bottom:6px">لا توجد مواد في هذا العرض</div>
+        <div>اضغط «إضافة مادة» لبدء تعبئة المنهاج، أو اختر كلية/سنة من القائمة الجانبية.</div></div>
+      </td></tr>`;
+      return;
+    }
+
+    let html = "";
+    rows.forEach(r => {
+      const f = facultyById(r.faculty);
+      const invalid = !(r.ar || "").trim();
+      html += `<tr data-id="${r.id}" class="${invalid ? "invalid" : ""}">
+        <td>
+          <select data-field="faculty">
+            ${FACULTIES.map(x => `<option value="${x.id}" ${x.id === r.faculty ? "selected" : ""}>${esc(x.name)}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <select data-field="year">
+            ${(f ? f.years : [1,2,3,4,5,6]).map(y => `<option value="${y}" ${String(y) === String(r.year) ? "selected" : ""}>${yearLabel(f, y)}</option>`).join("")}
+          </select>
+        </td>
+        <td><input type="text" data-field="ar" value="${esc(r.ar)}" placeholder="مثال: التشريح" /></td>
+        <td><input type="text" data-field="en" value="${esc(r.en)}" placeholder="Anatomy" dir="ltr" /></td>
+        <td>
+          <select data-field="type">
+            ${TYPES.map(t => `<option value="${t.id}" ${t.id === r.type ? "selected" : ""}>${t.name}</option>`).join("")}
+          </select>
+        </td>
+        <td><input type="text" data-field="semester" value="${esc(r.semester)}" placeholder="1/2" /></td>
+        <td><input type="number" data-field="credits" value="${esc(r.credits)}" min="0" placeholder="—" /></td>
+        <td><input type="text" data-field="topics" value="${esc(r.topics)}" placeholder="قلب، تنفس، كلية..." /></td>
+        <td><div class="row-actions"><button class="icon-btn" data-del title="حذف المادة">✕</button></div></td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderAll(){
+    buildTree();
+    buildFilters();
+    renderTable();
+    updateStats();
+  }
+
+  // ---------- Events ----------
+  treeEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-faculty]");
+    if (!btn) return;
+    state.filter.faculty = btn.dataset.faculty;
+    state.filter.year = btn.dataset.year;
+    renderAll();
+  });
+
+  filterFacultyEl.addEventListener("change", () => {
+    state.filter.faculty = filterFacultyEl.value;
+    state.filter.year = "all";
+    renderAll();
+  });
+
+  filterYearEl.addEventListener("change", () => {
+    state.filter.year = filterYearEl.value;
+    renderAll();
+  });
+
+  searchEl.addEventListener("input", () => {
+    state.search = searchEl.value;
+    renderTable();
+  });
+
+  tbody.addEventListener("input", (e) => {
+    const tr = e.target.closest("tr[data-id]");
+    if (!tr) return;
+    const row = state.rows.find(r => r.id === tr.dataset.id);
+    if (!row) return;
+    const field = e.target.dataset.field;
+    if (!field) return;
+    row[field] = e.target.value;
+    save();
+    updateStats();
+    if (field === "ar") tr.classList.toggle("invalid", !e.target.value.trim());
+  });
+
+  tbody.addEventListener("change", (e) => {
+    const tr = e.target.closest("tr[data-id]");
+    if (!tr) return;
+    const row = state.rows.find(r => r.id === tr.dataset.id);
+    if (!row) return;
+    const field = e.target.dataset.field;
+    if (!field) return;
+
+    if (field === "faculty") {
+      row.faculty = e.target.value;
+      const f = facultyById(row.faculty);
+      if (f && !f.years.includes(Number(row.year))) row.year = f.years[0];
+    } else if (field === "year") {
+      row.year = Number(e.target.value);
+    } else {
+      row[field] = e.target.value;
+    }
+    save();
+    renderAll();
+  });
+
+  tbody.addEventListener("click", (e) => {
+    const del = e.target.closest("[data-del]");
+    if (!del) return;
+    const tr = del.closest("tr[data-id]");
+    if (!tr) return;
+    state.rows = state.rows.filter(r => r.id !== tr.dataset.id);
+    save();
+    renderAll();
+  });
+
+  $("#btnAdd").addEventListener("click", () => {
+    let faculty = state.filter.faculty === "all" ? "medicine" : state.filter.faculty;
+    const f = facultyById(faculty);
+    let year = state.filter.year === "all" ? (f ? f.years[0] : 1) : Number(state.filter.year);
+    if (!f || !f.years.includes(year)) year = f ? f.years[0] : 1;
+
+    const row = { id:uid(), faculty, year, ar:"", en:"", type:"academic", semester:"", credits:"", topics:"" };
+    state.rows.push(row);
+    save();
+    renderAll();
+
+    // focus على اسم المادة الجديد
+    const tr = tbody.querySelector(`tr[data-id="${row.id}"]`);
+    if (tr) {
+      const inp = tr.querySelector('input[data-field="ar"]');
+      if (inp) { inp.focus(); inp.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    }
+  });
+
+  function download(filename, content, mime){
+    const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+  }
+
+  function toGroupedJson(){
+    const faculties = FACULTIES.map(f => {
+      const years = f.years.map(y => {
+        const subjects = state.rows
+          .filter(r => r.faculty === f.id && String(r.year) === String(y))
+          .map(r => ({
+            ar: r.ar, en: r.en, type: r.type,
+            semester: r.semester, credits: r.credits ? Number(r.credits) : null,
+            topics: r.topics ? r.topics.split(/[,،;؛\n]/).map(s => s.trim()).filter(Boolean) : []
+          }));
+        return { year: y, subjects };
+      });
+      return { id: f.id, name: f.name, short: f.short, years };
+    });
+
+    return {
+      meta: { app: "MEDDY BUDDY", schema: "curriculum-v1", exportedAt: new Date().toISOString() },
+      faculties
+    };
+  }
+
+  function toCsv(){
+    const head = ["faculty_id","faculty_name","year","subject_ar","subject_en","type","semester","credits","topics"];
+    const lines = [head.join(",")];
+    state.rows.forEach(r => {
+      const cells = [
+        r.faculty, facultyName(r.faculty), r.year, r.ar, r.en, r.type, r.semester, r.credits, r.topics
+      ].map(v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`);
+      lines.push(cells.join(","));
+    });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  $("#btnExportJson").addEventListener("click", () => {
+    download("meddy-curriculum.json", JSON.stringify(toGroupedJson(), null, 2), "application/json;charset=utf-8");
+    toast("تم تصدير JSON");
+  });
+
+  $("#btnExportCsv").addEventListener("click", () => {
+    download("meddy-curriculum.csv", toCsv(), "text/csv;charset=utf-8");
+    toast("تم تصدير CSV");
+  });
+
+  $("#btnPrint").addEventListener("click", () => window.print());
+
+  $("#btnImport").addEventListener("click", () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.onchange = () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          const imported = parseImported(data);
+          if (!imported.length) { toast("الملف لا يحتوي مواد صالحة"); return; }
+          if (!confirm(`سيتم استبدال البيانات الحالية بـ ${imported.length} مادة مستوردة. متابعة؟`)) return;
+          state.rows = imported;
+          state.filter = { faculty: "all", year: "all" };
+          state.search = "";
+          searchEl.value = "";
+          save();
+          renderAll();
+          toast("تم الاستيراد بنجاح");
+        } catch(err) {
+          toast("ملف JSON غير صالح");
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  });
+
+  function parseImported(data){
+    // يدعم: الصيغة المجمّعة (faculties→years→subjects) أو مصفوفة صفوف مباشرة
+    const out = [];
+    if (Array.isArray(data)) {
+      data.forEach(r => {
+        if (!r) return;
+        out.push({
+          id: uid(),
+          faculty: r.faculty || "medicine",
+          year: Number(r.year || 1),
+          ar: r.ar || r.subject_ar || "",
+          en: r.en || r.subject_en || "",
+          type: r.type || "academic",
+          semester: r.semester || "",
+          credits: r.credits == null ? "" : r.credits,
+          topics: Array.isArray(r.topics) ? r.topics.join("، ") : (r.topics || "")
+        });
+      });
+      return out;
+    }
+    if (data && Array.isArray(data.faculties)) {
+      data.faculties.forEach(f => {
+        (f.years || []).forEach(y => {
+          (y.subjects || []).forEach(s => {
+            out.push({
+              id: uid(),
+              faculty: f.id || "medicine",
+              year: Number(y.year || 1),
+              ar: s.ar || "",
+              en: s.en || "",
+              type: s.type || "academic",
+              semester: s.semester || "",
+              credits: s.credits == null ? "" : s.credits,
+              topics: Array.isArray(s.topics) ? s.topics.join("، ") : (s.topics || "")
+            });
+          });
+        });
+      });
+    }
+    return out;
+  }
+
+  $("#btnReset").addEventListener("click", () => {
+    if (!confirm("سيتم حذف كل المواد من هذا المتصفح (لا يمكن التراجع). متابعة؟")) return;
+    state.rows = [];
+    state.filter = { faculty: "all", year: "all" };
+    state.search = "";
+    searchEl.value = "";
+    save();
+    renderAll();
+    toast("تم تصفير البيانات");
+  });
+
+  // ---------- Init ----------
+  load();
+  renderAll();
+})();
+</script>
+</body>
+</html>
