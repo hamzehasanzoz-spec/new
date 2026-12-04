@@ -17,6 +17,18 @@ export const pharmacyCurriculum = {
             { id: 'terms', title: 'المصطلحات', lessons: ['pharm-pharm-3'] },
           ],
         },
+        {
+          id: 'pk', system: 'pharm', title: 'الحرائك الدوائية',
+          stages: [
+            { id: 'foundations', title: 'التأسيس', lessons: ['pharm-pk-1'] },
+          ],
+        },
+        {
+          id: 'safety', system: 'pharm', title: 'السلامة الدوائية',
+          stages: [
+            { id: 'clinical', title: 'التطبيق السريري', lessons: ['pharm-safety-1'] },
+          ],
+        },
       ],
     },
   ],

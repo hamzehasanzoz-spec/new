@@ -41,6 +41,42 @@ export const medicineCurriculum = {
             { id: 'foundations', title: 'التأسيس', lessons: ['med-pharm-1'] },
           ],
         },
+        {
+          id: 'gi', system: 'gi', title: 'الجهاز الهضمي',
+          stages: [
+            { id: 'foundations', title: 'التأسيس', lessons: ['med-gi-1'] },
+          ],
+        },
+        {
+          id: 'renal', system: 'renal', title: 'الكلى',
+          stages: [
+            { id: 'clinical', title: 'التطبيق السريري', lessons: ['med-renal-1'] },
+          ],
+        },
+        {
+          id: 'heme', system: 'heme', title: 'الدم',
+          stages: [
+            { id: 'foundations', title: 'التأسيس', lessons: ['med-heme-1'] },
+          ],
+        },
+        {
+          id: 'msk', system: 'msk', title: 'العضلات والعظام',
+          stages: [
+            { id: 'foundations', title: 'التأسيس', lessons: ['med-msk-1'] },
+          ],
+        },
+        {
+          id: 'micro', system: 'micro', title: 'الأحياء الدقيقة',
+          stages: [
+            { id: 'terms', title: 'المصطلحات', lessons: ['med-micro-1'] },
+          ],
+        },
+        {
+          id: 'preventive', system: 'preventive', title: 'الطب الوقائي',
+          stages: [
+            { id: 'foundations', title: 'التأسيس', lessons: ['med-preventive-1'] },
+          ],
+        },
       ],
     },
     {

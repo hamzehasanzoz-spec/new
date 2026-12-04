@@ -22,6 +22,18 @@ export const dentistryCurriculum = {
             { id: 'foundations', title: 'التأسيس', lessons: ['dent-pharm-1'] },
           ],
         },
+        {
+          id: 'perio', system: 'dental', title: 'أمراض اللثة',
+          stages: [
+            { id: 'foundations', title: 'التأسيس', lessons: ['dent-perio-1'] },
+          ],
+        },
+        {
+          id: 'endo', system: 'dental', title: 'علاج اللب',
+          stages: [
+            { id: 'clinical', title: 'التطبيق السريري', lessons: ['dent-endo-1'] },
+          ],
+        },
       ],
     },
   ],
