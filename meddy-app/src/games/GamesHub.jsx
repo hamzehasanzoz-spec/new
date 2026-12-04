@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Zap, Stethoscope, Puzzle, Siren, Trophy, Flame, Sparkles } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -109,20 +110,22 @@ export default function GamesHub({ session, profile }) {
             const Icon = g.icon;
             const best = gp?.bestByMode?.[g.id];
             return (
-              <Card key={g.id} variant="elevated" className="p-5 cursor-pointer group hover:border-brand/40 transition-all" onClick={() => setSelected(g.id)}>
-                <div className="flex items-center justify-between">
-                  <div className="w-11 h-11 rounded-xl bg-surface-soft border border-border flex items-center justify-center text-brand shrink-0 group-hover:scale-105 transition-transform">
-                    <Icon size={20} />
-                  </div>
-                  {best !== undefined && (
-                    <span className="text-[10px] text-content-subtle inline-flex items-center gap-1"><Trophy size={12} /> {best}%</span>
-                  )}
+              <motion.div key={g.id} whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }}>
+                <Card variant="elevated" className="p-5 cursor-pointer group hover:border-brand/40 transition-all" onClick={() => setSelected(g.id)}>
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-xl bg-surface-soft border border-border flex items-center justify-center text-brand shrink-0 group-hover:scale-105 transition-transform">
+                      <Icon size={20} />
+                    </div>
+                    {best !== undefined && (
+                      <span className="text-[10px] text-content-subtle inline-flex items-center gap-1"><Trophy size={12} /> {best}%</span>
+                    )}
                 </div>
                 <div>
                   <h3 className="font-bold text-content">{g.name}</h3>
                   <p className="text-xs text-content-muted mt-1 leading-relaxed">{g.desc}</p>
                 </div>
               </Card>
+              </motion.div>
             );
           })}
         </div>

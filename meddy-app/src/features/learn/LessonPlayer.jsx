@@ -5,8 +5,9 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Confetti from '../../components/ui/Confetti';
 import { completeLesson, loseHeart, getProgress } from './progress';
+import { syncLesson } from './sync';
 
-export default function LessonPlayer({ lesson, onBack }) {
+export default function LessonPlayer({ lesson, userId, onBack }) {
   const [done, setDone] = useState(false);
   const [picked, setPicked] = useState(null);
   const [flipped, setFlipped] = useState({});
@@ -17,6 +18,7 @@ export default function LessonPlayer({ lesson, onBack }) {
 
   const finish = (score = 100) => {
     completeLesson(lesson.id, { score, xp });
+    syncLesson(userId, lesson.id, { score, xp });
     setDone(true);
   };
 

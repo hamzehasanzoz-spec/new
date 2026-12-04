@@ -8,6 +8,7 @@ import { getProgress } from './progress';
 import { LeagueCard, DailyQuests, HeartsShop } from './Gamification';
 import { t } from '../../lib/i18n';
 import AnimatedNumber from '../../components/ui/AnimatedNumber';
+import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
 import LessonPlayer from './LessonPlayer';
 
 export default function LearnPath({ profile, session }) {
@@ -26,6 +27,13 @@ export default function LearnPath({ profile, session }) {
     return () => window.removeEventListener('meddy-progress-change', h);
   }, []);
 
+  // جلب التقدّم من السحابة ودمجه مرة واحدة عند الدخول
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid) return;
+    fetchCloudProgress(uid).then((rows) => mergeCloudIntoLocal(rows));
+  }, [session]);
+
   useEffect(() => { setTrackId(curriculum.tracks[0].id); }, [faculty]);
 
   const flat = useMemo(() => flattenTrackLessons(track), [track]);
@@ -33,7 +41,7 @@ export default function LearnPath({ profile, session }) {
   const currentIndex = firstIncomplete === -1 ? flat.length : firstIncomplete;
 
   if (activeLesson) {
-    return <LessonPlayer lesson={activeLesson} onBack={() => setActiveLesson(null)} />;
+    return <LessonPlayer lesson={activeLesson} userId={session?.user?.id} onBack={() => setActiveLesson(null)} />;
   }
 
   // تجميع الدروس حسب الوحدة للعرض
