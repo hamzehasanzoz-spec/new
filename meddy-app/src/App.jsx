@@ -256,85 +256,114 @@ export default function App() {
   // ═══ Login Page ═══
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-surface" dir="rtl">
-        <div className="w-full max-w-md">
-          <Card variant="elevated" className="p-8 text-center">
-            <div className="flex justify-center mb-6">
-              <Logo size={64} showText={false} />
+      <div className="min-h-screen bg-surface" dir="rtl">
+        <div className="mx-auto grid min-h-screen w-full max-w-6xl lg:grid-cols-2">
+          {/* اللوحة التعريفية */}
+          <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-10 text-white lg:flex">
+            <div className="flex items-center gap-3">
+              <Logo size={44} showText={false} />
+              <span className="text-lg font-bold tracking-tight">MEDDY BUDDY</span>
             </div>
 
-            <div className="text-center mb-8">
-              <h1 className="text-2xl font-bold text-content mb-2">MEDDY BUDDY</h1>
-              <p className="text-sm text-content-muted">
-                منصة الدراسة الذكية لطلاب الجامعات السورية
+            <div className="relative z-10 max-w-sm">
+              <h2 className="text-3xl font-bold leading-snug">
+                دراستك الطبية،
+                <br />
+                منظمة في مسار واحد.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/80">
+                مسار تعلّم مبني على منهاج كليتك، مع أسئلة وتحديات ومكتبة ملفات في مكان واحد.
               </p>
+              <ul className="mt-6 space-y-2.5 text-sm text-white/90">
+                {[
+                  'مسار تعلّم حسب الكلية والسنة الدراسية',
+                  'جلسات قصيرة وأسئلة بنمط الامتحان',
+                  'مكتبة ملفات ومراجعة أخطاء',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold">✓</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <form onSubmit={handleAuth} className="flex flex-col gap-4">
-              <div className="relative">
-                <Mail className="absolute right-3 top-1/2 -translate-y-1/2 text-content-muted" size={18} />
+            <p className="text-xs text-white/60">منصة الدراسة الذكية لطلاب الجامعات السورية</p>
+          </div>
+
+          {/* نموذج الدخول */}
+          <div className="flex items-center justify-center p-6 sm:p-10">
+            <div className="w-full max-w-sm">
+              <div className="mb-8 flex flex-col items-center text-center lg:hidden">
+                <Logo size={56} showText={false} />
+                <h1 className="mt-4 text-xl font-bold text-content">MEDDY BUDDY</h1>
+                <p className="mt-1 text-xs text-content-muted">منصة الدراسة الذكية لطلاب الجامعات السورية</p>
+              </div>
+
+              <div className="mb-6 hidden lg:block">
+                <h1 className="text-2xl font-bold tracking-tight text-content">
+                  {isSignUp ? 'إنشاء حساب' : 'تسجيل الدخول'}
+                </h1>
+                <p className="mt-1 text-sm text-content-muted">
+                  {isSignUp ? 'ابدأ رحلتك الدراسية مع MEDDY BUDDY.' : 'أهلاً بعودتك، تابع من حيث توقفت.'}
+                </p>
+              </div>
+
+              <form onSubmit={handleAuth} className="flex flex-col gap-4">
                 <Input
                   type="email"
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="pr-10"
                   label="البريد الإلكتروني"
                 />
-              </div>
-              <div className="relative">
-                <Lock className="absolute right-3 top-1/2 -translate-y-1/2 text-content-muted" size={18} />
                 <Input
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="pr-10"
                   label="كلمة المرور"
                 />
-              </div>
 
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                fullWidth
-                loading={loading}
-                className="mt-2 w-full"
-              >
-                {isSignUp ? <UserPlus size={18} /> : <LogIn size={18} />}
-                {isSignUp ? 'إنشاء حساب جديد' : 'تسجيل الدخول'}
-              </Button>
-            </form>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  loading={loading}
+                  className="mt-1 w-full"
+                >
+                  {isSignUp ? <UserPlus size={18} /> : <LogIn size={18} />}
+                  {isSignUp ? 'إنشاء حساب جديد' : 'تسجيل الدخول'}
+                </Button>
+              </form>
 
-            <div className="text-center mt-6 pt-6 border-t border-border">
-              <p className="text-sm text-content-muted">
-                {isSignUp ? 'لديك حساب بالفعل؟' : 'ليس لديك حساب؟'}{' '}
+              <div className="mt-6 border-t border-border pt-5 text-center">
+                <p className="text-sm text-content-muted">
+                  {isSignUp ? 'لديك حساب بالفعل؟' : 'ليس لديك حساب؟'}{' '}
+                  <button
+                    type="button"
+                    onClick={() => setIsSignUp(!isSignUp)}
+                    className="font-semibold text-brand hover:underline"
+                  >
+                    {isSignUp ? 'تسجيل الدخول' : 'أنشئ حساباً'}
+                  </button>
+                </p>
                 <button
                   type="button"
-                  onClick={() => setIsSignUp(!isSignUp)}
-                  className="text-brand font-semibold hover:text-brand-hover"
+                  onClick={() => {
+                    setWaitlistStatus('in_progress');
+                    setShowLanding(false);
+                  }}
+                  className="mt-3 text-xs font-semibold text-content-subtle hover:text-brand hover:underline"
                 >
-                  {isSignUp ? 'تسجيل الدخول' : 'أنشئ حساباً'}
+                  احجز مقعدك في النسخة التجريبية ←
                 </button>
-              </p>
+              </div>
             </div>
-
-            <div className="text-center mt-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setWaitlistStatus('in_progress');
-                  setShowLanding(false);
-                }}
-                className="text-xs text-brand font-semibold hover:underline"
-              >
-                ← ليس لديك حساب؟ احجز مقعدك في النسخة التجريبية
-              </button>
-            </div>
-          </Card>
+          </div>
         </div>
       </div>
     );

@@ -1,4 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import {
+  LayoutGrid, Users, BarChart3, BookOpen, FolderOpen, FileText,
+  GraduationCap, ShieldAlert, Inbox, Clock, Trash2, Pencil, ExternalLink, X,
+} from 'lucide-react';
+import {
+  Page, PageHeader, SectionHeader, Panel, Badge,
+} from './ui/Page';
+import Button from './ui/Button';
 import { supabase } from '../lib/supabase';
 import CoverageDashboard from '../features/admin/CoverageDashboard';
 import FilesLibrary from '../features/admin/FilesLibrary';
@@ -216,51 +224,118 @@ export default function AdminDashboard() {
     } catch (err) { alert(err.message); }
   };
 
-  if (loading) return <div className="text-center py-20 text-content">جاري تحميل بيانات الإدارة...</div>;
+  if (loading) {
+    return (
+      <Page>
+        <Panel className="p-16 text-center">
+          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-border border-t-brand" />
+          <p className="mt-3 text-sm text-content-muted">جاري تحميل بيانات الإدارة...</p>
+        </Panel>
+      </Page>
+    );
+  }
+
+  const tabs = [
+    { id: 'overview', label: 'النظرة العامة', icon: LayoutGrid },
+    { id: 'coverage', label: 'التغطية', icon: BarChart3 },
+    { id: 'students', label: 'الطلاب', icon: Users },
+    { id: 'subjects', label: 'المواد', icon: BookOpen },
+    { id: 'library', label: 'المكتبة', icon: FolderOpen },
+    { id: 'files', label: 'كل الملفات', icon: FileText },
+    { id: 'professors', label: 'الدكاترة', icon: GraduationCap },
+    { id: 'review', label: 'طلبات التدقيق', icon: Inbox },
+  ];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6" dir="rtl">
-      
+    <Page width="wide">
+      <PageHeader
+        icon={ShieldAlert}
+        eyebrow="الإدارة"
+        title="لوحة الإدارة"
+        description="إدارة الطلاب والمواد والمكتبة وطلبات التدقيق."
+      />
+
       {/* التبويبات الرئيسية */}
-      <div className="bg-surface-card border border-border rounded-lg p-4 flex gap-2 flex-wrap">
-        {[
-          { id: 'overview', label: 'النظرة العامة' },
-          { id: 'coverage', label: 'التغطية' },
-          { id: 'students', label: 'الطلاب' },
-          { id: 'subjects', label: 'المواد' },
-          { id: 'library', label: 'المكتبة' },
-          { id: 'files', label: 'كل الملفات' },
-          { id: 'professors', label: 'الدكاترة' },
-          { id: 'review', label: 'طلبات التدقيق' }
-        ].map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-md font-semibold text-sm transition-colors ${activeTab === tab.id ? 'bg-primary text-white' : 'bg-surface-soft text-content-muted hover:text-content'}`}
-          >
-            {tab.label}
-            {tab.id === 'review' && pendingDocs.length > 0 && (
-              <span className="bg-danger text-white text-xs px-2 py-0.5 rounded-full mr-2">{pendingDocs.length}</span>
-            )}
-          </button>
-        ))}
+      <div className="-mx-1 overflow-x-auto pb-1">
+        <div className="flex min-w-max items-center gap-1 rounded-xl border border-border bg-surface-card p-1">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-brand/10 text-brand'
+                    : 'text-content-muted hover:bg-surface-soft hover:text-content'
+                }`}
+              >
+                <Icon size={15} />
+                {tab.label}
+                {tab.id === 'review' && pendingDocs.length > 0 && (
+                  <span className="nums rounded-full bg-danger px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {pendingDocs.length}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 1. نظرة عامة */}
       {activeTab === 'overview' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-surface-card border border-border rounded-lg p-6 text-center">
-            <div className="text-3xl font-bold text-primary mb-1">{stats.users}</div>
-            <div className="text-sm text-content-muted">طالب مسجل</div>
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Panel className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-content-muted">طالب مسجل</span>
+                <Users size={16} className="text-brand" />
+              </div>
+              <div className="nums mt-2 text-3xl font-bold text-content">{stats.users}</div>
+            </Panel>
+            <Panel className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-content-muted">في قائمة الانتظار</span>
+                <Clock size={16} className="text-warn" />
+              </div>
+              <div className="nums mt-2 text-3xl font-bold text-warn">{stats.waitlist}</div>
+            </Panel>
+            <Panel className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-content-muted">ملف ينتظر التدقيق</span>
+                <FileText size={16} className="text-danger" />
+              </div>
+              <div className="nums mt-2 text-3xl font-bold text-danger">{stats.documents}</div>
+            </Panel>
           </div>
-          <div className="bg-surface-card border border-border rounded-lg p-6 text-center">
-            <div className="text-3xl font-bold text-warn mb-1">{stats.waitlist}</div>
-            <div className="text-sm text-content-muted">في قائمة الانتظار</div>
-          </div>
-          <div className="bg-surface-card border border-border rounded-lg p-6 text-center">
-            <div className="text-3xl font-bold text-danger mb-1">{stats.documents}</div>
-            <div className="text-sm text-content-muted">ملف ينتظر التدقيق</div>
-          </div>
+
+          <section className="space-y-3">
+            <SectionHeader
+              icon={Clock}
+              title={`قائمة الانتظار (${waitlist.length})`}
+              description="أحدث المسجلين في النسخة التجريبية."
+            />
+            {waitlist.length === 0 ? (
+              <Panel className="p-8 text-center text-sm text-content-muted">لا يوجد أحد في قائمة الانتظار.</Panel>
+            ) : (
+              <Panel className="divide-y divide-border overflow-hidden">
+                {waitlist.slice(0, 8).map((w) => (
+                  <div key={w.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-content">{w.name || w.full_name || 'بدون اسم'}</div>
+                      <div className="mt-0.5 truncate text-[11px] text-content-subtle" dir="ltr">{w.email}</div>
+                    </div>
+                    <span className="shrink-0 text-[11px] text-content-subtle">
+                      {w.created_at ? new Date(w.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : ''}
+                    </span>
+                  </div>
+                ))}
+              </Panel>
+            )}
+          </section>
         </div>
       )}
 
@@ -269,44 +344,92 @@ export default function AdminDashboard() {
 
       {/* 3. الطلاب */}
       {activeTab === 'students' && (
-        <div className="bg-surface-card border border-border rounded-lg overflow-hidden">
-          <table className="w-full text-right text-sm">
-            <thead className="bg-surface-soft text-content-muted border-b border-border">
-              <tr><th className="p-4">الاسم</th><th className="p-4">الإيميل</th><th className="p-4">الكلية</th><th className="p-4">السنة</th><th className="p-4">الصلاحية</th><th className="p-4">إجراء</th></tr>
-            </thead>
-            <tbody>
-              {allUsers.map(u => (
-                <tr key={u.id} className="border-b border-border">
-                  <td className="p-4 font-medium">{u.full_name || 'غير مكتمل'}</td>
-                  <td className="p-4" dir="ltr">{u.email}</td>
-                  <td className="p-4">{u.faculty_name || 'غير محدد'}</td>
-                  <td className="p-4">السنة {u.year || '-'}</td>
-                  <td className="p-4"><span className={`px-2 py-1 rounded text-xs ${u.role === 'admin' ? 'bg-primary/20 text-primary' : 'bg-surface-soft text-content'}`}>{u.role}</span></td>
-                  <td className="p-4 flex gap-2">
-                    <button onClick={() => { setEditingUser(u); setEditFormData({ role: u.role, year: u.year || '' }); }} className="text-primary hover:underline text-xs">تعديل</button>
-                    <button onClick={() => handleDeleteUser(u.id)} className="text-danger hover:underline text-xs">حذف</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <section className="space-y-3">
+          <SectionHeader
+            icon={Users}
+            title={`الطلاب (${allUsers.length})`}
+            description="تعديل الصلاحيات والسنة الدراسية لكل طالب."
+          />
+          <Panel className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b border-border bg-surface-soft/60 text-[11px] uppercase tracking-wide text-content-subtle">
+                  <tr>
+                    <th className="px-4 py-2.5 font-semibold">الاسم</th>
+                    <th className="px-4 py-2.5 font-semibold">الإيميل</th>
+                    <th className="px-4 py-2.5 font-semibold">الكلية</th>
+                    <th className="px-4 py-2.5 font-semibold">السنة</th>
+                    <th className="px-4 py-2.5 font-semibold">الصلاحية</th>
+                    <th className="px-4 py-2.5 font-semibold">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {allUsers.map((u) => (
+                    <tr key={u.id} className="transition-colors hover:bg-surface-soft/50">
+                      <td className="px-4 py-3 font-medium text-content">{u.full_name || 'غير مكتمل'}</td>
+                      <td className="px-4 py-3 text-xs text-content-muted" dir="ltr">{u.email}</td>
+                      <td className="px-4 py-3 text-xs text-content-muted">{u.faculty_name || 'غير محدد'}</td>
+                      <td className="px-4 py-3 text-xs text-content-muted">السنة {u.year || '-'}</td>
+                      <td className="px-4 py-3">
+                        <Badge tone={u.role === 'admin' ? 'brand' : 'neutral'}>{u.role}</Badge>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => { setEditingUser(u); setEditFormData({ role: u.role, year: u.year || '' }); }}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                          >
+                            <Pencil size={12} /> تعديل
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteUser(u.id)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-danger hover:underline"
+                          >
+                            <Trash2 size={12} /> حذف
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {allUsers.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="px-4 py-10 text-center text-sm text-content-muted">لا يوجد طلاب مسجلون بعد.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        </section>
       )}
 
       {/* 3. المواد */}
       {activeTab === 'subjects' && (
-        <div className="space-y-4">
-          <div className="flex gap-2 flex-wrap bg-surface-soft p-2 rounded-lg border border-border">
+        <section className="space-y-4">
+          <SectionHeader
+            icon={BookOpen}
+            title={`المواد (${allSubjects.filter((s) => s.faculty_slug === selectedFacultyTab).length})`}
+            description="مواد الكلية المختارة حسب السنة الدراسية."
+          />
+
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface-card p-1">
             {[
               { id: 'medicine', label: 'الطب البشري' },
               { id: 'dentistry', label: 'طب الأسنان' },
               { id: 'pharmacy', label: 'الصيدلة' },
-              { id: 'step', label: 'مسار STEP' }
-            ].map(fac => (
+              { id: 'step', label: 'مسار STEP' },
+            ].map((fac) => (
               <button
                 key={fac.id}
+                type="button"
                 onClick={() => setSelectedFacultyTab(fac.id)}
-                className={`px-4 py-2 rounded-md font-semibold text-sm transition-colors ${selectedFacultyTab === fac.id ? 'bg-primary text-white' : 'text-content-muted hover:text-content'}`}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  selectedFacultyTab === fac.id
+                    ? 'bg-brand/10 text-brand'
+                    : 'text-content-muted hover:bg-surface-soft hover:text-content'
+                }`}
               >
                 {fac.label}
               </button>
@@ -317,43 +440,63 @@ export default function AdminDashboard() {
             href="/curriculum-template.html"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between gap-3 bg-surface-card border border-border rounded-lg p-3 hover:border-primary transition-colors"
+            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-card p-4 transition-colors hover:border-brand/30"
           >
             <span className="text-sm text-content-muted">
               قالب المنهاج: ابنِ مواد الكليات والسنوات ثم صدّرها JSON لرفعها إلى النظام.
             </span>
-            <span className="text-primary text-xs font-bold whitespace-nowrap">فتح القالب ↗</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-brand">
+              فتح القالب <ExternalLink size={13} />
+            </span>
           </a>
 
-          <div className="bg-surface-card border border-border rounded-lg overflow-hidden">
-            <table className="w-full text-right text-sm">
-              <thead className="bg-surface-soft text-content-muted border-b border-border">
-                <tr>
-                  <th className="p-4">اسم المادة</th>
-                  <th className="p-4">السنة الدراسية</th>
-                  <th className="p-4">إجراءات</th>
-                </tr>
-              </thead>
-              <tbody>
-                {allSubjects
-                  .filter(s => s.faculty_slug === selectedFacultyTab)
-                  .map(s => (
-                  <tr key={s.id} className="border-b border-border hover:bg-surface-soft">
-                    <td className="p-4 font-medium text-content">{s.name}</td>
-                    <td className="p-4 text-content-muted">السنة {s.year}</td>
-                    <td className="p-4 flex gap-2">
-                      <button onClick={() => { setEditingSubject(s); setEditFormData({ name: s.name, year: s.year }); }} className="text-primary hover:underline text-xs">تعديل</button>
-                      <button onClick={() => handleDeleteSubject(s.id)} className="text-danger hover:underline text-xs">حذف</button>
-                    </td>
+          <Panel className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b border-border bg-surface-soft/60 text-[11px] uppercase tracking-wide text-content-subtle">
+                  <tr>
+                    <th className="px-4 py-2.5 font-semibold">اسم المادة</th>
+                    <th className="px-4 py-2.5 font-semibold">السنة الدراسية</th>
+                    <th className="px-4 py-2.5 font-semibold">إجراءات</th>
                   </tr>
-                ))}
-                {allSubjects.filter(s => s.faculty_slug === selectedFacultyTab).length === 0 && (
-                  <tr><td colSpan="3" className="p-8 text-center text-content-subtle">لا توجد مواد مضافة لهذه الكلية بعد.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {allSubjects
+                    .filter((s) => s.faculty_slug === selectedFacultyTab)
+                    .map((s) => (
+                      <tr key={s.id} className="transition-colors hover:bg-surface-soft/50">
+                        <td className="px-4 py-3 font-medium text-content">{s.name}</td>
+                        <td className="px-4 py-3 text-xs text-content-muted">السنة {s.year}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => { setEditingSubject(s); setEditFormData({ name: s.name, year: s.year }); }}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                            >
+                              <Pencil size={12} /> تعديل
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSubject(s.id)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-danger hover:underline"
+                            >
+                              <Trash2 size={12} /> حذف
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  {allSubjects.filter((s) => s.faculty_slug === selectedFacultyTab).length === 0 && (
+                    <tr>
+                      <td colSpan="3" className="px-4 py-10 text-center text-sm text-content-muted">لا توجد مواد مضافة لهذه الكلية بعد.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        </section>
       )}
 
       {/* 5. المكتبة */}
@@ -361,76 +504,169 @@ export default function AdminDashboard() {
 
       {/* 6. كل الملفات */}
       {activeTab === 'files' && (
-        <div className="bg-surface-card border border-border rounded-lg overflow-hidden">
-          <table className="w-full text-right text-sm">
-            <thead className="bg-surface-soft text-content-muted border-b border-border">
-              <tr><th className="p-4">اسم الملف</th><th className="p-4">الطالب</th><th className="p-4">الحالة</th><th className="p-4">إجراء</th></tr>
-            </thead>
-            <tbody>
-              {allDocs.map(d => (
-                <tr key={d.id} className="border-b border-border">
-                  <td className="p-4 font-medium">{d.filename}</td>
-                  <td className="p-4">{d.profiles?.full_name}</td>
-                  <td className="p-4">
-                    <span className={`px-2 py-1 rounded text-xs ${d.status === 'approved' ? 'bg-success/20 text-success' : d.status === 'rejected' ? 'bg-danger/20 text-danger' : 'bg-warn/20 text-warn'}`}>{d.status}</span>
-                  </td>
-                  <td className="p-4"><button onClick={() => handlePreview(d)} className="text-primary hover:underline text-xs">معاينة</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <section className="space-y-3">
+          <SectionHeader
+            icon={FileText}
+            title={`كل الملفات (${allDocs.length})`}
+            description="الملفات المرفوعة من الطلاب وحالة مراجعتها."
+          />
+          <Panel className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-sm">
+                <thead className="border-b border-border bg-surface-soft/60 text-[11px] uppercase tracking-wide text-content-subtle">
+                  <tr>
+                    <th className="px-4 py-2.5 font-semibold">اسم الملف</th>
+                    <th className="px-4 py-2.5 font-semibold">الطالب</th>
+                    <th className="px-4 py-2.5 font-semibold">الحالة</th>
+                    <th className="px-4 py-2.5 font-semibold">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {allDocs.map((d) => (
+                    <tr key={d.id} className="transition-colors hover:bg-surface-soft/50">
+                      <td className="px-4 py-3 font-medium text-content">{d.filename}</td>
+                      <td className="px-4 py-3 text-xs text-content-muted">{d.profiles?.full_name || 'غير معروف'}</td>
+                      <td className="px-4 py-3">
+                        <Badge tone={d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'danger' : 'warn'}>
+                          {d.status}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => handlePreview(d)}
+                          className="text-xs font-semibold text-brand hover:underline"
+                        >
+                          معاينة
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {allDocs.length === 0 && (
+                    <tr>
+                      <td colSpan="4" className="px-4 py-10 text-center text-sm text-content-muted">لا توجد ملفات مرفوعة بعد.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        </section>
       )}
 
       {/* 5. الدكاترة */}
       {activeTab === 'professors' && (
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="bg-surface-card border border-border rounded-lg p-6">
-            <h2 className="font-bold text-lg mb-4">إضافة دكتور جديد</h2>
-            <form onSubmit={handleAddProfessor} className="space-y-4">
-              <input required placeholder="اسم الدكتور" value={newProf.name} onChange={e => setNewProf({...newProf, name: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" />
-              <select value={newProf.faculty_slug} onChange={e => setNewProf({...newProf, faculty_slug: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm">
-                <option value="medicine">الطب البشري</option><option value="dentistry">طب الأسنان</option><option value="pharmacy">الصيدلة</option>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel className="p-5">
+            <SectionHeader icon={GraduationCap} title="إضافة دكتور جديد" />
+            <form onSubmit={handleAddProfessor} className="mt-4 space-y-3">
+              <input
+                required
+                placeholder="اسم الدكتور"
+                value={newProf.name}
+                onChange={(e) => setNewProf({ ...newProf, name: e.target.value })}
+                className="form-control"
+              />
+              <select
+                value={newProf.faculty_slug}
+                onChange={(e) => setNewProf({ ...newProf, faculty_slug: e.target.value })}
+                className="form-control"
+              >
+                <option value="medicine">الطب البشري</option>
+                <option value="dentistry">طب الأسنان</option>
+                <option value="pharmacy">الصيدلة</option>
               </select>
-              <select required value={newProf.subject} onChange={e => setNewProf({...newProf, subject: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm text-content">
+              <select
+                required
+                value={newProf.subject}
+                onChange={(e) => setNewProf({ ...newProf, subject: e.target.value })}
+                className="form-control"
+              >
                 <option value="">اختر المادة...</option>
-                {allSubjects.filter(s => s.faculty_slug === newProf.faculty_slug).map(s => (
-                  <option key={s.id} value={s.name}>{s.name} (السنة {s.year})</option>
-                ))}
+                {allSubjects
+                  .filter((s) => s.faculty_slug === newProf.faculty_slug)
+                  .map((s) => (
+                    <option key={s.id} value={s.name}>{s.name} (السنة {s.year})</option>
+                  ))}
               </select>
-              <button type="submit" className="bg-primary text-white w-full py-2 rounded-md font-bold text-sm">إضافة</button>
+              <Button type="submit" variant="primary" size="sm" className="w-full">
+                إضافة
+              </Button>
             </form>
-          </div>
-          <div className="bg-surface-card border border-border rounded-lg p-6">
-            <h2 className="font-bold text-lg mb-4">إضافة أسلوب دكتور</h2>
-            <form onSubmit={handleAddStyle} className="space-y-4">
-              <select required value={newStyle.professor_id} onChange={e => setNewStyle({...newStyle, professor_id: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm">
+          </Panel>
+
+          <Panel className="p-5">
+            <SectionHeader icon={GraduationCap} title="إضافة أسلوب دكتور" />
+            <form onSubmit={handleAddStyle} className="mt-4 space-y-3">
+              <select
+                required
+                value={newStyle.professor_id}
+                onChange={(e) => setNewStyle({ ...newStyle, professor_id: e.target.value })}
+                className="form-control"
+              >
                 <option value="">اختر الدكتور...</option>
-                {professors.map(p => <option key={p.id} value={p.id}>{p.name} - {p.subject}</option>)}
-              </select>
-              <textarea placeholder="طريقة الشرح" value={newStyle.explanation_style} onChange={e => setNewStyle({...newStyle, explanation_style: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" rows="1" />
-              <textarea placeholder="نمط الأسئلة" value={newStyle.question_style} onChange={e => setNewStyle({...newStyle, question_style: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" rows="1" />
-              <textarea placeholder="نقاط التركيز" value={newStyle.focus_areas} onChange={e => setNewStyle({...newStyle, focus_areas: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" rows="1" />
-              <button type="submit" className="bg-success text-white w-full py-2 rounded-md font-bold text-sm">حفظ</button>
-            </form>
-          </div>
-          
-          <div className="md:col-span-2 bg-surface-card border border-border rounded-lg p-6">
-             <h2 className="font-bold text-lg mb-4">قائمة الدكاترة</h2>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {professors.map(p => (
-                  <div key={p.id} className="bg-surface-soft border border-border rounded p-4 flex justify-between items-center">
-                     <div>
-                       <div className="font-bold text-content">{p.name}</div>
-                       <div className="text-xs text-content-muted">{p.subject} - {p.faculty_slug}</div>
-                     </div>
-                     <div className="flex gap-2">
-                       <button onClick={() => { setEditingProfessor(p); setEditFormData({ name: p.name, subject: p.subject }); }} className="text-primary hover:underline text-xs">تعديل</button>
-                       <button onClick={() => handleDeleteProfessor(p.id)} className="text-danger hover:underline text-xs">حذف</button>
-                     </div>
-                  </div>
+                {professors.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name} - {p.subject}</option>
                 ))}
-             </div>
+              </select>
+              <textarea
+                placeholder="طريقة الشرح"
+                value={newStyle.explanation_style}
+                onChange={(e) => setNewStyle({ ...newStyle, explanation_style: e.target.value })}
+                className="form-control resize-y"
+                rows="2"
+              />
+              <textarea
+                placeholder="نمط الأسئلة"
+                value={newStyle.question_style}
+                onChange={(e) => setNewStyle({ ...newStyle, question_style: e.target.value })}
+                className="form-control resize-y"
+                rows="2"
+              />
+              <textarea
+                placeholder="نقاط التركيز"
+                value={newStyle.focus_areas}
+                onChange={(e) => setNewStyle({ ...newStyle, focus_areas: e.target.value })}
+                className="form-control resize-y"
+                rows="2"
+              />
+              <Button type="submit" variant="primary" size="sm" className="w-full">
+                حفظ
+              </Button>
+            </form>
+          </Panel>
+
+          <div className="lg:col-span-2">
+            <SectionHeader icon={GraduationCap} title={`قائمة الدكاترة (${professors.length})`} />
+            <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
+              {professors.map((p) => (
+                <Panel key={p.id} className="flex items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-content">{p.name}</div>
+                    <div className="mt-0.5 truncate text-[11px] text-content-subtle">{p.subject} · {p.faculty_slug}</div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { setEditingProfessor(p); setEditFormData({ name: p.name, subject: p.subject }); }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                    >
+                      <Pencil size={12} /> تعديل
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProfessor(p.id)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-danger hover:underline"
+                    >
+                      <Trash2 size={12} /> حذف
+                    </button>
+                  </div>
+                </Panel>
+              ))}
+              {professors.length === 0 && (
+                <Panel className="p-8 text-center text-sm text-content-muted md:col-span-2">لا يوجد دكاترة مضافون بعد.</Panel>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -440,24 +676,46 @@ export default function AdminDashboard() {
         <div className="space-y-6">
           <ReviewQueue />
 
-          <div className="space-y-3">
-            <h2 className="text-lg font-extrabold text-content">ملفات الطلاب المرفوعة</h2>
-            {pendingDocs.length === 0 ? <div className="p-8 text-center text-content-muted bg-surface-card border border-border rounded-lg">🎉 لا توجد ملفات للتدقيق</div> : 
-              pendingDocs.map(doc => (
-                <div key={doc.id} className="bg-surface-card border border-border rounded-lg p-5 flex justify-between items-center gap-4">
-                  <div>
-                    <div className="font-bold text-lg">📄 {doc.filename}</div>
-                    <div className="text-sm text-content-muted">رفعه: {doc.profiles?.full_name}</div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => handlePreview(doc)} className="bg-surface-soft border border-border px-4 py-2 rounded-md text-sm font-semibold">🔍 معاينة</button>
-                    <button onClick={() => handleReview(doc.id, 'approved')} className="bg-success text-white px-4 py-2 rounded-md text-sm font-semibold">✅ قبول</button>
-                    <button onClick={() => handleReview(doc.id, 'rejected')} className="bg-danger text-white px-4 py-2 rounded-md text-sm font-semibold">❌ رفض</button>
-                  </div>
-                </div>
-              ))
-            }
-          </div>
+          <section className="space-y-3">
+            <SectionHeader
+              icon={Inbox}
+              title={`ملفات الطلاب المرفوعة (${pendingDocs.length})`}
+              description="راجع الملفات واقبلها أو ارفضها."
+            />
+            {pendingDocs.length === 0 ? (
+              <Panel className="p-10 text-center">
+                <div className="text-3xl">🎉</div>
+                <p className="mt-2 text-sm text-content-muted">لا توجد ملفات للتدقيق</p>
+              </Panel>
+            ) : (
+              <div className="space-y-2">
+                {pendingDocs.map((doc) => (
+                  <Panel key={doc.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                        <FileText size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-content">{doc.filename}</div>
+                        <div className="mt-0.5 text-[11px] text-content-subtle">رفعه: {doc.profiles?.full_name || 'غير معروف'}</div>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={() => handlePreview(doc)}>
+                        معاينة
+                      </Button>
+                      <Button variant="primary" size="sm" onClick={() => handleReview(doc.id, 'approved')}>
+                        قبول
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => handleReview(doc.id, 'rejected')}>
+                        رفض
+                      </Button>
+                    </div>
+                  </Panel>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       )}
 
@@ -467,101 +725,154 @@ export default function AdminDashboard() {
 
       {/* نافذة تعديل الطالب */}
       {editingUser && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface-card border border-border rounded-lg w-full max-w-sm p-6">
-            <h3 className="font-bold text-lg mb-4">تعديل الطالب: {editingUser.full_name}</h3>
-            <form onSubmit={handleUpdateUser} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold mb-1">الصلاحية</label>
-                <select value={editFormData.role} onChange={e => setEditFormData({...editFormData, role: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm">
-                  <option value="student">طالب (Student)</option>
-                  <option value="admin">أدمن (Admin)</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">السنة الدراسية (لنقله للسنة التالية)</label>
-                <select value={editFormData.year || ''} onChange={e => setEditFormData({...editFormData, year: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm">
-                  <option value="">غير محدد</option>
-                  <option value="1">السنة الأولى</option>
-                  <option value="2">السنة الثانية</option>
-                  <option value="3">السنة الثالثة</option>
-                  <option value="4">السنة الرابعة</option>
-                  <option value="5">السنة الخامسة</option>
-                  <option value="6">السنة السادسة</option>
-                </select>
-              </div>
-              <div className="flex gap-2 pt-2">
-                <button type="submit" className="flex-1 bg-success text-white py-2 rounded-md font-bold text-sm">حفظ</button>
-                <button type="button" onClick={() => setEditingUser(null)} className="flex-1 bg-surface-soft text-content py-2 rounded-md font-bold text-sm">إلغاء</button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Modal title={`تعديل الطالب: ${editingUser.full_name || ''}`} onClose={() => setEditingUser(null)}>
+          <form onSubmit={handleUpdateUser} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-content-muted">الصلاحية</label>
+              <select
+                value={editFormData.role}
+                onChange={(e) => setEditFormData({ ...editFormData, role: e.target.value })}
+                className="form-control"
+              >
+                <option value="student">طالب (Student)</option>
+                <option value="admin">أدمن (Admin)</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-content-muted">السنة الدراسية (لنقله للسنة التالية)</label>
+              <select
+                value={editFormData.year || ''}
+                onChange={(e) => setEditFormData({ ...editFormData, year: e.target.value })}
+                className="form-control"
+              >
+                <option value="">غير محدد</option>
+                <option value="1">السنة الأولى</option>
+                <option value="2">السنة الثانية</option>
+                <option value="3">السنة الثالثة</option>
+                <option value="4">السنة الرابعة</option>
+                <option value="5">السنة الخامسة</option>
+                <option value="6">السنة السادسة</option>
+              </select>
+            </div>
+            <div className="flex gap-2 pt-1">
+              <Button type="submit" variant="primary" size="sm" className="flex-1">حفظ</Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditingUser(null)} className="flex-1">إلغاء</Button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       {/* نافذة تعديل المادة */}
       {editingSubject && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface-card border border-border rounded-lg w-full max-w-sm p-6">
-            <h3 className="font-bold text-lg mb-4">تعديل المادة</h3>
-            <form onSubmit={handleUpdateSubject} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold mb-1">اسم المادة</label>
-                <input type="text" value={editFormData.name} onChange={e => setEditFormData({...editFormData, name: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" required />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">السنة</label>
-                <input type="number" value={editFormData.year} onChange={e => setEditFormData({...editFormData, year: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" required />
-              </div>
-              <div className="flex gap-2 pt-2">
-                <button type="submit" className="flex-1 bg-success text-white py-2 rounded-md font-bold text-sm">حفظ</button>
-                <button type="button" onClick={() => setEditingSubject(null)} className="flex-1 bg-surface-soft text-content py-2 rounded-md font-bold text-sm">إلغاء</button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Modal title="تعديل المادة" onClose={() => setEditingSubject(null)}>
+          <form onSubmit={handleUpdateSubject} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-content-muted">اسم المادة</label>
+              <input
+                type="text"
+                value={editFormData.name}
+                onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                className="form-control"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-content-muted">السنة</label>
+              <input
+                type="number"
+                value={editFormData.year}
+                onChange={(e) => setEditFormData({ ...editFormData, year: e.target.value })}
+                className="form-control"
+                required
+              />
+            </div>
+            <div className="flex gap-2 pt-1">
+              <Button type="submit" variant="primary" size="sm" className="flex-1">حفظ</Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditingSubject(null)} className="flex-1">إلغاء</Button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       {/* نافذة تعديل الدكتور */}
       {editingProfessor && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface-card border border-border rounded-lg w-full max-w-sm p-6">
-            <h3 className="font-bold text-lg mb-4">تعديل الدكتور</h3>
-            <form onSubmit={handleUpdateProfessor} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold mb-1">اسم الدكتور</label>
-                <input type="text" value={editFormData.name} onChange={e => setEditFormData({...editFormData, name: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" required />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">المادة</label>
-                <input type="text" value={editFormData.subject} onChange={e => setEditFormData({...editFormData, subject: e.target.value})} className="w-full bg-surface-soft border border-border rounded-md px-3 py-2 text-sm" required />
-              </div>
-              <div className="flex gap-2 pt-2">
-                <button type="submit" className="flex-1 bg-success text-white py-2 rounded-md font-bold text-sm">حفظ</button>
-                <button type="button" onClick={() => setEditingProfessor(null)} className="flex-1 bg-surface-soft text-content py-2 rounded-md font-bold text-sm">إلغاء</button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Modal title="تعديل الدكتور" onClose={() => setEditingProfessor(null)}>
+          <form onSubmit={handleUpdateProfessor} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-content-muted">اسم الدكتور</label>
+              <input
+                type="text"
+                value={editFormData.name}
+                onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                className="form-control"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-content-muted">المادة</label>
+              <input
+                type="text"
+                value={editFormData.subject}
+                onChange={(e) => setEditFormData({ ...editFormData, subject: e.target.value })}
+                className="form-control"
+                required
+              />
+            </div>
+            <div className="flex gap-2 pt-1">
+              <Button type="submit" variant="primary" size="sm" className="flex-1">حفظ</Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditingProfessor(null)} className="flex-1">إلغاء</Button>
+            </div>
+          </form>
+        </Modal>
       )}
 
-      {/* نافذة المعاينة (القديمة) */}
+      {/* نافذة المعاينة */}
       {previewDoc && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface-card border border-border rounded-lg w-full max-w-3xl max-h-[80vh] flex flex-col">
-            <div className="p-4 border-b border-border flex justify-between items-center">
-              <h3 className="font-bold">معاينة: {previewDoc.filename}</h3>
-              <button onClick={() => setPreviewDoc(null)} className="text-xl">✕</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-surface-card">
+            <div className="flex items-center justify-between border-b border-border p-4">
+              <h3 className="text-sm font-bold text-content">معاينة: {previewDoc.filename}</h3>
+              <button
+                type="button"
+                onClick={() => setPreviewDoc(null)}
+                aria-label="إغلاق"
+                className="rounded-md p-1 text-content-muted transition-colors hover:bg-surface-soft hover:text-content"
+              >
+                <X size={18} />
+              </button>
             </div>
-            <div className="p-6 overflow-y-auto flex-1 text-sm whitespace-pre-wrap">{loadingPreview ? 'جاري التحميل...' : previewText}</div>
-            <div className="p-4 border-t border-border flex justify-end gap-2">
-               <button onClick={() => { handleReview(previewDoc.id, 'approved'); setPreviewDoc(null); }} className="bg-success text-white px-4 py-2 rounded-md">قبول</button>
-               <button onClick={() => { handleReview(previewDoc.id, 'rejected'); setPreviewDoc(null); }} className="bg-danger text-white px-4 py-2 rounded-md">رفض</button>
+            <div className="flex-1 overflow-y-auto whitespace-pre-wrap p-6 text-sm leading-relaxed text-content">
+              {loadingPreview ? 'جاري التحميل...' : previewText}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-border p-4">
+              <Button variant="primary" size="sm" onClick={() => { handleReview(previewDoc.id, 'approved'); setPreviewDoc(null); }}>قبول</Button>
+              <Button variant="outline" size="sm" onClick={() => { handleReview(previewDoc.id, 'rejected'); setPreviewDoc(null); }}>رفض</Button>
             </div>
           </div>
         </div>
       )}
 
+    </Page>
+  );
+}
+
+function Modal({ title, onClose, children }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-surface-card p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="text-sm font-bold text-content">{title}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="rounded-md p-1 text-content-muted transition-colors hover:bg-surface-soft hover:text-content"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

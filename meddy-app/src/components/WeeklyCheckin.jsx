@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import {
+  BarChart2, Plus, Trash2, TrendingUp, TrendingDown, Minus,
+  Trophy, AlertTriangle, Save, X, CheckCircle2,
+} from 'lucide-react';
+import {
+  Page, PageHeader, SectionHeader, Panel, Badge,
+} from './ui/Page';
+import Button from './ui/Button';
+import EmptyState from './ui/EmptyState';
 import {
   saveWeeklyReport,
   listWeeklyReports,
@@ -12,11 +20,21 @@ import {
 import { toast, confirmDialog } from '../lib/toast';
 
 const MOODS = [
-  { value: 'ممتاز', emoji: '😄', color: 'text-success' },
-  { value: 'جيد', emoji: '🙂', color: 'text-primary' },
+  { value: 'ممتاز', emoji: '😄', color: 'text-accent' },
+  { value: 'جيد', emoji: '🙂', color: 'text-brand' },
   { value: 'متوسط', emoji: '😐', color: 'text-warn' },
   { value: 'سيء', emoji: '😔', color: 'text-danger' },
 ];
+
+const EMPTY_FORM = {
+  hours_studied: '',
+  questions_attempted: '',
+  questions_correct: '',
+  subjects_studied: [],
+  mood: 'جيد',
+  challenges: '',
+  achievements: '',
+};
 
 export default function WeeklyCheckin({ session, profile }) {
   const [stage, setStage] = useState('list');
@@ -24,15 +42,7 @@ export default function WeeklyCheckin({ session, profile }) {
   const [saving, setSaving] = useState(false);
   const [reports, setReports] = useState([]);
   const [currentWeekDone, setCurrentWeekDone] = useState(false);
-  const [form, setForm] = useState({
-    hours_studied: '',
-    questions_attempted: '',
-    questions_correct: '',
-    subjects_studied: [],
-    mood: 'جيد',
-    challenges: '',
-    achievements: '',
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
 
   const userId = session?.user?.id;
 
@@ -54,13 +64,13 @@ export default function WeeklyCheckin({ session, profile }) {
     }
   };
 
-  const upd = (k, v) => setForm(prev => ({ ...prev, [k]: v }));
+  const upd = (k, v) => setForm((prev) => ({ ...prev, [k]: v }));
 
   const toggleSubject = (s) => {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
       subjects_studied: prev.subjects_studied.includes(s)
-        ? prev.subjects_studied.filter(x => x !== s)
+        ? prev.subjects_studied.filter((x) => x !== s)
         : [...prev.subjects_studied, s],
     }));
   };
@@ -81,10 +91,7 @@ export default function WeeklyCheckin({ session, profile }) {
         achievements: form.achievements.trim() || null,
       });
       setStage('list');
-      setForm({
-        hours_studied: '', questions_attempted: '', questions_correct: '',
-        subjects_studied: [], mood: 'جيد', challenges: '', achievements: '',
-      });
+      setForm(EMPTY_FORM);
       loadData();
       toast.success('تم حفظ التقرير');
     } catch (err) {
@@ -108,286 +115,285 @@ export default function WeeklyCheckin({ session, profile }) {
   const getTrend = (index) => {
     if (index >= reports.length - 1) return null;
     const diff = computeAccuracy(reports[index]) - computeAccuracy(reports[index + 1]);
-    if (Math.abs(diff) < 5) return { icon: '➖', color: 'text-content-muted', text: 'ثابت' };
-    if (diff > 0) return { icon: '📈', color: 'text-success', text: `+${diff}%` };
-    return { icon: '📉', color: 'text-danger', text: `${diff}%` };
+    if (Math.abs(diff) < 5) return { Icon: Minus, color: 'text-content-muted', text: 'ثابت' };
+    if (diff > 0) return { Icon: TrendingUp, color: 'text-accent', text: `+${diff}%` };
+    return { Icon: TrendingDown, color: 'text-danger', text: `${diff}%` };
   };
 
-  if (stage === 'list') {
+  if (stage === 'form') {
+    const subjectOptions = profile?.target_subjects || [];
     return (
-      <div className="max-w-3xl mx-auto space-y-5" dir="rtl">
-        <div className="bg-surface-card border border-border rounded-lg p-6">
-          <h1 className="text-2xl font-bold text-content mb-2">
-            📊 التقرير الأسبوعي
-          </h1>
-          <p className="text-sm text-content-muted">
-            سجّل تقدمك أسبوعيًا لترى صورة واضحة عن أدائك.
-          </p>
-        </div>
+      <Page width="narrow">
+        <PageHeader
+          icon={BarChart2}
+          title={`تقرير أسبوع ${formatWeek(getCurrentWeekStart())}`}
+          description="خصص دقيقتين لتقييم تقدمك قبل بدء الأسبوع القادم."
+          actions={(
+            <Button variant="outline" size="sm" onClick={() => setStage('list')}>
+              <X size={14} /> إلغاء
+            </Button>
+          )}
+        />
 
-        {!currentWeekDone ? (
-          <div className="bg-warn/10 border-2 border-warn/40 rounded-lg p-5 flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="text-3xl">⏰</div>
-              <div>
-                <div className="text-sm font-bold text-warn">لم تُسجّل تقرير هذا الأسبوع</div>
-                <div className="text-xs text-warn/80 mt-0.5">خصص دقيقتين لتقييم تقدمك</div>
+        <Panel className="space-y-5 p-5 sm:p-6">
+          <Field label="كم ساعة درست هذا الأسبوع؟">
+            <input
+              type="number"
+              min="0"
+              step="0.5"
+              placeholder="مثال: 25"
+              value={form.hours_studied}
+              onChange={(e) => upd('hours_studied', e.target.value)}
+              className="form-control"
+            />
+          </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="عدد الأسئلة">
+              <input
+                type="number"
+                min="0"
+                placeholder="100"
+                value={form.questions_attempted}
+                onChange={(e) => upd('questions_attempted', e.target.value)}
+                className="form-control"
+              />
+            </Field>
+            <Field label="منها صحيحة">
+              <input
+                type="number"
+                min="0"
+                placeholder="70"
+                value={form.questions_correct}
+                onChange={(e) => upd('questions_correct', e.target.value)}
+                className="form-control"
+              />
+            </Field>
+          </div>
+
+          {subjectOptions.length > 0 && (
+            <Field label="المواد التي درستها">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                {subjectOptions.map((s) => {
+                  const active = form.subjects_studied.includes(s);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => toggleSubject(s)}
+                      className={`rounded-lg border px-3 py-2.5 text-xs font-semibold text-right transition-colors ${
+                        active
+                          ? 'border-brand/30 bg-brand/10 text-brand'
+                          : 'border-border bg-surface-soft text-content-muted hover:border-brand/30'
+                      }`}
+                    >
+                      {active && '✓ '}{s}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
-            <button
-              onClick={() => setStage('form')}
-              className="bg-warn hover:opacity-90 text-white font-semibold px-5 py-2.5 rounded-md text-sm transition-opacity"
-            >
-              📝 إضافة تقرير الآن
-            </button>
-          </div>
-        ) : (
-          <div className="bg-success/10 border-2 border-success/40 rounded-lg p-4 text-center text-sm font-bold text-success">
-            ✅ أحسنت! سجّلت تقرير هذا الأسبوع
-          </div>
-        )}
+            </Field>
+          )}
 
-        <h2 className="text-sm font-bold text-content">
-          📅 سجل الأسابيع ({reports.length})
-        </h2>
-
-        {loading ? (
-          <div className="text-center py-16">
-            <div className="w-10 h-10 mx-auto border-2 border-border border-t-primary rounded-full animate-spin" />
-          </div>
-        ) : reports.length === 0 ? (
-          <div className="bg-surface-card border border-border rounded-lg p-12 text-center">
-            <div className="text-5xl mb-3 opacity-40">📊</div>
-            <div className="text-sm text-content-muted">لا توجد تقارير بعد.</div>
-            <div className="text-xs text-content-subtle mt-1">ابدأ بتسجيل أسبوعك الأول.</div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {reports.map((r, idx) => {
-              const accuracy = computeAccuracy(r);
-              const trend = getTrend(idx);
-              const moodData = MOODS.find(m => m.value === r.mood) || MOODS[1];
-
-              return (
-                <div key={r.id} className="bg-surface-card border border-border rounded-lg p-5">
-                  <div className="flex justify-between items-center flex-wrap gap-3 mb-4">
-                    <div>
-                      <div className="text-sm font-bold text-content">
-                        أسبوع {formatWeek(r.week_start)}
-                      </div>
-                      <div className={`text-xs mt-0.5 ${moodData.color}`}>
-                        {moodData.emoji} {r.mood}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {trend && (
-                        <div className={`text-xs font-bold ${trend.color}`}>
-                          {trend.icon} {trend.text}
-                        </div>
-                      )}
-                      <button
-                        onClick={() => handleDelete(r.id)}
-                        className="w-8 h-8 rounded-md border border-danger/40 text-danger hover:bg-danger/10 transition-colors text-xs"
-                      >
-                        🗑
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-2 mb-3">
-                    <MiniStat label="ساعات" value={r.hours_studied} color="text-primary" />
-                    <MiniStat label="أسئلة" value={r.questions_attempted} color="text-warn" />
-                    <MiniStat label="صحيحة" value={r.questions_correct} color="text-success" />
-                    <MiniStat
-                      label="الدقة"
-                      value={`${accuracy}%`}
-                      color={accuracy >= 70 ? 'text-success' : accuracy >= 50 ? 'text-warn' : 'text-danger'}
-                    />
-                  </div>
-
-                  {r.subjects_studied?.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-3">
-                      {r.subjects_studied.map(s => (
-                        <span key={s} className="bg-primary/10 text-primary text-xs px-3 py-1 rounded-md">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {r.achievements && (
-                    <div className="text-xs bg-success/10 border border-success/20 text-success rounded-md p-2.5 mb-2">
-                      🏆 {r.achievements}
-                    </div>
-                  )}
-                  {r.challenges && (
-                    <div className="text-xs bg-warn/10 border border-warn/20 text-warn rounded-md p-2.5">
-                      ⚠️ {r.challenges}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  const subjectOptions = profile?.target_subjects || [];
-
-  return (
-    <div className="max-w-2xl mx-auto space-y-5" dir="rtl">
-      <div className="bg-surface-card border border-border rounded-lg p-6">
-        <h1 className="text-xl font-bold text-content">
-          📝 تقرير أسبوع {formatWeek(getCurrentWeekStart())}
-        </h1>
-      </div>
-
-      <div className="bg-surface-card border border-border rounded-lg p-6 space-y-5">
-
-        <Field label="كم ساعة درست هذا الأسبوع؟">
-          <input
-            type="number"
-            min="0"
-            step="0.5"
-            placeholder="مثال: 25"
-            value={form.hours_studied}
-            onChange={e => upd('hours_studied', e.target.value)}
-            className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content placeholder:text-content-subtle focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-          />
-        </Field>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="عدد الأسئلة">
-            <input
-              type="number"
-              min="0"
-              placeholder="100"
-              value={form.questions_attempted}
-              onChange={e => upd('questions_attempted', e.target.value)}
-              className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content placeholder:text-content-subtle focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            />
-          </Field>
-          <Field label="منها صحيحة">
-            <input
-              type="number"
-              min="0"
-              placeholder="70"
-              value={form.questions_correct}
-              onChange={e => upd('questions_correct', e.target.value)}
-              className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content placeholder:text-content-subtle focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            />
-          </Field>
-        </div>
-
-        {subjectOptions.length > 0 && (
-          <Field label="المواد التي درستها">
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {subjectOptions.map(s => {
-                const active = form.subjects_studied.includes(s);
+          <Field label="كيف كانت حالتك النفسية؟">
+            <div className="grid grid-cols-4 gap-2">
+              {MOODS.map((m) => {
+                const active = form.mood === m.value;
                 return (
                   <button
-                    key={s}
+                    key={m.value}
                     type="button"
-                    onClick={() => toggleSubject(s)}
-                    className={`
-                      p-2.5 rounded-md border text-xs font-semibold transition-all text-right
-                      ${active
-                        ? 'bg-primary/10 border-primary text-primary'
-                        : 'bg-surface-soft border-border text-content-muted hover:border-content-subtle'
-                      }
-                    `}
+                    onClick={() => upd('mood', m.value)}
+                    className={`rounded-lg border p-3 text-center transition-colors ${
+                      active
+                        ? 'border-brand/30 bg-brand/10'
+                        : 'border-border bg-surface-soft hover:border-brand/30'
+                    }`}
                   >
-                    {active && '✓ '}{s}
+                    <div className="text-2xl">{m.emoji}</div>
+                    <div className={`mt-1 text-xs ${active ? 'font-semibold text-brand' : 'text-content-muted'}`}>
+                      {m.value}
+                    </div>
                   </button>
                 );
               })}
             </div>
           </Field>
-        )}
 
-        <Field label="كيف كانت حالتك النفسية؟">
-          <div className="grid grid-cols-4 gap-2">
-            {MOODS.map(m => {
-              const active = form.mood === m.value;
+          <Field label="ما أهم إنجاز هذا الأسبوع؟ (اختياري)">
+            <textarea
+              rows={2}
+              placeholder="مثال: أنهيت فصل Cardiology كاملاً"
+              value={form.achievements}
+              onChange={(e) => upd('achievements', e.target.value)}
+              className="form-control resize-y"
+            />
+          </Field>
+
+          <Field label="ما أكبر تحدي واجهته؟ (اختياري)">
+            <textarea
+              rows={2}
+              placeholder="مثال: التشتت أثناء مراجعة الفارماكولوجي"
+              value={form.challenges}
+              onChange={(e) => upd('challenges', e.target.value)}
+              className="form-control resize-y"
+            />
+          </Field>
+
+          <div className="flex gap-2 pt-1">
+            <Button variant="outline" size="sm" onClick={() => setStage('list')} className="flex-1">
+              إلغاء
+            </Button>
+            <Button variant="primary" size="sm" onClick={handleSubmit} disabled={saving} loading={saving} className="flex-[2]">
+              <Save size={15} /> حفظ التقرير
+            </Button>
+          </div>
+        </Panel>
+      </Page>
+    );
+  }
+
+  return (
+    <Page width="narrow">
+      <PageHeader
+        icon={BarChart2}
+        title="التقرير الأسبوعي"
+        description="سجّل تقدمك أسبوعياً لترى صورة واضحة عن أدائك."
+        actions={!currentWeekDone && (
+          <Button variant="primary" size="sm" onClick={() => setStage('form')}>
+            <Plus size={14} /> إضافة تقرير
+          </Button>
+        )}
+      />
+
+      {currentWeekDone ? (
+        <div className="flex items-center gap-2 rounded-lg border border-accent/25 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent">
+          <CheckCircle2 size={16} /> أحسنت! سجّلت تقرير هذا الأسبوع.
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3 rounded-lg border border-warn/30 bg-warn/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="text-sm font-bold text-warn">لم تُسجّل تقرير هذا الأسبوع</div>
+            <div className="mt-0.5 text-xs text-warn/80">خصص دقيقتين لتقييم تقدمك.</div>
+          </div>
+          <Button variant="primary" size="sm" onClick={() => setStage('form')}>
+            <Plus size={14} /> إضافة تقرير الآن
+          </Button>
+        </div>
+      )}
+
+      <section className="space-y-3">
+        <SectionHeader
+          icon={BarChart2}
+          title={`سجل الأسابيع (${reports.length})`}
+          description="آخر 12 أسبوعاً."
+        />
+
+        {loading ? (
+          <Panel className="p-12 text-center">
+            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-border border-t-brand" />
+          </Panel>
+        ) : reports.length === 0 ? (
+          <Panel className="p-10">
+            <EmptyState
+              icon="📊"
+              title="لا توجد تقارير بعد"
+              description="ابدأ بتسجيل أسبوعك الأول لترى تطورك مع الوقت."
+              className="mx-auto max-w-md"
+              imageSize={56}
+            />
+          </Panel>
+        ) : (
+          <div className="space-y-3">
+            {reports.map((r, idx) => {
+              const accuracy = computeAccuracy(r);
+              const trend = getTrend(idx);
+              const moodData = MOODS.find((m) => m.value === r.mood) || MOODS[1];
               return (
-                <button
-                  key={m.value}
-                  type="button"
-                  onClick={() => upd('mood', m.value)}
-                  className={`
-                    p-3 rounded-md border text-center transition-all
-                    ${active
-                      ? 'bg-primary/10 border-primary'
-                      : 'bg-surface-soft border-border hover:border-content-subtle'
-                    }
-                  `}
-                >
-                  <div className="text-2xl mb-1">{m.emoji}</div>
-                  <div className={`text-xs ${active ? 'text-primary font-semibold' : 'text-content-muted'}`}>
-                    {m.value}
+                <Panel key={r.id} className="p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-bold text-content">
+                        أسبوع {formatWeek(r.week_start)}
+                      </div>
+                      <div className={`mt-0.5 text-xs ${moodData.color}`}>
+                        {moodData.emoji} {r.mood}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {trend && (
+                        <span className={`inline-flex items-center gap-1 text-xs font-bold ${trend.color}`}>
+                          <trend.Icon size={13} /> {trend.text}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(r.id)}
+                        aria-label="حذف التقرير"
+                        className="rounded-md p-1.5 text-content-subtle transition-colors hover:bg-danger/10 hover:text-danger"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
-                </button>
+
+                  <div className="mt-3 grid grid-cols-4 gap-2">
+                    <MiniStat label="ساعات" value={r.hours_studied} tone="text-brand" />
+                    <MiniStat label="أسئلة" value={r.questions_attempted} tone="text-warn" />
+                    <MiniStat label="صحيحة" value={r.questions_correct} tone="text-accent" />
+                    <MiniStat
+                      label="الدقة"
+                      value={`${accuracy}%`}
+                      tone={accuracy >= 70 ? 'text-accent' : accuracy >= 50 ? 'text-warn' : 'text-danger'}
+                    />
+                  </div>
+
+                  {r.subjects_studied?.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {r.subjects_studied.map((s) => (
+                        <Badge key={s} tone="brand">{s}</Badge>
+                      ))}
+                    </div>
+                  )}
+
+                  {(r.achievements || r.challenges) && (
+                    <div className="mt-3 space-y-2">
+                      {r.achievements && (
+                        <div className="flex items-start gap-2 rounded-lg border border-accent/20 bg-accent/10 px-3 py-2 text-xs text-accent">
+                          <Trophy size={13} className="mt-0.5 shrink-0" /> <span>{r.achievements}</span>
+                        </div>
+                      )}
+                      {r.challenges && (
+                        <div className="flex items-start gap-2 rounded-lg border border-warn/20 bg-warn/10 px-3 py-2 text-xs text-warn">
+                          <AlertTriangle size={13} className="mt-0.5 shrink-0" /> <span>{r.challenges}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Panel>
               );
             })}
           </div>
-        </Field>
-
-        <Field label="ما أهم إنجاز هذا الأسبوع؟ (اختياري)">
-          <textarea
-            rows={2}
-            placeholder="مثال: أنهيت فصل Cardiology كاملًا"
-            value={form.achievements}
-            onChange={e => upd('achievements', e.target.value)}
-            className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content placeholder:text-content-subtle focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-vertical"
-          />
-        </Field>
-
-        <Field label="ما أكبر تحدي واجهته؟ (اختياري)">
-          <textarea
-            rows={2}
-            placeholder="مثال: التشتت أثناء مراجعة الفارماكولوجي"
-            value={form.challenges}
-            onChange={e => upd('challenges', e.target.value)}
-            className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content placeholder:text-content-subtle focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-vertical"
-          />
-        </Field>
-
-        <div className="flex gap-2 pt-2">
-          <button
-            onClick={() => setStage('list')}
-            className="flex-1 bg-surface-soft border border-border text-content-muted hover:text-content py-3 rounded-md font-semibold text-sm transition-colors"
-          >
-            إلغاء
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={saving}
-            className="flex-[2] bg-success hover:opacity-90 text-white py-3 rounded-md font-semibold text-sm transition-opacity disabled:opacity-50"
-          >
-            {saving ? '...' : '💾 حفظ التقرير'}
-          </button>
-        </div>
-      </div>
-    </div>
+        )}
+      </section>
+    </Page>
   );
 }
 
 function Field({ label, children }) {
   return (
-    <div className="space-y-2">
-      <label className="block text-xs font-semibold text-content-muted">{label}</label>
+    <label className="block">
+      <span className="mb-1 block text-xs font-semibold text-content-muted">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
 
-function MiniStat({ label, value, color }) {
+function MiniStat({ label, value, tone }) {
   return (
-    <div className="bg-surface-soft rounded-md p-2.5 text-center">
-      <div className={`text-lg font-bold tabular-nums ${color}`}>{value}</div>
-      <div className="text-xs text-content-subtle mt-0.5">{label}</div>
+    <div className="rounded-lg bg-surface-soft p-2.5 text-center">
+      <div className={`nums text-lg font-bold ${tone}`}>{value}</div>
+      <div className="mt-0.5 text-[11px] text-content-subtle">{label}</div>
     </div>
   );
 }

@@ -199,13 +199,13 @@ export default function ChatCoach({ profile, session, addToast }) {
   const isInitialLoading = loading && messages.length <= 1;
 
   return (
-    <div className="flex h-[calc(100vh-80px)] md:h-[85vh] w-full max-w-7xl mx-auto overflow-hidden rounded-3xl border border-border bg-surface shadow-xl">
+    <div className="mx-auto flex h-[calc(100vh-140px)] w-full max-w-6xl overflow-hidden rounded-xl border border-border bg-surface-card">
       
       {/* Sidebar - الجوال وسطح المكتب */}
       {showSidebar && (
-        <div className={`${isMobile ? 'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm' : 'w-80 border-l border-border bg-surface-soft'} flex flex-col transition-all duration-300`}>
+        <div className={`${isMobile ? 'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm' : 'w-72 border-l border-border bg-surface-soft'} flex flex-col transition-all duration-300`}>
           {isMobile && <div className="absolute inset-0" onClick={() => setShowSidebar(false)} />}
-          <div className={`${isMobile ? 'absolute right-0 w-80 h-full bg-surface flex flex-col' : 'flex-1 flex flex-col'}`}>
+          <div className={`${isMobile ? 'absolute right-0 w-72 h-full bg-surface flex flex-col' : 'flex-1 flex flex-col'}`}>
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
@@ -282,7 +282,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       <div className="flex-1 flex flex-col bg-surface relative">
         
         {/* Header with coach status */}
-        <div className="h-18 border-b border-border flex items-center px-4 md:px-6 bg-surface/80 backdrop-blur-md sticky top-0 z-20">
+        <div className="h-16 shrink-0 border-b border-border flex items-center px-4 md:px-5 bg-surface-card/80 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-3 w-full">
             <button onClick={() => setShowSidebar(!showSidebar)} className="p-2 -ml-2 text-content-muted hover:text-content transition-all duration-200">
               <Menu size={20} />
@@ -327,15 +327,14 @@ export default function ChatCoach({ profile, session, addToast }) {
           {messages.map((msg, i) => {
             const isUser = msg.role === 'user';
             const isEmpty = !isUser && msg.content === '' && loading;
-            const isFirst = i === 0;
 
             return (
               <div key={i} className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''} animate-fade-in`}>
-                {!isUser && isFirst ? (
+                {!isUser ? (
                   <div className="w-8 h-8 shrink-0 rounded-full bg-brand/10 border border-brand/20 text-brand flex items-center justify-center mt-1 font-bold text-xs">
                     M
                   </div>
-                ) : isUser && (
+                ) : (
                   <div className="w-8 h-8 shrink-0 rounded-full bg-surface-soft text-content flex items-center justify-center mt-1">
                     <User size={16} />
                   </div>
@@ -380,7 +379,7 @@ export default function ChatCoach({ profile, session, addToast }) {
         </div>
 
         {/* Input Area */}
-        <div className="p-3 md:p-4 bg-surface border-t border-border">
+        <div className="p-3 md:p-4 bg-surface-card border-t border-border">
           <div className="max-w-3xl mx-auto">
             <div className="relative flex items-end gap-2 bg-surface-soft border border-border rounded-2xl px-3 py-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all duration-300">
               <textarea

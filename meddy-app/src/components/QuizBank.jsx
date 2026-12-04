@@ -1,11 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import {
+  AlertCircle, Download, Trash2, ChevronDown, CheckCircle2, XCircle,
+  Lightbulb, BookOpen,
+} from 'lucide-react';
+import {
+  Page, PageHeader, SectionHeader, Panel,
+} from './ui/Page';
+import Button from './ui/Button';
+import EmptyState from './ui/EmptyState';
+import {
   listWrongAnswers,
   getWrongAnswersStats,
   deleteWrongAnswer,
   clearAllWrongAnswers,
 } from '../lib/wrongAnswers';
-import { supabase } from '../lib/supabase';
 import { exportWrongAnswersPDF } from '../lib/pdfExport';
 import { toast, confirmDialog } from '../lib/toast';
 
@@ -41,7 +49,7 @@ export default function QuizBank({ session }) {
     if (!(await confirmDialog('حذف هذا السؤال؟'))) return;
     try {
       await deleteWrongAnswer(id);
-      setAnswers(prev => prev.filter(a => a.id !== id));
+      setAnswers((prev) => prev.filter((a) => a.id !== id));
       const newStats = await getWrongAnswersStats(userId);
       setStats(newStats);
       toast.success('تم الحذف');
@@ -62,42 +70,55 @@ export default function QuizBank({ session }) {
     }
   };
 
+  const exportPdf = async () => {
+    try {
+      await exportWrongAnswersPDF(answers, null, filterSubject);
+      toast.success('تم تصدير الملف');
+    } catch (err) {
+      toast.error('فشل التصدير: ' + err.message);
+    }
+  };
+
   const subjects = Object.keys(stats);
+  const total = subjects.reduce((sum, s) => sum + stats[s], 0);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5" dir="rtl">
+    <Page>
+      <PageHeader
+        icon={AlertCircle}
+        title="بنك الأخطاء"
+        description="كل سؤال خاطئ في جلساتك يُحفظ هنا لمراجعته لاحقاً."
+        actions={answers.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={exportPdf}>
+              <Download size={14} /> تصدير PDF
+            </Button>
+            <Button variant="ghost" size="sm" onClick={handleClearAll}>
+              <Trash2 size={14} /> حذف الكل
+            </Button>
+          </div>
+        )}
+      />
 
-      {/* Header */}
-      <div className="bg-surface-card border border-border rounded-lg p-6">
-        <h1 className="text-2xl font-bold text-content mb-2">
-          📚 بنك الأخطاء
-        </h1>
-        <p className="text-sm text-content-muted">
-          كل سؤال خاطئ في اختباراتك يُحفظ هنا لمراجعته لاحقًا.
-        </p>
-      </div>
-
-      {/* Stats */}
       {subjects.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {subjects.map(s => {
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {subjects.map((s) => {
             const active = filterSubject === s;
             return (
               <button
                 key={s}
+                type="button"
                 onClick={() => setFilterSubject(active ? '' : s)}
-                className={`
-                  p-4 rounded-lg border text-right transition-all
-                  ${active
-                    ? 'bg-primary/10 border-primary'
-                    : 'bg-surface-card border-border hover:border-content-subtle'
-                  }
-                `}
+                className={`rounded-xl border p-4 text-right transition-colors ${
+                  active
+                    ? 'border-brand/30 bg-brand/10'
+                    : 'border-border bg-surface-card hover:border-brand/30'
+                }`}
               >
-                <div className={`text-2xl font-bold tabular-nums mb-1 ${active ? 'text-primary' : 'text-content'}`}>
+                <div className={`nums text-2xl font-bold ${active ? 'text-brand' : 'text-content'}`}>
                   {stats[s]}
                 </div>
-                <div className={`text-xs truncate ${active ? 'text-primary' : 'text-content-muted'}`}>
+                <div className={`mt-0.5 truncate text-xs ${active ? 'text-brand' : 'text-content-muted'}`}>
                   {s}
                 </div>
               </button>
@@ -106,144 +127,118 @@ export default function QuizBank({ session }) {
         </div>
       )}
 
-      {/* Toolbar */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <h2 className="text-sm font-bold text-content">
-          الأسئلة ({answers.length})
-          {filterSubject && (
-            <span className="text-xs font-normal text-content-muted mr-2">
-              — {filterSubject}
-            </span>
+      <section className="space-y-3">
+        <SectionHeader
+          icon={BookOpen}
+          title={`الأسئلة (${answers.length})`}
+          description={filterSubject ? `مفلترة حسب: ${filterSubject}` : `الإجمالي المحفوظ: ${total}`}
+          actions={filterSubject && (
+            <button
+              type="button"
+              onClick={() => setFilterSubject('')}
+              className="text-xs font-semibold text-brand hover:underline"
+            >
+              إزالة الفلتر
+            </button>
           )}
-        </h2>
+        />
 
-        {answers.length > 0 && (
-          <div className="flex gap-2">
-            <button
-              onClick={async () => {
-                try {
-                  await exportWrongAnswersPDF(answers, null, filterSubject);
-                  toast.success('تم تصدير الملف');
-                } catch (err) {
-                  toast.error('فشل التصدير: ' + err.message);
-                }
-              }}
-              className="text-xs bg-primary hover:bg-primary-light text-white font-semibold px-4 py-2 rounded-md transition-colors"
-            >
-              📄 تصدير PDF
-            </button>
-            <button
-              onClick={handleClearAll}
-              className="text-xs bg-transparent border border-danger/40 text-danger hover:bg-danger/10 font-semibold px-4 py-2 rounded-md transition-colors"
-            >
-              🗑 حذف الكل
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      {loading ? (
-        <div className="text-center py-16">
-          <div className="w-10 h-10 mx-auto border-2 border-border border-t-primary rounded-full animate-spin" />
-          <p className="text-sm text-content-muted mt-4">جاري التحميل...</p>
-        </div>
-      ) : answers.length === 0 ? (
-        <div className="bg-surface-card border border-border rounded-lg p-12 text-center">
-          <div className="text-5xl mb-4 opacity-40">🎯</div>
-          <div className="text-sm text-content-muted mb-1">
-            لا توجد أسئلة محفوظة بعد.
-          </div>
-          <div className="text-xs text-content-subtle">
-            ابدأ اختبارًا وستُحفظ أسئلتك الخاطئة تلقائيًا.
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {answers.map((item, idx) => {
-            const isExpanded = expandedId === item.id;
-            return (
-              <div
-                key={item.id}
-                className="bg-surface-card border border-border rounded-lg overflow-hidden"
-              >
-                {/* Header */}
-                <div
-                  onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                  className="p-4 cursor-pointer hover:bg-surface-soft transition-colors flex items-start justify-between gap-3"
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs text-content-subtle mb-1.5 flex flex-wrap items-center gap-x-2">
-                      {item.subject}
-                      {item.topic && <span>• {item.topic}</span>}
-                      <span>
-                        • {new Date(item.created_at).toLocaleDateString('ar-EG', {
-                          day: 'numeric', month: 'short',
-                        })}
+        {loading ? (
+          <Panel className="p-12 text-center">
+            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-border border-t-brand" />
+            <p className="mt-3 text-sm text-content-muted">جاري التحميل...</p>
+          </Panel>
+        ) : answers.length === 0 ? (
+          <Panel className="p-10">
+            <EmptyState
+              icon="🎯"
+              title="لا توجد أسئلة محفوظة بعد"
+              description="ابدأ جلسة وستُحفظ أسئلتك الخاطئة تلقائياً لتراجعها هنا."
+              className="mx-auto max-w-md"
+              imageSize={56}
+            />
+          </Panel>
+        ) : (
+          <Panel className="divide-y divide-border overflow-hidden">
+            {answers.map((item, idx) => {
+              const isExpanded = expandedId === item.id;
+              return (
+                <div key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                    aria-expanded={isExpanded}
+                    className="flex w-full items-start gap-3 px-4 py-3.5 text-right transition-colors hover:bg-surface-soft/60"
+                  >
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-danger/10 text-[11px] font-bold text-danger nums">
+                      {idx + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-content-subtle">
+                        <span>{item.subject || 'مادة غير محددة'}</span>
+                        {item.topic && <><span>·</span><span>{item.topic}</span></>}
+                        <span>·</span>
+                        <span>
+                          {new Date(item.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}
+                        </span>
                       </span>
-                    </div>
-                    <div className="text-sm font-semibold text-content leading-relaxed">
-                      {idx + 1}. {item.question}
-                    </div>
-                  </div>
-                  <div className={`text-primary text-lg transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
-                    ▼
-                  </div>
-                </div>
+                      <span className="block text-sm font-semibold leading-relaxed text-content">
+                        {item.question}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`mt-1 shrink-0 text-content-subtle transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
 
-                {/* Body */}
-                {isExpanded && (
-                  <div className="p-4 border-t border-border space-y-2">
-                    {item.options.map((opt, oi) => {
-                      const isCorrect = oi === item.correct_index;
-                      const isUserWrong = oi === item.user_answer_index;
+                  {isExpanded && (
+                    <div className="space-y-2 border-t border-border bg-surface-soft/40 px-4 py-3">
+                      {item.options.map((opt, oi) => {
+                        const isCorrect = oi === item.correct_index;
+                        const isUserWrong = oi === item.user_answer_index;
+                        return (
+                          <div
+                            key={oi}
+                            className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm ${
+                              isCorrect
+                                ? 'border-accent/30 bg-accent/10 text-accent'
+                                : isUserWrong
+                                  ? 'border-danger/30 bg-danger/10 text-danger'
+                                  : 'border-border bg-surface-card text-content-muted'
+                            }`}
+                          >
+                            {isCorrect ? <CheckCircle2 size={15} className="shrink-0" />
+                              : isUserWrong ? <XCircle size={15} className="shrink-0" />
+                                : <span className="w-[15px] shrink-0 text-center text-[11px] font-bold">{String.fromCharCode(65 + oi)}</span>}
+                            <span className="flex-1">{opt}</span>
+                            {isUserWrong && !isCorrect && (
+                              <span className="shrink-0 text-[11px] opacity-80">إجابتك</span>
+                            )}
+                          </div>
+                        );
+                      })}
 
-                      let cls = 'bg-surface-soft border-border text-content-muted';
-                      let prefix = '';
-
-                      if (isCorrect) {
-                        cls = 'bg-success/10 border-success/40 text-success';
-                        prefix = '✅ ';
-                      } else if (isUserWrong) {
-                        cls = 'bg-danger/10 border-danger/40 text-danger';
-                        prefix = '❌ ';
-                      }
-
-                      return (
-                        <div
-                          key={oi}
-                          className={`flex items-center gap-2 p-3 rounded-md border text-sm ${cls}`}
-                        >
-                          <span className="font-bold flex-shrink-0">
-                            {String.fromCharCode(65 + oi)}.
-                          </span>
-                          <span className="flex-1">{prefix}{opt}</span>
-                          {isUserWrong && !isCorrect && (
-                            <span className="text-xs opacity-75 flex-shrink-0">إجابتك</span>
-                          )}
+                      {item.explanation && (
+                        <div className="flex items-start gap-2 rounded-lg border border-brand/20 bg-brand/5 p-3 text-xs leading-relaxed text-content-muted">
+                          <Lightbulb size={14} className="mt-0.5 shrink-0 text-brand" />
+                          <span>{item.explanation}</span>
                         </div>
-                      );
-                    })}
+                      )}
 
-                    {item.explanation && (
-                      <div className="bg-primary/10 border border-primary/20 rounded-md p-3 text-xs text-primary leading-relaxed">
-                        💡 {item.explanation}
+                      <div className="flex justify-end pt-1">
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(item.id)}>
+                          <Trash2 size={13} /> حذف هذا السؤال
+                        </Button>
                       </div>
-                    )}
-
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }}
-                      className="text-xs border border-danger/40 text-danger hover:bg-danger/10 px-4 py-2 rounded-md font-semibold transition-colors mt-2"
-                    >
-                      🗑 حذف هذا السؤال
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </Panel>
+        )}
+      </section>
+    </Page>
   );
 }

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
+import { Send } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import Logo from './Logo';
-import { motion } from 'framer-motion';
-import { 
-  Send
-} from 'lucide-react';
+import Button from './ui/Button';
 
 const FACULTIES = [
   { slug: 'medicine', name: 'الطب البشري', icon: '🩺' },
@@ -21,10 +20,10 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
     e.preventDefault();
     if (!form.faculty_slug || !form.year) return setError('الرجاء اختيار الكلية والسنة.');
     if (form.password.length < 6) return setError('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
-    
+
     setLoading(true);
     setError('');
-    
+
     try {
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: form.email,
@@ -42,16 +41,15 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
         full_name: form.full_name,
         email: form.email,
         faculty_slug: form.faculty_slug,
-        year: form.year
+        year: form.year,
       }]);
 
       if (dbError && dbError.code !== '23505') {
         throw dbError;
       }
-      
+
       localStorage.setItem('waitlist_email', form.email);
       onSuccess(form.full_name);
-      
     } catch (err) {
       setError(err.message);
     } finally {
@@ -60,91 +58,161 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
   };
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4" dir="rtl">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }} 
-        animate={{ opacity: 1, y: 0 }} 
-        className="w-full max-w-lg bg-surface-card border border-border rounded-2xl p-8"
-      >
-        <div className="flex justify-center mb-6"><Logo size={48} showText={false} /></div>
-        
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-content mb-2">احجز مقعدك في النسخة التجريبية</h1>
-          <p className="text-sm text-content-muted">أول 1000 طالب فقط. أكمل بياناتك للانضمام إلينا!</p>
+    <div className="min-h-screen bg-surface" dir="rtl">
+      <div className="mx-auto grid min-h-screen w-full max-w-6xl lg:grid-cols-2">
+        {/* اللوحة التعريفية */}
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-10 text-white lg:flex">
+          <div className="flex items-center gap-3">
+            <Logo size={44} showText={false} />
+            <span className="text-lg font-bold tracking-tight">MEDDY BUDDY</span>
+          </div>
+
+          <div className="relative z-10 max-w-sm">
+            <h2 className="text-3xl font-bold leading-snug">
+              احجز مقعدك
+              <br />
+              في النسخة التجريبية.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/80">
+              أول 1000 طالب فقط. أكمل بياناتك للانضمام إلينا والبدء بمسارك الدراسي.
+            </p>
+            <ul className="mt-6 space-y-2.5 text-sm text-white/90">
+              {[
+                'محتوى مخصص لكل كلية وسنة',
+                'جلسات وتحديات قصيرة',
+                'متابعة تقدمك أسبوعاً بأسبوع',
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold">✓</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <p className="text-xs text-white/60">منصة الدراسة الذكية لطلاب الجامعات السورية</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-content-muted mb-1">الاسم الكامل</label>
-            <input required type="text" value={form.full_name} onChange={e => setForm({...form, full_name: e.target.value})}
-              className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content focus:border-primary focus:outline-none" placeholder="الاسم الثلاثي" />
-          </div>
-          
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-content-muted mb-1">الكلية</label>
-              <select value={form.faculty_slug} onChange={e => setForm({...form, faculty_slug: e.target.value})}
-                className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content focus:border-primary focus:outline-none">
-                <option value="">اختر الكلية</option>
-                {FACULTIES.map(f => (
-                  <option key={f.slug} value={f.slug}>{f.icon} {f.name}</option>
-                ))}
-              </select>
+        {/* النموذج */}
+        <div className="flex items-center justify-center p-6 sm:p-10">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-md"
+          >
+            <div className="mb-8 flex flex-col items-center text-center lg:hidden">
+              <Logo size={56} showText={false} />
+              <h1 className="mt-4 text-xl font-bold text-content">MEDDY BUDDY</h1>
             </div>
-            <div>
-              <label className="block text-xs font-bold text-content-muted mb-1">السنة الدراسية</label>
-              <select value={form.year} onChange={e => setForm({...form, year: e.target.value})}
-                className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content focus:border-primary focus:outline-none">
-                <option value="">اختر السنة</option>
-                {[1,2,3,4,5,6].map(y => (
-                  <option key={y} value={y}>السنة {y}</option>
-                ))}
-              </select>
+
+            <div className="mb-6 hidden lg:block">
+              <h1 className="text-2xl font-bold tracking-tight text-content">احجز مقعدك</h1>
+              <p className="mt-1 text-sm text-content-muted">أكمل بياناتك للانضمام إلى النسخة التجريبية.</p>
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-bold text-content-muted mb-1">البريد الإلكتروني</label>
-            <input required type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})}
-              className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content focus:border-primary focus:outline-none" placeholder="you@example.com" />
-          </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-content-muted">الاسم الكامل</label>
+                <input
+                  required
+                  type="text"
+                  value={form.full_name}
+                  onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                  className="form-control"
+                  placeholder="الاسم الثلاثي"
+                />
+              </div>
 
-          <div>
-            <label className="block text-xs font-bold text-content-muted mb-1">كلمة المرور</label>
-            <input required type="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})}
-              className="w-full bg-surface-soft border border-border rounded-md px-3 py-2.5 text-sm text-content focus:border-primary focus:outline-none" placeholder="كلمة مرور قوية (6 أحرف على الأقل)" />
-          </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-content-muted">الكلية</label>
+                  <select
+                    value={form.faculty_slug}
+                    onChange={(e) => setForm({ ...form, faculty_slug: e.target.value })}
+                    className="form-control"
+                  >
+                    <option value="">اختر الكلية</option>
+                    {FACULTIES.map((f) => (
+                      <option key={f.slug} value={f.slug}>{f.icon} {f.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-content-muted">السنة الدراسية</label>
+                  <select
+                    value={form.year}
+                    onChange={(e) => setForm({ ...form, year: e.target.value })}
+                    className="form-control"
+                  >
+                    <option value="">اختر السنة</option>
+                    {[1, 2, 3, 4, 5, 6].map((y) => (
+                      <option key={y} value={y}>السنة {y}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-          {error && (
-            <div className="p-3 rounded-md bg-red-50/10 border border-red-50/20 text-red-500 text-sm">
-              {error}
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-content-muted">البريد الإلكتروني</label>
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="form-control"
+                  placeholder="you@example.com"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-content-muted">كلمة المرور</label>
+                <input
+                  required
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  className="form-control"
+                  placeholder="6 أحرف على الأقل"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
+                  {error}
+                </div>
+              )}
+
+              <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
+                <Send size={16} />
+                احجز مقعدك
+              </Button>
+            </form>
+
+            <div className="mt-6 border-t border-border pt-5 text-center">
+              <p className="text-sm text-content-muted">
+                لديك حساب بالفعل؟{' '}
+                <button
+                  type="button"
+                  onClick={onLoginClick}
+                  className="font-semibold text-brand hover:underline"
+                >
+                  تسجيل الدخول الآن
+                </button>
+              </p>
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="mt-3 text-xs font-semibold text-content-subtle hover:text-brand hover:underline"
+                >
+                  رجوع
+                </button>
+              )}
             </div>
-          )}
-
-          <Button variant="primary" type="submit" fullWidth loading={loading} className="px-6">
-            {loading ? <span className="flex items-center gap-2"><Send size={18} /> جاري التسجيل...</span> : <span className="flex items-center gap-2">احجز مقعدك</span>}
-          </Button>
-        </form>
-
-        <div className="text-center mt-6 pt-6 border-t border-border">
-          <p className="text-sm text-content-muted">
-            لديك حساب بالفعل؟{' '}
-            <button onClick={onLoginClick} className="text-brand font-semibold hover:text-brand-hover underline">
-              تسجيل الدخول الآن
-            </button>
-          </p>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
     </div>
-  );
-}
-
-function Button({ children, variant = 'primary', type = 'button', loading = false, className = '', disabled = false, onClick }) {
-  return (
-    <button type={type} onClick={onClick} disabled={disabled || loading}
-      className={`w-full py-3 rounded-xl font-medium transition-all duration-300 flex items-center justify-center gap-2
-        ${variant === 'primary' ? 'bg-brand text-white hover:bg-brand-hover' : 'bg-surface-soft text-content hover:bg-surface'}`}>
-      {loading ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" /><span>جاري المعالجة...</span></span> : children}
-    </button>
   );
 }

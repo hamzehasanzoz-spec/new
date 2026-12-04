@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
-import { useIsMobile } from '../hooks/useMediaQuery';
 import { saveManyWrongAnswers } from '../lib/wrongAnswers';
 import { logActivity } from '../lib/streak';
 import { exportExamPDF } from '../lib/pdfExport';
-import Card from './ui/Card';
 import Button from './ui/Button';
-import Input from './ui/Input';
 import SubjectSelect from './ui/SubjectSelect';
+import {
+  Page, PageHeader, Panel,
+} from './ui/Page';
 import { toast, confirmDialog } from '../lib/toast';
 import { coachMascotAPI } from './FloatingCoachPro';
 import EmptyState from './ui/EmptyState';
@@ -27,7 +27,6 @@ const EXAM_PRESETS = [
 const BATCH_SIZE = 10;
 
 export default function Exam({ profile, session, setActiveWork }) {
-  const isMobile = useIsMobile();
   const [stage, setStage] = useState('setup');
   const [error, setError] = useState(null);
 
@@ -311,35 +310,34 @@ export default function Exam({ profile, session, setActiveWork }) {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto pb-10" dir="rtl">
-        <Card variant="elevated" className="p-8 text-center">
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center animate-spin">
-              <Clock size={20} className="text-brand" />
+      <Page width="narrow">
+        <Panel className="p-8 text-center">
+          <div className="mb-6 flex items-center justify-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand/10">
+              <Clock size={20} className="animate-spin text-brand" />
             </div>
             <h2 className="text-xl font-bold text-content">تحضير الامتحان...</h2>
           </div>
           <Skeleton variant="text" count={3} className="mx-auto max-w-md" />
-        </Card>
-      </div>
+        </Panel>
+      </Page>
     );
   }
 
   if (stage === 'setup') {
     return (
-      <div className="max-w-4xl mx-auto pb-12 space-y-6" dir="rtl">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <h1 className="text-2xl font-bold text-content mb-1">محاكاة الامتحان الحقيقي</h1>
-            <p className="text-sm text-content-muted">امتحان كامل بمؤقت — الأسئلة تُولّد على دفعات لتوفير وقت الانتظار.</p>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => setActiveWork(null)}>
-            <RefreshCcw size={16} />{' إعادة تعيين'}
-          </Button>
-        </div>
+      <Page>
+        <PageHeader
+          title="محاكاة الامتحان الحقيقي"
+          description="امتحان كامل بمؤقت — الأسئلة تُولّد على دفعات لتوفير وقت الانتظار."
+          actions={(
+            <Button variant="outline" size="sm" onClick={() => setActiveWork(null)}>
+              <RefreshCcw size={16} /> إعادة تعيين
+            </Button>
+          )}
+        />
 
-        <Card variant="elevated" className="p-6">
+        <Panel className="p-5 sm:p-6">
           <div className="space-y-6">
             <div>
               <SubjectSelect
@@ -447,15 +445,15 @@ export default function Exam({ profile, session, setActiveWork }) {
               <Play size={18} />{' بدء الامتحان'}
             </Button>
           </div>
-        </Card>
-      </div>
+        </Panel>
+      </Page>
     );
   }
 
   if (stage === 'paused') {
     return (
-      <div className="max-w-md mx-auto pb-20 text-center" dir="rtl">
-        <Card variant="elevated" className="p-8">
+      <Page width="narrow">
+        <Panel className="p-8 text-center">
           <div className="text-6xl mb-6">⏸️</div>
           <h2 className="text-2xl font-bold text-content mb-2">الامتحان متوقف</h2>
           <p className="text-content-muted text-sm mb-8">
@@ -469,8 +467,8 @@ export default function Exam({ profile, session, setActiveWork }) {
               <Play size={18} />{' استئناف'}
             </Button>
           </div>
-        </Card>
-      </div>
+        </Panel>
+      </Page>
     );
   }
 
@@ -488,9 +486,9 @@ export default function Exam({ profile, session, setActiveWork }) {
     const waitingForMore = isLastQuestion && !allReady;
 
     return (
-      <div className="max-w-5xl mx-auto pb-12 space-y-6" dir="rtl">
+      <Page width="wide">
         {/* Timer & Controls Header */}
-        <Card variant="outlined" className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <Panel className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className={`font-mono text-2xl font-bold px-5 py-2 rounded-2xl tabular-nums ${timeColorClass}`}>
               {formatTime(timeLeft)}
@@ -519,10 +517,10 @@ export default function Exam({ profile, session, setActiveWork }) {
               <span className="font-medium text-brand tabular-nums">{targetCount}</span>
             </div>
           </div>
-        </Card>
+        </Panel>
 
         {/* Question Card */}
-        <Card variant="elevated" className="p-6 min-h-[500px] flex flex-col">
+        <Panel className="p-5 sm:p-6 min-h-[500px] flex flex-col">
           {/* Progress Bar */}
           <div className="w-full h-1.5 bg-surface-soft rounded-full overflow-hidden mb-6">
             <div 
@@ -607,7 +605,7 @@ export default function Exam({ profile, session, setActiveWork }) {
               <p className="text-xs text-warn font-medium">جاري تحميل المزيد من الأسئلة...</p>
             </div>
           )}
-        </Card>
+        </Panel>
 
         {/* Batch Status */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -630,18 +628,18 @@ export default function Exam({ profile, session, setActiveWork }) {
             </div>
           ))}
         </div>
-      </div>
+      </Page>
     );
   }
 
   if (stage === 'results') {
     const percentage = result.percentage;
     const performance = percentage >= 80 ? 'ممتاز' : percentage >= 60 ? 'جيد' : 'يحتاج مراجعة';
-    const performanceColor = percentage >= 80 ? 'text-emerald-600 bg-emerald-50/50' : percentage >= 60 ? 'text-amber-600 bg-amber-50/50' : 'text-red-600 bg-red-50/50';
+    const performanceColor = percentage >= 80 ? 'text-accent bg-accent/10' : percentage >= 60 ? 'text-warn bg-warn/10' : 'text-danger bg-danger/10';
 
     return (
-      <div className="max-w-2xl mx-auto pb-12 text-center" dir="rtl">
-        <Card variant="elevated" className="p-8">
+      <Page width="narrow">
+        <Panel className="p-6 sm:p-8 text-center">
           <div className="flex flex-col items-center justify-center">
             <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 ${performanceColor}`}>
               <TrendingUp size={32} />
@@ -657,11 +655,11 @@ export default function Exam({ profile, session, setActiveWork }) {
             <div className="grid grid-cols-2 gap-4 mb-8 text-left">
               <div className="p-4 rounded-xl bg-surface-soft border border-border">
                 <div className="text-xs text-content-muted uppercase">الصحيح</div>
-                <div className="text-2xl font-bold text-emerald-600">{result.score}</div>
+                <div className="text-2xl font-bold text-accent">{result.score}</div>
               </div>
               <div className="p-4 rounded-xl bg-surface-soft border border-border">
                 <div className="text-xs text-content-muted uppercase">الخطأ</div>
-                <div className="text-2xl font-bold text-red-600">{result.total - result.score}</div>
+                <div className="text-2xl font-bold text-danger">{result.total - result.score}</div>
               </div>
               <div className="p-4 rounded-xl bg-surface-soft border border-border">
                 <div className="text-xs text-content-muted uppercase">الوقت المستغرق</div>
@@ -682,8 +680,8 @@ export default function Exam({ profile, session, setActiveWork }) {
               </Button>
             </div>
           </div>
-        </Card>
-      </div>
+        </Panel>
+      </Page>
     );
   }
 

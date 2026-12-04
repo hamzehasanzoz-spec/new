@@ -1,254 +1,266 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import {
+  Route, BookOpen, Zap, Clock, AlertCircle, FolderOpen, MessageSquare,
+  BarChart3, Shield, CheckCircle2, ArrowLeft, ChevronDown,
+} from 'lucide-react';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
-import { Reveal } from './ui';
 import Button from './ui/Button';
-import Card from './ui/Card';
-import { 
-  MessageSquare, BookOpen, Target, Clock, AlertCircle, TrendingUp, 
-  CheckCircle2, Shield, HelpCircle, Send, Play, Zap 
-} from 'lucide-react';
+import { Panel } from './ui/Page';
 
 export default function Landing({ onEnter }) {
   const [openFaq, setOpenFaq] = useState(null);
 
   const features = [
-    { 
-      icon: <MessageSquare size={24} />, 
-      title: 'دردشة ذكية مع AI', 
-      desc: 'اسأل أي سؤال طبي واستلم إجابة مفصلة مبنية على محتوى ملفاتك الدراسية.',
-      badge: 'مباشر'
+    {
+      icon: Route,
+      title: 'مسار تعلّم مبني على منهاجك',
+      desc: 'وحدات حسب السنة، مراحل حسب المادة، وجلسات قصيرة من 8–12 سؤالاً.',
     },
-    { 
-      icon: <BookOpen size={24} />, 
-      title: 'ارفع ملفاتك', 
-      desc: 'محاضرات، ملخصات، مراجع PDF — رفعها بأمان واستخدمها في الدراسة.',
-      badge: 'آمن'
+    {
+      icon: BookOpen,
+      title: 'محتوى خاص بكل كلية',
+      desc: 'الطب البشري، طب الأسنان، والصيدلة — كل طالب يرى محتوى كليته فقط.',
     },
-    { 
-      icon: <Target size={24} />, 
-      title: 'اختبارات ذكية', 
-      desc: 'ولّد أسئلة MCQ تلقائيًا من محتوى ملفاتك، بمستويات صعوبة مختلفة.',
-      badge: 'تفاعلي'
+    {
+      icon: Zap,
+      title: 'تحديات يومية ومرحلية',
+      desc: 'تحدي يومي قصير وتحدٍّ لكل مادة بعد إكمال جلساتها، بمكافآت أول تمرير.',
     },
-    { 
-      icon: <Clock size={24} />, 
-      title: 'محاكاة امتحان', 
-      desc: 'تجربة امتحان حقيقية بمؤقت وعدد أسئلة كامل — بدون مساعدة.',
-      badge: 'واقعي'
+    {
+      icon: Clock,
+      title: 'محاكاة امتحان حقيقية',
+      desc: 'امتحان كامل بمؤقت وعدد أسئلة واقعي لقياس جاهزيتك.',
     },
-    { 
-      icon: <AlertCircle size={24} />, 
-      title: 'بنك الأخطاء', 
-      desc: 'كل سؤال خاطئ يُحفظ تلقائيًا لتراجعه لاحقًا وترفع مستواك.',
-      badge: 'ذكي'
+    {
+      icon: AlertCircle,
+      title: 'بنك الأخطاء',
+      desc: 'كل سؤال خاطئ يُحفظ تلقائياً لتراجعه وتثبّت المفهوم.',
     },
-    { 
-      icon: <TrendingUp size={24} />, 
-      title: 'تتبع الأداء', 
-      desc: 'تقارير أسبوعية + Streak يومي + توصيات ذكية حسب أدائك.',
-      badge: 'تحليلي'
+    {
+      icon: FolderOpen,
+      title: 'مكتبة ملفات موحّدة',
+      desc: 'محاضرات وملخصات وروابط مرتبطة بالمواد، مع بحث وتحميل للاستخدام دون اتصال.',
     },
+  ];
+
+  const steps = [
+    { n: '1', title: 'اختر كليتك وسنتك', desc: 'نعرض لك المنهاج والمواد المناسبة لك فقط.' },
+    { n: '2', title: 'تابع مسارك', desc: 'أكمل الجلسات مرحلةً بمرحلة وثبّت مفاهيمك.' },
+    { n: '3', title: 'قِس جاهزيتك', desc: 'تحديات وامتحانات وتقارير أسبوعية توضح تقدمك.' },
   ];
 
   const faqs = [
     {
       q: 'هل المنصة مخصصة لطلاب الطب فقط؟',
-      a: 'لا، تدعم المنصة كليات الطب، طب الأسنان، الصيدلة، وطلاب امتحان USMLE (الخطوة) مع تخصيص لكل كلية.',
+      a: 'لا، تدعم المنصة كليات الطب وطب الأسنان والصيدلة، مع محتوى منفصل لكل كلية وسنة دراسية.',
     },
     {
       q: 'كيف يعمل الذكاء الاصطناعي في الإجابة؟',
-      a: 'يعتمد MEDDY BUDDY على نظام RAG متقدم يقرأ ملفاتك المرفوعة ويقدم إجابات مبنية على محتواها بدقة عالية.',
+      a: 'يعتمد MEDDY BUDDY على نظام RAG يقرأ ملفاتك المرفوعة ويقدّم إجابات مبنية على محتواها، مع إمكانية طلب المصادر.',
     },
     {
       q: 'هل بياناتي آمنة؟',
-      a: 'نعم، جميع الملفات والمحادثات مخزنة بشكل مشفر عبر Supabase ولا تُشارك مع أي طرف ثالث.',
+      a: 'نعم، جميع الملفات والمحادثات مخزّنة عبر Supabase ولا تُشارك مع أي طرف ثالث.',
     },
   ];
 
   return (
     <div className="min-h-screen bg-surface text-content" dir="rtl">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-2">
-              <Logo size={32} />
-              <span className="font-extrabold text-lg tracking-tight">MEDDY BUDDY</span>
-            </div>
-            <div className="flex items-center gap-2 md:gap-4">
-              <div className="hidden md:flex items-center gap-4">
-                <Button variant="ghost" size="sm" className="text-sm">
-                  المميزات
-                </Button>
-                <Button variant="ghost" size="sm" className="text-sm">
-                  الأسعار
-                </Button>
-              </div>
-              <ThemeToggle variant="icon" />
-              <Button variant="primary" size="sm" onClick={() => onEnter(true)} className="hidden md:inline-flex px-4 py-2 text-sm">
-                <Send size={14} /> ابدأ الآن
-              </Button>
-              <button onClick={() => onEnter(true)} className="md:hidden bg-brand text-white px-4 py-2 rounded-xl font-semibold transition-colors">
-                ابدأ
-              </button>
-            </div>
+      {/* الشريط العلوي */}
+      <nav className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <Logo size={30} showText={false} />
+            <span className="text-base font-bold tracking-tight">MEDDY BUDDY</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <a
+              href="#features"
+              className="hidden rounded-lg px-3 py-1.5 text-sm font-medium text-content-muted transition-colors hover:bg-surface-soft hover:text-content md:inline-flex"
+            >
+              المميزات
+            </a>
+            <a
+              href="#how"
+              className="hidden rounded-lg px-3 py-1.5 text-sm font-medium text-content-muted transition-colors hover:bg-surface-soft hover:text-content md:inline-flex"
+            >
+              كيف يعمل
+            </a>
+            <ThemeToggle variant="icon" />
+            <Button variant="primary" size="sm" onClick={() => onEnter(true)}>
+              ابدأ الآن
+            </Button>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 pt-20 pb-24 text-center relative overflow-hidden">
-        {/* خلفيات زخرفية (Decorative Blobs) */}
-        <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-brand/10 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-info/10 rounded-full blur-[120px] translate-x-1/2 translate-y-1/2" />
-        
-        <Reveal direction="up" duration={0.8}>
-          <motion.h1 
-            initial={{ opacity: 0, y: 30 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight leading-tight"
+      {/* الواجهة الرئيسية */}
+      <section className="relative overflow-hidden">
+        <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mx-auto max-w-3xl text-center"
           >
-            ادرس بذكاء، <br />
-            <span className="text-brand">وتفوّق بمساعدة AI</span>
-          </motion.h1>
-        </Reveal>
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-card px-3 py-1 text-xs font-semibold text-content-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              النسخة التجريبية مفتوحة الآن
+            </span>
 
-        <Reveal direction="up" delay={0.1} duration={0.8}>
-          <p className="text-lg md:text-xl text-content-muted max-w-2xl mx-auto mb-10 leading-relaxed">
-            MEDDY BUDDY يساعدك على رفع ملفاتك، توليد اختبارات ذكية، محاكاة الامتحانات، وتتبع تقدمك — كل ذلك في منصة واحدة أنيقة وموجهة لطلاب الطب والعلوم الصحية.
-          </p>
-        </Reveal>
+            <h1 className="mt-6 text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">
+              دراستك الطبية،
+              <br />
+              <span className="text-brand">منظمة في مسار واحد.</span>
+            </h1>
 
-        <Reveal direction="up" delay={0.2} duration={0.8}>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Button 
-              variant="primary" 
-              size="lg" 
-              onClick={() => onEnter(true)} 
-              className="px-8 py-4 text-lg font-bold"
-            >
-              <Play size={20} /> ابدأ مجاناً الآن
-            </Button>
-            <Button 
-              variant="outline" 
-              size="lg" 
-              onClick={() => onEnter(false)} 
-              className="px-8 py-4 text-lg font-bold"
-            >
-              <HelpCircle size={20} /> معرفة المزيد
-            </Button>
-          </div>
-        </Reveal>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-content-muted sm:text-lg">
+              مسار تعلّم مبني على منهاج كليتك، مع جلسات قصيرة وأسئلة بنمط الامتحان ومكتبة ملفات
+              ومراجعة أخطاء — كل ذلك في منصة واحدة.
+            </p>
 
-        {/* مؤشرات الثقة (Trust indicators) */}
-        <Reveal direction="up" delay={0.3} duration={0.8} className="mt-16">
-          <div className="flex items-center justify-center gap-8 text-content-subtle text-sm font-medium border border-border px-8 py-6 rounded-2xl bg-surface-card inline-block">
-            <div className="flex items-center gap-2">
-              <Zap size={16} className="text-brand" />
-              <span>استجابة فورية</span>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button variant="primary" size="lg" onClick={() => onEnter(true)}>
+                ابدأ مجاناً <ArrowLeft size={18} />
+              </Button>
+              <Button variant="outline" size="lg" onClick={() => onEnter(false)}>
+                تعرّف على المنصة
+              </Button>
             </div>
-            <div className="w-px h-5 bg-border" />
-            <div className="flex items-center gap-2">
-              <Shield size={16} className="text-brand" />
-              <span>بيانات محمية</span>
-            </div>
-            <div className="w-px h-5 bg-border" />
-            <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-brand" />
-              <span>دقة طبية عالية</span>
-            </div>
-          </div>
-        </Reveal>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="mx-auto mt-14 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-6 py-4 text-xs font-medium text-content-muted"
+          >
+            <span className="inline-flex items-center gap-1.5"><Zap size={14} className="text-brand" /> استجابة فورية</span>
+            <span className="inline-flex items-center gap-1.5"><Shield size={14} className="text-brand" /> بيانات محمية</span>
+            <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={14} className="text-brand" /> محتوى موثّق</span>
+            <span className="inline-flex items-center gap-1.5"><MessageSquare size={14} className="text-brand" /> مصادر عند الطلب</span>
+          </motion.div>
+        </div>
       </section>
 
-      {/* مميزات المنصة */}
-      <section className="max-w-7xl mx-auto px-4 py-24 border-t border-border">
-        <Reveal direction="up" className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand font-semibold text-xs mb-3 border border-brand/20">
-            <span>✨</span> مميزات المنصة
+      {/* المميزات */}
+      <section id="features" className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">كل ما تحتاجه في مكان واحد</h2>
+            <p className="mt-2 text-sm text-content-muted">أدوات صُمّمت لتناسب طريقة دراسة طالب الطب.</p>
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">كل ما تحتاجه في مكان واحد</h2>
-          <p className="text-content-muted max-w-2xl mx-auto">أدوات ذكية صمّمناها بعناية لترفع مستواك الدراسي.</p>
-        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((f, i) => (
-            <Reveal key={i} direction="up" delay={i * 0.08} duration={0.6}>
-              <Card variant="elevated" className="p-6 hover:border-brand/50 transition-all duration-300 group">
-                <div className="w-12 h-12 rounded-2xl bg-brand/10 text-brand flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                  {f.icon}
-                </div>
-                <h3 className="text-lg font-bold mb-2">{f.title}</h3>
-                <p className="text-sm text-content-muted leading-relaxed mb-4">{f.desc}</p>
-                <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-soft text-xs font-medium text-content-muted border border-border">
-                  <span>{f.badge}</span>
-                </div>
-              </Card>
-            </Reveal>
-          ))}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((f, i) => {
+              const Icon = f.icon;
+              return (
+                <motion.div
+                  key={f.title}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.35, delay: i * 0.05 }}
+                >
+                  <Panel className="h-full p-5 transition-colors hover:border-brand/30">
+                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                      <Icon size={17} />
+                    </div>
+                    <h3 className="text-sm font-bold text-content">{f.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-content-muted">{f.desc}</p>
+                  </Panel>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* كيف يعمل */}
+      <section id="how" className="border-t border-border bg-surface-soft/40">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">كيف يعمل؟</h2>
+            <p className="mt-2 text-sm text-content-muted">ثلاث خطوات من التسجيل إلى قياس جاهزيتك.</p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {steps.map((s) => (
+              <Panel key={s.n} className="p-5">
+                <span className="nums flex h-8 w-8 items-center justify-center rounded-lg bg-brand/10 text-sm font-bold text-brand">
+                  {s.n}
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-content">{s.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-content-muted">{s.desc}</p>
+              </Panel>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* الأسئلة الشائعة */}
-      <section className="max-w-3xl mx-auto px-4 py-24">
-        <Reveal direction="up" className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">الأسئلة الشائعة</h2>
-          <p className="text-content-muted">أهم ما يريد معرفته الطلاب قبل الانضمام</p>
-        </Reveal>
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+          <div className="mb-8 text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">الأسئلة الشائعة</h2>
+            <p className="mt-2 text-sm text-content-muted">أهم ما يريد معرفته الطلاب قبل الانضمام.</p>
+          </div>
 
-        <div className="space-y-3">
-          {faqs.map((faq, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="p-5 rounded-2xl border border-border bg-surface-card transition-all duration-300 cursor-pointer hover:bg-surface-soft hover:border-brand/50 group"
-              onClick={() => setOpenFaq(openFaq === i ? null : i)}
-            >
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="font-semibold text-content mb-1">{faq.q}</h3>
-                  <span className="text-xs text-content-muted">{openFaq === i ? 'انقر للإغلاق' : 'انقر للعرض'}</span>
-                </div>
-                <ChevronDown size={18} className={`transition-transform duration-300 ${openFaq === i ? 'rotate-180' : ''}`} />
-              </div>
-              {openFaq === i && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="mt-3 pt-3 border-t border-border/50 text-sm text-content-muted leading-relaxed"
-                >
-                  {faq.a}
-                </motion.div>
-              )}
-            </motion.div>
-          ))}
+          <div className="space-y-2">
+            {faqs.map((faq, i) => {
+              const open = openFaq === i;
+              return (
+                <Panel key={faq.q} className="overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(open ? null : i)}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-right transition-colors hover:bg-surface-soft/60"
+                  >
+                    <span className="text-sm font-semibold text-content">{faq.q}</span>
+                    <ChevronDown
+                      size={16}
+                      className={`shrink-0 text-content-subtle transition-transform ${open ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {open && (
+                    <div className="border-t border-border px-4 py-3 text-xs leading-relaxed text-content-muted">
+                      {faq.a}
+                    </div>
+                  )}
+                </Panel>
+              );
+            })}
+          </div>
         </div>
       </section>
-    </div>
-  );
-}
 
-// مكون داخلي للسهم (لإيجاز)
-function ChevronDown({ size = 18, className = '' }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
+      {/* دعوة ختامية */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <Panel className="flex flex-col items-center gap-4 p-8 text-center sm:p-12">
+            <h2 className="text-2xl font-bold tracking-tight">جاهز لتبدأ؟</h2>
+            <p className="max-w-md text-sm text-content-muted">
+              احجز مقعدك في النسخة التجريبية وابدأ مسارك الدراسي اليوم.
+            </p>
+            <Button variant="primary" size="lg" onClick={() => onEnter(true)}>
+              ابدأ الآن <ArrowLeft size={18} />
+            </Button>
+          </Panel>
+        </div>
+      </section>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-content-subtle sm:flex-row sm:px-6">
+          <div className="flex items-center gap-2">
+            <Logo size={20} showText={false} />
+            <span className="font-semibold text-content-muted">MEDDY BUDDY</span>
+          </div>
+          <span>© {new Date().getFullYear()} MEDDY BUDDY — جميع الحقوق محفوظة.</span>
+        </div>
+      </footer>
+    </div>
   );
 }
