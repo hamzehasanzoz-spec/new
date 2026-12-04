@@ -347,8 +347,15 @@ html[dir='ltr'] body {
 @media (max-width: 767px) {
   button:not([data-small]),
   [role='button']:not([data-small]),
-  a[href] {
+  a[href],
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
     min-height: 44px;
+  }
+  button:not([data-small]),
+  [role='button']:not([data-small]),
+  a[href] {
     min-width: 44px;
   }
   /* احترام الأزرار الصغيرة المخصصة */

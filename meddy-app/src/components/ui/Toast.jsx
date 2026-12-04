@@ -35,7 +35,7 @@ export default function Toast({ type = 'info', message, duration = 4000, onClose
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: '100%', opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className={`fixed top-6 left-1/2 -translate-x-1/2 z-[1000] min-w-[320px] max-w-md ${style.bg} ${style.border} ${style.text} px-5 py-4 rounded-2xl shadow-xl border transition-all duration-300 flex items-start gap-3`}
+      className={`fixed top-6 left-1/2 -translate-x-1/2 z-[1000] w-[calc(100vw-2rem)] max-w-md ${style.bg} ${style.border} ${style.text} px-4 py-3 sm:px-5 sm:py-4 rounded-2xl shadow-xl border transition-all duration-300 flex items-start gap-3`}
       role="alert"
       aria-live="polite"
       aria-atomic="true"
