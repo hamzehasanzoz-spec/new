@@ -108,7 +108,7 @@
   .toolbar select{min-width:150px}
 
   .table-wrap{overflow:auto;max-height:calc(100vh - 330px)}
-  table{width:100%;border-collapse:separate;border-spacing:0;min-width:1050px}
+  table{width:100%;border-collapse:separate;border-spacing:0;min-width:1290px}
   thead th{
     position:sticky;top:0;z-index:5;background:#FAFAFE;
     font-size:.74rem;color:var(--muted);text-align:right;
@@ -220,7 +220,8 @@
               <th style="width:110px">النوع</th>
               <th style="width:80px">الفصل</th>
               <th style="width:80px">الساعات</th>
-              <th style="width:230px">المواضيع / الكلمات المفتاحية</th>
+              <th style="width:200px">المواضيع / الكلمات المفتاحية</th>
+              <th style="width:230px">ملاحظات عن المادة</th>
               <th style="width:70px">حذف</th>
             </tr>
           </thead>
@@ -323,10 +324,10 @@
   function seedRows(){
     const rows = [];
     SEED_STEP1.forEach(([en, ar]) => {
-      rows.push({ id:uid(), faculty:"step1", year:1, ar, en, type:"academic", semester:"", credits:"", topics:"" });
+      rows.push({ id:uid(), faculty:"step1", year:1, ar, en, type:"academic", semester:"", credits:"", topics:"", notes:"" });
     });
     SEED_STEP2.forEach(([en, ar]) => {
-      rows.push({ id:uid(), faculty:"step2", year:1, ar, en, type:"clinical", semester:"", credits:"", topics:"" });
+      rows.push({ id:uid(), faculty:"step2", year:1, ar, en, type:"clinical", semester:"", credits:"", topics:"", notes:"" });
     });
     return rows;
   }
@@ -452,7 +453,7 @@
     const wrap = document.querySelector(".table-wrap");
     if (wrap) wrap.classList.toggle("is-empty", rows.length === 0);
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9">
+      tbody.innerHTML = `<tr><td colspan="10">
         <div class="empty"><div class="big">🗂️</div>
         <div style="font-weight:800;color:#374151;margin-bottom:6px">لا توجد مواد في هذا العرض</div>
         <div>اضغط «إضافة مادة» لبدء تعبئة المنهاج، أو اختر كلية/سنة من القائمة الجانبية.</div></div>
@@ -485,6 +486,7 @@
         <td><input type="text" data-field="semester" value="${esc(r.semester)}" placeholder="1/2" /></td>
         <td><input type="number" data-field="credits" value="${esc(r.credits)}" min="0" placeholder="—" /></td>
         <td><input type="text" data-field="topics" value="${esc(r.topics)}" placeholder="قلب، تنفس، كلية..." /></td>
+        <td><input type="text" data-field="notes" value="${esc(r.notes)}" placeholder="مثال: تحتاج مرجعاً إضافياً..." title="${esc(r.notes)}" /></td>
         <td><div class="row-actions"><button class="icon-btn" data-del title="حذف المادة">✕</button></div></td>
       </tr>`;
     });
@@ -573,7 +575,7 @@
     let year = state.filter.year === "all" ? (f ? f.years[0] : 1) : Number(state.filter.year);
     if (!f || !f.years.includes(year)) year = f ? f.years[0] : 1;
 
-    const row = { id:uid(), faculty, year, ar:"", en:"", type:"academic", semester:"", credits:"", topics:"" };
+    const row = { id:uid(), faculty, year, ar:"", en:"", type:"academic", semester:"", credits:"", topics:"", notes:"" };
     state.rows.push(row);
     save();
     renderAll();
@@ -604,7 +606,8 @@
           .map(r => ({
             ar: r.ar, en: r.en, type: r.type,
             semester: r.semester, credits: r.credits ? Number(r.credits) : null,
-            topics: r.topics ? r.topics.split(/[,،;؛\n]/).map(s => s.trim()).filter(Boolean) : []
+            topics: r.topics ? r.topics.split(/[,،;؛\n]/).map(s => s.trim()).filter(Boolean) : [],
+            notes: r.notes || ""
           }));
         return { year: y, subjects };
       });
@@ -618,11 +621,11 @@
   }
 
   function toCsv(){
-    const head = ["faculty_id","faculty_name","year","subject_ar","subject_en","type","semester","credits","topics"];
+    const head = ["faculty_id","faculty_name","year","subject_ar","subject_en","type","semester","credits","topics","notes"];
     const lines = [head.join(",")];
     state.rows.forEach(r => {
       const cells = [
-        r.faculty, facultyName(r.faculty), r.year, r.ar, r.en, r.type, r.semester, r.credits, r.topics
+        r.faculty, facultyName(r.faculty), r.year, r.ar, r.en, r.type, r.semester, r.credits, r.topics, r.notes
       ].map(v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`);
       lines.push(cells.join(","));
     });
@@ -686,7 +689,8 @@
           type: r.type || "academic",
           semester: r.semester || "",
           credits: r.credits == null ? "" : r.credits,
-          topics: Array.isArray(r.topics) ? r.topics.join("، ") : (r.topics || "")
+          topics: Array.isArray(r.topics) ? r.topics.join("، ") : (r.topics || ""),
+          notes: r.notes || ""
         });
       });
       return out;
@@ -704,7 +708,8 @@
               type: s.type || "academic",
               semester: s.semester || "",
               credits: s.credits == null ? "" : s.credits,
-              topics: Array.isArray(s.topics) ? s.topics.join("، ") : (s.topics || "")
+              topics: Array.isArray(s.topics) ? s.topics.join("، ") : (s.topics || ""),
+              notes: s.notes || ""
             });
           });
         });
