@@ -13,6 +13,7 @@ import Input from './ui/Input';
 import MarkdownLite from './ui/MarkdownLite';
 import { toast, confirmDialog } from '../lib/toast';
 import ToastContainer from './ui/Toast';
+import { coachMascotAPI } from './FloatingCoachPro';
 
 export default function ChatCoach({ profile, session, addToast }) {
   const [messages, setMessages] = useState([]);
@@ -37,6 +38,14 @@ export default function ChatCoach({ profile, session, addToast }) {
   useEffect(() => { setShowSidebar(!isMobile); }, [isMobile]);
   useEffect(() => { if (userId) refreshConversations(); }, [userId]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
+
+  // ربط حالة الدردشة بمزامن الماسوك (Rive / fallback)
+  useEffect(() => {
+    if (lastStatus === 'thinking') coachMascotAPI.thinking();
+    else if (lastStatus === 'success') coachMascotAPI.success();
+    else if (lastStatus === 'error') coachMascotAPI.error();
+    else if (lastStatus === 'idle') coachMascotAPI.idle();
+  }, [lastStatus]);
 
   useEffect(() => {
     if (messages.length === 0 && !conversationId) {
@@ -109,6 +118,7 @@ export default function ChatCoach({ profile, session, addToast }) {
     setMessages([...messages, userMsg, { role: 'assistant', content: '' }]);
     setLoading(true);
     setLastStatus('thinking');
+    coachMascotAPI.talking();
     setChatError(null);
 
     try {
@@ -148,6 +158,7 @@ export default function ChatCoach({ profile, session, addToast }) {
 
       if (data.success) {
         setLastStatus('success');
+        coachMascotAPI.success();
         setTimeout(() => setLastStatus('idle'), 2000);
         updateLastAssistant(data.finalAnswer);
         await saveMessage(currentConvId, 'assistant', data.finalAnswer);
@@ -156,6 +167,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       }
     } catch (err) {
       setLastStatus('error');
+      coachMascotAPI.error();
       setChatError(err.message || 'حدث خطأ غير متوقع');
       setTimeout(() => setLastStatus('idle'), 3000);
       updateLastAssistant('عذراً، حدث خطأ: ' + (err.message || 'حدث خطأ غير متوقع'));

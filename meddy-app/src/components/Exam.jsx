@@ -9,6 +9,7 @@ import Button from './ui/Button';
 import Input from './ui/Input';
 import SubjectSelect from './ui/SubjectSelect';
 import { toast, confirmDialog } from '../lib/toast';
+import { coachMascotAPI } from './FloatingCoachPro';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
@@ -277,6 +278,7 @@ export default function Exam({ profile, session, setActiveWork }) {
 
     setResult({ score, total, percentage, timeUsed });
     setStage('results');
+    coachMascotAPI.success();
     if (setActiveWork) setActiveWork(null);
 
     try {

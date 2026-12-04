@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button';
 import Confetti from '../../components/ui/Confetti';
 import { completeLesson, loseHeart, getProgress } from './progress';
 import { syncLesson } from './sync';
+import { coachMascotAPI } from '../../components/FloatingCoachPro';
 
 export default function LessonPlayer({ lesson, userId, onBack }) {
   const [done, setDone] = useState(false);
@@ -19,6 +20,7 @@ export default function LessonPlayer({ lesson, userId, onBack }) {
   const finish = (score = 100) => {
     completeLesson(lesson.id, { score, xp });
     syncLesson(userId, lesson.id, { score, xp });
+    coachMascotAPI.celebrate();
     setDone(true);
   };
 

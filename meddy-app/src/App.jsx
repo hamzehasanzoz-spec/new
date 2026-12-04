@@ -16,6 +16,7 @@ import AdminDashboard from './components/AdminDashboard';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
+import FloatingCoachPro from './components/FloatingCoachPro';
 import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
 import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
@@ -502,6 +503,8 @@ export default function App() {
         )}
       </div>
       <GlobalToastHost />
+      {/* الماسوك الطافي (MEDDY BUDDY) - يظهر للطالب في كل صفحة */}
+      <FloatingCoachPro />
       {showOnboarding && session && <Onboarding onDone={() => setShowOnboarding(false)} />}
     </ReactLenis>
   );

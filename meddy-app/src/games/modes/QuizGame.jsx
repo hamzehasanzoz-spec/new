@@ -6,6 +6,7 @@ import { getQuestions } from '../data/questionBank';
 import { facultyToTrack } from '../lib/track';
 import { saveGameResult } from '../lib/store';
 import { toast } from '../../lib/toast';
+import { coachMascotAPI } from '../../components/FloatingCoachPro';
 
 /** لعبة أسئلة (rapid = مؤقّت 15ث، cases = بلا مؤقّت) */
 export default function QuizGame({ modeId, session, profile, onBack }) {
@@ -51,6 +52,7 @@ export default function QuizGame({ modeId, session, profile, onBack }) {
     const score = finalAnswers.filter((a) => a.correct).length;
     const xp = score * 10;
     await saveGameResult(userId, { mode: modeId, score, maxScore: questions.length, xp });
+    coachMascotAPI.celebrate();
     toast.success('تم حفظ النتيجة');
   };
 
