@@ -1,9 +1,12 @@
-
-dist/
+# Root-level ignores (project lives in "meddy app/")
 node_modules/
-
+dist/
 .env
 .env.local
 *.local
 __pycache__/
 *.pyc
+
+# Keep the "meddy app/" project self-contained
+meddy app/node_modules/
+meddy app/dist/
