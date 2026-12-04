@@ -26,8 +26,10 @@ const QuizBank = lazy(() => import('./components/QuizBank'));
 const WeeklyCheckin = lazy(() => import('./components/WeeklyCheckin'));
 const Exam = lazy(() => import('./components/Exam'));
 const Games = lazy(() => import('./games/GamesHub'));
+const Learn = lazy(() => import('./features/learn/LearnPath'));
 
 const PAGE_TITLES = {
+  learn: 'مسار التعلّم',
   dashboard: 'الرئيسية',
   chat: 'الدردشة',
   'my-chats': 'محادثاتي',
@@ -154,6 +156,7 @@ export default function App() {
   const renderContent = () => (
     <>
       {activeTab === 'dashboard' && <Dashboard profile={profile} session={session} />}
+      {activeTab === 'learn' && <Learn profile={profile} session={session} />}
       {activeTab === 'chat' && <ChatCoach profile={profile} session={session} addToast={addToast} />}
       {activeTab === 'my-chats' && (
         <MyConversations

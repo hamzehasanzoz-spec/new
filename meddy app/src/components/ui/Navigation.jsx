@@ -13,17 +13,19 @@ import {
   LogOut,
   X,
   Gamepad2,
+  BookOpen,
 } from 'lucide-react';
 
 const MAIN_TABS = [
+  { id: 'learn', label: 'تعلّم', icon: BookOpen, color: '#8B5CF6' },
   { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#8B5CF6' },
   { id: 'chat', label: 'الدردشة', icon: MessageSquare, color: '#8B5CF6' },
-  { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#8B5CF6' },
   { id: 'games', label: 'الألعاب', icon: Gamepad2, color: '#8B5CF6' },
   { id: 'profile', label: 'حسابي', icon: User, color: '#8B5CF6' },
 ];
 
 const STUDY_TABS = [
+  { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#3B82F6' },
   { id: 'files', label: 'ملفاتي', icon: FolderOpen, color: '#3B82F6' },
   { id: 'exam', label: 'محاكاة امتحان', icon: Clock, color: '#8B5CF6' },
   { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle, color: '#EF4444' },
