@@ -22,6 +22,7 @@
     "@langchain/core": "^1.4.2",
     "@langchain/langgraph": "^1.7.5",
     "@langchain/langgraph-checkpoint-postgres": "^1.1.4",
+    "@rive-app/react-canvas": "^4.42.0",
     "@supabase/supabase-js": "^2.117.3",
     "framer-motion": "^14.1.1",
     "groq-sdk": "^1.6.0",
