@@ -14,12 +14,18 @@ export default {
           hover: '#7C3AED',
           light: '#EDE9FE',
           dark: '#6D28D9',
+          '2': '#6366F1',
         },
         primary: 'rgb(var(--brand-rgb) / <alpha-value>)',
         accent: {
-          DEFAULT: '#10B981',
-          hover: '#059669',
-          light: '#D1FAE5',
+          DEFAULT: '#14B8A6',
+          hover: '#0D9488',
+          light: '#CCFBF1',
+        },
+        gold: {
+          DEFAULT: '#F5B301',
+          hover: '#D99A00',
+          light: '#FEF3C7',
         },
         warn: {
           DEFAULT: '#F59E0B',
@@ -69,6 +75,11 @@ export default {
         'lg': '0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.08)',
         'xl': '0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08)',
         'brand': '0 8px 24px -4px rgba(139, 92, 246, 0.28)',
+        'elevated': '0 12px 28px -10 rgb(0 0 0 / 0.18), 0 4px 10px -6 rgb(0 0 0 / 0.10)',
+      },
+      backgroundImage: {
+        'brand-gradient': 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+        'brand-gradient-soft': 'linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(99,102,241,0.12) 100%)',
       },
       spacing: {
         'xs': '4px',

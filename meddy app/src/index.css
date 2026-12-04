@@ -7,16 +7,30 @@
 }
 
 :root {
-  /* ألوان العلامة - MEDDY BUDDY */
+  /* ═══ هوية MEDDY BUDDY — بنفسج طبي راقٍ (v2) ═══ */
   --brand: #8B5CF6;
   --brand-hover: #7C3AED;
   --brand-light: #EDE9FE;
   --brand-dark: #6D28D9;
   --brand-rgb: 139 92 246;
 
-  --accent: #10B981;
-  --accent-hover: #059669;
-  --accent-light: #D1FAE5;
+  /* لون ثانوي (نيلي) للتدرّجات */
+  --brand-2: #6366F1;
+  --brand-2-rgb: 99 102 241;
+
+  /* التدرّج اللوني المميز للهوية */
+  --brand-gradient: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+  --brand-gradient-soft: linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(99,102,241,0.12) 100%);
+
+  /* أخضر طبي (teal) — للصحة والتقدم */
+  --accent: #14B8A6;
+  --accent-hover: #0D9488;
+  --accent-light: #CCFBF1;
+
+  /* ذهبي للمكافآت والعملات */
+  --gold: #F5B301;
+  --gold-hover: #D99A00;
+  --gold-light: #FEF3C7;
 
   --warn: #F59E0B;
   --warn-hover: #D97706;
@@ -343,4 +357,36 @@ html[dir='ltr'] body {
     min-height: 32px;
     min-width: 32px;
   }
+}
+
+/* ═══ أدوات الهوية v2 — MEDDY BUDDY ═══ */
+.bg-brand-gradient {
+  background-image: var(--brand-gradient);
+}
+.bg-brand-gradient-soft {
+  background-image: var(--brand-gradient-soft);
+}
+.text-gradient {
+  background-image: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* ارتفاع احترافي (بدون توهّج رخيص) */
+.shadow-elevated {
+  box-shadow: 0 12px 28px -10 rgb(0 0 0 / 0.18), 0 4px 10px -6 rgb(0 0 0 / 0.10);
+}
+/* حلقة تركيز واضحة للعناصر القابلة للتفاعل */
+.focus-ring:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+/* شارة متدرّجة للعقد والإنجازات */
+.badge-gradient {
+  background-image: var(--brand-gradient);
+  color: #fff;
+}
+/* أرقام tabular واضحة */
+.nums {
+  font-variant-numeric: tabular-nums;
 }
