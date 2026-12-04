@@ -8,6 +8,8 @@ import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ui/ThemeToggle';
+import LanguageToggle from './components/ui/LanguageToggle';
+import { applyLang, getLang } from './lib/i18n';
 import MyConversations from './components/MyConversations';
 import Landing from './components/Landing';
 import AdminDashboard from './components/AdminDashboard';
@@ -69,6 +71,11 @@ export default function App() {
   useEffect(() => {
     if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
   }, [session, profile]);
+
+  // تطبيق اللغة والاتجاه عند الإقلاع
+  useEffect(() => {
+    applyLang(getLang());
+  }, []);
 
   // مزامنة activeTab مع الـ hash (يدعم back/forward + 404)
   useEffect(() => {
@@ -356,6 +363,7 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-2">
                   <ThemeToggle variant="icon" />
+                  <LanguageToggle variant="icon" />
                 </div>
               </div>
             </header>
@@ -435,6 +443,7 @@ export default function App() {
                     </div>
                     <div className="flex items-center gap-2">
                       <ThemeToggle variant="icon" />
+                      <LanguageToggle variant="icon" />
                     </div>
                   </div>
                 </div>

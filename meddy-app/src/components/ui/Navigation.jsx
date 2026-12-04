@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '../../lib/i18n';
 import {
   Home,
   MessageSquare,
@@ -76,7 +77,7 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
               : 'font-medium'
         }
       >
-        {tab.label}
+        {t('nav.' + tab.id)}
       </span>
     </button>
   );

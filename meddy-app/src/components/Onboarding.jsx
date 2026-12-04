@@ -2,28 +2,14 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Gamepad2, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 import Button from './ui/Button';
+import { t } from '../lib/i18n';
 
 const KEY = 'meddy_onboarded_v1';
 
 const SLIDES = [
-  {
-    icon: BookOpen,
-    color: '#8B5CF6',
-    title: 'تعلّم على طريقة Duolingo',
-    text: 'مسار تدرّجي من الوحدات والمراحل والدروس، خطوة بخطوة، مع تصحيح فوري وشرح مبسّط بالعربية والمصطلحات الإنجليزية.',
-  },
-  {
-    icon: Gamepad2,
-    color: '#14B8A6',
-    title: 'تدرّب باللعب',
-    text: 'ألعاب سريرية ممتعة: تحدٍّ يومي، إطلاق سريع، حالات، ميد وردل، وفرز المرضى — كلها تكسبك XP وجواهر.',
-  },
-  {
-    icon: Sparkles,
-    color: '#F5B301',
-    title: 'حافزك مستمر',
-    text: 'سلاسل أيام (Streak)، دوريات، مهام يومية، وقلوب — تجربة مليئة بالحياة والإنجاز.',
-  },
+  { icon: BookOpen, color: '#8B5CF6', n: 1 },
+  { icon: Gamepad2, color: '#14B8A6', n: 2 },
+  { icon: Sparkles, color: '#F5B301', n: 3 },
 ];
 
 export function shouldShowOnboarding() {
@@ -45,6 +31,8 @@ export default function Onboarding({ onDone }) {
   const [dir, setDir] = useState(1);
   const slide = SLIDES[i];
   const Icon = slide.icon;
+  const title = t(`onboard.${slide.n}.title`);
+  const text = t(`onboard.${slide.n}.text`);
   const last = i === SLIDES.length - 1;
 
   const next = () => {
@@ -84,8 +72,8 @@ export default function Onboarding({ onDone }) {
             >
               <Icon size={52} />
             </motion.div>
-            <h2 className="text-2xl font-extrabold text-content">{slide.title}</h2>
-            <p className="text-content-muted leading-relaxed">{slide.text}</p>
+            <h2 className="text-2xl font-extrabold text-content">{title}</h2>
+            <p className="text-content-muted leading-relaxed">{text}</p>
           </motion.div>
         </AnimatePresence>
 
@@ -102,10 +90,10 @@ export default function Onboarding({ onDone }) {
 
         <div className="flex items-center justify-between gap-3">
           <Button variant="ghost" onClick={prev} disabled={i === 0}>
-            <ArrowRight size={16} /> السابق
+            <ArrowRight size={16} /> {t('common.prev')}
           </Button>
           <Button variant="primary" onClick={next}>
-            {last ? 'ابدأ الآن' : 'التالي'} {!last && <ArrowLeft size={16} />}
+            {last ? t('common.start') : t('common.next')} {!last && <ArrowLeft size={16} />}
           </Button>
         </div>
       </div>

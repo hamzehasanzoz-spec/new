@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button';
 import { FACULTIES, getCurriculum, getTrack, flattenTrackLessons, getSystem, facultySlugToKey } from '../../content';
 import { getProgress } from './progress';
 import { LeagueCard, DailyQuests, HeartsShop } from './Gamification';
+import { t } from '../../lib/i18n';
 import LessonPlayer from './LessonPlayer';
 
 export default function LearnPath({ profile, session }) {
@@ -52,8 +53,8 @@ export default function LearnPath({ profile, session }) {
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-content">مسار التعلّم</h1>
-            <p className="text-sm text-content-muted">تعلّم خطوة بخطوة على طريقة Duolingo.</p>
+            <h1 className="text-2xl font-bold text-content">{t('learn.title')}</h1>
+            <p className="text-sm text-content-muted">{t('learn.subtitle')}</p>
           </div>
           <div className="flex gap-2">
             <Stat icon={Heart} value={progress.hearts} color="text-danger" />
