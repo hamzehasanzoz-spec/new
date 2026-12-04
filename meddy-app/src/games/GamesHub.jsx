@@ -59,7 +59,7 @@ export default function GamesHub({ session, profile }) {
     <div className="max-w-5xl mx-auto space-y-6 pb-10" dir="rtl">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-content mb-1">مركز الألعاب</h1>
+          <h1 className="text-2xl font-bold text-content mb-1">مركز التحديات</h1>
           <p className="text-sm text-content-muted">تدرّب، العب، وتحدَّ نفسك يومياً.</p>
         </div>
         <div className="flex gap-3">
@@ -104,7 +104,7 @@ export default function GamesHub({ session, profile }) {
       </Card>
 
       <div>
-        <h2 className="text-lg font-bold text-content mb-3">الألعاب</h2>
+        <h2 className="text-lg font-bold text-content mb-3">التحديات</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {GAMES.filter((g) => !g.featured).map((g) => {
             const Icon = g.icon;

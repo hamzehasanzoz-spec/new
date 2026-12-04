@@ -169,7 +169,8 @@ export default function MyConversations({ session, onOpenConversation }) {
             placeholder="ابحث في المحادثات..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="form-control pr-9"
+            className="form-control"
+            style={{ paddingRight: '2.25rem' }}
           />
         </div>
 

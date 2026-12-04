@@ -2,7 +2,7 @@ import { supabase } from '../../lib/supabase';
 import { logActivity } from '../../lib/streak';
 
 /**
- * store.js - طبقة حفظ نتائج الألعاب في Supabase
+ * store.js - طبقة حفظ نتائج التحديات في Supabase
  * الجداول:
  *   game_results: { id, user_id, mode, score, max_score, xp, meta(jsonb), created_at }
  * الحفظ عبر جدول user_activity (الموجود) للـ streak.

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import RiveMascotRuntime, { useRive, useStateMachineInput, StateMachineInputType } from '@rive-app/react-canvas';
 
 /**
- * RiveMascotPro - شخصية MEDDY BUDDY المصنوعة بـ Rive (MEDBUDDY RIV)
+ * RiveMascotPro - شخصية MEDDY BUDDY المصنوعة بـ Rive
  *
  * المكوّن يحمّل ملف Rive عبر الـ runtime (@rive-app/react-canvas) ويشغّل
  * State Machine مخصصة، مع التحكم في الحالة عبر inputs.

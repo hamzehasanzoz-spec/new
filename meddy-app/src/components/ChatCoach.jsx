@@ -199,7 +199,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const isInitialLoading = loading && messages.length <= 1;
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-140px)] w-full max-w-6xl overflow-hidden rounded-xl border border-border bg-surface-card">
+    <div className="mx-auto flex h-[calc(100vh-230px)] w-full max-w-6xl overflow-hidden rounded-xl border border-border bg-surface-card md:h-[calc(100vh-140px)]">
       
       {/* Sidebar - الجوال وسطح المكتب */}
       {showSidebar && (

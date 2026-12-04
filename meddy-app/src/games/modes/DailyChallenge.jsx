@@ -134,7 +134,7 @@ export default function DailyChallenge({ session, profile, onBack }) {
 
   return (
     <div className="max-w-6xl mx-auto space-y-4" dir="rtl">
-      <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft size={16} /> الألعاب</Button>
+      <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft size={16} /> التحدي</Button>
 
       {/* الرأس */}
       <Card variant="elevated" className="p-5">
