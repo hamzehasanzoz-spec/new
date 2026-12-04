@@ -1,16 +1,23 @@
-// progress.js — طبقة تقدّم المستخدم + التحفيز (offline-first عبر localStorage)
-// قابل للترقية لاحقاً لمزامنة Supabase (جداول user_progress / leagues / daily_quests).
+// progress.js — تقدّم المستخدم + التحفيز (offline-first عبر localStorage)
+// v2: قلوب 5→8 حسب المستوى + تجدد كل ساعة + بنك أخطاء + إكمال جلسات.
 const KEY = 'meddy_progress_v1';
+const HOUR = 3600000;
+const LEVEL_XP = 150;
 
-const DEFAULT = {
-  completed: {},   // lessonId -> { score, xp, at }
-  xp: 0,
-  hearts: 5,
-  gems: 0,
-  streak: { current: 0, longest: 0, lastActive: null },
-  daily: { date: null, lessons: 0, highScores: 0, xp: 0, claimed: {} },
-  weekly: { weekStart: null, xp: 0 },
-};
+function defaultProgress() {
+  return {
+    version: 2,
+    completed: {},   // sessionId -> { score, xp, passed, at }
+    mistakes: {},    // questionId -> { id, prompt, explanation, source, subjectId, at, times }
+    xp: 0,
+    gems: 0,
+    hearts: 5,
+    heartsUpdatedAt: null,
+    streak: { current: 0, longest: 0, lastActive: null },
+    daily: { date: null, lessons: 0, highScores: 0, xp: 0, claimed: {} },
+    weekly: { weekStart: null, xp: 0 },
+  };
+}
 
 // الدوريات حسب XP الأسبوعي
 export const LEAGUES = [
@@ -23,42 +30,120 @@ export const LEAGUES = [
 
 // المهام اليومية
 export const QUESTS = [
-  { id: 'lessons3', label: 'أكمل 3 دروس', target: 3, reward: 20, metric: 'lessons' },
-  { id: 'perfect1', label: 'احصل على 80%+ في درس', target: 1, reward: 15, metric: 'highScores' },
+  { id: 'lessons3', label: 'أكمل 3 جلسات', target: 3, reward: 20, metric: 'lessons' },
+  { id: 'perfect1', label: 'احصل على 80%+ في جلسة', target: 1, reward: 15, metric: 'highScores' },
   { id: 'xp50', label: 'اكسب 50 XP', target: 50, reward: 25, metric: 'xp' },
 ];
+
+/* ── المستوى والقلوب ──────────────────────────────────────────────────────── */
+export function getLevel(xp = 0) {
+  return Math.floor(Math.max(0, xp) / LEVEL_XP) + 1;
+}
+
+/** 5 أساسية، +1 عند المستوى 5، و+1 عند 10، و+1 عند 15 → الحد الأقصى 8 */
+export function getMaxHearts(level = getLevel(0)) {
+  let max = 5;
+  if (level >= 5) max += 1;
+  if (level >= 10) max += 1;
+  if (level >= 15) max += 1;
+  return max;
+}
+
+export function levelInfo(xp = 0) {
+  const level = getLevel(xp);
+  const start = (level - 1) * LEVEL_XP;
+  const next = level * LEVEL_XP;
+  return {
+    level,
+    start,
+    next,
+    pct: Math.round(((xp - start) / (next - start)) * 100),
+    maxHearts: getMaxHearts(level),
+    toNext: Math.max(0, next - xp),
+  };
+}
 
 function todayStr() {
   return new Date().toISOString().split('T')[0];
 }
+
 function weekStartStr() {
   const d = new Date();
-  const day = (d.getDay() + 6) % 7; // Monday = 0
+  const day = (d.getDay() + 6) % 7;
   d.setDate(d.getDate() - day);
   return d.toISOString().split('T')[0];
 }
 
+/* ── الحالة ───────────────────────────────────────────────────────────────── */
+function persist(p) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(p));
+  } catch {}
+}
+
+function applyRegen(p) {
+  const max = getMaxHearts(getLevel(p.xp));
+  if (p.hearts > max) p.hearts = max;
+  if (p.hearts >= max) {
+    p.heartsUpdatedAt = null;
+    return p;
+  }
+  if (!p.heartsUpdatedAt) {
+    p.heartsUpdatedAt = Date.now();
+    return p;
+  }
+  const elapsed = Date.now() - p.heartsUpdatedAt;
+  if (elapsed >= HOUR) {
+    const gained = Math.floor(elapsed / HOUR);
+    p.hearts = Math.min(max, p.hearts + gained);
+    if (p.hearts >= max) p.heartsUpdatedAt = null;
+    else p.heartsUpdatedAt += gained * HOUR;
+  }
+  return p;
+}
+
 function read() {
+  let p;
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...DEFAULT };
-    const p = { ...DEFAULT, ...JSON.parse(raw) };
-    // تصفير اليومي إذا تغيّر اليوم
-    if (p.daily.date !== todayStr()) {
-      p.daily = { date: todayStr(), lessons: 0, highScores: 0, xp: 0, claimed: {} };
-    }
-    if (p.weekly.weekStart !== weekStartStr()) {
-      p.weekly = { weekStart: weekStartStr(), xp: 0 };
-    }
-    return p;
+    p = raw ? { ...defaultProgress(), ...JSON.parse(raw) } : defaultProgress();
   } catch {
-    return { ...DEFAULT };
+    p = defaultProgress();
   }
+
+  let changed = false;
+
+  // ترقية من v1 / بيانات ناقصة
+  if (p.version !== 2) {
+    p.version = 2;
+    changed = true;
+  }
+  if (!p.mistakes || typeof p.mistakes !== 'object') { p.mistakes = {}; changed = true; }
+
+  p.daily = { ...defaultProgress().daily, ...(p.daily || {}) };
+  p.weekly = { ...defaultProgress().weekly, ...(p.weekly || {}) };
+  p.streak = { ...defaultProgress().streak, ...(p.streak || {}) };
+
+  if (p.daily.date !== todayStr()) {
+    p.daily = { date: todayStr(), lessons: 0, highScores: 0, xp: 0, claimed: {} };
+    changed = true;
+  }
+  if (p.weekly.weekStart !== weekStartStr()) {
+    p.weekly = { weekStart: weekStartStr(), xp: 0 };
+    changed = true;
+  }
+
+  const heartsBefore = p.hearts;
+  applyRegen(p);
+  if (p.hearts !== heartsBefore) changed = true;
+
+  if (changed) persist(p);
+  return p;
 }
 
 function write(p) {
+  persist(p);
   try {
-    localStorage.setItem(KEY, JSON.stringify(p));
     window.dispatchEvent(new CustomEvent('meddy-progress-change'));
   } catch {}
 }
@@ -67,21 +152,31 @@ export function getProgress() {
   return read();
 }
 
-export function isCompleted(lessonId) {
-  return !!read().completed[lessonId];
+export function isCompleted(sessionId) {
+  return !!read().completed[sessionId];
 }
 
-export function completeLesson(lessonId, { score = 100, xp = 0 } = {}) {
+/* ── إكمال الجلسات ────────────────────────────────────────────────────────── */
+/**
+ * يُسجّل نتيجة جلسة. لا يُحتسب XP/الشارة إلا عند أول نجاح.
+ * @returns {{firstPass:boolean, awardedXp:number}}
+ */
+export function completeSession(sessionId, { score = 0, xp = 0, passed = false } = {}) {
   const p = read();
-  if (!p.completed[lessonId]) {
-    p.completed[lessonId] = { score, xp, at: new Date().toISOString() };
+  let firstPass = false;
+  let awardedXp = 0;
+
+  if (passed && !p.completed[sessionId]) {
+    p.completed[sessionId] = { score, xp, passed: true, at: new Date().toISOString() };
+    firstPass = true;
+    awardedXp = xp;
     p.xp += xp;
     p.gems += Math.round(xp / 10);
     p.daily.lessons += 1;
     p.daily.xp += xp;
     if (score >= 80) p.daily.highScores += 1;
     p.weekly.xp += xp;
-    // streak
+
     const today = todayStr();
     if (p.streak.lastActive !== today) {
       const y = new Date(Date.now() - 86400000).toISOString().split('T')[0];
@@ -91,27 +186,95 @@ export function completeLesson(lessonId, { score = 100, xp = 0 } = {}) {
     }
     write(p);
   }
+
+  return { firstPass, awardedXp, progress: read() };
+}
+
+/** توافق خلفي مع LessonPlayer القديم */
+export function completeLesson(lessonId, { score = 100, xp = 0 } = {}) {
+  completeSession(lessonId, { score, xp, passed: score >= 60 });
   return read();
 }
 
+/** خصم قلب عند كل إجابة خاطئة */
 export function loseHeart() {
   const p = read();
+  const max = getMaxHearts(getLevel(p.xp));
+  if (p.hearts <= 0) return 0;
+  if (p.hearts >= max) p.heartsUpdatedAt = Date.now();
   p.hearts = Math.max(0, p.hearts - 1);
   write(p);
   return p.hearts;
 }
 
-/** شراء قلوب بالجواهر */
+/** شراء قلوب بالجواهر (تعبئة كاملة) */
 export function buyHearts(cost = 50) {
   const p = read();
-  if (p.gems < cost || p.hearts >= 5) return { ok: false, reason: p.hearts >= 5 ? 'full' : 'gems' };
+  const max = getMaxHearts(getLevel(p.xp));
+  if (p.gems < cost || p.hearts >= max) {
+    return { ok: false, reason: p.hearts >= max ? 'full' : 'gems' };
+  }
   p.gems -= cost;
-  p.hearts = 5;
+  p.hearts = max;
+  p.heartsUpdatedAt = null;
   write(p);
-  return { ok: true };
+  return { ok: true, hearts: p.hearts };
 }
 
-/** استلام مكافأة مهمة يومية */
+export function refillHearts() {
+  const p = read();
+  p.hearts = getMaxHearts(getLevel(p.xp));
+  p.heartsUpdatedAt = null;
+  write(p);
+  return read();
+}
+
+/** ثوانٍ متبقية حتى القلب التالي، أو null إذا كانت ممتلئة */
+export function nextHeartIn(p = read()) {
+  const max = getMaxHearts(getLevel(p.xp));
+  if (p.hearts >= max || !p.heartsUpdatedAt) return null;
+  const elapsed = Date.now() - p.heartsUpdatedAt;
+  return Math.max(0, Math.ceil((HOUR - (elapsed % HOUR)) / 1000));
+}
+
+/* ── بنك الأخطاء ──────────────────────────────────────────────────────────── */
+export function addMistakes(questions) {
+  const p = read();
+  (questions || []).forEach((q) => {
+    if (!q || !q.id) return;
+    const prev = p.mistakes[q.id];
+    p.mistakes[q.id] = {
+      id: q.id,
+      prompt: q.prompt || '',
+      explanation: q.explanation || '',
+      source: q.source || '',
+      subjectId: q.subjectId || '',
+      at: new Date().toISOString(),
+      times: (prev?.times || 0) + 1,
+    };
+  });
+  write(p);
+  return Object.keys(p.mistakes).length;
+}
+
+export function removeMistake(id) {
+  const p = read();
+  delete p.mistakes[id];
+  write(p);
+  return Object.keys(p.mistakes).length;
+}
+
+export function clearMistakes() {
+  const p = read();
+  p.mistakes = {};
+  write(p);
+}
+
+export function getMistakes() {
+  return Object.values(read().mistakes).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+
+/* ── الدوري والمهام ───────────────────────────────────────────────────────── */
 export function claimQuest(questId) {
   const p = read();
   const q = QUESTS.find((x) => x.id === questId);
@@ -124,7 +287,6 @@ export function claimQuest(questId) {
   return { ok: true, reward: q.reward };
 }
 
-/** الدوري الحالي + التالي والتقدم */
 export function getLeague() {
   const p = read();
   const weekly = p.weekly.xp || 0;
@@ -137,13 +299,7 @@ export function getLeague() {
   return { current, next, weekly, pct };
 }
 
-export function refillHearts() {
-  const p = read();
-  p.hearts = 5;
-  write(p);
-}
-
 export function resetProgress() {
-  write({ ...DEFAULT });
+  write(defaultProgress());
   return read();
 }
