@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import CoachMascotPro, { MASCOT_STATES } from './CoachMascotPro';
+import { MASCOT_STATES } from './CoachMascotPro';
 import RiveMascotPro, { getRiveMascotSrc } from './RiveMascotPro';
 
 /**
@@ -64,47 +64,28 @@ export default function FloatingCoachPro({
 
   return (
     <>
-      {/* الماسوك نفسه */}
-      {isVisible &&
-        (resolvedSrc ? (
-          <RiveMascotPro
-            src={resolvedSrc}
-            state={currentState}
-            size={size}
-            zIndex={zIndex}
-            position={typeof initialPosition === 'string' ? initialPosition : 'bottom-left'}
-            visible={isVisible}
-            floating={autoMove}
-            aura
-            interactive
-            onMascotClick={() => {
-              // عند الضغط على الماسوك، يفرح قليلاً
-              setCurrentState(MASCOT_STATES.HAPPY);
-              setTimeout(() => setCurrentState(MASCOT_STATES.IDLE), 2000);
-            }}
-            onStateChange={(state) => {
-              setCurrentState(state);
-            }}
-          />
-        ) : (
-          <CoachMascotPro
-            state={currentState}
-            size={size}
-            zIndex={zIndex}
-            initialPosition={initialPosition}
-            visible={isVisible}
-            autoMove={autoMove}
-            autoStateChange={autoStateChange}
-            onMascotClick={() => {
-              // عند الضغط على الماسوك، يفرح قليلاً
-              setCurrentState(MASCOT_STATES.HAPPY);
-              setTimeout(() => setCurrentState(MASCOT_STATES.IDLE), 2000);
-            }}
-            onStateChange={(state) => {
-              setCurrentState(state);
-            }}
-          />
-        ))}
+      {/* الماسوك نفسه — يظهر فقط عندما يكون ملف Rive جاهزاً (VITE_RIVE_MASCOT_URL) */}
+      {isVisible && resolvedSrc && (
+        <RiveMascotPro
+          src={resolvedSrc}
+          state={currentState}
+          size={size}
+          zIndex={zIndex}
+          position={typeof initialPosition === 'string' ? initialPosition : 'bottom-left'}
+          visible={isVisible}
+          floating={autoMove}
+          aura
+          interactive
+          onMascotClick={() => {
+            // عند الضغط على الماسوك، يفرح قليلاً
+            setCurrentState(MASCOT_STATES.HAPPY);
+            setTimeout(() => setCurrentState(MASCOT_STATES.IDLE), 2000);
+          }}
+          onStateChange={(state) => {
+            setCurrentState(state);
+          }}
+        />
+      )}
 
       {/* زر إظهار/إخفاء العائم (يظهر في الزاوية اليمنى السفلية) */}
       {isVisible && (
