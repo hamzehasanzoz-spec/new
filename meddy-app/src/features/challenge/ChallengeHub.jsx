@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
-  Trophy, Sparkles, CalendarDays, Play, Check, Lock, ArrowLeft,
-  Zap, Puzzle, BookOpen, Flame, Heart, Target,
+  Trophy, Sparkles, CalendarDays, Play, Check, Lock,
+  Zap, Puzzle, BookOpen, Flame, Heart, Target, ChevronDown,
 } from 'lucide-react';
-import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
 import {
-  getFaculty, getFacultyTracks,
-} from '../../content/curriculum';
+  Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar, StatStrip,
+} from '../../components/ui/Page';
+import Button from '../../components/ui/Button';
+import { getFaculty, getFacultyTracks } from '../../content/curriculum';
 import { getSystem, facultySlugToKey } from '../../content';
 import {
   buildDailyChallenge, buildFreeSession, buildStageChallenge,
@@ -27,8 +26,10 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const tracks = useMemo(() => getFacultyTracks(faculty), [faculty]);
 
   const [progress, setProgress] = useState(() => getProgress());
-  const [active, setActive] = useState(null); // {kind, subject, session, mode}
-  const [activity, setActivity] = useState(null); // {subject, data}
+  const [active, setActive] = useState(null);
+  const [activity, setActivity] = useState(null);
+  const [trackId, setTrackId] = useState(null);
+  const [practiceId, setPracticeId] = useState(null);
 
   useEffect(() => {
     const onChange = () => setProgress(getProgress());
@@ -36,24 +37,35 @@ export default function ChallengeHub({ profile, session, switchTab }) {
     return () => window.removeEventListener('meddy-progress-change', onChange);
   }, []);
 
-  /* ── اختيار السنة/المسار الحالي ─────────────────────────────────────────── */
-  const yearsTrack = tracks.find((t) => t.kind === 'years');
-  const yearUnit = yearsTrack?.units.find((u) => String(u.year) === String(profile?.year));
-  const primary = useMemo(() => {
-    if (yearUnit && yearUnit.subjects.length) {
-      return { label: `السنة ${yearUnit.year}`, subjects: yearUnit.subjects };
+  /* ── اختيار المسار/السنة ───────────────────────────────────────────────── */
+  const selectableTracks = useMemo(
+    () => tracks.filter((tr) => tr.units.some((u) => (u.subjects || []).length > 0)),
+    [tracks],
+  );
+
+  const activeTrack = useMemo(() => {
+    if (trackId) return selectableTracks.find((tr) => tr.id === trackId) || selectableTracks[0];
+    const yearTrack = selectableTracks.find((tr) => tr.kind === 'years'
+      && tr.units.some((u) => String(u.year) === String(profile?.year) && (u.subjects || []).length > 0));
+    return yearTrack || selectableTracks[0] || null;
+  }, [selectableTracks, trackId, profile?.year]);
+
+  const activeUnit = useMemo(() => {
+    if (!activeTrack) return null;
+    if (activeTrack.kind === 'years') {
+      return activeTrack.units.find((u) => String(u.year) === String(profile?.year) && (u.subjects || []).length > 0)
+        || activeTrack.units.find((u) => (u.subjects || []).length > 0)
+        || null;
     }
-    for (const tr of tracks) {
-      const unit = tr.units.find((u) => u.subjects.length > 0);
-      if (unit) return { label: tr.kind === 'years' ? unit.title : tr.label, subjects: unit.subjects };
-    }
-    return { label: 'لا يوجد محتوى', subjects: [] };
-  }, [tracks, yearUnit]);
+    return activeTrack.units.find((u) => (u.subjects || []).length > 0) || null;
+  }, [activeTrack, profile?.year]);
+
+  const subjects = activeUnit?.subjects || [];
 
   const allSubjects = useMemo(() => {
     const seen = new Set();
     const out = [];
-    tracks.forEach((tr) => tr.units.forEach((u) => u.subjects.forEach((s) => {
+    tracks.forEach((tr) => tr.units.forEach((u) => (u.subjects || []).forEach((s) => {
       if (seen.has(s.id)) return;
       seen.add(s.id);
       out.push(s);
@@ -63,6 +75,11 @@ export default function ChallengeHub({ profile, session, switchTab }) {
 
   const dailySession = useMemo(() => buildDailyChallenge(allSubjects, faculty), [allSubjects, faculty]);
   const dailyDone = getDailyChallengeResult();
+
+  const practiceSubject = useMemo(
+    () => subjects.find((s) => s.id === practiceId) || subjects[0] || null,
+    [subjects, practiceId],
+  );
 
   const startDaily = () => {
     if (!dailySession) {
@@ -122,206 +139,206 @@ export default function ChallengeHub({ profile, session, switchTab }) {
     );
   }
 
-  const maxHearts = progress.hearts;
   const challengeCount = Object.keys(progress.challenges || {}).length;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5 pb-12 relative" dir="rtl">
-      <div className="pointer-events-none absolute -top-10 right-0 w-64 h-64 rounded-full bg-brand/10 blur-3xl" />
-      <div className="pointer-events-none absolute top-64 -left-10 w-56 h-56 rounded-full bg-accent/10 blur-3xl" />
-
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-content flex items-center gap-2">
-            <Trophy size={24} className="text-brand" /> التحدي
-          </h1>
-          <p className="text-sm text-content-muted">{facultyDef.label} · {primary.label}</p>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          <Stat icon={Sparkles} value={progress.xp} color="text-brand" />
-          <Stat icon={Trophy} value={challengeCount} color="text-warn" />
-          <Stat icon={Heart} value={`${maxHearts}`} color="text-danger" />
-        </div>
-      </div>
+    <Page>
+      <PageHeader
+        icon={Trophy}
+        title="التحدي"
+        description={`${facultyDef.label} · ${activeUnit?.year ? `السنة ${activeUnit.year}` : activeTrack?.label || ''} — تحديات وأنشطة لا تستهلك القلوب.`}
+        actions={(
+          <StatStrip
+            items={[
+              { id: 'xp', icon: Sparkles, value: progress.xp, label: 'XP', tone: 'text-brand' },
+              { id: 'ch', icon: Trophy, value: challengeCount, label: 'تحدٍ', tone: 'text-warn' },
+              { id: 'hearts', icon: Heart, value: progress.hearts, label: 'قلب', tone: 'text-danger' },
+            ]}
+          />
+        )}
+      />
 
       {/* ── التحدي اليومي ─────────────────────────────────────────────────── */}
-      <Card variant="elevated" className="p-5 space-y-4 relative overflow-hidden" hover={false}>
-        <div className="flex items-start justify-between gap-3 flex-wrap">
+      <Panel className="relative overflow-hidden p-5">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-brand-gradient text-white flex items-center justify-center shrink-0">
-              <CalendarDays size={24} />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white">
+              <CalendarDays size={21} />
             </div>
             <div>
-              <h2 className="font-extrabold text-content">التحدي اليومي</h2>
-              <p className="text-xs text-content-muted mt-0.5">
-                {dailySession ? `${dailySession.questions.length} أسئلة مختلطة · مرة واحدة يومياً · بلا قلوب` : 'بانتظار المحتوى'}
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-bold text-content">التحدي اليومي</h2>
+                {dailyDone ? <Badge tone="success"><Check size={12} /> لُعب اليوم</Badge> : <Badge tone="warn"><Flame size={12} /> متاح الآن</Badge>}
+              </div>
+              <p className="mt-1 text-sm text-content-muted">
+                {dailySession
+                  ? `${dailySession.questions.length} أسئلة مختلطة · مرة واحدة يومياً · بدون قلوب`
+                  : 'بانتظار المحتوى'}
               </p>
+              {dailyDone && (
+                <p className="mt-1 text-xs text-content-muted">
+                  نتيجتك اليوم <span className="nums font-semibold text-content">{dailyDone.score}%</span>
+                  {dailyDone.xp > 0 && <span className="text-accent"> · +{dailyDone.xp} XP</span>}
+                  <span className="text-content-subtle"> · عد غداً لتحدٍ جديد</span>
+                </p>
+              )}
             </div>
           </div>
-          {dailyDone ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-accent bg-accent/10 border border-accent/20 rounded-full px-2.5 py-1">
-              <Check size={13} /> لُعب اليوم
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-warn bg-warn/10 border border-warn/20 rounded-full px-2.5 py-1">
-              <Flame size={13} /> متاح الآن
-            </span>
+          {!dailyDone && (
+            <Button variant="primary" size="sm" onClick={startDaily} disabled={!dailySession}>
+              <Play size={15} /> ابدأ التحدي
+            </Button>
           )}
         </div>
+      </Panel>
 
-        {dailyDone ? (
-          <div className="flex items-center justify-between gap-3 bg-surface-soft border border-border rounded-xl p-3">
-            <div className="text-sm text-content-muted">
-              نتيجتك اليوم: <span className="font-bold text-content nums">{dailyDone.score}%</span>
-              {dailyDone.xp > 0 && <span className="text-accent"> · +{dailyDone.xp} XP</span>}
-            </div>
-            <span className="text-[11px] text-content-subtle">عد غداً لتحدٍ جديد</span>
-          </div>
-        ) : (
-          <Button variant="primary" size="sm" onClick={startDaily} disabled={!dailySession}>
-            <Play size={15} /> ابدأ التحدي اليومي
-          </Button>
-        )}
-      </Card>
-
-      {/* ── تحدي المادة ───────────────────────────────────────────────────── */}
-      <div className="space-y-3">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-extrabold text-content flex items-center gap-2">
-              <Target size={18} className="text-brand" /> تحديات المواد
-            </h2>
-            <p className="text-xs text-content-subtle">تفتح بعد إكمال كل جلسات المادة · 20 سؤالاً · النجاح 80%</p>
-          </div>
+      {/* ── اختيار المسار ─────────────────────────────────────────────────── */}
+      {selectableTracks.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {selectableTracks.map((tr) => {
+            const count = tr.units.reduce((a, u) => a + (u.subjects || []).length, 0);
+            const on = activeTrack?.id === tr.id;
+            return (
+              <button
+                key={tr.id}
+                type="button"
+                onClick={() => { setTrackId(tr.id); setPracticeId(null); }}
+                className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
+                  on
+                    ? 'border-brand/30 bg-brand/10 text-brand'
+                    : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
+                }`}
+              >
+                {tr.label}
+                <span className={`nums rounded px-1.5 text-[10px] ${on ? 'bg-brand/15' : 'bg-surface-soft'}`}>{count}</span>
+              </button>
+            );
+          })}
         </div>
+      )}
 
-        {primary.subjects.length === 0 ? (
-          <Card variant="default" className="p-8 text-center space-y-3" hover={false}>
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-surface-soft border border-border flex items-center justify-center">
-              <BookOpen size={24} className="text-content-subtle" />
+      {/* ── تحديات المواد ─────────────────────────────────────────────────── */}
+      <section className="space-y-3">
+        <SectionHeader
+          icon={Target}
+          title="تحديات المواد"
+          description="تفتح بعد إكمال كل جلسات المادة · 20 سؤالاً · النجاح 80% · المكافأة مرة واحدة."
+        />
+
+        {subjects.length === 0 ? (
+          <Panel className="p-10 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-soft">
+              <BookOpen size={22} className="text-content-subtle" />
             </div>
-            <p className="text-sm text-content-muted">لا توجد مواد لهذه السنة بعد. أضفها من قالب المنهاج.</p>
-            {switchTab && <Button variant="outline" size="sm" onClick={() => switchTab('learn')}>فتح مسار التعلّم</Button>}
-          </Card>
+            <p className="mt-3 text-sm text-content-muted">لا توجد مواد لهذه السنة بعد. أضفها من قالب المنهاج.</p>
+            {switchTab && (
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => switchTab('learn')}>
+                فتح مسار التعلّم
+              </Button>
+            )}
+          </Panel>
         ) : (
-          <div className="space-y-2">
-            {primary.subjects.map((subj) => {
+          <Panel className="divide-y divide-border overflow-hidden">
+            {subjects.map((subj) => {
               const st = subjectProgress(subj, progress.completed);
               const best = getChallengeResult(subj.id);
               const unlocked = st.allPassed && st.questions >= 4;
               const sys = getSystem(subj.system);
               const Icon = subj.icon || sys.icon;
               return (
-                <Card key={subj.id} variant="default" className="p-4" hover={false}>
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"
-                      style={{ background: `linear-gradient(135deg, ${sys.color}, #6366F1)` }}
-                    >
-                      <Icon size={20} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-content truncate">{subj.ar}</span>
-                        {best && <span className="text-[10px] text-accent font-bold">أُجتيز {best.score}%</span>}
-                      </div>
-                      <div className="text-[11px] text-content-subtle">
-                        {st.passed}/{st.total} جلسة · {st.questions} سؤال
-                        {!st.allPassed && ' · أكمل الجلسات أولاً'}
-                      </div>
-                    </div>
-                    {unlocked ? (
-                      <Button variant="primary" size="sm" onClick={() => startChallenge(subj)}>
-                        <Play size={14} /> ابدأ
-                      </Button>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-content-subtle bg-surface-soft border border-border rounded-lg px-2 py-1">
-                        <Lock size={12} /> {st.allPassed ? 'محتوى غير كافٍ' : 'مغلق'}
-                      </span>
-                    )}
+                <div key={subj.id} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-soft/50">
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white"
+                    style={{ background: `linear-gradient(135deg, ${sys.color}, #6366F1)` }}
+                  >
+                    <Icon size={18} />
                   </div>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </div>
 
-      {/* ── تدريب حر ──────────────────────────────────────────────────────── */}
-      <div className="space-y-3">
-        <div>
-          <h2 className="text-lg font-extrabold text-content flex items-center gap-2">
-            <Zap size={18} className="text-accent" /> تدريب حر
-          </h2>
-          <p className="text-xs text-content-subtle">بلا قلوب وبلا XP — تدرّب على أي مادة دون ضغط</p>
-        </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate text-sm font-semibold text-content">{subj.ar}</span>
+                      {best && <Badge tone="success"><Check size={11} /> {best.score}%</Badge>}
+                    </div>
+                    <div className="mt-0.5 text-xs text-content-muted">
+                      {st.passed}/{st.total} جلسة · {st.questions} سؤال
+                      {!st.allPassed && <span className="text-content-subtle"> · أكمل الجلسات للفتح</span>}
+                    </div>
+                  </div>
 
-        {primary.subjects.length === 0 ? null : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {primary.subjects.map((subj) => {
-              const rapid = buildRapidActivity(subj);
-              const match = buildMatchActivity(subj);
-              return (
-                <div key={subj.id} className="bg-surface-card border border-border rounded-xl p-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-content truncate">{subj.ar}</span>
+                  <div className="hidden w-28 shrink-0 items-center gap-2 sm:flex">
+                    <ProgressBar value={st.pct} className="flex-1" />
+                    <span className="nums w-9 text-left text-[11px] text-content-muted">{st.pct}%</span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => startFree(subj)}
-                      className="text-[11px] font-bold text-brand hover:underline shrink-0"
+                      className="hidden rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-bold text-content-muted transition-colors hover:border-brand/40 hover:text-brand sm:inline-flex"
                     >
-                      تدريب حر
+                      تدريب
                     </button>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      disabled={!rapid}
-                      onClick={() => startActivity(subj, 'rapid')}
-                      className={`inline-flex items-center gap-1 text-[10px] font-bold rounded-lg px-2 py-1 border transition-colors ${
-                        rapid ? 'border-border text-content-muted hover:border-brand/40 hover:text-brand' : 'border-border text-content-subtle opacity-50'
-                      }`}
-                    >
-                      <Zap size={11} /> Rapid Fire
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!match}
-                      onClick={() => startActivity(subj, 'match')}
-                      className={`inline-flex items-center gap-1 text-[10px] font-bold rounded-lg px-2 py-1 border transition-colors ${
-                        match ? 'border-border text-content-muted hover:border-brand/40 hover:text-brand' : 'border-border text-content-subtle opacity-50'
-                      }`}
-                    >
-                      <Puzzle size={11} /> مطابقة
-                    </button>
+                    {unlocked ? (
+                      <Button variant="primary" size="sm" onClick={() => startChallenge(subj)}>
+                        <Play size={13} /> ابدأ
+                      </Button>
+                    ) : (
+                      <Badge tone="neutral">
+                        <Lock size={11} /> {st.allPassed ? 'محتوى غير كافٍ' : 'مغلق'}
+                      </Badge>
+                    )}
                   </div>
                 </div>
               );
             })}
-          </div>
+          </Panel>
         )}
-      </div>
+      </section>
 
-      <Card variant="default" className="p-4 text-center" hover={false}>
-        <p className="text-[11px] text-content-subtle">
-          التحدي اليومي وتحدي المادة لا يستهلكان القلوب. المكافآت تُمنح مرة واحدة فقط لكل تحدي.
-        </p>
-      </Card>
-    </div>
-  );
-}
+      {/* ── تدريب حر وأنشطة ───────────────────────────────────────────────── */}
+      {subjects.length > 0 && practiceSubject && (
+        <section className="space-y-3">
+          <SectionHeader
+            icon={Zap}
+            title="تدريب حر وأنشطة"
+            description="بدون قلوب وبدون XP — اختر مادة ثم ابدأ."
+          />
+          <Panel className="p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <label className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="shrink-0 text-xs font-semibold text-content-muted">المادة</span>
+                <div className="relative min-w-0 flex-1 lg:max-w-xs">
+                  <select
+                    value={practiceSubject.id}
+                    onChange={(e) => setPracticeId(e.target.value)}
+                    className="w-full appearance-none rounded-lg border border-border bg-surface-soft px-3 py-2 pl-8 text-sm text-content"
+                  >
+                    {subjects.map((s) => <option key={s.id} value={s.id}>{s.ar}</option>)}
+                  </select>
+                  <ChevronDown size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-content-subtle" />
+                </div>
+              </label>
 
-function Stat({ icon: Icon, value, color }) {
-  return (
-    <motion.div
-      key={String(value)}
-      initial={{ scale: 1.15 }}
-      animate={{ scale: 1 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-      className="flex items-center gap-1 bg-surface-card border border-border rounded-xl px-2.5 py-1.5"
-    >
-      <Icon size={16} className={color} />
-      <span className="text-sm font-bold text-content nums">{value}</span>
-    </motion.div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => startFree(practiceSubject)}>
+                  <BookOpen size={14} /> تدريب حر
+                </Button>
+                <Button variant="outline" size="sm" disabled={!buildRapidActivity(practiceSubject)} onClick={() => startActivity(practiceSubject, 'rapid')}>
+                  <Zap size={14} /> Rapid Fire
+                </Button>
+                <Button variant="outline" size="sm" disabled={!buildMatchActivity(practiceSubject)} onClick={() => startActivity(practiceSubject, 'match')}>
+                  <Puzzle size={14} /> مطابقة
+                </Button>
+              </div>
+            </div>
+          </Panel>
+        </section>
+      )}
+
+      <p className="text-center text-xs text-content-subtle">
+        التحدي اليومي وتحدي المادة لا يستهلكان القلوب، والمكافآت تُمنح مرة واحدة فقط لكل تحدي.
+      </p>
+    </Page>
   );
 }

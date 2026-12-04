@@ -365,7 +365,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
               <Heart size={15} className="fill-danger" /> {hearts}/{maxHearts}
             </span>
           )}
-          <span className="text-[11px] text-content-subtle nums">{index + 1} / {questions.length}</span>
+          <span dir="ltr" className="text-[11px] text-content-subtle nums">{index + 1} / {questions.length}</span>
         </div>
       </div>
 

@@ -234,26 +234,33 @@ input, select, textarea, button {
   color: var(--content-subtle);
 }
 
-/* أنماط RTL للعربية */
+/* حقل نموذج موحّد للوحات الإدارة */
+.form-control {
+  width: 100%;
+  background: var(--surface-soft);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--content-default);
+  outline: none;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+.form-control::placeholder {
+  color: var(--content-subtle);
+}
+.form-control:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgb(var(--brand-rgb) / 0.15);
+}
+.form-control:disabled {
+  opacity: 0.6;
+}
+
+/* الاتجاه: html[dir=rtl] يتكفل به المتصفح — لا نقلب أدوات Tailwind يدوياً */
 [dir="rtl"] {
   text-align: right;
-}
-[dir="rtl"] .flex-row {
-  flex-direction: row-reverse;
-}
-[dir="rtl"] .text-left {
-  text-align: right;
-}
-[dir="rtl"] .text-right {
-  text-align: left;
-}
-[dir="rtl"] .ml-auto {
-  margin-left: 0;
-  margin-right: auto;
-}
-[dir="rtl"] .mr-auto {
-  margin-right: 0;
-  margin-left: auto;
 }
 
 /* أنماط البطاقات والخلفيات */

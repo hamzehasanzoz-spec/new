@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 export default function Card({
   children,
@@ -19,26 +18,29 @@ export default function Card({
 
   const variants = {
     default: 'bg-surface-card border border-border',
-    elevated: 'bg-surface-card border border-border shadow-md hover:shadow-lg transition-shadow duration-300',
-    outlined: 'bg-transparent border-2 border-border hover:border-brand transition-colors duration-300',
+    elevated: 'bg-surface-card border border-border shadow-sm hover:shadow-md transition-shadow duration-200',
+    outlined: 'bg-transparent border-2 border-border hover:border-brand/40 transition-colors duration-200',
     ghost: 'bg-transparent border-none',
     glass: 'bg-surface-soft/50 backdrop-blur-md border border-border/30',
   };
 
+  // لا تفرض حشوة افتراضية إذا مرّر المستدعي حشوة خاصة به.
+  const hasCustomPadding = /(^|\s)(p|px|py|pt|pb|pl|pr)-/.test(className);
+  const padClass = hasCustomPadding ? '' : paddings[padding];
+
   return (
-    <motion.div
-      whileHover={hover ? { y: -4, scale: 1.01 } : {}}
-      whileTap={{ scale: 0.98 }}
+    <div
       className={`
-        rounded-2xl
-        transition-all duration-300 ease-out
-        ${paddings[padding]}
+        rounded-xl
+        transition-colors duration-200
+        ${padClass}
         ${variants[variant]}
+        ${hover ? 'hover:border-brand/25' : ''}
         ${className}
       `}
       {...props}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

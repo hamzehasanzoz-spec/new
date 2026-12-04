@@ -1,252 +1,258 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { supabase } from '../lib/supabase';
-import { getDashboardStats } from '../lib/dashboardStats';
-import StreakCard from './StreakCard';
-import { 
-  MessageSquare, AlertCircle, FolderOpen, BookOpen, Star, AlertTriangle, Library, TrendingUp 
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Flame, Heart, Sparkles, Trophy, BookOpen, ArrowLeft, Play,
+  FolderOpen, MessageSquare, AlertCircle, Star, AlertTriangle, Library, TrendingUp,
 } from 'lucide-react';
-import Card from './ui/Card';
-import Skeleton from './ui/Skeleton';
-import EmptyState from './ui/EmptyState';
-import ErrorState from './ui/ErrorState';
+import {
+  Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar,
+} from './ui/Page';
 import Button from './ui/Button';
 import AnimatedNumber from './ui/AnimatedNumber';
+import EmptyState from './ui/EmptyState';
+import { getDashboardStats } from '../lib/dashboardStats';
+import StreakCard from './StreakCard';
+import { facultySlugToKey } from '../content';
+import {
+  getFaculty, getDefaultTrack, getFacultyTracks,
+} from '../content/curriculum';
+import { subjectProgress, sessionState, buildDailyChallenge } from '../features/learn/sessions';
+import {
+  getProgress, getMaxHearts, getLevel, levelInfo, nextHeartIn,
+  getDailyChallengeResult,
+} from '../features/learn/progress';
+import { LeagueCard, DailyQuests, HeartsShop } from '../features/learn/Gamification';
 
-export default function Dashboard({ profile, session }) {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+export default function Dashboard({ profile, session, switchTab }) {
+  const [cloud, setCloud] = useState(null);
+  const [cloudError, setCloudError] = useState(false);
+  const [progress, setProgress] = useState(() => getProgress());
 
-  // تحديد حالة الماسوك بناءً على إحصائيات الطالب
+  useEffect(() => {
+    const onChange = () => setProgress(getProgress());
+    window.addEventListener('meddy-progress-change', onChange);
+    return () => window.removeEventListener('meddy-progress-change', onChange);
+  }, []);
 
   useEffect(() => {
     if (!session?.user?.id) return;
-    loadStats();
+    let alive = true;
+    getDashboardStats(session.user.id)
+      .then((data) => { if (alive) setCloud(data); })
+      .catch(() => { if (alive) setCloudError(true); });
+    return () => { alive = false; };
   }, [session?.user?.id]);
 
-  const loadStats = async () => {
-    try {
-      setError(null);
-      const data = await getDashboardStats(session.user.id);
-      setStats(data);
-    } catch (err) {
-      console.error('فشل تحميل الإحصائيات:', err);
-      setError('فشل تحميل الإحصائيات. يرجى إعادة المحاولة.');
-    } finally {
-      setLoading(false);
+  const faculty = facultySlugToKey(profile?.faculty_slug);
+  const facultyDef = getFaculty(faculty);
+  const maxHearts = getMaxHearts(getLevel(progress.xp));
+  const lvl = levelInfo(progress.xp);
+  const heartTimer = nextHeartIn(progress);
+  const mistakesCount = Object.keys(progress.mistakes || {}).length;
+
+  /* ── التالي في المسار ───────────────────────────────────────────────────── */
+  const nextUp = useMemo(() => {
+    const tracks = getFacultyTracks(faculty);
+    const track = getDefaultTrack(faculty);
+    for (const tr of tracks) {
+      for (const unit of tr.units) {
+        for (const subject of unit.subjects || []) {
+          const st = subjectProgress(subject, progress.completed);
+          if (!st.total || st.allPassed) continue;
+          const idx = st.sessions.findIndex((_, i) => sessionState(st.sessions, progress.completed, i) === 'current');
+          const session = idx >= 0 ? st.sessions[idx] : st.sessions[0];
+          return {
+            track, unit, subject, session, st,
+            label: unit.year ? `السنة ${unit.year}` : track.label,
+          };
+        }
+      }
     }
-  };
+    return null;
+  }, [faculty, progress.completed]);
+
+  const dailySession = useMemo(() => {
+    const seen = new Set();
+    const all = [];
+    getFacultyTracks(faculty).forEach((tr) => tr.units.forEach((u) => (u.subjects || []).forEach((s) => {
+      if (seen.has(s.id)) return;
+      seen.add(s.id);
+      all.push(s);
+    })));
+    return buildDailyChallenge(all, faculty);
+  }, [faculty]);
+  const dailyDone = getDailyChallengeResult();
 
   const subjectCounts = {};
-  (stats?.wrongAnswers || []).forEach(w => {
+  (cloud?.wrongAnswers || []).forEach((w) => {
     const s = w.subject || 'غير محدد';
     subjectCounts[s] = (subjectCounts[s] || 0) + 1;
   });
-
   const topSubjects = Object.entries(subjectCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const maxCount = Math.max(...topSubjects.map(([, c]) => c), 1);
 
-  // حالات الألوان حسب الكلية
-  const facultyColors = {
-    medicine: { primary: '#3B82F6', bg: 'bg-blue-50/50', text: 'text-blue-600', dark: 'text-blue-700' },
-    dentistry: { primary: '#10B981', bg: 'bg-emerald-50/50', text: 'text-emerald-600', dark: 'text-emerald-700' },
-    pharmacy: { primary: '#8B5CF6', bg: 'bg-purple-50/50', text: 'text-purple-600', dark: 'text-purple-700' },
-    step: { primary: '#F59E0B', bg: 'bg-amber-50/50', text: 'text-amber-600', dark: 'text-amber-700' },
-  };
-
-  const facultyColor = facultyColors[profile?.faculty_slug || 'medicine'] || facultyColors.medicine;
-
-  if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto pb-12" dir="rtl">
-        <Card variant="elevated" className="p-8 text-center">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-14 h-14 rounded-3xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center flex-shrink-0 font-extrabold">
-              M
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-content tracking-tight mb-1">لوحة التحكم</h2>
-              <p className="text-sm text-content-muted">جاري تحميل إحصائياتك...</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} variant="card" height="120px" className="w-full" />
-            ))}
-          </div>
-          <div className="mt-6 grid grid-cols-3 gap-4">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} variant="card" height="140px" className="w-full" />
-            ))}
-          </div>
-        </Card>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="max-w-6xl mx-auto pb-12" dir="rtl">
-        <Card variant="elevated" className="p-8 text-center max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mb-6 text-2xl">
-            <AlertCircle size={32} className="text-danger" />
-          </div>
-          <h3 className="text-lg font-bold text-content mb-2">فشل تحميل البيانات</h3>
-          <p className="text-sm text-content-muted">{error}</p>
-          <Button variant="primary" onClick={loadStats} className="mt-6">
-            إعادة المحاولة
-          </Button>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className="max-w-7xl mx-auto pb-14 space-y-8" dir="rtl">
-      {/* Header Section */}
-      <Card variant="elevated" className="p-6 md:p-8 relative overflow-hidden group">
-        {/* decoration blob */}
-        <div className="absolute top-0 right-0 w-72 h-72 bg-brand/5 rounded-full blur-[100px] -z-10" />
-        
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div className="flex items-center gap-4 z-10">
-            <div className="w-16 h-16 rounded-3xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300 font-extrabold text-xl">
-              M
-            </div>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-content tracking-tight mb-1">لوحة التحكم</h1>
-              <p className="text-sm text-content-muted">
-                مرحباً بك يا {profile?.full_name?.split(' ')[0] || 'بطل'}، جاهز لدراسة اليوم؟
-              </p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4 md:gap-6 w-full md:w-auto justify-end z-10 flex-wrap">
+    <Page width="wide">
+      <PageHeader
+        title={`أهلاً ${profile?.full_name?.split(' ')[0] || 'بك'}`}
+        description={`${facultyDef.label} — هذه لوحتك الرئيسية: تابع تقدّمك، أكمل جلستك التالية، أو ابدأ تحدي اليوم.`}
+        actions={(
+          <div className="flex items-center gap-2">
+            <Badge tone="brand"><Sparkles size={12} /> المستوى {lvl.level}</Badge>
             <StreakCard userId={session?.user?.id} />
           </div>
-        </div>
-      </Card>
+        )}
+      />
 
-      {/* Quick Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard 
-          icon={<FolderOpen size={20} />} 
-          value={stats?.documentsCount || 0} 
-          label="ملف مرفوع" 
-          color={facultyColor.dark} 
-          bgColor={facultyColor.bg} 
-          iconColor={facultyColor.primary}
-        />
-        <StatCard 
-          icon={<MessageSquare size={20} />} 
-          value={stats?.conversationsCount || 0} 
-          label="محادثة" 
-          color="#10B981" 
-          bgColor="bg-emerald-50/50" 
-          iconColor="#10B981"
-        />
-        <StatCard 
-          icon={<AlertCircle size={20} />} 
-          value={stats?.wrongAnswersCount || 0} 
-          label="للمراجعة" 
-          color="#EF4444" 
-          bgColor="bg-red-50/50" 
-          iconColor="#EF4444"
-        />
-        <StatCard 
-          icon={<BookOpen size={20} />} 
-          value={stats?.messagesCount || 0} 
-          label="رسالة" 
-          color="#3B82F6" 
-          bgColor="bg-blue-50/50" 
-          iconColor="#3B82F6"
-        />
+      {/* شريط التقدّم */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile icon={Sparkles} label="نقاط الخبرة" value={progress.xp} tone="text-brand" />
+        <StatTile icon={Heart} label="القلوب" value={`${progress.hearts}/${maxHearts}`} tone="text-danger" hint={heartTimer != null ? `التالي بعد ${Math.ceil(heartTimer / 60)}د` : null} />
+        <StatTile icon={Flame} label="سلسلة الأيام" value={progress.streak?.current || 0} tone="text-warn" />
+        <StatTile icon={AlertCircle} label="بنك الأخطاء" value={mistakesCount} tone="text-accent" />
       </div>
 
-      {/* Academic Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Excellent Subjects */}
-        <Card variant="elevated" className="p-6 border-l-4 border-l-accent-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Star className="text-yellow-500" size={20} />
-              <span className="font-bold text-content text-sm">مواد ممتازة</span>
+      {/* متابعة + تحدي اليوم */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <Panel className="relative overflow-hidden p-5 lg:col-span-2">
+          <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
+          <div className="relative">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
+              <BookOpen size={13} /> تابع من حيث توقفت
             </div>
-            <span className="text-2xl font-bold text-accent tabular-nums">
-              <AnimatedNumber value={Object.values(profile?.subject_levels || {}).filter(l => l === 'ممتاز').length} />
-            </span>
-          </div>
-          <p className="text-sm text-content-muted">لقد أتقنت هذه المواد بنجاح</p>
-        </Card>
-
-        {/* Weak Subjects */}
-        <Card variant="elevated" className="p-6 border-l-4 border-l-danger-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="text-danger-500" size={20} />
-              <span className="font-bold text-content text-sm">مواد ضعيفة</span>
-            </div>
-            <span className="text-2xl font-bold text-danger-600 tabular-nums">
-              <AnimatedNumber value={Object.values(profile?.subject_levels || {}).filter(l => l === 'ضعيف').length} />
-            </span>
-          </div>
-          <p className="text-sm text-content-muted">تحتاج إلى مراجعة وتركيز إضافي</p>
-        </Card>
-
-        {/* Registered Subjects */}
-        <Card variant="elevated" className="p-6 border-l-4 border-l-brand-500">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Library className="text-brand-500" size={20} />
-              <span className="font-bold text-content text-sm">مواد مسجلة</span>
-            </div>
-            <span className="text-2xl font-bold text-brand-600 tabular-nums">
-              <AnimatedNumber value={profile?.target_subjects?.length || 0} />
-            </span>
-          </div>
-          <p className="text-sm text-content-muted">موادك الدراسية المسجلة في النظام</p>
-        </Card>
-      </div>
-
-      {/* Weak Subjects Chart */}
-      <Card variant="elevated" className="p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-sm font-bold text-content flex items-center gap-2">
-            <TrendingUp size={18} className="text-brand-500" />
-            أكثر المواد التي تحتاج مراجعة
-          </h3>
-          {topSubjects.length === 0 && (
-            <button 
-              onClick={loadStats}
-              className="text-xs font-medium text-brand-500 hover:text-brand-700 transition-colors"
-            >
-              تحديث البيانات
-            </button>
-          )}
-        </div>
-
-        {topSubjects.length === 0 ? (
-          <EmptyState
-            icon="📚"
-            title="لا توجد أخطاء محفوظة بعد"
-            description="استمر في الدراسة والاختبارات لترى أخطائك هنا وراجعها لاحقًا."
-            actionLabel="ابدأ اختبارًا جديدًا"
-            onAction={() => { /* will be connected to quiz */ }}
-            className="mx-auto max-w-md"
-            imageSize={60}
-          />
-        ) : (
-          <div className="space-y-2">
-            {topSubjects.map(([subject, count]) => (
-              <div key={subject} className="group">
-                <div className="flex justify-between items-center mb-1 text-xs font-medium">
-                  <span className="text-content">{subject}</span>
-                  <span className="text-danger-600 font-bold">{count} خطأ</span>
+            {nextUp ? (
+              <>
+                <h2 className="mt-2 text-lg font-bold text-content">{nextUp.subject.ar}</h2>
+                <p className="mt-0.5 text-xs text-content-muted">
+                  {nextUp.label} · {nextUp.session?.title || 'الجلسة الأولى'} · {nextUp.st.passed}/{nextUp.st.total} جلسة مكتملة
+                </p>
+                <div className="mt-3 flex items-center gap-2">
+                  <ProgressBar value={nextUp.st.pct} className="flex-1" />
+                  <span className="nums text-[11px] text-content-muted">{nextUp.st.pct}%</span>
                 </div>
-                <div className="h-2 bg-surface-soft rounded-full overflow-hidden group-hover:bg-brand-50/20 transition-colors">
-                  <div 
-                    className="h-full bg-gradient-to-r from-red-500 to-orange-400 rounded-full transition-all duration-500"
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Button variant="primary" size="sm" onClick={() => switchTab?.('learn')}>
+                    <Play size={14} /> متابعة التعلّم
+                  </Button>
+                  <span className="text-[11px] text-content-subtle">
+                    {nextUp.st.questions} سؤال · النجاح 60%
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-2 text-lg font-bold text-content">ابدأ مسارك الدراسي</h2>
+                <p className="mt-0.5 text-sm text-content-muted">
+                  لم تبدأ أي جلسة بعد. اختر وحدة ثم مرحلة وابدأ أول جلسة.
+                </p>
+                <Button variant="primary" size="sm" className="mt-4" onClick={() => switchTab?.('learn')}>
+                  <ArrowLeft size={14} /> فتح مسار التعلّم
+                </Button>
+              </>
+            )}
+          </div>
+        </Panel>
+
+        <Panel className="flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-warn">
+              <Trophy size={13} /> تحدي اليوم
+            </div>
+            {dailyDone ? (
+              <>
+                <div className="mt-2 text-2xl font-bold text-content nums">{dailyDone.score}%</div>
+                <p className="mt-1 text-xs text-content-muted">
+                  أكملت تحدي اليوم{dailyDone.xp > 0 ? ` · +${dailyDone.xp} XP` : ''}. عد غداً لتحدٍ جديد.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-2 text-lg font-bold text-content">10 أسئلة مختلطة</h2>
+                <p className="mt-1 text-xs text-content-muted">
+                  مرة واحدة يومياً · بدون قلوب · {dailySession ? `${dailySession.questions.length} أسئلة متاحة` : 'بانتظار المحتوى'}
+                </p>
+              </>
+            )}
+          </div>
+          <Button
+            variant={dailyDone ? 'outline' : 'primary'}
+            size="sm"
+            className="mt-4 w-full"
+            onClick={() => switchTab?.('challenge')}
+          >
+            {dailyDone ? <Trophy size={14} /> : <Play size={14} />} {dailyDone ? 'عرض التحديات' : 'ابدأ التحدي'}
+          </Button>
+        </Panel>
+      </div>
+
+      {/* التقدّم اليومي */}
+      <section className="space-y-3">
+        <SectionHeader title="التقدّم اليومي" description="المهام اليومية والدوري — تُحدَّث تلقائياً." />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <LeagueCard />
+          <DailyQuests />
+        </div>
+        <HeartsShop />
+      </section>
+
+      {/* النشاط السحابي */}
+      {cloud && (
+        <section className="space-y-3">
+          <SectionHeader title="نشاطك" description="ملخص من حسابك ومكتبتك." />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatTile icon={FolderOpen} label="ملف مرفوع" value={cloud.documentsCount || 0} tone="text-brand" />
+            <StatTile icon={MessageSquare} label="محادثة" value={cloud.conversationsCount || 0} tone="text-accent" />
+            <StatTile icon={AlertCircle} label="للمراجعة" value={cloud.wrongAnswersCount || 0} tone="text-danger" />
+            <StatTile icon={BookOpen} label="رسالة" value={cloud.messagesCount || 0} tone="text-info" />
+          </div>
+        </section>
+      )}
+
+      {cloudError && (
+        <p className="text-center text-[11px] text-content-subtle">
+          تعذّر تحميل النشاط السحابي الآن — تبقى بيانات التعلّم محفوظة على جهازك.
+        </p>
+      )}
+
+      {/* نظرة أكاديمية */}
+      <section className="space-y-3">
+        <SectionHeader title="نظرة أكاديمية" description="حالة موادك المسجّلة." />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <MiniStat icon={Star} tone="text-accent" label="مواد ممتازة" value={Object.values(profile?.subject_levels || {}).filter((l) => l === 'ممتاز').length} hint="أتقنتها بنجاح" />
+          <MiniStat icon={AlertTriangle} tone="text-danger" label="مواد ضعيفة" value={Object.values(profile?.subject_levels || {}).filter((l) => l === 'ضعيف').length} hint="تحتاج مراجعة" />
+          <MiniStat icon={Library} tone="text-brand" label="مواد مسجلة" value={profile?.target_subjects?.length || 0} hint="في النظام" />
+        </div>
+      </section>
+
+      {/* أكثر المواد مراجعة */}
+      <Panel className="p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-content">
+            <TrendingUp size={17} className="text-brand" /> أكثر المواد التي تحتاج مراجعة
+          </h2>
+        </div>
+        {topSubjects.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState
+              icon="📚"
+              title="لا توجد أخطاء محفوظة بعد"
+              description="استمر في الجلسات لترى أخطاءك هنا وتراجعها لاحقاً."
+              actionLabel="ابدأ جلسة"
+              onAction={() => switchTab?.('learn')}
+              className="mx-auto max-w-md"
+              imageSize={56}
+            />
+          </div>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {topSubjects.map(([subject, count]) => (
+              <div key={subject}>
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="text-content">{subject}</span>
+                  <span className="nums font-semibold text-danger">{count} خطأ</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-surface-soft">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-red-500 to-orange-400"
                     style={{ width: `${(count / maxCount) * 100}%` }}
                   />
                 </div>
@@ -254,35 +260,34 @@ export default function Dashboard({ profile, session }) {
             ))}
           </div>
         )}
-      </Card>
-
-    </div>
+      </Panel>
+    </Page>
   );
 }
 
-function StatCard({ icon, value, label, color, bgColor, iconColor }) {
+function StatTile({ icon: Icon, label, value, tone = 'text-content', hint }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.97 }}
-      className="bg-surface-card border border-border rounded-2xl p-5 shadow-elevated group"
-    >
-      <div className={`w-10 h-10 rounded-xl ${bgColor} ${iconColor} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300`}>
-        {icon}
+    <Panel className="p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-content-muted">{label}</span>
+        <Icon size={16} className={tone} />
       </div>
-      <motion.div
-        className={`text-2xl font-bold ${color} mb-1 tabular-nums`}
-        key={value}
-        initial={{ scale: 0.6 }}
-        animate={{ scale: 1 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-      >
+      <div className={`mt-1 text-2xl font-bold nums ${tone}`}>
         <AnimatedNumber value={value} />
-      </motion.div>
-      <div className="text-xs text-content-muted">{label}</div>
-    </motion.div>
+      </div>
+      {hint && <div className="mt-0.5 text-[11px] text-content-subtle">{hint}</div>}
+    </Panel>
+  );
+}
+
+function MiniStat({ icon: Icon, label, value, hint, tone }) {
+  return (
+    <Panel className="p-4">
+      <div className="flex items-center gap-2 text-xs font-semibold text-content">
+        <Icon size={16} className={tone} /> {label}
+      </div>
+      <div className="mt-2 text-2xl font-bold text-content nums">{value}</div>
+      <div className="text-[11px] text-content-muted">{hint}</div>
+    </Panel>
   );
 }
