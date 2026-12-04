@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { getStreak } from '../lib/streak';
 
 export default function StreakCard({ userId }) {
@@ -37,8 +38,10 @@ export default function StreakCard({ userId }) {
 
   return (
     <div ref={wrapperRef} style={{ position: 'relative', display: 'inline-block' }}>
-      <button
+      <motion.button
         onClick={() => setOpen(!open)}
+        animate={current > 0 ? { scale: [1, 1.07, 1] } : { scale: 1 }}
+        transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
         style={{
           display: 'inline-flex',
           alignItems: 'center',
@@ -55,8 +58,14 @@ export default function StreakCard({ userId }) {
         }}
       >
         <span style={{ fontSize: '1.15em', filter: current > 0 ? 'none' : 'grayscale(0.5)' }}>🔥</span>
+        <motion.span
+          animate={current > 0 ? { scale: [1, 1.25, 1], rotate: [0, -4, 0] } : {}}
+          transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
+        >
+          🔥
+        </motion.span>
         <span>{current}</span>
-      </button>
+      </motion.button>
 
       {open && (
         <div
