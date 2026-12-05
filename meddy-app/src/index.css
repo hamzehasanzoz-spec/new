@@ -154,6 +154,58 @@ input, select, textarea, button {
   background: var(--brand);
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   متغيّرات المسار التعليمي (تُستخدم من pathLayout + PathNode)
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --path-width: 320px;      /* العرض المرجعي لحساب التموّج */
+  --path-gap-y: 104px;      /* المسافة الرأسية بين العُقد */
+  --path-amplitude: 52px;   /* مدى التموّج الأفقي */
+  --path-pad-x: 56px;       /* حشوة البداية */
+  --node-size: 68px;        /* قطر العقدة */
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   حامل الشرائح الأفقية (SwipeDeck) — سحب يمين/يسار
+   ═══════════════════════════════════════════════════════════════════ */
+.swipe-deck {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* يمنع تمرير الصفحة أفقياً أثناء السحب */
+  touch-action: pan-x pan-y;
+}
+.swipe-deck::-webkit-scrollbar {
+  display: none;
+}
+.swipe-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  min-width: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   احترام تفضيل تقليل الحركة
+   ═══════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .swipe-deck {
+    scroll-behavior: auto;
+  }
+}
+
 /* أنماط الأساس للعناصر */
 .btn {
   display: inline-flex;

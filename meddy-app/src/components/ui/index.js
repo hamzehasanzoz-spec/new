@@ -1,4 +1,8 @@
 export { default as Button } from './Button';
+export { default as MotionButton } from './MotionButton';
+export { default as Pressable } from './Pressable';
+export { default as PageTransition } from './PageTransition';
+export { default as SegmentedTabs } from './SegmentedTabs';
 export { default as Input } from './Input';
 export { default as Card } from './Card';
 export { default as Reveal } from './Reveal';

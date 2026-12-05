@@ -94,6 +94,8 @@ export default {
         'pulse-slow': 'pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'slide-up': 'slideUp 0.3s ease-out forwards',
         'fade-in': 'fadeIn 0.3s ease-out forwards',
+        'node-ring': 'nodeRing 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'shake': 'shake 0.4s ease-in-out',
       },
       keyframes: {
         float: {
@@ -111,6 +113,20 @@ export default {
         'fadeIn': {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
+        },
+        // حلقة نابضة للعقدة الحالية
+        nodeRing: {
+          '0%': { transform: 'scale(1)', opacity: 0.55 },
+          '70%': { transform: 'scale(1.5)', opacity: 0 },
+          '100%': { transform: 'scale(1.5)', opacity: 0 },
+        },
+        // اهتزاز خفيف للعقدة المقفلة عند الضغط
+        shake: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '20%': { transform: 'translateX(-3px)' },
+          '40%': { transform: 'translateX(3px)' },
+          '60%': { transform: 'translateX(-2px)' },
+          '80%': { transform: 'translateX(2px)' },
         },
       },
     },
