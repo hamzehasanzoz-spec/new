@@ -21,6 +21,7 @@ import MistakesBank from './MistakesBank';
 import UnitCarousel from './UnitCarousel';
 import UnitPath from './UnitPath';
 import StageScreen from './StageScreen';
+import StreakCard from '../../components/StreakCard';
 import { t } from '../../lib/i18n';
 import { toast } from '../../lib/toast';
 
@@ -177,6 +178,7 @@ export default function LearnPath({ profile, session }) {
         </div>
 
         <div className="flex items-center gap-2">
+          <StreakCard userId={session?.user?.id} />
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs">
             <Heart size={13} className="text-danger" />
             <span className="nums font-semibold text-content">

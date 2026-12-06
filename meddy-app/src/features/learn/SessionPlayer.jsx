@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import Confetti from '../../components/ui/Confetti';
+import Celebration from '../../components/ui/Celebration';
 import {
   completeSession, completeChallenge, completeDailyChallenge,
   loseHeart, getProgress, addMistakes, getMaxHearts, getLevel,
@@ -141,7 +141,6 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     setSavedBank(false);
     setPhase('result');
     if (passed) {
-      feedback.celebrate();
       coachMascotAPI.celebrate();
     } else {
       coachMascotAPI.sad();
@@ -227,7 +226,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
         </div>
 
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative">
-          {passed && <Confetti />}
+          {passed && <Celebration />}
           <Card variant="elevated" className="p-6 text-center space-y-3 relative overflow-hidden" hover={false}>
             <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center ${passed ? 'bg-accent/10 text-accent' : 'bg-danger/10 text-danger'}`}>
               {passed ? <CheckCircle2 size={34} /> : <XCircle size={34} />}
