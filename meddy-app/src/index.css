@@ -456,3 +456,8 @@ html[dir='ltr'] body {
 .nums {
   font-variant-numeric: tabular-nums;
 }
+/* content-visibility: تأجيل رسم العناصر خارج الشاشة للقوائم الطويلة (P11) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}

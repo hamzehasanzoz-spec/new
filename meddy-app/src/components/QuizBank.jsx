@@ -15,7 +15,6 @@ import {
   deleteWrongAnswer,
   clearAllWrongAnswers,
 } from '../lib/wrongAnswers';
-import { exportWrongAnswersPDF } from '../lib/pdfExport';
 import { toast, confirmDialog } from '../lib/toast';
 
 export default function QuizBank({ session }) {
@@ -73,6 +72,7 @@ export default function QuizBank({ session }) {
 
   const exportPdf = async () => {
     try {
+      const { exportWrongAnswersPDF } = await import('../lib/pdfExport');
       await exportWrongAnswersPDF(answers, null, filterSubject);
       toast.success('تم تصدير الملف');
     } catch (err) {

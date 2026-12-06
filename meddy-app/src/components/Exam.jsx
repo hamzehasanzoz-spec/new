@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { saveManyWrongAnswers } from '../lib/wrongAnswers';
 import { logActivity } from '../lib/streak';
-import { exportExamPDF } from '../lib/pdfExport';
 import Button from './ui/Button';
 import SubjectSelect from './ui/SubjectSelect';
 import {
