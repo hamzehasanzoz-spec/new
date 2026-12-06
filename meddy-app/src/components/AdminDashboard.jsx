@@ -7,6 +7,7 @@ import {
   Page, PageHeader, SectionHeader, Panel, Badge,
 } from './ui/Page';
 import Button from './ui/Button';
+import { SkeletonList } from './ui/Skeleton';
 import { supabase } from '../lib/supabase';
 import CoverageDashboard from '../features/admin/CoverageDashboard';
 import FilesLibrary from '../features/admin/FilesLibrary';
@@ -227,10 +228,7 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <Page>
-        <Panel className="p-16 text-center">
-          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-border border-t-brand" />
-          <p className="mt-3 text-sm text-content-muted">جاري تحميل بيانات الإدارة...</p>
-        </Panel>
+        <SkeletonList count={4} />
       </Page>
     );
   }

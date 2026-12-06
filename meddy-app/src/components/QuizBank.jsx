@@ -8,6 +8,7 @@ import {
 } from './ui/Page';
 import Button from './ui/Button';
 import EmptyState from './ui/EmptyState';
+import { SkeletonList } from './ui/Skeleton';
 import {
   listWrongAnswers,
   getWrongAnswersStats,
@@ -144,10 +145,7 @@ export default function QuizBank({ session }) {
         />
 
         {loading ? (
-          <Panel className="p-12 text-center">
-            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-border border-t-brand" />
-            <p className="mt-3 text-sm text-content-muted">جاري التحميل...</p>
-          </Panel>
+          <SkeletonList count={3} />
         ) : answers.length === 0 ? (
           <Panel className="p-10">
             <EmptyState

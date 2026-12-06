@@ -56,3 +56,30 @@ export default function Skeleton({
     </motion.div>
   );
 }
+
+/**
+ * SkeletonList — هيكل تحميل لقوائم (بطاقات) بدل الـ spinner.
+ * يُستخدم أثناء جلب البيانات في الشاشات ذات القوائم.
+ */
+export function SkeletonList({ count = 3, rows = 3, className = '' }) {
+  return (
+    <div className={`space-y-3 ${className}`} aria-hidden="true">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="rounded-2xl border border-border bg-surface-card p-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-surface-soft" />
+            <div className="flex-1 space-y-2">
+              {Array.from({ length: rows }).map((__, j) => (
+                <div
+                  key={j}
+                  className="h-3 animate-pulse rounded bg-surface-soft"
+                  style={{ width: j === rows - 1 ? '55%' : '100%' }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

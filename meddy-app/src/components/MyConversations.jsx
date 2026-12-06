@@ -9,6 +9,7 @@ import {
 } from '../lib/chatStorage';
 import { toast, confirmDialog } from '../lib/toast';
 import { Page, PageHeader, Panel, Badge } from './ui/Page';
+import { SkeletonList } from './ui/Skeleton';
 import Button from './ui/Button';
 
 export default function MyConversations({ session, onOpenConversation }) {
@@ -187,10 +188,7 @@ export default function MyConversations({ session, onOpenConversation }) {
       </Panel>
 
       {loading ? (
-        <Panel className="p-12 text-center">
-          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-border border-t-brand" />
-          <p className="mt-3 text-sm text-content-muted">جاري التحميل...</p>
-        </Panel>
+        <SkeletonList count={3} />
       ) : filtered.length === 0 ? (
         <Panel className="p-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-soft text-content-subtle">

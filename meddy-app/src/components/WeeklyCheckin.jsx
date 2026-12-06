@@ -9,6 +9,7 @@ import {
 } from './ui/Page';
 import Button from './ui/Button';
 import EmptyState from './ui/EmptyState';
+import { SkeletonList } from './ui/Skeleton';
 import {
   saveWeeklyReport,
   listWeeklyReports,
@@ -291,9 +292,7 @@ export default function WeeklyCheckin({ session, profile }) {
         />
 
         {loading ? (
-          <Panel className="p-12 text-center">
-            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-border border-t-brand" />
-          </Panel>
+          <SkeletonList count={2} />
         ) : reports.length === 0 ? (
           <Panel className="p-10">
             <EmptyState
