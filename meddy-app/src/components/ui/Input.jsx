@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { AlertCircle } from 'lucide-react';
 
 export default function Input({
   label,
@@ -57,7 +58,7 @@ export default function Input({
           role="alert"
           aria-live="polite"
         >
-          <span className="text-danger">⚠</span>
+          <span className="text-danger"><AlertCircle size={14} /></span>
           <p className="text-xs text-danger font-medium">{error}</p>
         </motion.div>
       )}

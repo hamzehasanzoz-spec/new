@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Camera, Trash2, AlertTriangle } from 'lucide-react';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { confirmDialog } from '../lib/toast';
 
@@ -132,7 +133,7 @@ export default function Avatar({
               opacity: uploading ? 0.6 : 1,
             }}
           >
-            {uploading ? '...' : '📷 رفع صورة'}
+            {uploading ? '...' : <span className="inline-flex items-center gap-1"><Camera size={14} /> رفع صورة</span>}
           </label>
 
           {avatarUrl && (
@@ -151,7 +152,7 @@ export default function Avatar({
                 fontFamily: 'inherit',
               }}
             >
-              🗑 حذف
+              <span className="inline-flex items-center gap-1"><Trash2 size={14} /> حذف</span>
             </button>
           )}
         </div>
@@ -164,7 +165,7 @@ export default function Avatar({
           textAlign: 'center',
           maxWidth: 200,
         }}>
-          ⚠️ {error}
+          <span className="inline-flex items-center gap-1"><AlertTriangle size={14} /> {error}</span>
         </div>
       )}
     </div>

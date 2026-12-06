@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   BarChart2, Plus, Trash2, TrendingUp, TrendingDown, Minus,
   Trophy, AlertTriangle, Save, X, CheckCircle2,
+  Laugh, Smile, Meh, Frown, Check,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel, Badge,
@@ -20,10 +21,10 @@ import {
 import { toast, confirmDialog } from '../lib/toast';
 
 const MOODS = [
-  { value: 'ممتاز', emoji: '😄', color: 'text-accent' },
-  { value: 'جيد', emoji: '🙂', color: 'text-brand' },
-  { value: 'متوسط', emoji: '😐', color: 'text-warn' },
-  { value: 'سيء', emoji: '😔', color: 'text-danger' },
+  { value: 'ممتاز', Icon: Laugh, color: 'text-accent' },
+  { value: 'جيد', Icon: Smile, color: 'text-brand' },
+  { value: 'متوسط', Icon: Meh, color: 'text-warn' },
+  { value: 'سيء', Icon: Frown, color: 'text-danger' },
 ];
 
 const EMPTY_FORM = {
@@ -187,7 +188,7 @@ export default function WeeklyCheckin({ session, profile }) {
                           : 'border-border bg-surface-soft text-content-muted hover:border-brand/30'
                       }`}
                     >
-                      {active && '✓ '}{s}
+                      {active && <Check size={12} className="mr-1 inline" />}{s}
                     </button>
                   );
                 })}
@@ -210,7 +211,7 @@ export default function WeeklyCheckin({ session, profile }) {
                         : 'border-border bg-surface-soft hover:border-brand/30'
                     }`}
                   >
-                    <div className="text-2xl">{m.emoji}</div>
+                    <div className="flex justify-center"><m.Icon size={26} strokeWidth={2} /></div>
                     <div className={`mt-1 text-xs ${active ? 'font-semibold text-brand' : 'text-content-muted'}`}>
                       {m.value}
                     </div>
@@ -296,7 +297,7 @@ export default function WeeklyCheckin({ session, profile }) {
         ) : reports.length === 0 ? (
           <Panel className="p-10">
             <EmptyState
-              icon="📊"
+              icon={BarChart2}
               title="لا توجد تقارير بعد"
               description="ابدأ بتسجيل أسبوعك الأول لترى تطورك مع الوقت."
               className="mx-auto max-w-md"
@@ -316,8 +317,8 @@ export default function WeeklyCheckin({ session, profile }) {
                       <div className="text-sm font-bold text-content">
                         أسبوع {formatWeek(r.week_start)}
                       </div>
-                      <div className={`mt-0.5 text-xs ${moodData.color}`}>
-                        {moodData.emoji} {r.mood}
+                      <div className={`mt-0.5 flex items-center gap-1 text-xs ${moodData.color}`}>
+                        <moodData.Icon size={14} /> {r.mood}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">

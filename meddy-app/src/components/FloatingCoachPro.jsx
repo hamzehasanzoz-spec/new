@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { MASCOT_STATES } from './CoachMascotPro';
 import RiveMascotPro, { getRiveMascotSrc } from './RiveMascotPro';
 
@@ -99,7 +100,7 @@ export default function FloatingCoachPro({
             WebkitBackdropFilter: 'blur(8px)',
           }}
         >
-          👁️‍🗨️
+          <EyeOff size={18} />
         </button>
       )}
 
@@ -115,7 +116,7 @@ export default function FloatingCoachPro({
             WebkitBackdropFilter: 'blur(8px)',
           }}
         >
-          👁️
+          <Eye size={18} />
         </button>
       )}
     </>

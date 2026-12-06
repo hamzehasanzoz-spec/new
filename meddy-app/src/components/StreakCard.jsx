@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { Flame, Trophy, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { getStreak } from '../lib/streak';
 
 export default function StreakCard({ userId }) {
@@ -57,12 +58,13 @@ export default function StreakCard({ userId }) {
           fontFamily: 'inherit',
         }}
       >
-        <span style={{ fontSize: '1.15em', filter: current > 0 ? 'none' : 'grayscale(0.5)' }}>🔥</span>
+        <span style={{ display: 'inline-flex', filter: current > 0 ? 'none' : 'grayscale(0.5)' }}><Flame size={16} /></span>
         <motion.span
           animate={current > 0 ? { scale: [1, 1.25, 1], rotate: [0, -4, 0] } : {}}
           transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
+          style={{ display: 'inline-flex' }}
         >
-          🔥
+          <Flame size={18} />
         </motion.span>
         <span>{current}</span>
       </motion.button>
@@ -85,7 +87,7 @@ export default function StreakCard({ userId }) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '1.8em' }}>🔥</span>
+              <span style={{ display: 'inline-flex' }}><Flame size={26} /></span>
               <div>
                 <div style={{ fontSize: '1.3em', fontWeight: 800, color: 'var(--content-default)', lineHeight: 1 }}>
                   {current}
@@ -96,7 +98,7 @@ export default function StreakCard({ userId }) {
               </div>
             </div>
             <div style={{ background: 'var(--surface-soft)', borderRadius: 8, padding: '5px 10px', fontSize: '0.72em', color: 'var(--content-muted)', fontWeight: 600 }}>
-              🏆 {longest}
+              <span className="inline-flex items-center gap-1"><Trophy size={13} /> {longest}</span>
             </div>
           </div>
 
@@ -113,7 +115,7 @@ export default function StreakCard({ userId }) {
               textAlign: 'center',
             }}
           >
-            {todayDone ? '✅ أحسنت! أنجزت نشاطًا اليوم' : '⚠️ لم تُنجز أي نشاط اليوم'}
+            {todayDone ? <span className="inline-flex items-center justify-center gap-1"><CheckCircle2 size={14} /> أحسنت! أنجزت نشاطًا اليوم</span> : <span className="inline-flex items-center justify-center gap-1"><AlertTriangle size={14} /> لم تُنجز أي نشاط اليوم</span>}
           </div>
 
           <div style={{ fontSize: '0.7em', color: 'var(--content-muted)', marginBottom: 6, fontWeight: 600 }}>

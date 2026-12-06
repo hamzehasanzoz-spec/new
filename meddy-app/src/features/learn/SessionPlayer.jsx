@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Heart, CheckCircle2, XCircle, RotateCcw, Sparkles, BookmarkPlus, Info,
+  ArrowLeft, Heart, CheckCircle2, XCircle, RotateCcw, Sparkles, BookmarkPlus, Info, PartyPopper,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -345,7 +345,9 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
 
         {result.wrong.length === 0 && (
           <Card variant="elevated" className="p-4 text-center text-sm text-content-muted" hover={false}>
-            لا أخطاء في هذه الجلسة 🎉
+            <span className="inline-flex items-center justify-center gap-2">
+              <PartyPopper size={16} className="text-accent" /> لا أخطاء في هذه الجلسة
+            </span>
           </Card>
         )}
       </div>

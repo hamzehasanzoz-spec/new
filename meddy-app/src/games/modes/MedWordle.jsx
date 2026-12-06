@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowLeft, RotateCcw, Lightbulb } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Lightbulb, PartyPopper } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import { WORDLE_BANK, MAX_CLUES } from '../data/wordlePuzzles';
@@ -79,8 +79,8 @@ export default function MedWordle({ session, profile, onBack }) {
           </div>
         ) : (
           <div className="space-y-3">
-            <p className={`text-center font-bold ${won ? 'text-accent' : 'text-danger'}`}>
-              {won ? '🎉 تشخيص صحيح!' : `الإجابة: ${puzzle.label}`}
+            <p className={`flex items-center justify-center gap-2 text-center font-bold ${won ? 'text-accent' : 'text-danger'}`}>
+              {won ? <><PartyPopper size={18} /> تشخيص صحيح!</> : `الإجابة: ${puzzle.label}`}
             </p>
             <div className="flex gap-3">
               <Button variant="outline" onClick={restart}><RotateCcw size={16} /> إعادة</Button>

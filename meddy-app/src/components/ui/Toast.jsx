@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 /**
  * Toast - نظام إشعارات منبثقة يظهر في أعلى الشاشة
@@ -7,10 +8,10 @@ import { motion, AnimatePresence } from 'framer-motion';
  */
 
 const TOAST_TYPES = {
-  success: { bg: 'bg-success/90', border: 'border-success/30', text: 'text-white', icon: '✅' },
-  error: { bg: 'bg-danger/90', border: 'border-danger/30', text: 'text-white', icon: '❌' },
-  warning: { bg: 'bg-warn/90', border: 'border-warn/30', text: 'text-white', icon: '⚠️' },
-  info: { bg: 'bg-brand/90', border: 'border-brand/30', text: 'text-white', icon: 'ℹ️' },
+  success: { bg: 'bg-success/90', border: 'border-success/30', text: 'text-white', Icon: CheckCircle2 },
+  error: { bg: 'bg-danger/90', border: 'border-danger/30', text: 'text-white', Icon: XCircle },
+  warning: { bg: 'bg-warn/90', border: 'border-warn/30', text: 'text-white', Icon: AlertTriangle },
+  info: { bg: 'bg-brand/90', border: 'border-brand/30', text: 'text-white', Icon: Info },
 };
 
 export default function Toast({ type = 'info', message, duration = 4000, onClose }) {
@@ -40,7 +41,7 @@ export default function Toast({ type = 'info', message, duration = 4000, onClose
       aria-live="polite"
       aria-atomic="true"
     >
-      <span className="text-lg shrink-0 mt-0.5" aria-hidden="true">{style.icon}</span>
+      <span className="text-lg shrink-0 mt-0.5" aria-hidden="true"><style.Icon size={20} /></span>
       <div className="flex-1">
         <p className="text-sm font-medium leading-relaxed">{message}</p>
       </div>
@@ -52,7 +53,7 @@ export default function Toast({ type = 'info', message, duration = 4000, onClose
         className="text-white/70 hover:text-white transition-colors shrink-0 p-2 rounded-md hover:bg-white/10"
         aria-label="إغلاق الإشعار"
       >
-        ✕
+        <X size={16} />
       </button>
     </motion.div>
   );

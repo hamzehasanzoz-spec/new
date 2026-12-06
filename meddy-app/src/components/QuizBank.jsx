@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   AlertCircle, Download, Trash2, ChevronDown, CheckCircle2, XCircle,
-  Lightbulb, BookOpen,
+  Lightbulb, BookOpen, Target,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel,
@@ -151,7 +151,7 @@ export default function QuizBank({ session }) {
         ) : answers.length === 0 ? (
           <Panel className="p-10">
             <EmptyState
-              icon="🎯"
+              icon={Target}
               title="لا توجد أسئلة محفوظة بعد"
               description="ابدأ جلسة وستُحفظ أسئلتك الخاطئة تلقائياً لتراجعها هنا."
               className="mx-auto max-w-md"

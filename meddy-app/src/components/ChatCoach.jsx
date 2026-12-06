@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { logActivity } from '../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../lib/chatStorage';
 import { useIsMobile } from '../hooks/useMediaQuery';
-import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search, X, ChevronDown } from 'lucide-react';
+import { Send, User, Menu, Plus, RefreshCcw, Clock, Bot, Search, X, ChevronDown, MessageCircle, Check } from 'lucide-react';
 import Button from './ui/Button';
 import Card from './ui/Card';
 import Skeleton from './ui/Skeleton';
@@ -246,7 +246,7 @@ export default function ChatCoach({ profile, session, addToast }) {
             <div className="flex-1 overflow-y-auto p-2 space-y-1">
               {filteredConversations.length === 0 ? (
                 <EmptyState
-                  icon="💬"
+                  icon={MessageCircle}
                   title={showSearch ? 'لا توجد نتائج بحث' : 'لا توجد محادثات بعد'}
                   description={showSearch ? 'جرب مصطلح بحث آخر' : 'ابدأ محادثة جديدة بطرح أي سؤال طبي على MEDDY BUDDY.'}
                   actionLabel="محادثة جديدة"
@@ -294,7 +294,7 @@ export default function ChatCoach({ profile, session, addToast }) {
                 <div className="w-2 h-2 rounded-full bg-accent"></div>
               </div>
               <div className="text-xs text-brand font-medium flex items-center gap-1">
-                {loading ? 'جاري التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === 'success' ? 'رد بنجاح ✓' : 'متصل وجاهز'}
+                {loading ? 'جاري التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === 'success' ? <span className="inline-flex items-center gap-1">رد بنجاح <Check size={13} /></span> : 'متصل وجاهز'}
               </div>
             </div>
 

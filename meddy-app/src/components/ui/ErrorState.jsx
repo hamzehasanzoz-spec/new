@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { AlertTriangle } from 'lucide-react';
 
 /**
  * ErrorState - شاشة خطأ احترافية مع إمكانية إعادة المحاولة
@@ -8,10 +9,11 @@ export default function ErrorState({
   error = 'حدث خطأ غير متوقع',
   onRetry,
   className = '',
-  icon = '⚠️',
+  icon: Icon = AlertTriangle,
   title = 'حدث خطأ',
   variant = 'default',
 }) {
+  const isComponent = typeof Icon === 'function';
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -19,8 +21,8 @@ export default function ErrorState({
       transition={{ duration: 0.5 }}
       className={`flex flex-col items-center justify-center text-center p-8 ${variant === 'centered' ? 'h-full' : ''} ${className}`}
     >
-      <div className="w-16 h-16 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mb-4 text-2xl shrink-0">
-        {icon}
+      <div className="w-16 h-16 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mb-4 text-2xl shrink-0 text-danger">
+        {isComponent ? <Icon size={26} /> : Icon}
       </div>
       <h3 className="text-lg font-bold text-content mb-2">{title}</h3>
       <p className="text-content-muted text-sm max-w-md leading-relaxed mb-6">{error}</p>

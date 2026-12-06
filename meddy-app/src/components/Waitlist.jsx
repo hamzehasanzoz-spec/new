@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send } from 'lucide-react';
+import { Send, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import Logo from './Logo';
@@ -83,7 +83,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
                 'متابعة تقدمك أسبوعاً بأسبوع',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold">✓</span>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold"><Check size={12} strokeWidth={3} /></span>
                   {item}
                 </li>
               ))}

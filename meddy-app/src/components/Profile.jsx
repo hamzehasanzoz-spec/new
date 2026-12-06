@@ -4,7 +4,7 @@ import Avatar from './Avatar';
 import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, BookOpen, GraduationCap, Mail, ShieldCheck, Pencil, X,
-  Volume2, VolumeX, Vibrate, VibrateOff,
+  Volume2, VolumeX, Vibrate, VibrateOff, BarChart3,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar,
@@ -343,7 +343,7 @@ export default function Profile({ profile, session, onUpdate }) {
           {grades.length === 0 ? (
             <div className="mt-4">
               <EmptyState
-                icon="📊"
+                icon={BarChart3}
                 title="لا توجد علامات مضافة"
                 description="ابدأ بإضافة علامات موادك الدراسية لتتبع أدائك الأكاديمي."
                 className="mx-auto max-w-md"

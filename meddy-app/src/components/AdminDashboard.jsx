@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   LayoutGrid, Users, BarChart3, BookOpen, FolderOpen, FileText,
-  GraduationCap, ShieldAlert, Inbox, Clock, Trash2, Pencil, ExternalLink, X,
+  GraduationCap, ShieldAlert, Inbox, Clock, Trash2, Pencil, ExternalLink, X, PartyPopper,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel, Badge,
@@ -184,7 +184,7 @@ export default function AdminDashboard() {
       if (error) throw error;
       setPendingDocs(prev => prev.filter(doc => doc.id !== id));
       setStats(prev => ({ ...prev, documents: Math.max(0, prev.documents - 1) }));
-      alert(`تم ${newStatus === 'approved' ? 'قبول' : 'رفض'} الملف بنجاح ✅`);
+      alert(`تم ${newStatus === 'approved' ? 'قبول' : 'رفض'} الملف بنجاح`);
       fetchData(); 
     } catch (err) {
       alert('فشل في تحديث الملف: ' + err.message);
@@ -684,7 +684,7 @@ export default function AdminDashboard() {
             />
             {pendingDocs.length === 0 ? (
               <Panel className="p-10 text-center">
-                <div className="text-3xl">🎉</div>
+                <div className="flex justify-center text-brand"><PartyPopper size={30} /></div>
                 <p className="mt-2 text-sm text-content-muted">لا توجد ملفات للتدقيق</p>
               </Panel>
             ) : (

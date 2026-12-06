@@ -1,12 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Inbox } from 'lucide-react';
 
 /**
  * EmptyState - شاشة فارغة احترافية عندما لا توجد بيانات
- * يمكن تخصيص الأيقونة، العنوان، الوصف، والزر الإجرائي
+ * يمكن تخصيص الأيقونة (مكوّن Lucide أو إيموجي)، العنوان، الوصف، والزر الإجرائي
  */
 export default function EmptyState({
-  icon = '📭',
+  icon: Icon = Inbox,
   title = 'لا توجد بيانات',
   description = 'البيانات غير متوفرة في الوقت الحالي.',
   actionLabel,
@@ -15,6 +16,7 @@ export default function EmptyState({
   imageSize = 80,
   variant = 'default', // 'default' | 'centered' | 'compact'
 }) {
+  const isComponent = typeof Icon === 'function';
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -22,8 +24,8 @@ export default function EmptyState({
       transition={{ duration: 0.5 }}
       className={`flex flex-col items-center justify-center text-center p-8 ${variant === 'centered' ? 'h-full' : ''} ${className}`}
     >
-      <div className="w-20 h-20 rounded-2xl bg-surface-soft border border-border flex items-center justify-center mb-6 text-3xl shrink-0">
-        {icon}
+      <div className="w-20 h-20 rounded-2xl bg-surface-soft border border-border flex items-center justify-center mb-6 text-3xl shrink-0 text-brand">
+        {isComponent ? <Icon size={36} strokeWidth={1.8} /> : Icon}
       </div>
       <h3 className="text-xl font-bold text-content mb-2">{title}</h3>
       <p className="text-content-muted text-sm max-w-md leading-relaxed mb-6">{description}</p>

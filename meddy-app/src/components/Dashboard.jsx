@@ -233,7 +233,7 @@ export default function Dashboard({ profile, session, switchTab }) {
         {topSubjects.length === 0 ? (
           <div className="mt-4">
             <EmptyState
-              icon="📚"
+              icon={Library}
               title="لا توجد أخطاء محفوظة بعد"
               description="استمر في الجلسات لترى أخطاءك هنا وتراجعها لاحقاً."
               actionLabel="ابدأ جلسة"

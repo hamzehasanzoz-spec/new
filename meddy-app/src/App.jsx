@@ -23,7 +23,7 @@ import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
+import { Mail, Lock, LogIn, UserPlus, Check } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
 const Profile = lazy(() => import('./components/Profile'));
@@ -154,7 +154,7 @@ export default function App() {
 
     if (activeWork) {
       const confirmed = await confirmDialog(
-        `⚠️ أنت في وسط ${activeWork.type}.\n\nإذا غادرت الآن، ستفقد كل التقدم.\n\nهل تريد المغادرة؟`
+        `أنت في وسط ${activeWork.type}.\n\nإذا غادرت الآن، ستفقد كل التقدم.\n\nهل تريد المغادرة؟`
       );
       if (!confirmed) return;
       setActiveWork(null);
@@ -281,7 +281,7 @@ export default function App() {
                   'مكتبة ملفات ومراجعة أخطاء',
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold">✓</span>
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[11px] font-bold"><Check size={12} strokeWidth={3} /></span>
                     {item}
                   </li>
                 ))}
