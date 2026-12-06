@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Play, Sparkles } from 'lucide-react';
 import PathNode from '../../components/ui/PathNode';
 import PathTrail from '../../components/ui/PathTrail';
 import Pressable from '../../components/ui/Pressable';
+import ShowMore from '../../components/ui/ShowMore';
 import { Badge, ProgressBar } from '../../components/ui/Page';
 import { spring } from '../../lib/motion/tokens';
 import {
@@ -45,7 +46,23 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
     }));
   }, [unit, completed]);
 
-  const points = useMemo(() => buildPathLayout(stages), [stages]);
+  // الإفصاح التدريجي: المكتمل + الحالي + 2 قادمة، الباقي تحت «عرض المزيد»
+  const [expanded, setExpanded] = useState(false);
+  const displayStages = useMemo(() => {
+    if (expanded || stages.length <= 5) return stages;
+    const currentIdx = stages.findIndex((s) => s.state === 'current');
+    const keep = new Set();
+    stages.forEach((s, i) => { if (s.state === 'done') keep.add(i); });
+    if (currentIdx >= 0) {
+      keep.add(currentIdx);
+      keep.add(currentIdx + 1);
+      keep.add(currentIdx + 2);
+    }
+    return stages.filter((_, i) => keep.has(i));
+  }, [stages, expanded]);
+  const hiddenCount = stages.length - displayStages.length;
+
+  const points = useMemo(() => buildPathLayout(displayStages), [displayStages]);
   const d = useMemo(() => pathD(points), [points]);
   const height = useMemo(() => pathHeight(points), [points]);
   const progress = useMemo(() => pathProgress(points), [points]);
@@ -123,6 +140,11 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
           </div>
         ))}
       </div>
+
+      {/* عرض المزيد (الإفصاح التدريجي) */}
+      {hiddenCount > 0 && (
+        <ShowMore hiddenCount={hiddenCount} expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
+      )}
 
       {/* زر «تابع» عائم */}
       {cur && (
