@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Lock, Play, Star } from 'lucide-react';
 import { spring, press } from '../../lib/motion/tokens';
+import { feedback } from '../../lib/feedback';
 
 /**
  * PathNode — عقدة مسار بحالات: done | current | locked | partial
@@ -34,9 +35,11 @@ export default function PathNode({ node, size = 68, onPress }) {
 
   const handlePress = () => {
     if (isLocked) {
+      feedback.error();
       setShake((s) => s + 1);
       return;
     }
+    feedback.tap();
     if (onPress) onPress(node);
   };
 

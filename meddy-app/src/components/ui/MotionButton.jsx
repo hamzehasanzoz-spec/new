@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { press, btnShadow, spring } from '../../lib/motion/tokens';
+import { feedback } from '../../lib/feedback';
 
 /**
  * MotionButton — زر ثلاثي الأبعاد بحافة سفلية صلبة تنضغط عند الضغط.
@@ -43,11 +44,17 @@ export default function MotionButton({
   const shadow = btnShadow[tone] || btnShadow.primary;
   const is3D = tone !== 'ghost' && tone !== 'outline';
 
+  const handleClick = (e) => {
+    if (inactive) return;
+    feedback.tap();
+    if (onClick) onClick(e);
+  };
+
   return (
     <motion.button
       type="button"
       disabled={inactive}
-      onClick={onClick}
+      onClick={handleClick}
       initial={false}
       animate={{
         boxShadow: inactive || !is3D ? '0 0 0 0 rgba(0,0,0,0)' : shadow.rest,

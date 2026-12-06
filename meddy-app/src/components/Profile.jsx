@@ -4,6 +4,7 @@ import Avatar from './Avatar';
 import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, BookOpen, GraduationCap, Mail, ShieldCheck, Pencil, X,
+  Volume2, VolumeX, Vibrate, VibrateOff,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar,
@@ -13,6 +14,8 @@ import Input from './ui/Input';
 import EmptyState from './ui/EmptyState';
 import Skeleton from './ui/Skeleton';
 import { toast, confirmDialog } from '../lib/toast';
+import { useFeedback } from '../hooks/useFeedback';
+import { isSoundMuted } from '../lib/sound';
 
 export default function Profile({ profile, session, onUpdate }) {
   const [editing, setEditing] = useState(false);
@@ -20,6 +23,9 @@ export default function Profile({ profile, session, onUpdate }) {
   const [grades, setGrades] = useState([]);
   const [newGrade, setNewGrade] = useState({ subject_name: '', year: profile?.year || '', theory_grade: '', practical_grade: '' });
   const [error, setError] = useState(null);
+
+  const fb = useFeedback();
+  const [muted, setMutedState] = useState(isSoundMuted);
 
   const [form, setForm] = useState({
     full_name: profile?.full_name || '',
@@ -170,6 +176,56 @@ export default function Profile({ profile, session, onUpdate }) {
             <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-content-subtle sm:justify-start">
               <Mail size={13} /> {session?.user?.email}
             </p>
+          </div>
+        </div>
+      </Panel>
+
+      {/* الإعدادات: الصوت + الإحساس */}
+      <Panel className="p-5">
+        <SectionHeader icon={ShieldCheck} title="الإعدادات" />
+        <div className="mt-4 space-y-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
+            <div className="flex items-center gap-3">
+              {muted ? <VolumeX size={20} className="text-content-muted" /> : <Volume2 size={20} className="text-brand" />}
+              <div>
+                <div className="text-sm font-semibold text-content">الأصوات</div>
+                <div className="text-xs text-content-subtle">نقرة ونجاح وخطأ خفيفة</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!muted}
+              aria-label="الأصوات"
+              onClick={() => {
+                const next = !muted;
+                setMutedState(next);
+                fb.setMuted(next);
+              }}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${!muted ? 'bg-brand' : 'bg-border'}`}
+            >
+              <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${!muted ? 'right-0.5' : 'left-0.5'}`} />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
+            <div className="flex items-center gap-3">
+              {fb.enabled ? <Vibrate size={20} className="text-brand" /> : <VibrateOff size={20} className="text-content-muted" />}
+              <div>
+                <div className="text-sm font-semibold text-content">الإحساس (الاهتزاز)</div>
+                <div className="text-xs text-content-subtle">استجابة لمسية عند الضغط</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={fb.enabled}
+              aria-label="الإحساس"
+              onClick={fb.toggle}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${fb.enabled ? 'bg-brand' : 'bg-border'}`}
+            >
+              <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${fb.enabled ? 'right-0.5' : 'left-0.5'}`} />
+            </button>
           </div>
         </div>
       </Panel>

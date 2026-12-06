@@ -13,6 +13,7 @@ import {
 import { syncLesson } from './sync';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
+import { feedback } from '../../lib/feedback';
 
 const TYPE_LABEL = {
   mcq: 'اختيار من متعدد',
@@ -139,8 +140,12 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     setSelectedBank(preselect);
     setSavedBank(false);
     setPhase('result');
-    if (passed) coachMascotAPI.celebrate();
-    else coachMascotAPI.sad();
+    if (passed) {
+      feedback.celebrate();
+      coachMascotAPI.celebrate();
+    } else {
+      coachMascotAPI.sad();
+    }
   };
 
   const advance = () => {
@@ -158,8 +163,10 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     setFeedback(correct ? 'correct' : 'wrong');
 
     if (correct) {
+      feedback.success();
       coachMascotAPI.success();
     } else {
+      feedback.error();
       coachMascotAPI.error();
       if (!noHearts && !heartLostRef.current) {
         heartLostRef.current = true;

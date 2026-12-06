@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { press } from '../../lib/motion/tokens';
+import { feedback } from '../../lib/feedback';
 
 /**
  * Pressable — غلاف موحّد يمنح أي عنصر استجابة ضغط حيّة.
@@ -35,16 +36,24 @@ export default function Pressable({
     ? (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
+          feedback.select();
           onClick(e);
         }
       }
     : undefined;
 
+  const handleClick = interactive
+    ? (e) => {
+        feedback.select();
+        onClick(e);
+      }
+    : onClick;
+
   return (
     <Tag
       type={isButton ? 'button' : undefined}
       disabled={isButton ? disabled : undefined}
-      onClick={onClick}
+      onClick={handleClick}
       onKeyDown={handleKeyDown}
       role={!isButton && interactive ? 'button' : undefined}
       tabIndex={!isButton && interactive ? 0 : undefined}
