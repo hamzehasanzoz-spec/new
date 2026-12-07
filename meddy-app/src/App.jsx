@@ -5,8 +5,7 @@ import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ui/ThemeToggle';
-import LanguageToggle from './components/ui/LanguageToggle';
-import { applyLang, getLang } from './lib/i18n';
+import { applyLang } from './lib/i18n';
 import Landing from './components/Landing';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -99,9 +98,9 @@ export default function App() {
     if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
   }, [session, profile]);
 
-  // تطبيق اللغة والاتجاه عند الإقلاع
+  // الواجهة عربية بالكامل حالياً؛ نثبّت الاتجاه حتى يكتمل i18n
   useEffect(() => {
-    applyLang(getLang());
+    applyLang('ar');
   }, []);
 
   // مزامنة activeTab مع الـ hash (يدعم back/forward + 404)
@@ -437,7 +436,6 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-2">
                   <ThemeToggle variant="icon" />
-                  <LanguageToggle variant="icon" />
                 </div>
               </div>
             </header>
@@ -517,7 +515,6 @@ export default function App() {
                     </div>
                     <div className="flex items-center gap-2">
                       <ThemeToggle variant="icon" />
-                      <LanguageToggle variant="icon" />
                     </div>
                   </div>
                 </div>
