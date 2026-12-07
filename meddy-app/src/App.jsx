@@ -6,6 +6,7 @@ import { useIsMobile } from './hooks/useMediaQuery';
 import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ui/ThemeToggle';
 import { applyLang } from './lib/i18n';
+import { authErrorMessage } from './lib/authErrors';
 import Landing from './components/Landing';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -16,7 +17,7 @@ import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { Mail, Lock, LogIn, UserPlus, Check } from 'lucide-react';
+import { LogIn, UserPlus, Check, AlertCircle } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
 const Profile = lazy(() => import('./components/Profile'));
@@ -83,6 +84,8 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
   const [activeWork, setActiveWork] = useState(null);
   const [waitlistStatus, setWaitlistStatus] = useState('none');
   const [waitlistName, setWaitlistName] = useState('');
@@ -152,21 +155,27 @@ export default function App() {
 
   const handleAuth = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    if (authLoading) return;
+    setAuthLoading(true);
+    setAuthError('');
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
-        toast.success('تم التسجيل!');
-        setIsSignUp(false);
+        if (data?.session) {
+          toast.success('تم إنشاء الحساب وتسجيل الدخول.');
+        } else {
+          toast.success('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.');
+          setIsSignUp(false);
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
     } catch (err) {
-      toast.error('خطأ في المصادقة: ' + err.message);
+      setAuthError(authErrorMessage(err));
     } finally {
-      setLoading(false);
+      setAuthLoading(false);
     }
   };
 
@@ -343,6 +352,10 @@ export default function App() {
               <form onSubmit={handleAuth} className="flex flex-col gap-4">
                 <Input
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck={false}
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -351,19 +364,34 @@ export default function App() {
                 />
                 <Input
                   type="password"
+                  name="password"
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  minLength={isSignUp ? 6 : undefined}
                   label="كلمة المرور"
+                  hint={isSignUp ? '6 أحرف على الأقل' : undefined}
                 />
+
+                {authError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
+                  >
+                    <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>{authError}</span>
+                  </div>
+                )}
 
                 <Button
                   type="submit"
                   variant="primary"
                   size="lg"
                   fullWidth
-                  loading={loading}
+                  loading={authLoading}
+                  disabled={authLoading}
                   className="mt-1 w-full"
                 >
                   {isSignUp ? <UserPlus size={18} /> : <LogIn size={18} />}
@@ -376,7 +404,10 @@ export default function App() {
                   {isSignUp ? 'لديك حساب بالفعل؟' : 'ليس لديك حساب؟'}{' '}
                   <button
                     type="button"
-                    onClick={() => setIsSignUp(!isSignUp)}
+                    onClick={() => {
+                      setIsSignUp(!isSignUp);
+                      setAuthError('');
+                    }}
                     className="font-semibold text-brand hover:underline"
                   >
                     {isSignUp ? 'تسجيل الدخول' : 'أنشئ حساباً'}
