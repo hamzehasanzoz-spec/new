@@ -163,7 +163,7 @@ export async function exportHTMLToPDF(htmlContent, options = {}) {
       li { margin-bottom: 4px; }
     </style>
     <div class="header">
-      <div class="header-title">🩺 MEDDY BUDDY</div>
+      <div class="header-title">MEDDY BUDDY</div>
       <div class="header-subtitle">${title || 'منصة الامتحان الوطني للطب في سوريا'}</div>
       <div class="header-subtitle" style="margin-top: 8px; font-size: 12px;">
         ${new Date().toLocaleDateString('ar-EG', {
@@ -246,7 +246,7 @@ export async function exportConversationPDF(messages, profile) {
       return `
         <div class="message ${isUser ? 'message-user' : 'message-assistant'}">
           <div class="message-role">
-            ${isUser ? '👤 أنت' : '🩺 MEDDY BUDDY'}
+            ${isUser ? 'أنت' : 'MEDDY BUDDY'}
           </div>
           <div style="white-space: pre-wrap;">${escapeHTML(msg.content)}</div>
         </div>
@@ -256,7 +256,7 @@ export async function exportConversationPDF(messages, profile) {
 
   const html = `
     <div class="section">
-      <h2>💬 سجل المحادثة</h2>
+      <h2>سجل المحادثة</h2>
       <p style="font-size: 13px; color: #64748B;">
         عدد الرسائل: ${messages.filter(m => m.content?.trim()).length}
       </p>
@@ -286,10 +286,10 @@ export async function exportQuizPDF({
       let prefix = '';
       if (oi === q.correct) {
         cls = 'option option-correct';
-        prefix = '✅ ';
+        prefix = '✓ ';
       } else if (oi === userAns && !isCorrect) {
         cls = 'option option-user-wrong';
-        prefix = '❌ ';
+        prefix = '✗ ';
       }
       return `
         <div class="${cls}">
@@ -307,7 +307,7 @@ export async function exportQuizPDF({
           </span>
         </div>
         ${optionsHTML}
-        ${q.explanation ? `<div class="explanation">💡 ${escapeHTML(q.explanation)}</div>` : ''}
+        ${q.explanation ? `<div class="explanation">${escapeHTML(q.explanation)}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -331,7 +331,7 @@ export async function exportQuizPDF({
     </div>
 
     <div class="section">
-      <h2>📋 الأسئلة</h2>
+      <h2>الأسئلة</h2>
       ${topic ? `<p style="color: #64748B; font-size: 13px;">الموضوع: ${escapeHTML(topic)}</p>` : ''}
     </div>
 
@@ -372,10 +372,10 @@ export async function exportWrongAnswersPDF(answers, profile, filterSubject = ''
       let prefix = '';
       if (oi === item.correct_index) {
         cls = 'option option-correct';
-        prefix = '✅ ';
+        prefix = '✓ ';
       } else if (oi === item.user_answer_index) {
         cls = 'option option-user-wrong';
-        prefix = '❌ ';
+        prefix = '✗ ';
       }
       return `
         <div class="${cls}">
@@ -391,14 +391,14 @@ export async function exportWrongAnswersPDF(answers, profile, filterSubject = ''
           ${item.subject || ''}${item.topic ? ` — ${item.topic}` : ''}
         </div>
         ${optionsHTML}
-        ${item.explanation ? `<div class="explanation">💡 ${escapeHTML(item.explanation)}</div>` : ''}
+        ${item.explanation ? `<div class="explanation">${escapeHTML(item.explanation)}</div>` : ''}
       </div>
     `;
   }).join('');
 
   const html = `
     <div class="section">
-      <h2>📊 إحصائيات</h2>
+      <h2>إحصائيات</h2>
       <div class="stats">
         <div class="stat-item">
           <div class="stat-value">${answers.length}</div>
@@ -414,7 +414,7 @@ export async function exportWrongAnswersPDF(answers, profile, filterSubject = ''
     </div>
 
     <div class="section">
-      <h2>📝 الأسئلة الخاطئة</h2>
+      <h2>الأسئلة الخاطئة</h2>
     </div>
 
     ${answersHTML}
@@ -438,17 +438,17 @@ export async function exportExamPDF({
     .filter(({ q, i }) => answers[i] !== q.correct);
 
   const wrongHTML = wrongQuestions.length === 0
-    ? '<p style="text-align: center; padding: 30px; color: #10B981; font-weight: bold;">🏆 لا توجد أخطاء — ممتاز!</p>'
+    ? '<p style="text-align: center; padding: 30px; color: #10B981; font-weight: bold;">لا توجد أخطاء — ممتاز!</p>'
     : wrongQuestions.map(({ q, i, userAns }) => {
         const optionsHTML = q.options.map((opt, oi) => {
           let cls = 'option option-normal';
           let prefix = '';
           if (oi === q.correct) {
             cls = 'option option-correct';
-            prefix = '✅ ';
+            prefix = '✓ ';
           } else if (oi === userAns) {
             cls = 'option option-user-wrong';
-            prefix = '❌ ';
+            prefix = '✗ ';
           }
           return `
             <div class="${cls}">
@@ -461,7 +461,7 @@ export async function exportExamPDF({
           <div class="question">
             <div class="question-num">${i + 1}. ${escapeHTML(q.q)}</div>
             ${optionsHTML}
-            ${q.explanation ? `<div class="explanation">💡 ${escapeHTML(q.explanation)}</div>` : ''}
+            ${q.explanation ? `<div class="explanation">${escapeHTML(q.explanation)}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -493,7 +493,7 @@ export async function exportExamPDF({
 
     ${wrongQuestions.length > 0 ? `
       <div class="section">
-        <h2>❌ الأسئلة الخاطئة (${wrongQuestions.length})</h2>
+        <h2>الأسئلة الخاطئة (${wrongQuestions.length})</h2>
       </div>
       ${wrongHTML}
     ` : wrongHTML}

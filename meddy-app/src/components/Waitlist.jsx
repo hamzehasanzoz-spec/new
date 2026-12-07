@@ -6,9 +6,9 @@ import Logo from './Logo';
 import Button from './ui/Button';
 
 const FACULTIES = [
-  { slug: 'medicine', name: 'الطب البشري', icon: '🩺' },
-  { slug: 'dentistry', name: 'طب الأسنان', icon: '🦷' },
-  { slug: 'pharmacy', name: 'الصيدلة', icon: '💊' },
+  { slug: 'medicine', name: 'الطب البشري' },
+  { slug: 'dentistry', name: 'طب الأسنان' },
+  { slug: 'pharmacy', name: 'الصيدلة' },
 ];
 
 export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
@@ -133,7 +133,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
                   >
                     <option value="">اختر الكلية</option>
                     {FACULTIES.map((f) => (
-                      <option key={f.slug} value={f.slug}>{f.icon} {f.name}</option>
+                      <option key={f.slug} value={f.slug}>{f.name}</option>
                     ))}
                   </select>
                 </div>

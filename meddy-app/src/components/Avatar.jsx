@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Camera, Trash2, AlertTriangle } from 'lucide-react';
+import { Camera, Trash2, AlertTriangle, Loader2 } from 'lucide-react';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { confirmDialog } from '../lib/toast';
 
@@ -104,7 +104,7 @@ export default function Avatar({
             justifyContent: 'center',
             fontSize: size * 0.4,
           }}>
-            ⏳
+            <Loader2 size={Math.max(18, size * 0.35)} color="#fff" className="animate-spin" />
           </div>
         )}
       </div>

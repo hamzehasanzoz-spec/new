@@ -2,10 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 /**
- * CoachMascotPro - شخصية MEDDY BUDDY المرافقة الهادئة
- * بسيطة ومضمونة العمل: صورة واحدة + تأثيرات CSS خفيفة فقط
- * لا صور متداخلة، لا حركة سريعة، لا تشوه
- * حالات: idle, listening, thinking, talking, happy, sad, loading, success, error, welcome
+ * CoachMascotPro - Ø´Ø®ØµÙŠØ© MEDDY BUDDY Ø§Ù„Ù…Ø±Ø§ÙÙ‚Ø© Ø§Ù„Ù‡Ø§Ø¯Ø¦Ø©
+ * Ø¨Ø³ÙŠØ·Ø© ÙˆÙ…Ø¶Ù…ÙˆÙ†Ø© Ø§Ù„Ø¹Ù…Ù„: ØµÙˆØ±Ø© ÙˆØ§Ø­Ø¯Ø© + ØªØ£Ø«ÙŠØ±Ø§Øª CSS Ø®ÙÙŠÙØ© ÙÙ‚Ø·
+ * Ù„Ø§ ØµÙˆØ± Ù…ØªØ¯Ø§Ø®Ù„Ø©ØŒ Ù„Ø§ Ø­Ø±ÙƒØ© Ø³Ø±ÙŠØ¹Ø©ØŒ Ù„Ø§ ØªØ´ÙˆÙ‡
+ * Ø­Ø§Ù„Ø§Øª: idle, listening, thinking, talking, happy, sad, loading, success, error, welcome
  */
 
 export const MASCOT_STATES = {
@@ -21,7 +21,7 @@ export const MASCOT_STATES = {
   WELCOME: 'welcome',
 };
 
-// خريطة الصور البسيطة - صورة واحدة لكل حالة من ملفات الويب الموجودة
+// Ø®Ø±ÙŠØ·Ø© Ø§Ù„ØµÙˆØ± Ø§Ù„Ø¨Ø³ÙŠØ·Ø© - ØµÙˆØ±Ø© ÙˆØ§Ø­Ø¯Ø© Ù„ÙƒÙ„ Ø­Ø§Ù„Ø© Ù…Ù† Ù…Ù„ÙØ§Øª Ø§Ù„ÙˆÙŠØ¨ Ø§Ù„Ù…ÙˆØ¬ÙˆØ¯Ø©
 const STATE_IMAGES = {
   [MASCOT_STATES.IDLE]: '/assets/neutral.png',
   [MASCOT_STATES.LISTENING]: '/assets/curious.png',
@@ -35,7 +35,7 @@ const STATE_IMAGES = {
   [MASCOT_STATES.WELCOME]: '/assets/welcome.png',
 };
 
-// ألوان الهالة لكل حالة (خفيفة)
+// Ø£Ù„ÙˆØ§Ù† Ø§Ù„Ù‡Ø§Ù„Ø© Ù„ÙƒÙ„ Ø­Ø§Ù„Ø© (Ø®ÙÙŠÙØ©)
 const STATE_AURA_COLORS = {
   [MASCOT_STATES.IDLE]: '#8B5CF6',
   [MASCOT_STATES.LISTENING]: '#3B82F6',
@@ -65,7 +65,7 @@ export default function CoachMascotPro({
   const [isBlinking, setIsBlinking] = useState(false);
   const [bounceTrigger, setBounceTrigger] = useState(0);
 
-  // الرمش الخفيف النادر كل 6-10 ثوانٍ (لا حركة سريعة)
+  // Ø§Ù„Ø±Ù…Ø´ Ø§Ù„Ø®ÙÙŠÙ Ø§Ù„Ù†Ø§Ø¯Ø± ÙƒÙ„ 6-10 Ø«ÙˆØ§Ù†Ù (Ù„Ø§ Ø­Ø±ÙƒØ© Ø³Ø±ÙŠØ¹Ø©)
   useEffect(() => {
     const blink = () => {
       setIsBlinking(true);
@@ -127,7 +127,7 @@ export default function CoachMascotPro({
         pointerEvents: interactive ? 'auto' : 'none',
         userSelect: 'none',
         willChange: 'transform',
-        // تأثير float خفيف جداً وبطيء
+        // ØªØ£Ø«ÙŠØ± float Ø®ÙÙŠÙ Ø¬Ø¯Ø§Ù‹ ÙˆØ¨Ø·ÙŠØ¡
         ...(floating && {
           animation: 'mascotFloat 6s ease-in-out infinite',
         }),
@@ -136,7 +136,7 @@ export default function CoachMascotPro({
       whileTap={{ scale: 0.97 }}
       onClick={handleClick}
     >
-      {/* هالة خفيفة حول الشخصية */}
+      {/* Ù‡Ø§Ù„Ø© Ø®ÙÙŠÙØ© Ø­ÙˆÙ„ Ø§Ù„Ø´Ø®ØµÙŠØ© */}
       {aura && (
         <div
           className="absolute inset-0 rounded-full flex items-center justify-center"
@@ -151,24 +151,24 @@ export default function CoachMascotPro({
         />
       )}
 
-      {/* الصورة الرئيسية فقط - لا صور متداخلة */}
+      {/* Ø§Ù„ØµÙˆØ±Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ© ÙÙ‚Ø· - Ù„Ø§ ØµÙˆØ± Ù…ØªØ¯Ø§Ø®Ù„Ø© */}
       <img
         src={imageSrc}
-        alt="ماسوك MEDDY BUDDY"
+        alt="Ù…Ø§Ø³ÙˆÙƒ MEDDY BUDDY"
         style={{
           width: '100%',
           height: '100%',
           objectFit: 'contain',
           pointerEvents: 'none',
           display: 'block',
-          // الرمش الخفيف - تقليل عتامة الصورة فقط
+          // Ø§Ù„Ø±Ù…Ø´ Ø§Ù„Ø®ÙÙŠÙ - ØªÙ‚Ù„ÙŠÙ„ Ø¹ØªØ§Ù…Ø© Ø§Ù„ØµÙˆØ±Ø© ÙÙ‚Ø·
           opacity: isBlinking ? 0.4 : 1,
           transition: 'opacity 0.2s ease',
           filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.2))',
         }}
       />
 
-      {/* تأثير bounce خفيف عند الضغط */}
+      {/* ØªØ£Ø«ÙŠØ± bounce Ø®ÙÙŠÙ Ø¹Ù†Ø¯ Ø§Ù„Ø¶ØºØ· */}
       <motion.div
         style={{
           position: 'absolute',
@@ -184,10 +184,10 @@ export default function CoachMascotPro({
   );
 }
 
-// نمط الـ float يُحقن مرة واحدة فقط
-if (typeof document !== 'undefined' && !document.getElementById('medbuddy-mascot-float')) {
+// Ù†Ù…Ø· Ø§Ù„Ù€ float ÙŠÙØ­Ù‚Ù† Ù…Ø±Ø© ÙˆØ§Ø­Ø¯Ø© ÙÙ‚Ø·
+if (typeof document !== 'undefined' && !document.getElementById('meddy-mascot-float')) {
   const style = document.createElement('style');
-  style.id = 'medbuddy-mascot-float';
+  style.id = 'meddy-mascot-float';
   style.textContent = `
     @keyframes mascotFloat {
       0%, 100% { transform: translateY(0); }

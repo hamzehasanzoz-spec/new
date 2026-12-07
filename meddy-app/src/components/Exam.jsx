@@ -233,7 +233,7 @@ export default function Exam({ profile, session, setActiveWork }) {
   };
 
   const handleAutoSubmit = async () => {
-    toast.warning('⏰ انتهى الوقت! سيتم تسليم الامتحان تلقائيًا.');
+    toast.warning('انتهى الوقت! سيتم تسليم الامتحان تلقائيًا.');
     await finishExam();
   };
 
