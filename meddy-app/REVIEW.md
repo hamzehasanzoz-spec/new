@@ -1,13 +1,13 @@
 # 🩺 MEDDY BUDDY — المراجعة الشاملة للمشروع
 
-> ملف واحد يجمع مراجعة كاملة لتطوير منصة **MEDDY BUDDY** (منصة تعليم طب عربية ذكية) إلى مسودة تطبيق محمول احترافي على منوّل **Duolingo** — ضمن نفس التقنية (React 18 + Vite + Tailwind) وبنفس البنية الخلفية (Supabase + LangGraph/Groq).
+> ملف واحد يجمع مراجعة كاملة لتطوير منصة **MEDDY BUDDY** (منصة تعليم طب عربية ذكية) إلى تطبيق محمول احترافي بمسار تعلّم متدرّج خاص بها — ضمن نفس التقنية (React 18 + Vite + Tailwind) وبنفس البنية الخلفية (Supabase + LangGraph/Groq).
 
 ---
 
 ## 1. النظرة العامة
 
 - **الاسم المستخدم:** MEDDY BUDDY
-- **الهدف:** تحويل المنصة القديمة (COASH_AI / MEDBUDDY) إلى تطبيق محمول احترافي للمعلم/الطالب الطبي.
+- **الهدف:** رفع مستوى المنصة الحالية إلى تطبيق محمول احترافي للطالب الطبي.
 - **النطاق الحالي:** USMLE Step 1 & 2 كأساس، لاحقاً مكتبة كاملة حسب التخصص (طب/أسنان/صيدلة) + AI/RAG.
 - **التقنيات:** React 18 + Vite + Tailwind CSS + Framer Motion + Lenis + Supabase + LangGraph API (`/api/langgraph`) + Capacitor (PWA/Web) + Rive (ماسوك).
 - **المنصة:** Vercel (جانب ويب) ← GitHub `hamzehasanzoz-spec/new`.
@@ -19,31 +19,31 @@
 | المرحلة | الهدف | الحالة |
 |---|---|---|
 | M0 | دمج المشروع في `meddy-app/` (إزالة الازدواجية) | ✅ مكتمل |
-| الهوية v2 | بنفسجي `#8B5CF6` + indigo `#6366F1` + teal `#14B8A6` + gold `#F5B301` + utilities (`bg-brand-gradient`, `text-gradient`, `shadow-elevated`, `badge-gradient`) | ✅ مكتمل |
+| الهوية v2 | بنفسجي `#7C3AED` + أكسنت `#0F766E` + ذهبي `#F5B301` + خطر `#DC2626` + تحذير `#B45309` — تباين WCAG AA | ✅ مكتمل |
 | M1 | فحص الموبايل (عرض Toast، مدخلات/اختيارات/مستندات بـ 44px) | ✅ مكتمل |
 | M2 | سجل المحتوى (3 كليات: طب/أسنان/صيدلة + medicine/dentistry/pharmacy) | ✅ مكتمل |
-| M3 | مسار تعلم Duolingo (LearnPath + LessonPlayer + progress) | ✅ مكتمل |
+| M3 | مسار تعلّم متدرّج (LearnPath + جلسات 8–12 سؤالاً + progress) | ✅ مكتمل |
 | M4 | التحفيز (دوريات/مهام يومية/قلوب/جواهر) + `supabase-learn.sql` | ✅ مكتمل |
 | M5 | الصفحات المتحركة (AnimatePresence + motion) + Onboarding متحرك + micro-interactions | ✅ مكتمل |
-| M6 | Offline PWA (Service Worker `sw.js` + manifest) + i18n (عربي/إنجليزي) + LanguageToggle + ترجمة nav/onboarding/learn | ✅ مكتمل |
+| M6 | Offline PWA (Service Worker + manifest + install prompt + offline banner + push handlers) + i18n (البنية موجودة، الترجمة الكاملة لاحقاً) | ✅ مكتمل |
 | M7 | بناء تطبيقي (Capacitor): scaffold Android + `capacitor.config.ts` + scripts `cap:*` | ✅ scaffold مكتمل (البناء الكامل يحتاج JDK) |
 | M8 | QA نهائي: build + tests + فحص حي (صفر أخطاء + بلا زحام أفقي) | ✅ مكتمل |
 
 ## 3. محتوى وتوسيعات
 - **+10 دروس** (GI / renal / heme / MSK / micro / preventive، أسنان perio/endo، صيدلة PK/safety).
-- **ألعاب مدمجة:** التحدي اليومي، Rapid Fire، Clinical Cases، MedWordle، Triage (QuizGame + DailyChallenge + MedWordle + TriageGame).
+- **ألعاب مدمجة:** التحدي اليومي، Rapid Fire، مطابقة المصطلحات (حُذف أرشيف GamesHub/MedWordle/Triage).
 - **محاكاة امتحان:** 3 presets (30/45د، 50/75د، 100/150د) عبر `/api/generate-quiz`; تم حذف `ExamCountdown`.
 - **الدردشة:** depth simple/medium/deep + `depthConfig` في backend + textarea auto-grow + typing indicator + AbortController 45s.
 
 ## 4. ميزات التطبيق الحالية
-- **Learn:** مسار Duolingo (مراحل/وحدات/دروس/إنجازات)، مشغّل دروس (MCQ/مصطلحات/متلقي).
-- **Gamification:** XP/Levels, Hearts (5), Gems, Streaks, Leagues, DailyQuests, HeartsShop.
+- **Learn:** مسار متدرّج (وحدات/مراحل/جلسات)، تصحيح فوري، بنك أخطاء، تدريب حر.
+- **Gamification:** XP/Levels, Hearts (5→8), Gems, Streaks + Streak Freeze, Leagues, DailyQuests, HeartsShop.
 - **Games:** لوحة + نماذج + نتائج (saveGameResult) + GameStats.
 - **Exam:** محاكاة كاملة + results + أخطاء محفوظة.
 - **Chat:** مساعد MEDDY BUDDY (LangGraph) + أزرار عمق.
 - **Profile:** إحصائيات، subject_levels، target_subjects.
 - **PWA:** offline-first (Cache-first للأصول، network-first للتنقل).
-- **i18n:** مفتاح `meddy_lang` (localStorage) + events `meddy-lang-change`.
+- **i18n:** مفتاح `meddy_lang` (localStorage) + events `meddy-lang-change` — البنية جاهزة، الترجمة الكاملة قيد العمل.
 - **Mascot:** `FloatingCoachPro` + `CoachMascotPro` + `RiveMascotPro` + `coachMascotAPI` (events: happy/sad/thinking/talking/success/error/welcome/idle/celebrate/hide/show).
 
 ## 5. طبقة الحركة (Animations) — آخر الإضافات
@@ -51,8 +51,7 @@
 - **AnimatedNumber** (Count-up via framer-motion) — `src/components/ui/AnimatedNumber.jsx`.
 - **LearnPath:** نابضة حلقة الحالة الحالية، سهم Play متحرك، node scale، hero blobs.
 - **Dashboard:** StatCard مكوّن motion + AnimatedNumber + hover/tap.
-- **StreakCard:** نبضة لنار (flame) + scale pulse.
-- **GamesHub:** motion hover/tap.
+- **StreakCard:** نبضة لنار (flame) + scale pulse + رجوع تلقائي للسلسلة المحلية.
 
 ## 6. الربط مع Supabase (best-effort)
 - `src/features/learn/sync.js`: `syncLesson`, `fetchCloudProgress`, `mergeCloudIntoLocal`.
@@ -60,18 +59,17 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `eb24801` — `fix(mascot): render mascot only when Rive asset is configured (no fallback image)`.
-- **آخر hash متصدر:** `index-DoGQc7fg.js` / CSS `index-BcX2W7-B.css`.
-- **حالة البناء:** أخضر (~21–33s) — ~3047 modules.
-- **الاختبارات:** 5/5 pass.
-- **فحص حي:** 0 console errors، overflowX = 0، sw 200، manifest 200.
+- **آخر commit:** `45bb1af` — `fix(pwa): point manifest shortcuts at hash routes`.
+- **حالة البناء:** أخضر (~30–60s).
+- **الاختبارات:** 39/39 pass.
+- **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100.
 
 ## 8. ما تبقى (Next steps)
-1. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
-2. بناء APK: `npm run build:cap` بعد تثبيت JDK.
-3. بناء iOS: macOS.
-4. تنفيذ SQL في Supabase (game_results, user_progress, gamification tables).
-5. اختبار صفحة Learn بعد تسجيل الدخول.
+1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية + أسئلة لكل مادة.
+2. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
+3. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
+4. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
+5. إكمال i18n قبل إعادة مبدّل اللغة.
 
 ---
 
@@ -83,7 +81,7 @@
 - **M2/M3:** `src/content/*`, `src/features/learn/*`, Navigation learn.
 - **M4:** `src/features/learn/Gamification.jsx`, `supabase-learn.sql`.
 - **M5:** App transitions, Onboarding, Button.
-- **M6:** `public/sw.js`, `src/main.jsx`, `src/lib/i18n.js`, `src/components/ui/LanguageToggle.jsx`, Navigation/Onboarding/LearnPath via `t()`.
+- **M6:** `public/sw.js`, `src/main.jsx`, `src/lib/installPrompt.js`, `src/lib/i18n.js`, Navigation/Onboarding/LearnPath via `t()`.
 - **M7:** `@capacitor/*` ^6، `capacitor.config.ts`, package scripts, `android/`.
 - **M8:** QA.
 - **Motion:** Confetti/AnimatedNumber/LearnPath/GamesHub/LessonPlayer/Dashboard/Streak.
