@@ -16,7 +16,7 @@ const TONES = {
   primary: 'bg-brand text-white',
   accent: 'bg-accent text-white',
   danger: 'bg-danger text-white',
-  gold: 'bg-gold text-white',
+  gold: 'bg-gold text-[#3B2A00]',
   neutral: 'bg-surface-soft text-content border border-border',
   ghost: 'bg-transparent text-content border border-border',
   outline: 'bg-transparent text-brand border-2 border-brand/40',

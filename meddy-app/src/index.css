@@ -8,36 +8,37 @@
 
 :root {
   /* ═══ هوية MEDDY BUDDY — بنفسج طبي راقٍ (v2) ═══ */
-  --brand: #8B5CF6;
-  --brand-hover: #7C3AED;
+  /* #7C3AED بدل #8B5CF6: يحقق تباين 4.5:1 مع النص الأبيض (WCAG AA) */
+  --brand: #7C3AED;
+  --brand-hover: #6D28D9;
   --brand-light: #EDE9FE;
-  --brand-dark: #6D28D9;
-  --brand-rgb: 139 92 246;
+  --brand-dark: #5B21B6;
+  --brand-rgb: 124 58 237;
 
   /* لون ثانوي (نيلي) للتدرّجات */
   --brand-2: #6366F1;
   --brand-2-rgb: 99 102 241;
 
   /* التدرّج اللوني المميز للهوية */
-  --brand-gradient: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
-  --brand-gradient-soft: linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(99,102,241,0.12) 100%);
+  --brand-gradient: linear-gradient(135deg, #7C3AED 0%, #6366F1 100%);
+  --brand-gradient-soft: linear-gradient(135deg, rgba(124,58,237,0.12) 0%, rgba(99,102,241,0.12) 100%);
 
   /* أخضر طبي (teal) — للصحة والتقدم */
-  --accent: #14B8A6;
-  --accent-hover: #0D9488;
+  --accent: #0F766E;
+  --accent-hover: #115E59;
   --accent-light: #CCFBF1;
 
-  /* ذهبي للمكافآت والعملات */
+  /* ذهبي للمكافآت والعملات (يُستخدم مع نص داكن) */
   --gold: #F5B301;
   --gold-hover: #D99A00;
   --gold-light: #FEF3C7;
 
-  --warn: #F59E0B;
-  --warn-hover: #D97706;
+  --warn: #B45309;
+  --warn-hover: #92400E;
   --warn-light: #FEF3C7;
 
-  --danger: #EF4444;
-  --danger-hover: #DC2626;
+  --danger: #DC2626;
+  --danger-hover: #B91C1C;
   --danger-light: #FEE2E2;
 
   --info: #3B82F6;
@@ -52,7 +53,7 @@
 
   --content-default: #171A26;
   --content-muted: #596079;
-  --content-subtle: #8B91A6;
+  --content-subtle: #646B7F;
   --content-inverse: #FFFFFF;
 
   --surface-default-rgb: 245 246 250;
@@ -61,7 +62,7 @@
   --border-rgb: 221 225 236;
   --content-default-rgb: 23 26 38;
   --content-muted-rgb: 89 96 121;
-  --content-subtle-rgb: 139 145 166;
+  --content-subtle-rgb: 100 107 127;
   --content-inverse-rgb: 255 255 255;
 
   /* أسماء توافقية للكود القديم */
@@ -373,6 +374,29 @@ input, select, textarea, button {
 
 :focus:not(:focus-visible) {
   outline: none;
+}
+
+/* رابط «تخطي إلى المحتوى» — يظهر فقط عند التركيز بلوحة المفاتيح */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  right: 50%;
+  transform: translate(50%, -200%);
+  z-index: 10000;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 8px 24px -4px rgba(124, 58, 237, 0.4);
+  transition: transform 0.18s ease;
+}
+
+.skip-link:focus {
+  transform: translate(50%, 0);
+  outline: 3px solid #fff;
+  outline-offset: 2px;
 }
 
 /* دعم تقليل الحركة */

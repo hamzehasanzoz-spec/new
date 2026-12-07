@@ -225,31 +225,35 @@ export default function App() {
   // ═══ Landing Page ═══
   if (!session && showLanding && waitlistStatus === 'none') {
     return (
-      <Landing
-        onEnter={(isSignup) => {
-          if (isSignup) {
-            setWaitlistStatus('in_progress');
-          } else {
-            setShowLanding(false);
-          }
-        }}
-      />
+      <main id="main-content">
+        <Landing
+          onEnter={(isSignup) => {
+            if (isSignup) {
+              setWaitlistStatus('in_progress');
+            } else {
+              setShowLanding(false);
+            }
+          }}
+        />
+      </main>
     );
   }
 
   // ═══ Waitlist Page ═══
   if (!session && waitlistStatus === 'in_progress') {
     return (
-      <Waitlist
-        onSuccess={(name) => {
-          setWaitlistName(name);
-        }}
-        onBack={() => setWaitlistStatus('none')}
-        onLoginClick={() => {
-          setShowLanding(false);
-          setWaitlistStatus('none');
-        }}
-      />
+      <main id="main-content">
+        <Waitlist
+          onSuccess={(name) => {
+            setWaitlistName(name);
+          }}
+          onBack={() => setWaitlistStatus('none')}
+          onLoginClick={() => {
+            setShowLanding(false);
+            setWaitlistStatus('none');
+          }}
+        />
+      </main>
     );
   }
 
@@ -257,7 +261,7 @@ export default function App() {
   if (!session) {
     return (
       <div className="min-h-screen bg-surface" dir="rtl">
-        <div className="mx-auto grid min-h-screen w-full max-w-6xl lg:grid-cols-2">
+        <main className="mx-auto grid min-h-screen w-full max-w-6xl lg:grid-cols-2">
           {/* اللوحة التعريفية */}
           <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-10 text-white lg:flex">
             <div className="flex items-center gap-3">
@@ -364,21 +368,25 @@ export default function App() {
               </div>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
   // ═══ Questionnaire ═══
   if (!profile || !profile.questionnaire_completed) {
-    return <Questionnaire session={session} onComplete={() => fetchProfile(session.user.id)} />;
+    return (
+      <main id="main-content">
+        <Questionnaire session={session} onComplete={() => fetchProfile(session.user.id)} />
+      </main>
+    );
   }
 
   // ═══ Main Application Layout ═══
   return (
     <ReactLenis root>
       {/* رابط التخطي للمحتوى الرئيسي (للمستخدمين الذين يتنقلون بلوحة المفاتيح) */}
-      <a href="#main-content" className="skip-link sr-only">
+      <a href="#main-content" className="skip-link">
         تخطي إلى المحتوى الرئيسي
       </a>
 
@@ -433,7 +441,7 @@ export default function App() {
                 </div>
               )}
 
-              <main id="main-content" style={{
+              <main id="main-content" tabIndex={-1} style={{
                 maxWidth: 1200,
                 margin: '0 auto',
                 padding: '20px 24px',
@@ -498,7 +506,7 @@ export default function App() {
                 </div>
               )}
 
-              <main id="main-content" style={{
+              <main id="main-content" tabIndex={-1} style={{
                 padding: '20px 20px 110px',
                 position: 'relative',
               }}>

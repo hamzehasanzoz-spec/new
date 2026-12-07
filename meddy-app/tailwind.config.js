@@ -10,16 +10,21 @@ export default {
       colors: {
         // ثوابت العلامة (ثابتة في الوضعين)
         brand: {
-          DEFAULT: '#8B5CF6',
-          hover: '#7C3AED',
+          DEFAULT: '#7C3AED',
+          hover: '#6D28D9',
           light: '#EDE9FE',
-          dark: '#6D28D9',
+          dark: '#5B21B6',
           '2': '#6366F1',
         },
         primary: 'rgb(var(--brand-rgb) / <alpha-value>)',
         accent: {
-          DEFAULT: '#14B8A6',
-          hover: '#0D9488',
+          DEFAULT: '#0F766E',
+          hover: '#115E59',
+          light: '#CCFBF1',
+        },
+        success: {
+          DEFAULT: '#0F766E',
+          hover: '#115E59',
           light: '#CCFBF1',
         },
         gold: {
@@ -28,13 +33,13 @@ export default {
           light: '#FEF3C7',
         },
         warn: {
-          DEFAULT: '#F59E0B',
-          hover: '#D97706',
+          DEFAULT: '#B45309',
+          hover: '#92400E',
           light: '#FEF3C7',
         },
         danger: {
-          DEFAULT: '#EF4444',
-          hover: '#DC2626',
+          DEFAULT: '#DC2626',
+          hover: '#B91C1C',
           light: '#FEE2E2',
         },
         info: {
@@ -74,12 +79,12 @@ export default {
         'md': '0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.08)',
         'lg': '0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.08)',
         'xl': '0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08)',
-        'brand': '0 8px 24px -4px rgba(139, 92, 246, 0.28)',
+        'brand': '0 8px 24px -4px rgba(124, 58, 237, 0.28)',
         'elevated': '0 12px 28px -10 rgb(0 0 0 / 0.18), 0 4px 10px -6 rgb(0 0 0 / 0.10)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
-        'brand-gradient-soft': 'linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(99,102,241,0.12) 100%)',
+        'brand-gradient': 'linear-gradient(135deg, #7C3AED 0%, #6366F1 100%)',
+        'brand-gradient-soft': 'linear-gradient(135deg, rgba(124,58,237,0.12) 0%, rgba(99,102,241,0.12) 100%)',
       },
       spacing: {
         'xs': '4px',
