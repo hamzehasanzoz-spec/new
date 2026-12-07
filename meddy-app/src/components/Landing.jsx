@@ -258,7 +258,10 @@ export default function Landing({ onEnter }) {
             <Logo size={20} showText={false} />
             <span className="font-semibold text-content-muted">MEDDY BUDDY</span>
           </div>
-          <span>© {new Date().getFullYear()} MEDDY BUDDY — جميع الحقوق محفوظة.</span>
+          <div className="flex items-center gap-4">
+            <a href="/privacy.html" className="font-semibold text-content-muted transition-colors hover:text-brand">الخصوصية</a>
+            <span>© {new Date().getFullYear()} MEDDY BUDDY — جميع الحقوق محفوظة.</span>
+          </div>
         </div>
       </footer>
     </div>

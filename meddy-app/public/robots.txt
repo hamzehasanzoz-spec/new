@@ -3,3 +3,4 @@ Allow: /
 Disallow: /api/
 
 # لا توجد صفحات إدارية عامة؛ كل المحتوى خلف تسجيل الدخول.
+Sitemap: https://new-theta-five-73.vercel.app/sitemap.xml

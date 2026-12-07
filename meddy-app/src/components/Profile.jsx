@@ -259,6 +259,15 @@ export default function Profile({ profile, session, onUpdate }) {
             </button>
           </div>
 
+          <a
+            href="/privacy.html"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block text-xs font-semibold text-brand hover:underline"
+          >
+            اقرأ سياسة الخصوصية
+          </a>
+
           {/* تثبيت التطبيق (PWA) */}
           {(canInstall || installed || isIOS) && (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3">
