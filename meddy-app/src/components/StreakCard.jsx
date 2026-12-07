@@ -2,10 +2,38 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, Trophy, CheckCircle2, AlertTriangle, Snowflake } from 'lucide-react';
 import { getStreak } from '../lib/streak';
-import { getFreezeCount } from '../features/learn/progress';
+import { getFreezeCount, getProgress } from '../features/learn/progress';
+
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+/** بناء شبكة 30 يوماً من السلسلة المحلية عند غياب بيانات السحابة. */
+function buildLocalDays(local) {
+  const active = new Set();
+  if (local?.lastActive && local.current > 0) {
+    const end = new Date(`${local.lastActive}T00:00:00Z`);
+    for (let i = 0; i < local.current; i += 1) {
+      const d = new Date(end);
+      d.setUTCDate(d.getUTCDate() - i);
+      active.add(d.toISOString().split('T')[0]);
+    }
+  }
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const days = [];
+  for (let i = 29; i >= 0; i -= 1) {
+    const d = new Date(today);
+    d.setUTCDate(d.getUTCDate() - i);
+    const key = d.toISOString().split('T')[0];
+    days.push({ date: key, active: active.has(key), isToday: i === 0 });
+  }
+  return days;
+}
 
 export default function StreakCard({ userId }) {
   const [streak, setStreak] = useState(null);
+  const [local, setLocal] = useState(() => getProgress().streak);
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
 
@@ -13,6 +41,12 @@ export default function StreakCard({ userId }) {
     if (!userId) return;
     load();
   }, [userId]);
+
+  useEffect(() => {
+    const sync = () => setLocal(getProgress().streak);
+    window.addEventListener('meddy-progress-change', sync);
+    return () => window.removeEventListener('meddy-progress-change', sync);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -34,9 +68,15 @@ export default function StreakCard({ userId }) {
     }
   };
 
-  if (!streak) return null;
+  const cloud = streak;
+  const view = {
+    current: Math.max(cloud?.current || 0, local.current || 0),
+    longest: Math.max(cloud?.longest || 0, local.longest || 0),
+    todayDone: !!cloud?.todayDone || local.lastActive === todayKey(),
+    days: cloud?.days?.length ? cloud.days : buildLocalDays(local),
+  };
 
-  const { current, longest, todayDone, days } = streak;
+  const { current, longest, todayDone, days } = view;
   const freezes = getFreezeCount();
 
   return (
