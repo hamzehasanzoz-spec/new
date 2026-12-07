@@ -90,7 +90,7 @@ export default function Landing({ onEnter }) {
             </a>
             <ThemeToggle variant="icon" />
             <Button variant="primary" size="sm" onClick={() => onEnter(true)}>
-              ابدأ الآن
+              احجز مقعدك
             </Button>
           </div>
         </div>
@@ -123,10 +123,10 @@ export default function Landing({ onEnter }) {
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button variant="primary" size="lg" onClick={() => onEnter(true)}>
-                ابدأ مجاناً <ArrowLeft size={18} />
+                احجز مقعدك مجاناً <ArrowLeft size={18} />
               </Button>
               <Button variant="outline" size="lg" onClick={() => onEnter(false)}>
-                تعرّف على المنصة
+                تسجيل الدخول
               </Button>
             </div>
           </motion.div>
@@ -246,7 +246,7 @@ export default function Landing({ onEnter }) {
               احجز مقعدك في النسخة التجريبية وابدأ مسارك الدراسي اليوم.
             </p>
             <Button variant="primary" size="lg" onClick={() => onEnter(true)}>
-              ابدأ الآن <ArrowLeft size={18} />
+              احجز مقعدك <ArrowLeft size={18} />
             </Button>
           </Panel>
         </div>
