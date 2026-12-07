@@ -11,7 +11,7 @@ import {
   subjectProgress,
   sessionState,
 } from '../src/features/learn/sessions.js';
-import { getLevel, getMaxHearts, levelInfo } from '../src/features/learn/progress.js';
+import { getLevel, getMaxHearts, levelInfo, completeSession, buyStreakFreeze } from '../src/features/learn/progress.js';
 
 /* ── أدوات اختبار ─────────────────────────────────────────────────────────── */
 function mcq(id) {
@@ -215,4 +215,60 @@ test('sessionState يرتّب done/current/available/locked', () => {
   assert.equal(sessionState(sessions, completed, 2), 'locked');
   assert.equal(sessionState(sessions, {}, 0), 'current');
   assert.equal(sessionState(sessions, { a: { passed: true }, b: { passed: true } }, 0), 'done');
+});
+
+/* ── تجميد السلسلة ────────────────────────────────────────────────────────── */
+const KEY = 'meddy_progress_v1';
+function useMemoryStorage() {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+    clear: () => store.clear(),
+  };
+  return store;
+}
+
+function patchProgress(store, patch) {
+  const p = JSON.parse(store.get(KEY));
+  store.set(KEY, JSON.stringify({ ...p, ...patch }));
+}
+
+test('تجميد السلسلة يحفظ الـ streak عند تفويت يوم واحد', () => {
+  const store = useMemoryStorage();
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
+
+  completeSession('s1', { score: 100, xp: 10, passed: true });
+  patchProgress(store, { freezes: 1, streak: { current: 4, longest: 4, lastActive: twoDaysAgo } });
+
+  const r = completeSession('s2', { score: 100, xp: 10, passed: true });
+  assert.equal(r.progress.streak.current, 5);
+  assert.equal(r.progress.freezes, 0);
+  assert.ok(r.progress.streak.freezeUsedAt);
+});
+
+test('بدون تجميد تعود السلسلة إلى 1 بعد تفويت يوم', () => {
+  const store = useMemoryStorage();
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
+
+  completeSession('s1', { score: 100, xp: 10, passed: true });
+  patchProgress(store, { freezes: 0, streak: { current: 9, longest: 9, lastActive: twoDaysAgo } });
+
+  const r = completeSession('s2', { score: 100, xp: 10, passed: true });
+  assert.equal(r.progress.streak.current, 1);
+});
+
+test('شراء التجميد: خصم الجواهر وحد أقصى 2', () => {
+  const store = useMemoryStorage();
+  completeSession('s1', { score: 100, xp: 10, passed: true });
+  patchProgress(store, { gems: 100, freezes: 0 });
+
+  assert.deepEqual(buyStreakFreeze(40), { ok: true, freezes: 1 });
+  assert.equal(JSON.parse(store.get(KEY)).gems, 60);
+  assert.deepEqual(buyStreakFreeze(40), { ok: true, freezes: 2 });
+  assert.equal(buyStreakFreeze(40).reason, 'full');
+
+  patchProgress(store, { freezes: 0, gems: 10 });
+  assert.equal(buyStreakFreeze(40).reason, 'gems');
 });

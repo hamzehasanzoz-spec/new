@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Gem, Heart, CheckCircle2, Gift, ShoppingCart } from 'lucide-react';
+import { Trophy, Gem, Heart, CheckCircle2, Gift, ShoppingCart, Snowflake } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import { getProgress, getLeague, QUESTS, claimQuest, buyHearts } from './progress';
+import {
+  getProgress, getLeague, QUESTS, claimQuest, buyHearts,
+  buyStreakFreeze, getMaxHearts, getLevel, FREEZE_COST, MAX_FREEZES,
+} from './progress';
 import { toast } from '../../lib/toast';
 
 function useProgress() {
@@ -85,6 +88,8 @@ export function DailyQuests() {
 
 export function HeartsShop() {
   const p = useProgress();
+  const maxHearts = getMaxHearts(getLevel(p.xp));
+  const full = p.hearts >= maxHearts;
   const buy = () => {
     const r = buyHearts(50);
     if (r.ok) toast.success('تم تعبئة القلوب');
@@ -99,11 +104,43 @@ export function HeartsShop() {
         </div>
         <div>
           <h3 className="font-bold text-content">تعبئة القلوب</h3>
-          <p className="text-[11px] text-content-subtle inline-flex items-center gap-1"><Gem size={12} className="text-accent" /> 50 جوهرة</p>
+          <p className="text-[11px] text-content-subtle inline-flex items-center gap-1">
+            <Gem size={12} className="text-accent" /> 50 جوهرة · {p.hearts}/{maxHearts}
+          </p>
         </div>
       </div>
-      <Button size="sm" variant="outline" onClick={buy} disabled={p.hearts >= 5}>
-        <ShoppingCart size={16} /> {p.hearts >= 5 ? 'ممتلئة' : 'شراء'}
+      <Button size="sm" variant="outline" onClick={buy} disabled={full}>
+        <ShoppingCart size={16} /> {full ? 'ممتلئة' : 'شراء'}
+      </Button>
+    </Card>
+  );
+}
+
+export function StreakFreezeShop() {
+  const p = useProgress();
+  const count = p.freezes || 0;
+  const full = count >= MAX_FREEZES;
+  const buy = () => {
+    const r = buyStreakFreeze();
+    if (r.ok) toast.success(`تجميد جديد — لديك ${r.freezes}`);
+    else if (r.reason === 'gems') toast.error(`تحتاج ${FREEZE_COST} جوهرة`);
+    else toast.info('وصلت للحد الأقصى (2)');
+  };
+  return (
+    <Card variant="elevated" className="p-4 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <div className="w-11 h-11 rounded-2xl bg-info/10 border border-info/20 flex items-center justify-center text-info">
+          <Snowflake size={22} />
+        </div>
+        <div>
+          <h3 className="font-bold text-content">تجميد السلسلة</h3>
+          <p className="text-[11px] text-content-subtle inline-flex items-center gap-1">
+            <Gem size={12} className="text-accent" /> {FREEZE_COST} جوهرة · {count}/{MAX_FREEZES} — يحمي سلسلتك عند تفويت يوم
+          </p>
+        </div>
+      </div>
+      <Button size="sm" variant="outline" onClick={buy} disabled={full}>
+        <ShoppingCart size={16} /> {full ? 'مكتمل' : 'شراء'}
       </Button>
     </Card>
   );

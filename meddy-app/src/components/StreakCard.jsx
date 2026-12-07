@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Trophy, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Flame, Trophy, CheckCircle2, AlertTriangle, Snowflake } from 'lucide-react';
 import { getStreak } from '../lib/streak';
+import { getFreezeCount } from '../features/learn/progress';
 
 export default function StreakCard({ userId }) {
   const [streak, setStreak] = useState(null);
@@ -36,6 +37,7 @@ export default function StreakCard({ userId }) {
   if (!streak) return null;
 
   const { current, longest, todayDone, days } = streak;
+  const freezes = getFreezeCount();
 
   return (
     <div ref={wrapperRef} style={{ position: 'relative', display: 'inline-block' }}>
@@ -97,8 +99,18 @@ export default function StreakCard({ userId }) {
                 </div>
               </div>
             </div>
-            <div style={{ background: 'var(--surface-soft)', borderRadius: 8, padding: '5px 10px', fontSize: '0.72em', color: 'var(--content-muted)', fontWeight: 600 }}>
-              <span className="inline-flex items-center gap-1"><Trophy size={13} /> {longest}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ background: 'var(--surface-soft)', borderRadius: 8, padding: '5px 10px', fontSize: '0.72em', color: 'var(--content-muted)', fontWeight: 600 }}>
+                <span className="inline-flex items-center gap-1"><Trophy size={13} /> {longest}</span>
+              </div>
+              {freezes > 0 && (
+                <div
+                  title={`لديك ${freezes} تجميد — يحمي سلسلتك عند تفويت يوم`}
+                  style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 8, padding: '5px 8px', fontSize: '0.72em', color: '#1D4ED8', fontWeight: 700 }}
+                >
+                  <span className="inline-flex items-center gap-1"><Snowflake size={13} /> {freezes}</span>
+                </div>
+              )}
             </div>
           </div>
 

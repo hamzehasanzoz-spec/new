@@ -3,6 +3,8 @@
 const KEY = 'meddy_progress_v1';
 const HOUR = 3600000;
 const LEVEL_XP = 150;
+export const MAX_FREEZES = 2;
+export const FREEZE_COST = 40;
 
 function defaultProgress() {
   return {
@@ -15,7 +17,8 @@ function defaultProgress() {
     gems: 0,
     hearts: 5,
     heartsUpdatedAt: null,
-    streak: { current: 0, longest: 0, lastActive: null },
+    freezes: 0,          // تجميدات streak المشتراة (حد أقصى 2)
+    streak: { current: 0, longest: 0, lastActive: null, freezeUsedAt: null },
     daily: { date: null, lessons: 0, highScores: 0, xp: 0, claimed: {} },
     weekly: { weekStart: null, xp: 0 },
   };
@@ -122,6 +125,8 @@ function read() {
   }
   if (!p.mistakes || typeof p.mistakes !== 'object') { p.mistakes = {}; changed = true; }
   if (!p.challenges || typeof p.challenges !== 'object') { p.challenges = {}; changed = true; }
+  if (typeof p.freezes !== 'number' || p.freezes < 0) { p.freezes = 0; changed = true; }
+  if (p.freezes > MAX_FREEZES) { p.freezes = MAX_FREEZES; changed = true; }
 
   p.daily = { ...defaultProgress().daily, ...(p.daily || {}) };
   p.weekly = { ...defaultProgress().weekly, ...(p.weekly || {}) };
@@ -164,8 +169,20 @@ export function isCompleted(sessionId) {
 function touchStreak(p) {
   const today = todayStr();
   if (p.streak.lastActive === today) return;
-  const y = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-  p.streak.current = p.streak.lastActive === y ? p.streak.current + 1 : 1;
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
+
+  if (p.streak.lastActive === yesterday) {
+    p.streak.current += 1;
+  } else if (p.streak.lastActive === twoDaysAgo && (p.freezes || 0) > 0) {
+    // فات يوم واحد فقط — يستهلك تجميد ويحافظ على السلسلة
+    p.freezes -= 1;
+    p.streak.current += 1;
+    p.streak.freezeUsedAt = today;
+  } else {
+    p.streak.current = 1;
+  }
+
   p.streak.longest = Math.max(p.streak.longest, p.streak.current);
   p.streak.lastActive = today;
 }
@@ -275,6 +292,21 @@ export function buyHearts(cost = 50) {
   p.heartsUpdatedAt = null;
   write(p);
   return { ok: true, hearts: p.hearts };
+}
+
+/** شراء تجميد streak (يُستهلك تلقائياً عند تفويت يوم واحد). */
+export function buyStreakFreeze(cost = FREEZE_COST) {
+  const p = read();
+  if ((p.freezes || 0) >= MAX_FREEZES) return { ok: false, reason: 'full' };
+  if (p.gems < cost) return { ok: false, reason: 'gems' };
+  p.gems -= cost;
+  p.freezes = (p.freezes || 0) + 1;
+  write(p);
+  return { ok: true, freezes: p.freezes };
+}
+
+export function getFreezeCount() {
+  return read().freezes || 0;
 }
 
 export function refillHearts() {

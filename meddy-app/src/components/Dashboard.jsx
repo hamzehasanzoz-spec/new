@@ -20,7 +20,7 @@ import {
   getProgress, getMaxHearts, getLevel, levelInfo, nextHeartIn,
   getDailyChallengeResult,
 } from '../features/learn/progress';
-import { LeagueCard, DailyQuests, HeartsShop } from '../features/learn/Gamification';
+import { LeagueCard, DailyQuests, HeartsShop, StreakFreezeShop } from '../features/learn/Gamification';
 
 export default function Dashboard({ profile, session, switchTab }) {
   const [cloud, setCloud] = useState(null);
@@ -191,7 +191,10 @@ export default function Dashboard({ profile, session, switchTab }) {
           <LeagueCard />
           <DailyQuests />
         </div>
-        <HeartsShop />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <HeartsShop />
+          <StreakFreezeShop />
+        </div>
       </section>
 
       {/* النشاط السحابي */}
