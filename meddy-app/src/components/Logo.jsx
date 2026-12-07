@@ -37,21 +37,21 @@ export default function Logo({ size = 40, showText = true, textColor = '#2A5C82'
         {/* سماعة (نصف سفلي) */}
         <path
           d="M20 38 C 20 32, 44 32, 44 38"
-          stroke="#10B981"
+          stroke="#0F766E"
           strokeWidth="3"
           strokeLinecap="round"
           fill="none"
         />
-        <circle cx="20" cy="40" r="3" fill="#10B981"/>
-        <circle cx="44" cy="40" r="3" fill="#10B981"/>
+        <circle cx="20" cy="40" r="3" fill="#0F766E"/>
+        <circle cx="44" cy="40" r="3" fill="#0F766E"/>
         <path
           d="M44 43 C 44 47, 36 48, 32 48"
-          stroke="#10B981"
+          stroke="#0F766E"
           strokeWidth="2.5"
           strokeLinecap="round"
           fill="none"
         />
-        <circle cx="32" cy="48" r="2" fill="#10B981"/>
+        <circle cx="32" cy="48" r="2" fill="#0F766E"/>
       </svg>
 
       {showText && (

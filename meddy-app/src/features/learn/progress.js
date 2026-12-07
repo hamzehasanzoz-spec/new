@@ -29,7 +29,7 @@ export const LEAGUES = [
   { id: 'bronze', label: 'برونزي', min: 0, color: '#B45309' },
   { id: 'silver', label: 'فضي', min: 500, color: '#94A3B8' },
   { id: 'gold', label: 'ذهبي', min: 1500, color: '#F5B301' },
-  { id: 'emerald', label: 'زمردي', min: 3000, color: '#10B981' },
+  { id: 'emerald', label: 'زمردي', min: 3000, color: '#0F766E' },
   { id: 'diamond', label: 'ماسي', min: 6000, color: '#3B82F6' },
 ];
 
