@@ -4,7 +4,7 @@ import Avatar from './Avatar';
 import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, BookOpen, GraduationCap, Mail, ShieldCheck, Pencil, X,
-  Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone, CheckCircle2,
+  Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone, CheckCircle2, Share2,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar,
@@ -28,6 +28,9 @@ export default function Profile({ profile, session, onUpdate }) {
   const fb = useFeedback();
   const [muted, setMutedState] = useState(isSoundMuted);
   const { canInstall, installed, promptInstall } = useInstallPrompt();
+  const isIOS = typeof navigator !== 'undefined'
+    && (/iPad|iPhone|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
   const [form, setForm] = useState({
     full_name: profile?.full_name || '',
@@ -231,7 +234,7 @@ export default function Profile({ profile, session, onUpdate }) {
           </div>
 
           {/* تثبيت التطبيق (PWA) */}
-          {(canInstall || installed) && (
+          {(canInstall || installed || isIOS) && (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3">
               <div className="flex items-center gap-3">
                 {installed ? (
@@ -244,11 +247,15 @@ export default function Profile({ profile, session, onUpdate }) {
                     {installed ? 'التطبيق مثبّت' : 'ثبّت التطبيق'}
                   </div>
                   <div className="text-xs text-content-subtle">
-                    {installed ? 'يعمل الآن كتطبيق مستقل على جهازك' : 'افتح MEDDY BUDDY من الشاشة الرئيسية دون متصفح'}
+                    {installed
+                      ? 'يعمل الآن كتطبيق مستقل على جهازك'
+                      : canInstall
+                        ? 'افتح MEDDY BUDDY من الشاشة الرئيسية دون متصفح'
+                        : 'على iPhone: مشاركة ثم «إضافة إلى الشاشة الرئيسية»'}
                   </div>
                 </div>
               </div>
-              {!installed && (
+              {!installed && canInstall && (
                 <Button
                   size="sm"
                   variant="primary"
@@ -261,6 +268,11 @@ export default function Profile({ profile, session, onUpdate }) {
                 >
                   تثبيت
                 </Button>
+              )}
+              {!installed && !canInstall && isIOS && (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1.5 text-[11px] font-semibold text-content-muted">
+                  <Share2 size={13} /> مشاركة
+                </span>
               )}
             </div>
           )}
