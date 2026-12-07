@@ -467,6 +467,14 @@ export default function Profile({ profile, session, onUpdate }) {
           )}
         </Panel>
       </div>
+
+      <div className="pb-2 text-center text-[11px] text-content-subtle">
+        MEDDY BUDDY · الإصدار {typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0'}
+        {' · '}
+        <a href="/privacy.html" target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">
+          الخصوصية
+        </a>
+      </div>
     </Page>
   );
 }
