@@ -1,16 +1,42 @@
 // sw.js — Service Worker للعمل دون اتصال (Offline-first)
-const CACHE = 'meddy-v1';
+// استراتيجية:
+//  - التنقل (HTML): الشبكة أولاً ثم الكاش ثم app shell
+//  - الأصول الثابتة (JS/CSS/خطوط/صور): الكاش أولاً مع تحديث في الخلفية
+//  - لا نعترض طلبات الـ API
+const VERSION = 'v2';
+const CACHE = `meddy-${VERSION}`;
+
+const PRECACHE = [
+  '/',
+  '/index.html',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/fonts/fonts.css',
+];
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(u))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
+});
+
+// اسمح للصفحة بتفعيل نسخة جديدة فوراً عند توفرها
+self.addEventListener('message', (e) => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 function cachePut(req, res) {
@@ -36,14 +62,16 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // الأصول: الكاش أولاً ثم الشبكة (مع التخزين)
+  // الأصول: الكاش أولاً ثم الشبكة، مع تحديث صامت في الخلفية
   e.respondWith(
-    caches.match(req).then((cached) =>
-      cached ||
-      fetch(req).then((res) => {
-        if (res && res.status === 200) cachePut(req, res.clone());
-        return res;
-      })
-    )
+    caches.match(req).then((cached) => {
+      const network = fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) cachePut(req, res.clone());
+          return res;
+        })
+        .catch(() => cached);
+      return cached || network;
+    })
   );
 });

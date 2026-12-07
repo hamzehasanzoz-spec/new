@@ -4,7 +4,7 @@ import Avatar from './Avatar';
 import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, BookOpen, GraduationCap, Mail, ShieldCheck, Pencil, X,
-  Volume2, VolumeX, Vibrate, VibrateOff, BarChart3,
+  Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone, CheckCircle2,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar,
@@ -15,6 +15,7 @@ import EmptyState from './ui/EmptyState';
 import Skeleton from './ui/Skeleton';
 import { toast, confirmDialog } from '../lib/toast';
 import { useFeedback } from '../hooks/useFeedback';
+import useInstallPrompt from '../hooks/useInstallPrompt';
 import { isSoundMuted } from '../lib/sound';
 
 export default function Profile({ profile, session, onUpdate }) {
@@ -26,6 +27,7 @@ export default function Profile({ profile, session, onUpdate }) {
 
   const fb = useFeedback();
   const [muted, setMutedState] = useState(isSoundMuted);
+  const { canInstall, installed, promptInstall } = useInstallPrompt();
 
   const [form, setForm] = useState({
     full_name: profile?.full_name || '',
@@ -227,6 +229,41 @@ export default function Profile({ profile, session, onUpdate }) {
               <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${fb.enabled ? 'right-0.5' : 'left-0.5'}`} />
             </button>
           </div>
+
+          {/* تثبيت التطبيق (PWA) */}
+          {(canInstall || installed) && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3">
+              <div className="flex items-center gap-3">
+                {installed ? (
+                  <CheckCircle2 size={20} className="text-accent" />
+                ) : (
+                  <Smartphone size={20} className="text-brand" />
+                )}
+                <div>
+                  <div className="text-sm font-semibold text-content">
+                    {installed ? 'التطبيق مثبّت' : 'ثبّت التطبيق'}
+                  </div>
+                  <div className="text-xs text-content-subtle">
+                    {installed ? 'يعمل الآن كتطبيق مستقل على جهازك' : 'افتح MEDDY BUDDY من الشاشة الرئيسية دون متصفح'}
+                  </div>
+                </div>
+              </div>
+              {!installed && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon={Download}
+                  onClick={async () => {
+                    fb.tap();
+                    const outcome = await promptInstall();
+                    if (outcome === 'accepted') toast.success('تم تثبيت التطبيق');
+                  }}
+                >
+                  تثبيت
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </Panel>
 
