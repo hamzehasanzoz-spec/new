@@ -1,23 +1,16 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { supabase } from './lib/supabase';
-import Waitlist from './components/Waitlist';
-import Questionnaire from './components/Questionnaire';
 import Dashboard from './components/Dashboard';
-import ChatCoach from './components/ChatCoach';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ui/ThemeToggle';
 import LanguageToggle from './components/ui/LanguageToggle';
 import { applyLang, getLang } from './lib/i18n';
-import MyConversations from './components/MyConversations';
 import Landing from './components/Landing';
-import AdminDashboard from './components/AdminDashboard';
-import FilesLibrary from './features/admin/FilesLibrary';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
-import FloatingCoachPro from './components/FloatingCoachPro';
 import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
 import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
@@ -32,8 +25,37 @@ const WeeklyCheckin = lazy(() => import('./components/WeeklyCheckin'));
 const Exam = lazy(() => import('./components/Exam'));
 const Challenge = lazy(() => import('./features/challenge/ChallengeHub'));
 const Learn = lazy(() => import('./features/learn/LearnPath'));
+const ChatCoach = lazy(() => import('./components/ChatCoach'));
+const MyConversations = lazy(() => import('./components/MyConversations'));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const FilesLibrary = lazy(() => import('./features/admin/FilesLibrary'));
+const Questionnaire = lazy(() => import('./components/Questionnaire'));
+const Waitlist = lazy(() => import('./components/Waitlist'));
+const FloatingCoachPro = lazy(() => import('./components/FloatingCoachPro'));
 
 const TAB_ALIASES = { games: 'challenge' };
+
+/** هيكل تحميل موحّد للشاشات المؤجّلة (lazy) */
+function ScreenFallback() {
+  return (
+    <div className="mx-auto w-full max-w-[760px] px-4 py-10">
+      <div className="mb-6 h-7 w-40 animate-pulse rounded-lg bg-surface-soft" />
+      <div className="space-y-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border border-border bg-surface-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 animate-pulse rounded-full bg-surface-soft" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3 w-full animate-pulse rounded bg-surface-soft" />
+                <div className="h-3 w-2/3 animate-pulse rounded bg-surface-soft" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const PAGE_TITLES = {
   learn: 'مسار التعلّم',
@@ -243,16 +265,18 @@ export default function App() {
   if (!session && waitlistStatus === 'in_progress') {
     return (
       <main id="main-content">
-        <Waitlist
-          onSuccess={(name) => {
-            setWaitlistName(name);
-          }}
-          onBack={() => setWaitlistStatus('none')}
-          onLoginClick={() => {
-            setShowLanding(false);
-            setWaitlistStatus('none');
-          }}
-        />
+        <Suspense fallback={<ScreenFallback />}>
+          <Waitlist
+            onSuccess={(name) => {
+              setWaitlistName(name);
+            }}
+            onBack={() => setWaitlistStatus('none')}
+            onLoginClick={() => {
+              setShowLanding(false);
+              setWaitlistStatus('none');
+            }}
+          />
+        </Suspense>
       </main>
     );
   }
@@ -377,7 +401,9 @@ export default function App() {
   if (!profile || !profile.questionnaire_completed) {
     return (
       <main id="main-content">
-        <Questionnaire session={session} onComplete={() => fetchProfile(session.user.id)} />
+        <Suspense fallback={<ScreenFallback />}>
+          <Questionnaire session={session} onComplete={() => fetchProfile(session.user.id)} />
+        </Suspense>
       </main>
     );
   }
@@ -546,7 +572,9 @@ export default function App() {
       </div>
       <GlobalToastHost />
       {/* الماسوك الطافي (MEDDY BUDDY) - يظهر للطالب في كل صفحة */}
-      <FloatingCoachPro />
+      <Suspense fallback={null}>
+        <FloatingCoachPro />
+      </Suspense>
       {showOnboarding && session && <Onboarding onDone={() => setShowOnboarding(false)} />}
     </ReactLenis>
   );
