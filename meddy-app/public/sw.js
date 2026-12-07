@@ -3,7 +3,7 @@
 //  - التنقل (HTML): الشبكة أولاً ثم الكاش ثم app shell
 //  - الأصول الثابتة (JS/CSS/خطوط/صور): الكاش أولاً مع تحديث في الخلفية
 //  - لا نعترض طلبات الـ API
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `meddy-${VERSION}`;
 
 const PRECACHE = [
@@ -37,6 +37,42 @@ self.addEventListener('activate', (e) => {
 // اسمح للصفحة بتفعيل نسخة جديدة فوراً عند توفرها
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+// إشعارات الدفع — جاهزة عند إرسال الخادم؛ تعمل حتى بلا مفاتيح في العميل.
+self.addEventListener('push', (e) => {
+  let data = {};
+  try {
+    data = e.data ? e.data.json() : {};
+  } catch {
+    data = { body: e.data ? e.data.text() : '' };
+  }
+  const title = data.title || 'MEDDY BUDDY';
+  const options = {
+    body: data.body || 'لديك تحديث جديد في مسارك.',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: data.tag || 'meddy-update',
+    data: { url: data.url || '/' },
+  };
+  e.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = e.notification.data?.url || '/';
+  e.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = windows[0];
+    if (existing) {
+      await existing.focus();
+      if (existing.navigate) await existing.navigate(url);
+      return;
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(url);
+  })());
 });
 
 function cachePut(req, res) {
