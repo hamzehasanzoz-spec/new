@@ -43,14 +43,16 @@
     {
       "name": "تعلّم",
       "short_name": "تعلّم",
-      "url": "/?tab=learn",
-      "description": "متابعة المسار التعليمي"
+      "url": "/#learn",
+      "description": "متابعة المسار التعليمي",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "بنك الأسئلة",
       "short_name": "الأسئلة",
-      "url": "/?tab=bank",
-      "description": "مراجعة الأخطاء"
+      "url": "/#bank",
+      "description": "مراجعة الأخطاء",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
