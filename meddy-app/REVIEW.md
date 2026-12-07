@@ -59,10 +59,10 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `45bb1af` — `fix(pwa): point manifest shortcuts at hash routes`.
-- **حالة البناء:** أخضر (~30–60s).
-- **الاختبارات:** 39/39 pass.
-- **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100.
+- **آخر commit:** `c836d0f` — `fix(seo): repair mojibake in page metadata and mascot alt text`.
+- **حالة البناء:** أخضر (~20–40s).
+- **الاختبارات:** 45/45 pass.
+- **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100، دخول بنموذج ثابت ورسالة خطأ عربية.
 
 ## 8. ما تبقى (Next steps)
 1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية + أسئلة لكل مادة.
