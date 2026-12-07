@@ -11,6 +11,7 @@ import Landing from './components/Landing';
 import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
+import OfflineBanner from './components/ui/OfflineBanner';
 import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
 import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
@@ -248,6 +249,7 @@ export default function App() {
   if (!session && showLanding && waitlistStatus === 'none') {
     return (
       <main id="main-content">
+        <OfflineBanner />
         <Landing
           onEnter={(isSignup) => {
             if (isSignup) {
@@ -265,6 +267,7 @@ export default function App() {
   if (!session && waitlistStatus === 'in_progress') {
     return (
       <main id="main-content">
+        <OfflineBanner />
         <Suspense fallback={<ScreenFallback />}>
           <Waitlist
             onSuccess={(name) => {
@@ -285,6 +288,7 @@ export default function App() {
   if (!session) {
     return (
       <div className="min-h-screen bg-surface" dir="rtl">
+        <OfflineBanner />
         <main className="mx-auto grid min-h-screen w-full max-w-6xl lg:grid-cols-2">
           {/* اللوحة التعريفية */}
           <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-10 text-white lg:flex">
@@ -401,6 +405,7 @@ export default function App() {
   if (!profile || !profile.questionnaire_completed) {
     return (
       <main id="main-content">
+        <OfflineBanner />
         <Suspense fallback={<ScreenFallback />}>
           <Questionnaire session={session} onComplete={() => fetchProfile(session.user.id)} />
         </Suspense>
@@ -571,6 +576,7 @@ export default function App() {
         )}
       </div>
       <GlobalToastHost />
+      <OfflineBanner />
       {/* الماسوك الطافي (MEDDY BUDDY) - يظهر للطالب في كل صفحة */}
       <Suspense fallback={null}>
         <FloatingCoachPro />
