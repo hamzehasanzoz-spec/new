@@ -142,8 +142,8 @@ export default function Avatar({
               disabled={uploading}
               style={{
                 background: 'transparent',
-                border: '1px solid #EF4444',
-                color: '#EF4444',
+                border: '1px solid #DC2626',
+                color: '#DC2626',
                 padding: '6px 12px',
                 borderRadius: 8,
                 cursor: uploading ? 'not-allowed' : 'pointer',
@@ -161,7 +161,7 @@ export default function Avatar({
       {error && (
         <div style={{
           fontSize: '0.78em',
-          color: '#EF4444',
+          color: '#DC2626',
           textAlign: 'center',
           maxWidth: 200,
         }}>

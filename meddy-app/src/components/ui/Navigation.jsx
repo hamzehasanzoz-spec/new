@@ -18,19 +18,19 @@ import {
 } from 'lucide-react';
 
 const MAIN_TABS = [
-  { id: 'learn', label: 'تعلّم', icon: BookOpen, color: '#8B5CF6' },
-  { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#8B5CF6' },
-  { id: 'chat', label: 'الدردشة', icon: MessageSquare, color: '#8B5CF6' },
-  { id: 'challenge', label: 'التحدي', icon: Trophy, color: '#F5B301' },
-  { id: 'profile', label: 'حسابي', icon: User, color: '#8B5CF6' },
+  { id: 'learn', label: 'تعلّم', icon: BookOpen, color: '#7C3AED' },
+  { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#7C3AED' },
+  { id: 'chat', label: 'الدردشة', icon: MessageSquare, color: '#7C3AED' },
+  { id: 'challenge', label: 'التحدي', icon: Trophy, color: '#B45309' },
+  { id: 'profile', label: 'حسابي', icon: User, color: '#7C3AED' },
 ];
 
 const STUDY_TABS = [
-  { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#3B82F6' },
-  { id: 'files', label: 'ملفاتي', icon: FolderOpen, color: '#3B82F6' },
-  { id: 'exam', label: 'محاكاة امتحان', icon: Clock, color: '#8B5CF6' },
-  { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle, color: '#EF4444' },
-  { id: 'weekly', label: 'التقرير الأسبوعي', icon: BarChart2, color: '#10B981' },
+  { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#2563EB' },
+  { id: 'files', label: 'ملفاتي', icon: FolderOpen, color: '#2563EB' },
+  { id: 'exam', label: 'محاكاة امتحان', icon: Clock, color: '#7C3AED' },
+  { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle, color: '#DC2626' },
+  { id: 'weekly', label: 'التقرير الأسبوعي', icon: BarChart2, color: '#0F766E' },
 ];
 
 function iconColor(tab, isActive) {
@@ -85,7 +85,7 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
 
 export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = false, onSignOut, collapsed, onCollapseChange }) {
   const studyTabs = isAdmin
-    ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#8B5CF6' }]
+    ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#7C3AED' }]
     : STUDY_TABS;
 
   return (

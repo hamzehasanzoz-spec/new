@@ -64,7 +64,7 @@ export async function exportHTMLToPDF(htmlContent, options = {}) {
       }
       .message-assistant {
         background: #F8FAFC;
-        border-right: 4px solid #10B981;
+        border-right: 4px solid #0F766E;
       }
       .message-role {
         font-size: 12px;
@@ -93,12 +93,12 @@ export async function exportHTMLToPDF(htmlContent, options = {}) {
       }
       .option-correct {
         background: #F0FDF4;
-        border: 1px solid #10B981;
+        border: 1px solid #0F766E;
         color: #065F46;
       }
       .option-wrong {
         background: #FEF2F2;
-        border: 1px solid #EF4444;
+        border: 1px solid #DC2626;
         color: #991B1B;
       }
       .option-user-wrong {
@@ -319,13 +319,13 @@ export async function exportQuizPDF({
         <div class="stat-label">الدرجة</div>
       </div>
       <div class="stat-item">
-        <div class="stat-value" style="color: ${percentage >= 80 ? '#10B981' : percentage >= 60 ? '#F59E0B' : '#EF4444'};">
+        <div class="stat-value" style="color: ${percentage >= 80 ? '#0F766E' : percentage >= 60 ? '#B45309' : '#DC2626'};">
           ${percentage}%
         </div>
         <div class="stat-label">النسبة</div>
       </div>
       <div class="stat-item">
-        <div class="stat-value" style="color: #EF4444;">${total - score}</div>
+        <div class="stat-value" style="color: #DC2626;">${total - score}</div>
         <div class="stat-label">الأخطاء</div>
       </div>
     </div>
@@ -438,7 +438,7 @@ export async function exportExamPDF({
     .filter(({ q, i }) => answers[i] !== q.correct);
 
   const wrongHTML = wrongQuestions.length === 0
-    ? '<p style="text-align: center; padding: 30px; color: #10B981; font-weight: bold;">لا توجد أخطاء — ممتاز!</p>'
+    ? '<p style="text-align: center; padding: 30px; color: #0F766E; font-weight: bold;">لا توجد أخطاء — ممتاز!</p>'
     : wrongQuestions.map(({ q, i, userAns }) => {
         const optionsHTML = q.options.map((opt, oi) => {
           let cls = 'option option-normal';
@@ -476,7 +476,7 @@ export async function exportExamPDF({
         <div class="stat-label">الدرجة</div>
       </div>
       <div class="stat-item">
-        <div class="stat-value" style="color: ${percentage >= 80 ? '#10B981' : percentage >= 60 ? '#F59E0B' : '#EF4444'};">
+        <div class="stat-value" style="color: ${percentage >= 80 ? '#0F766E' : percentage >= 60 ? '#B45309' : '#DC2626'};">
           ${percentage}%
         </div>
         <div class="stat-label">النسبة</div>
@@ -486,7 +486,7 @@ export async function exportExamPDF({
         <div class="stat-label">الوقت</div>
       </div>
       <div class="stat-item">
-        <div class="stat-value" style="color: #8B5CF6;">${avgSec}ث</div>
+        <div class="stat-value" style="color: #7C3AED;">${avgSec}ث</div>
         <div class="stat-label">متوسط/سؤال</div>
       </div>
     </div>

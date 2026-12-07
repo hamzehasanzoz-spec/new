@@ -7,8 +7,8 @@ import { t } from '../lib/i18n';
 const KEY = 'meddy_onboarded_v1';
 
 const SLIDES = [
-  { icon: BookOpen, color: '#8B5CF6', n: 1 },
-  { icon: Trophy, color: '#14B8A6', n: 2 },
+  { icon: BookOpen, color: '#7C3AED', n: 1 },
+  { icon: Trophy, color: '#0F766E', n: 2 },
   { icon: Sparkles, color: '#F5B301', n: 3 },
 ];
 

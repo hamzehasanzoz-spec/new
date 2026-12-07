@@ -28,7 +28,7 @@ export default function PathNode({ node, size = 68, onPress }) {
   const palette = isDone
     ? { bg: 'var(--accent)', ring: 'rgba(20,184,166,0.35)', fg: '#fff' }
     : isCurrent
-      ? { bg: 'var(--brand)', ring: 'rgba(139,92,246,0.40)', fg: '#fff' }
+      ? { bg: 'var(--brand)', ring: 'rgba(124,58,237,0.40)', fg: '#fff' }
       : isPartial
         ? { bg: 'var(--gold)', ring: 'rgba(245,179,1,0.35)', fg: '#fff' }
         : { bg: 'var(--surface-soft)', ring: 'rgba(0,0,0,0)', fg: 'var(--content-subtle)' };
