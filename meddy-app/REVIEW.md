@@ -59,7 +59,7 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `c836d0f` — `fix(seo): repair mojibake in page metadata and mascot alt text`.
+- **آخر commit:** `c10c801` — `feat(seo): add 1200x630 social cover and richer share metadata`.
 - **حالة البناء:** أخضر (~20–40s).
 - **الاختبارات:** 45/45 pass.
 - **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100، دخول بنموذج ثابت ورسالة خطأ عربية.
