@@ -17,6 +17,7 @@ import { toast, confirmDialog } from '../lib/toast';
 import { useFeedback } from '../hooks/useFeedback';
 import useInstallPrompt from '../hooks/useInstallPrompt';
 import { isSoundMuted } from '../lib/sound';
+import { isAnalyticsEnabled, setAnalyticsEnabled } from '../lib/analytics';
 
 export default function Profile({ profile, session, onUpdate }) {
   const [editing, setEditing] = useState(false);
@@ -27,6 +28,7 @@ export default function Profile({ profile, session, onUpdate }) {
 
   const fb = useFeedback();
   const [muted, setMutedState] = useState(isSoundMuted);
+  const [analyticsOn, setAnalyticsOn] = useState(isAnalyticsEnabled);
   const { canInstall, installed, promptInstall } = useInstallPrompt();
   const isIOS = typeof navigator !== 'undefined'
     && (/iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -230,6 +232,30 @@ export default function Profile({ profile, session, onUpdate }) {
               className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${fb.enabled ? 'bg-brand' : 'bg-border'}`}
             >
               <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${fb.enabled ? 'right-0.5' : 'left-0.5'}`} />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
+            <div className="flex items-center gap-3">
+              <BarChart3 size={20} className={analyticsOn ? 'text-brand' : 'text-content-muted'} />
+              <div>
+                <div className="text-sm font-semibold text-content">تحليلات مجهولة</div>
+                <div className="text-xs text-content-subtle">أداء وأخطاء مجمّعة — بلا بيانات شخصية</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={analyticsOn}
+              aria-label="تحليلات مجهولة"
+              onClick={() => {
+                const next = !analyticsOn;
+                setAnalyticsOn(next);
+                setAnalyticsEnabled(next);
+              }}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${analyticsOn ? 'bg-brand' : 'bg-border'}`}
+            >
+              <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${analyticsOn ? 'right-0.5' : 'left-0.5'}`} />
             </button>
           </div>
 

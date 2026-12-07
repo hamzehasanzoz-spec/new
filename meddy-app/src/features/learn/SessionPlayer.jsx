@@ -14,6 +14,7 @@ import { syncLesson } from './sync';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
 import { feedback } from '../../lib/feedback';
+import { track } from '../../lib/analytics';
 
 const TYPE_LABEL = {
   mcq: 'اختيار من متعدد',
@@ -92,6 +93,11 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
   }, []);
 
   useEffect(() => {
+    track('session_start', { kind: mode, size: questions.length, subject: subject?.id || '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (phase !== 'quiz') return;
     coachMascotAPI.thinking();
     heartLostRef.current = false;
@@ -140,6 +146,11 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     setSelectedBank(preselect);
     setSavedBank(false);
     setPhase('result');
+    track('session_complete', {
+      kind: mode, score, passed, timedOut, firstPass, xp: awardedXp, answered: answered.length, total,
+    });
+    const after = getProgress();
+    track('streak', { current: after.streak.current, freezes: after.freezes || 0 });
     if (passed) {
       coachMascotAPI.celebrate();
     } else {
@@ -160,6 +171,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     setAnswers(answersRef.current);
     setPicked(value);
     setFeedback(correct ? 'correct' : 'wrong');
+    track('answer', { correct });
 
     if (correct) {
       feedback.success();
