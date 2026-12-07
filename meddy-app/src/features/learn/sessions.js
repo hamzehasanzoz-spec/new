@@ -1,6 +1,6 @@
 // sessions.js — مولّد الجلسات: يحوّل المحتوى (دروس/أسئلة) إلى جلسات 8–12 سؤالاً.
 // الترتيب والتوزيع عشوائي لكنه ثابت لكل مادة (seed من معرّف المادة) — كل الطلاب يرون نفس المسار.
-import { LESSONS } from '../../content/lessons';
+import { LESSONS } from '../../content/lessons.js';
 
 /* ── PRNG ثابت ─────────────────────────────────────────────────────────────── */
 function hashStr(str) {
@@ -110,11 +110,10 @@ export function buildSessions(subject) {
   if (ordered.length <= MAX_PER_SESSION) {
     count = 1;
   } else {
-    count = Math.max(
-      Math.ceil(ordered.length / MAX_PER_SESSION),
-      Math.min(12, Math.round(ordered.length / target)),
-    );
-    count = Math.min(12, count);
+    // أقل عدد جلسات ممكن يضمن ألا يتجاوز أي منها MAX، وأكثره يضمن ألا يقل عن MIN
+    const minCount = Math.ceil(ordered.length / MAX_PER_SESSION);
+    const maxCount = Math.max(minCount, Math.floor(ordered.length / MIN_PER_SESSION));
+    count = Math.min(maxCount, Math.max(minCount, Math.round(ordered.length / target)));
   }
 
   const base = Math.floor(ordered.length / count);
