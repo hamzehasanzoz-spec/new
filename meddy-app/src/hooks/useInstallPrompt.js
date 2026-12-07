@@ -1,43 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+import {
+  subscribeInstall, getInstallVersion, canInstall, isInstalled, promptInstall,
+} from '../lib/installPrompt';
 
 /**
- * useInstallPrompt — يدير حدث beforeinstallprompt لتثبيت التطبيق (PWA).
- *
+ * useInstallPrompt — يقرأ حالة التثبيت من مخزن مفرد يُهيّأ في main.jsx.
  * @returns {{ canInstall: boolean, installed: boolean, promptInstall: function }}
  */
 export default function useInstallPrompt() {
-  const [deferred, setDeferred] = useState(null);
-  const [installed, setInstalled] = useState(
-    typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(display-mode: standalone)').matches
-      : false
-  );
-
-  useEffect(() => {
-    const onPrompt = (e) => {
-      e.preventDefault();
-      setDeferred(e);
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setDeferred(null);
-    };
-
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
-
-  const promptInstall = async () => {
-    if (!deferred) return 'unavailable';
-    deferred.prompt();
-    const { outcome } = await deferred.userChoice;
-    setDeferred(null);
-    return outcome;
+  useSyncExternalStore(subscribeInstall, getInstallVersion, () => 0);
+  return {
+    canInstall: canInstall(),
+    installed: isInstalled(),
+    promptInstall,
   };
-
-  return { canInstall: Boolean(deferred), installed, promptInstall };
 }
