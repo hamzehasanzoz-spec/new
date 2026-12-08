@@ -59,10 +59,10 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `c10c801` — `feat(seo): add 1200x630 social cover and richer share metadata`.
+- **آخر commit:** `088085a` — `fix(app): prevent blank screen when empty states render Lucide icons`.
 - **حالة البناء:** أخضر (~20–40s).
-- **الاختبارات:** 45/45 pass.
-- **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100، دخول بنموذج ثابت ورسالة خطأ عربية.
+- **الاختبارات:** 51/51 pass.
+- **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100، دخول بنموذج ثابت ورسالة خطأ عربية، ولوحة رئيسية تُرسم مع الحالة الفارغة.
 
 ## 8. ما تبقى (Next steps)
 1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية + أسئلة لكل مادة.
