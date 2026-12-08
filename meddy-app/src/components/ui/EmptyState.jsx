@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Inbox } from 'lucide-react';
+import { isIconComponent } from '../../lib/icons';
 
 /**
  * EmptyState - شاشة فارغة احترافية عندما لا توجد بيانات
@@ -16,7 +17,7 @@ export default function EmptyState({
   imageSize = 80,
   variant = 'default', // 'default' | 'centered' | 'compact'
 }) {
-  const isComponent = typeof Icon === 'function';
+  const isComponent = isIconComponent(Icon);
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

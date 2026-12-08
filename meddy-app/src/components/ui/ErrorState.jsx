@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
+import { isIconComponent } from '../../lib/icons';
 
 /**
  * ErrorState - شاشة خطأ احترافية مع إمكانية إعادة المحاولة
@@ -13,7 +14,7 @@ export default function ErrorState({
   title = 'حدث خطأ',
   variant = 'default',
 }) {
-  const isComponent = typeof Icon === 'function';
+  const isComponent = isIconComponent(Icon);
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
