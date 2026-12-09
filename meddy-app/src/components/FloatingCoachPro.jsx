@@ -1,7 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { MASCOT_STATES } from './CoachMascotPro';
-import RiveMascotPro, { getRiveMascotSrc } from './RiveMascotPro';
+import { getRiveMascotSrc } from '../lib/riveConfig';
+
+// Rive runtime ثقيل (~400KB) — لا يُحمَّل إلا عند وجود ملف .riv فعلي.
+const RiveMascotPro = lazy(() => import('./RiveMascotPro'));
 
 /**
  * FloatingCoachPro - ماسوك طافي يرافق الطالب في كل صفحة
@@ -63,29 +66,34 @@ export default function FloatingCoachPro({
     setIsVisible(true);
   }, []);
 
+  // لا ماسوك ولا أزرار تحكّم عندما لا يوجد ملف Rive — نتجنّب عنصراً غامضاً بلا وظيفة.
+  if (!resolvedSrc) return null;
+
   return (
     <>
       {/* الماسوك نفسه — يظهر فقط عندما يكون ملف Rive جاهزاً (VITE_RIVE_MASCOT_URL) */}
       {isVisible && resolvedSrc && (
-        <RiveMascotPro
-          src={resolvedSrc}
-          state={currentState}
-          size={size}
-          zIndex={zIndex}
-          position={typeof initialPosition === 'string' ? initialPosition : 'bottom-left'}
-          visible={isVisible}
-          floating={autoMove}
-          aura
-          interactive
-          onMascotClick={() => {
-            // عند الضغط على الماسوك، يفرح قليلاً
-            setCurrentState(MASCOT_STATES.HAPPY);
-            setTimeout(() => setCurrentState(MASCOT_STATES.IDLE), 2000);
-          }}
-          onStateChange={(state) => {
-            setCurrentState(state);
-          }}
-        />
+        <Suspense fallback={null}>
+          <RiveMascotPro
+            src={resolvedSrc}
+            state={currentState}
+            size={size}
+            zIndex={zIndex}
+            position={typeof initialPosition === 'string' ? initialPosition : 'bottom-left'}
+            visible={isVisible}
+            floating={autoMove}
+            aura
+            interactive
+            onMascotClick={() => {
+              // عند الضغط على الماسوك، يفرح قليلاً
+              setCurrentState(MASCOT_STATES.HAPPY);
+              setTimeout(() => setCurrentState(MASCOT_STATES.IDLE), 2000);
+            }}
+            onStateChange={(state) => {
+              setCurrentState(state);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* زر إظهار/إخفاء العائم (يظهر في الزاوية اليمنى السفلية) */}

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { Flame, Trophy, CheckCircle2, AlertTriangle, Snowflake } from 'lucide-react';
 import { getStreak } from '../lib/streak';
 import { getFreezeCount, getProgress } from '../features/learn/progress';
@@ -81,10 +80,11 @@ export default function StreakCard({ userId }) {
 
   return (
     <div ref={wrapperRef} style={{ position: 'relative', display: 'inline-block' }}>
-      <motion.button
+      <button
+        type="button"
         onClick={() => setOpen(!open)}
-        animate={current > 0 ? { scale: [1, 1.07, 1] } : { scale: 1 }}
-        transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+        aria-expanded={open}
+        aria-label={`سلسلة ${current} يوم`}
         style={{
           display: 'inline-flex',
           alignItems: 'center',
@@ -100,16 +100,11 @@ export default function StreakCard({ userId }) {
           fontFamily: 'inherit',
         }}
       >
-        <span style={{ display: 'inline-flex', filter: current > 0 ? 'none' : 'grayscale(0.5)' }}><Flame size={16} /></span>
-        <motion.span
-          animate={current > 0 ? { scale: [1, 1.25, 1], rotate: [0, -4, 0] } : {}}
-          transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-          style={{ display: 'inline-flex' }}
-        >
-          <Flame size={18} />
-        </motion.span>
-        <span>{current}</span>
-      </motion.button>
+        <span style={{ display: 'inline-flex', filter: current > 0 ? 'none' : 'grayscale(0.5)' }}>
+          <Flame size={17} />
+        </span>
+        <span className="nums">{current}</span>
+      </button>
 
       {open && (
         <div

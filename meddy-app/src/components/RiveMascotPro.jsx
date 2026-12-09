@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import RiveMascotRuntime, { useRive, useStateMachineInput, StateMachineInputType } from '@rive-app/react-canvas';
+import { useRive, useStateMachineInput, StateMachineInputType } from '@rive-app/react-canvas';
+import { getRiveMascotSrc } from '../lib/riveConfig';
 
 /**
  * RiveMascotPro - شخصية MEDDY BUDDY المصنوعة بـ Rive
@@ -19,13 +20,7 @@ import RiveMascotRuntime, { useRive, useStateMachineInput, StateMachineInputType
 
 export const RIVE_DEFAULT_STATE_MACHINE = 'MeddyBuddy';
 
-export function getRiveMascotSrc() {
-  try {
-    return (import.meta.env && import.meta.env.VITE_RIVE_MASCOT_URL) || '';
-  } catch {
-    return '';
-  }
-}
+export { getRiveMascotSrc };
 
 export default function RiveMascotPro({
   src: srcProp,
@@ -122,13 +117,7 @@ export default function RiveMascotPro({
       )}
 
       <div style={{ width: size, height: size, position: 'absolute', inset: 0 }}>
-        <Rive
-          src={src}
-          stateMachine={stateMachineName}
-          artboard={undefined}
-          shouldResizeCanvasToContainer
-          style={{ width: '100%', height: '100%' }}
-        />
+        <RiveComponent style={{ width: '100%', height: '100%' }} />
       </div>
 
       {/* تأثير bounce خفيف عند الضغط */}
