@@ -171,7 +171,7 @@ export default function StageScreen({
         <section className="space-y-2">
           <SectionHeader
             title="الجلسات"
-            description={`${st.total} جلسة · ${st.questions} سؤال — أكمل الجلسات بالترتيب.`}
+            description={`${st.total} جلسة · ${st.questions} سؤال`}
           />
           <Panel className="overflow-hidden">
             {st.sessions.map((sess, idx) => {
