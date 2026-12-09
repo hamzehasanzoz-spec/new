@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Heart, Bookmark } from 'lucide-react';
 import {
-  Page, PageHeader, Badge,
+  Page, PageHeader,
 } from '../../components/ui/Page';
 import SegmentedTabs from '../../components/ui/SegmentedTabs';
 import {
@@ -12,7 +12,7 @@ import {
   buildFreeSession, buildRapidActivity, buildMatchActivity,
 } from './sessions';
 import {
-  getProgress, getMaxHearts, getLevel, nextHeartIn,
+  getProgress, getMaxHearts, getLevel,
 } from './progress';
 import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
 import SessionPlayer from './SessionPlayer';
@@ -88,7 +88,6 @@ export default function LearnPath({ profile, session }) {
   const facultyDef = getFaculty(faculty);
 
   const maxHearts = getMaxHearts(getLevel(progress.xp));
-  const heartTimer = nextHeartIn(progress);
   const mistakesCount = Object.keys(progress.mistakes || {}).length;
 
   /* ── الأدوات ────────────────────────────────────────────────────────── */
@@ -163,116 +162,93 @@ export default function LearnPath({ profile, session }) {
   }
 
   /* ── L0 / L1 ────────────────────────────────────────────────────────── */
+  const statusActions = (
+    <div className="flex items-center gap-2">
+      <StreakCard userId={session?.user?.id} />
+      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs">
+        <Heart size={13} className="text-danger" />
+        <span className="nums font-semibold text-content">{progress.hearts}/{maxHearts}</span>
+      </span>
+      <button
+        type="button"
+        onClick={() => setShowMistakes(true)}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs font-semibold text-content-muted transition-colors hover:border-brand/40 hover:text-brand"
+      >
+        <Bookmark size={13} /> الأخطاء
+        {mistakesCount > 0 && (
+          <span className="nums rounded bg-brand/10 px-1.5 text-[10px] text-brand">{mistakesCount}</span>
+        )}
+      </button>
+    </div>
+  );
+
+  if (!unit) {
+    return (
+      <Page>
+        <PageHeader
+          title={t('learn.title')}
+          description={facultyDef.label}
+          actions={statusActions}
+        />
+
+        {isAdmin && (
+          <div className="flex flex-wrap items-center gap-2">
+            {FACULTIES.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFaculty(f.id)}
+                className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
+                  faculty === f.id
+                    ? 'border-brand/30 bg-brand/10 text-brand'
+                    : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {tracks.length > 1 && (
+          <SegmentedTabs
+            items={tracks.map((tr) => ({ id: tr.id, label: tr.label }))}
+            value={trackId}
+            onChange={setTrackId}
+            idBase="track"
+          />
+        )}
+
+        <UnitCarousel
+          units={track.units}
+          completed={progress.completed}
+          index={unitIndex}
+          onIndexChange={(i) => {
+            setUnitIndex(i);
+            const u = track.units[i];
+            if (u) setUnitId(u.id);
+          }}
+          onOpenUnit={openUnit}
+        />
+
+        {showMistakes && <MistakesBank onClose={() => setShowMistakes(false)} />}
+      </Page>
+    );
+  }
+
+  /* L1: داخل الوحدة — المسار المتعرّج */
   return (
     <Page>
-      {/* شريط الحالة العلوي */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5 text-xs text-content-muted">
-          <span className="font-semibold text-content">{t('learn.title')}</span>
-          {unit && (
-            <>
-              <span className="text-content-subtle">/</span>
-              <span className="truncate">{unit.title}</span>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <StreakCard userId={session?.user?.id} />
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs">
-            <Heart size={13} className="text-danger" />
-            <span className="nums font-semibold text-content">
-              {progress.hearts}/{maxHearts}
-            </span>
-            {heartTimer != null && (
-              <span className="nums text-[11px] text-content-subtle">
-                {Math.ceil(heartTimer / 60)}د
-              </span>
-            )}
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowMistakes(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs font-semibold text-content-muted transition-colors hover:border-brand/40 hover:text-brand"
-          >
-            <Bookmark size={13} /> الأخطاء
-            <span className="nums rounded bg-brand/10 px-1.5 text-[10px] text-brand">
-              {mistakesCount}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* L0: اختيار الوحدة بالسحب الأفقي */}
-      {!unit && (
-        <>
-          <PageHeader
-            title={t('learn.title')}
-            description={`${facultyDef.label} — اسحب يميناً أو يساراً لاختيار الوحدة، ثم مرحلة، ثم جلسة.`}
-          />
-
-          {isAdmin && (
-            <div className="flex flex-wrap items-center gap-2">
-              {FACULTIES.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setFaculty(f.id)}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
-                    faculty === f.id
-                      ? 'border-brand/30 bg-brand/10 text-brand'
-                      : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <SegmentedTabs
-              items={tracks.map((tr) => ({ id: tr.id, label: tr.label }))}
-              value={trackId}
-              onChange={setTrackId}
-              idBase="track"
-            />
-            <Badge tone="neutral">
-              <span className="nums">{track.units.length}</span> وحدة
-            </Badge>
-          </div>
-
-          <UnitCarousel
-            units={track.units}
-            completed={progress.completed}
-            index={unitIndex}
-            onIndexChange={(i) => {
-              setUnitIndex(i);
-              const u = track.units[i];
-              if (u) setUnitId(u.id);
-            }}
-            onOpenUnit={openUnit}
-          />
-
-          <p className="text-center text-[11px] text-content-subtle">
-            تلميح: استخدم الأسهم ← → للتنقّل بين الوحدات.
-          </p>
-        </>
-      )}
-
-      {/* L1: داخل الوحدة — المسار المتعرّج */}
-      {unit && (
-        <UnitPath
-          unit={unit}
-          completed={progress.completed}
-          onBack={() => {
-            setUnitId(null);
-            setSubjectId(null);
-          }}
-          onOpenStage={(subj) => setSubjectId(subj.id)}
-        />
-      )}
-
+      <div className="flex justify-end">{statusActions}</div>
+      <UnitPath
+        unit={unit}
+        completed={progress.completed}
+        onBack={() => {
+          setUnitId(null);
+          setSubjectId(null);
+        }}
+        onOpenStage={(subj) => setSubjectId(subj.id)}
+      />
       {showMistakes && <MistakesBank onClose={() => setShowMistakes(false)} />}
     </Page>
   );

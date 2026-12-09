@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, Play, Check, Lock, BookOpen, Layers, Heart,
+  ArrowRight, Play, Check, Lock, BookOpen,
   Trophy, Zap, ChevronDown, Bookmark,
 } from 'lucide-react';
-import { Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar } from '../../components/ui/Page';
+import { Page, SectionHeader, Panel, Badge, ProgressBar } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
 import Pressable from '../../components/ui/Pressable';
-import { spring } from '../../lib/motion/tokens';
+import Disclosure from '../../components/ui/Disclosure';
 import { getSystem } from '../../content';
 import { TYPE_LABELS, getPrimer } from '../../content/curriculum';
 import {
@@ -40,7 +40,7 @@ export default function StageScreen({
   onOpenMistakes,
   mistakesCount = 0,
 }) {
-  const [primerOpen, setPrimerOpen] = useState(true);
+  const [primerOpen, setPrimerOpen] = useState(false);
 
   const st = subjectProgress(subject, progress.completed);
   const sys = getSystem(subject.system);
@@ -97,24 +97,15 @@ export default function StageScreen({
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-content-subtle">{subject.en}</p>
             <div className="mt-3 flex items-center gap-2">
               <ProgressBar value={st.pct} className="flex-1" />
               <span className="nums text-[11px] text-content-muted">
                 {st.passed}/{st.total || 0}
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-content-muted">
-              <span className="inline-flex items-center gap-1">
-                <BookOpen size={12} /> {st.questions} سؤال
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Layers size={12} /> {st.total} جلسة
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Heart size={12} className="text-danger" /> النجاح 60%
-              </span>
-            </div>
+            <p className="mt-1.5 text-[11px] text-content-muted">
+              <span className="nums">{st.total}</span> جلسة · <span className="nums">{st.questions}</span> سؤال · النجاح 60%
+            </p>
           </div>
         </div>
       </div>
@@ -251,47 +242,45 @@ export default function StageScreen({
         </section>
       )}
 
-      {/* تدريب حر + تحدي المادة */}
+      {/* تدريب إضافي — خلف قسم واحد */}
       {st.total > 0 && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Panel className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <div className="text-sm font-bold text-content">تدريب حر</div>
-              <div className="text-[11px] text-content-muted">بدون قلوب وبدون XP</div>
-            </div>
-            <Button variant="outline" size="sm" onClick={() => onStartFree(subject)}>
-              ابدأ
-            </Button>
-          </Panel>
-
-          <Panel className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <div className="flex items-center gap-1.5 text-sm font-bold text-content">
-                <Trophy size={14} className="text-warn" /> تحدي المادة
-              </div>
-              <div className="text-[11px] text-content-muted">
-                {chal ? `${chal.questions.length} سؤال · النجاح 80%` : 'بانتظار المحتوى'}
-                {best && <span className="text-accent"> · {best.score}%</span>}
-              </div>
-            </div>
-            {canChallenge ? (
-              <Button variant="primary" size="sm" onClick={() => onStartSession(subject, chal, 'challenge')}>
-                <Play size={12} /> ابدأ
-              </Button>
-            ) : (
-              <Badge>{st.allPassed ? 'محتوى غير كافٍ' : 'أكمل الجلسات أولاً'}</Badge>
-            )}
-          </Panel>
-        </div>
-      )}
-
-      {/* أنشطة سريعة */}
-      {st.total > 0 && (rapid || match) && (
-        <section className="space-y-2">
-          <SectionHeader icon={Zap} title="أنشطة سريعة" description="تدريبات قصيرة داخل المادة." />
+        <Disclosure
+          icon={Zap}
+          title="تدرّب أكثر"
+          description="تدريب حر، تحدي المادة، وأنشطة سريعة"
+        >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
+              <div>
+                <div className="text-sm font-bold text-content">تدريب حر</div>
+                <div className="text-[11px] text-content-muted">بدون قلوب وبدون XP</div>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => onStartFree(subject)}>
+                ابدأ
+              </Button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-content">
+                  <Trophy size={14} className="text-warn" /> تحدي المادة
+                </div>
+                <div className="text-[11px] text-content-muted">
+                  {chal ? `${chal.questions.length} سؤال · النجاح 80%` : 'بانتظار المحتوى'}
+                  {best && <span className="text-accent"> · {best.score}%</span>}
+                </div>
+              </div>
+              {canChallenge ? (
+                <Button variant="primary" size="sm" onClick={() => onStartSession(subject, chal, 'challenge')}>
+                  <Play size={12} /> ابدأ
+                </Button>
+              ) : (
+                <Badge>{st.allPassed ? 'محتوى غير كافٍ' : 'أكمل الجلسات'}</Badge>
+              )}
+            </div>
+
             {rapid && (
-              <Panel className="flex items-center justify-between gap-3 p-4">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
                 <div>
                   <div className="text-sm font-bold text-content">{rapid.title}</div>
                   <div className="text-[11px] text-content-muted">
@@ -301,10 +290,11 @@ export default function StageScreen({
                 <Button variant="outline" size="sm" onClick={() => onStartActivity(subject, 'rapid')}>
                   ابدأ
                 </Button>
-              </Panel>
+              </div>
             )}
+
             {match && (
-              <Panel className="flex items-center justify-between gap-3 p-4">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
                 <div>
                   <div className="text-sm font-bold text-content">{match.title}</div>
                   <div className="text-[11px] text-content-muted">{match.pairs.length} أزواج</div>
@@ -312,10 +302,10 @@ export default function StageScreen({
                 <Button variant="outline" size="sm" onClick={() => onStartActivity(subject, 'match')}>
                   ابدأ
                 </Button>
-              </Panel>
+              </div>
             )}
           </div>
-        </section>
+        </Disclosure>
       )}
     </Page>
   );

@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Flame, Heart, Sparkles, Trophy, BookOpen, ArrowLeft, Play,
-  FolderOpen, MessageSquare, AlertCircle, Star, AlertTriangle, Library, TrendingUp,
+  FolderOpen, MessageSquare, AlertCircle, Gem, TrendingUp, Library,
 } from 'lucide-react';
-import {
-  Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar,
-} from './ui/Page';
+import { Page, PageHeader, Panel, ProgressBar, Badge } from './ui/Page';
 import Button from './ui/Button';
-import AnimatedNumber from './ui/AnimatedNumber';
 import EmptyState from './ui/EmptyState';
+import Disclosure from './ui/Disclosure';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
 import { facultySlugToKey } from '../content';
@@ -17,11 +15,18 @@ import {
 } from '../content/curriculum';
 import { subjectProgress, sessionState, buildDailyChallenge } from '../features/learn/sessions';
 import {
-  getProgress, getMaxHearts, getLevel, levelInfo, nextHeartIn,
-  getDailyChallengeResult,
+  getProgress, levelInfo, nextHeartIn, getDailyChallengeResult,
 } from '../features/learn/progress';
 import { LeagueCard, DailyQuests, HeartsShop, StreakFreezeShop } from '../features/learn/Gamification';
 
+/**
+ * لوحة الرئيسية — تركّز على سؤال واحد: «ما الخطوة التالية؟».
+ *
+ * 1) بطاقة واحدة بارزة لمتابعة المسار.
+ * 2) إجراءان ثانويان (تحدي اليوم / مراجعة الأخطاء).
+ * 3) شريط أرقام هادئ.
+ * 4) كل ما تبقّى خلف أقسام قابلة للفتح.
+ */
 export default function Dashboard({ profile, session, switchTab }) {
   const [cloud, setCloud] = useState(null);
   const [cloudError, setCloudError] = useState(false);
@@ -44,25 +49,24 @@ export default function Dashboard({ profile, session, switchTab }) {
 
   const faculty = facultySlugToKey(profile?.faculty_slug);
   const facultyDef = getFaculty(faculty);
-  const maxHearts = getMaxHearts(getLevel(progress.xp));
   const lvl = levelInfo(progress.xp);
+  const maxHearts = lvl.maxHearts;
   const heartTimer = nextHeartIn(progress);
   const mistakesCount = Object.keys(progress.mistakes || {}).length;
 
   /* ── التالي في المسار ───────────────────────────────────────────────────── */
   const nextUp = useMemo(() => {
     const tracks = getFacultyTracks(faculty);
-    const track = getDefaultTrack(faculty);
     for (const tr of tracks) {
       for (const unit of tr.units) {
         for (const subject of unit.subjects || []) {
           const st = subjectProgress(subject, progress.completed);
           if (!st.total || st.allPassed) continue;
           const idx = st.sessions.findIndex((_, i) => sessionState(st.sessions, progress.completed, i) === 'current');
-          const session = idx >= 0 ? st.sessions[idx] : st.sessions[0];
+          const nextSession = idx >= 0 ? st.sessions[idx] : st.sessions[0];
           return {
-            track, unit, subject, session, st,
-            label: unit.year ? `السنة ${unit.year}` : track.label,
+            unit, subject, session: nextSession, st,
+            label: unit.year ? `السنة ${unit.year}` : tr.label,
           };
         }
       }
@@ -90,11 +94,13 @@ export default function Dashboard({ profile, session, switchTab }) {
   const topSubjects = Object.entries(subjectCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const maxCount = Math.max(...topSubjects.map(([, c]) => c), 1);
 
+  const academic = profile?.subject_levels || {};
+
   return (
     <Page width="wide">
       <PageHeader
         title={`أهلاً ${profile?.full_name?.split(' ')[0] || 'بك'}`}
-        description={`${facultyDef.label} — هذه لوحتك الرئيسية: تابع تقدّمك، أكمل جلستك التالية، أو ابدأ تحدي اليوم.`}
+        description={facultyDef.label}
         actions={(
           <div className="flex items-center gap-2">
             <Badge tone="brand"><Sparkles size={12} /> المستوى {lvl.level}</Badge>
@@ -103,194 +109,210 @@ export default function Dashboard({ profile, session, switchTab }) {
         )}
       />
 
-      {/* شريط التقدّم */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={Sparkles} label="نقاط الخبرة" value={progress.xp} tone="text-brand" />
-        <StatTile icon={Heart} label="القلوب" value={`${progress.hearts}/${maxHearts}`} tone="text-danger" hint={heartTimer != null ? `التالي بعد ${Math.ceil(heartTimer / 60)}د` : null} />
-        <StatTile icon={Flame} label="سلسلة الأيام" value={progress.streak?.current || 0} tone="text-warn" />
-        <StatTile icon={AlertCircle} label="بنك الأخطاء" value={mistakesCount} tone="text-accent" />
-      </div>
-
-      {/* متابعة + تحدي اليوم */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <Panel className="relative overflow-hidden p-5 lg:col-span-2">
+      {/* ── الخطوة التالية + إجراءان ثانويان ─────────────────────────────── */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel className="relative flex flex-col justify-between overflow-hidden p-5 sm:p-6 lg:col-span-2">
           <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
           <div className="relative">
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
-              <BookOpen size={13} /> تابع من حيث توقفت
+              <BookOpen size={13} /> التالي في مسارك
             </div>
             {nextUp ? (
               <>
-                <h2 className="mt-2 text-lg font-bold text-content">{nextUp.subject.ar}</h2>
-                <p className="mt-0.5 text-xs text-content-muted">
-                  {nextUp.label} · {nextUp.session?.title || 'الجلسة الأولى'} · {nextUp.st.passed}/{nextUp.st.total} جلسة مكتملة
+                <h2 className="mt-2 truncate text-2xl font-bold text-content">{nextUp.subject.ar}</h2>
+                <p className="mt-1 truncate text-sm text-content-muted">
+                  {nextUp.label} · {nextUp.session?.title || 'الجلسة الأولى'}
                 </p>
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-4 flex items-center gap-3">
                   <ProgressBar value={nextUp.st.pct} className="flex-1" />
-                  <span className="nums text-[11px] text-content-muted">{nextUp.st.pct}%</span>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Button variant="primary" size="sm" onClick={() => switchTab?.('learn')}>
-                    <Play size={14} /> متابعة التعلّم
-                  </Button>
-                  <span className="text-[11px] text-content-subtle">
-                    {nextUp.st.questions} سؤال · النجاح 60%
+                  <span className="nums shrink-0 text-xs font-semibold text-content-muted">
+                    {nextUp.st.passed}/{nextUp.st.total} جلسة
                   </span>
                 </div>
               </>
             ) : (
               <>
-                <h2 className="mt-2 text-lg font-bold text-content">ابدأ مسارك الدراسي</h2>
-                <p className="mt-0.5 text-sm text-content-muted">
-                  لم تبدأ أي جلسة بعد. اختر وحدة ثم مرحلة وابدأ أول جلسة.
-                </p>
-                <Button variant="primary" size="sm" className="mt-4" onClick={() => switchTab?.('learn')}>
-                  <ArrowLeft size={14} /> فتح مسار التعلّم
-                </Button>
+                <h2 className="mt-2 text-2xl font-bold text-content">ابدأ مسارك الدراسي</h2>
+                <p className="mt-1 text-sm text-content-muted">اختر مادتك الأولى وابدأ جلستك الأولى.</p>
               </>
             )}
+          </div>
+          <div className="relative mt-5">
+            <Button variant="primary" onClick={() => switchTab?.('learn')}>
+              {nextUp ? <Play size={15} /> : <ArrowLeft size={15} />}
+              {nextUp ? 'متابعة التعلّم' : 'فتح مسار التعلّم'}
+            </Button>
           </div>
         </Panel>
 
-        <Panel className="flex flex-col justify-between p-5">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-warn">
-              <Trophy size={13} /> تحدي اليوم
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          {/* تحدي اليوم */}
+          <Panel className="flex flex-col justify-between p-4">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-warn">
+                <Trophy size={13} /> تحدي اليوم
+              </div>
+              {dailyDone ? (
+                <div className="mt-2 flex items-baseline gap-1.5">
+                  <span className="nums text-2xl font-bold text-content">{dailyDone.score}%</span>
+                  <span className="text-xs text-content-muted">أُنجز اليوم</span>
+                </div>
+              ) : (
+                <p className="mt-2 text-sm font-bold text-content">
+                  {dailySession ? '10 أسئلة مختلطة' : 'بانتظار المحتوى'}
+                </p>
+              )}
+              <p className="mt-0.5 text-xs text-content-subtle">بدون قلوب</p>
             </div>
-            {dailyDone ? (
-              <>
-                <div className="mt-2 text-2xl font-bold text-content nums">{dailyDone.score}%</div>
-                <p className="mt-1 text-xs text-content-muted">
-                  أكملت تحدي اليوم{dailyDone.xp > 0 ? ` · +${dailyDone.xp} XP` : ''}. عد غداً لتحدٍ جديد.
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 className="mt-2 text-lg font-bold text-content">10 أسئلة مختلطة</h2>
-                <p className="mt-1 text-xs text-content-muted">
-                  مرة واحدة يومياً · بدون قلوب · {dailySession ? `${dailySession.questions.length} أسئلة متاحة` : 'بانتظار المحتوى'}
-                </p>
-              </>
-            )}
-          </div>
-          <Button
-            variant={dailyDone ? 'outline' : 'primary'}
-            size="sm"
-            className="mt-4 w-full"
-            onClick={() => switchTab?.('challenge')}
-          >
-            {dailyDone ? <Trophy size={14} /> : <Play size={14} />} {dailyDone ? 'عرض التحديات' : 'ابدأ التحدي'}
-          </Button>
-        </Panel>
+            <Button
+              variant={dailyDone ? 'outline' : 'primary'}
+              size="sm"
+              fullWidth
+              className="mt-3"
+              onClick={() => switchTab?.('challenge')}
+            >
+              {dailyDone ? <Trophy size={14} /> : <Play size={14} />}
+              {dailyDone ? 'عرض التحديات' : 'ابدأ التحدي'}
+            </Button>
+          </Panel>
+
+          {/* مراجعة الأخطاء */}
+          <Panel className="flex flex-col justify-between p-4">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-danger">
+                <AlertCircle size={13} /> مراجعة
+              </div>
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <span className="nums text-2xl font-bold text-content">{mistakesCount}</span>
+                <span className="text-xs text-content-muted">سؤال</span>
+              </div>
+              <p className="mt-0.5 text-xs text-content-subtle">في بنك الأخطاء</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              fullWidth
+              className="mt-3"
+              disabled={mistakesCount === 0}
+              onClick={() => switchTab?.('bank')}
+            >
+              مراجعة الأخطاء
+            </Button>
+          </Panel>
+        </div>
       </div>
 
-      {/* التقدّم اليومي */}
-      <section className="space-y-3">
-        <SectionHeader title="التقدّم اليومي" description="المهام اليومية والدوري — تُحدَّث تلقائياً." />
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      {/* ── شريط أرقام هادئ ──────────────────────────────────────────────── */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">
+        <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
+        <StatusItem
+          icon={Heart}
+          tone="text-danger"
+          value={`${progress.hearts}/${maxHearts}`}
+          label="قلوب"
+          hint={heartTimer != null ? `بعد ${Math.ceil(heartTimer / 60)} د` : null}
+        />
+        <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
+        <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
+      </div>
+
+      {/* ── تفاصيل اختيارية ──────────────────────────────────────────────── */}
+      <Disclosure
+        icon={Trophy}
+        title="الإنجازات والمكافآت"
+        description="الدوري والمهام اليومية والمتجر"
+      >
+        <div className="grid gap-3 md:grid-cols-2">
           <LeagueCard />
           <DailyQuests />
-        </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <HeartsShop />
           <StreakFreezeShop />
         </div>
-      </section>
+      </Disclosure>
 
-      {/* النشاط السحابي */}
-      {cloud && (
-        <section className="space-y-3">
-          <SectionHeader title="نشاطك" description="ملخص من حسابك ومكتبتك." />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile icon={FolderOpen} label="ملف مرفوع" value={cloud.documentsCount || 0} tone="text-brand" />
-            <StatTile icon={MessageSquare} label="محادثة" value={cloud.conversationsCount || 0} tone="text-accent" />
-            <StatTile icon={AlertCircle} label="للمراجعة" value={cloud.wrongAnswersCount || 0} tone="text-danger" />
-            <StatTile icon={BookOpen} label="رسالة" value={cloud.messagesCount || 0} tone="text-info" />
+      <Disclosure
+        icon={TrendingUp}
+        title="نشاطك وتفاصيلك"
+        description="ملفاتك ومحادثاتك وموادك"
+      >
+        <div className="space-y-5">
+          {cloud && (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <MiniStat icon={FolderOpen} label="ملف" value={cloud.documentsCount || 0} tone="text-brand" />
+              <MiniStat icon={MessageSquare} label="محادثة" value={cloud.conversationsCount || 0} tone="text-accent" />
+              <MiniStat icon={AlertCircle} label="للمراجعة" value={cloud.wrongAnswersCount || 0} tone="text-danger" />
+              <MiniStat icon={BookOpen} label="رسالة" value={cloud.messagesCount || 0} tone="text-info" />
+            </div>
+          )}
+
+          {cloudError && (
+            <p className="text-xs text-content-subtle">
+              تعذّر تحميل النشاط السحابي الآن — بيانات التعلّم محفوظة على جهازك.
+            </p>
+          )}
+
+          <div className="grid grid-cols-3 gap-3">
+            <MiniStat icon={Sparkles} label="مواد ممتازة" value={Object.values(academic).filter((l) => l === 'ممتاز').length} tone="text-accent" />
+            <MiniStat icon={AlertCircle} label="تحتاج مراجعة" value={Object.values(academic).filter((l) => l === 'ضعيف').length} tone="text-danger" />
+            <MiniStat icon={Library} label="مواد مسجلة" value={profile?.target_subjects?.length || 0} tone="text-brand" />
           </div>
-        </section>
-      )}
 
-      {cloudError && (
-        <p className="text-center text-[11px] text-content-subtle">
-          تعذّر تحميل النشاط السحابي الآن — تبقى بيانات التعلّم محفوظة على جهازك.
-        </p>
-      )}
-
-      {/* نظرة أكاديمية */}
-      <section className="space-y-3">
-        <SectionHeader title="نظرة أكاديمية" description="حالة موادك المسجّلة." />
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <MiniStat icon={Star} tone="text-accent" label="مواد ممتازة" value={Object.values(profile?.subject_levels || {}).filter((l) => l === 'ممتاز').length} hint="أتقنتها بنجاح" />
-          <MiniStat icon={AlertTriangle} tone="text-danger" label="مواد ضعيفة" value={Object.values(profile?.subject_levels || {}).filter((l) => l === 'ضعيف').length} hint="تحتاج مراجعة" />
-          <MiniStat icon={Library} tone="text-brand" label="مواد مسجلة" value={profile?.target_subjects?.length || 0} hint="في النظام" />
-        </div>
-      </section>
-
-      {/* أكثر المواد مراجعة */}
-      <Panel className="p-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-content">
-            <TrendingUp size={17} className="text-brand" /> أكثر المواد التي تحتاج مراجعة
-          </h2>
-        </div>
-        {topSubjects.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState
-              icon={Library}
-              title="لا توجد أخطاء محفوظة بعد"
-              description="استمر في الجلسات لترى أخطاءك هنا وتراجعها لاحقاً."
-              actionLabel="ابدأ جلسة"
-              onAction={() => switchTab?.('learn')}
-              className="mx-auto max-w-md"
-              imageSize={56}
-            />
-          </div>
-        ) : (
-          <div className="mt-4 space-y-3">
-            {topSubjects.map(([subject, count]) => (
-              <div key={subject}>
-                <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="text-content">{subject}</span>
-                  <span className="nums font-semibold text-danger">{count} خطأ</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-surface-soft">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-red-500 to-orange-400"
-                    style={{ width: `${(count / maxCount) * 100}%` }}
-                  />
-                </div>
+          <div>
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-content">
+              <TrendingUp size={16} className="text-brand" /> أكثر المواد التي تحتاج مراجعة
+            </h3>
+            {topSubjects.length === 0 ? (
+              <EmptyState
+                icon={Library}
+                title="لا توجد أخطاء محفوظة بعد"
+                description="ستظهر هنا بعد أول جلسة."
+                actionLabel="ابدأ جلسة"
+                onAction={() => switchTab?.('learn')}
+                className="mx-auto max-w-md"
+                imageSize={48}
+              />
+            ) : (
+              <div className="space-y-3">
+                {topSubjects.map(([subject, count]) => (
+                  <div key={subject}>
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span className="truncate text-content">{subject}</span>
+                      <span className="nums shrink-0 font-semibold text-danger">{count}</span>
+                    </div>
+                    <ProgressBar
+                      value={(count / maxCount) * 100}
+                      tone="bg-gradient-to-r from-red-500 to-orange-400"
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        )}
-      </Panel>
+        </div>
+      </Disclosure>
     </Page>
   );
 }
 
-function StatTile({ icon: Icon, label, value, tone = 'text-content', hint }) {
+function StatusItem({ icon: Icon, label, value, hint, tone = 'text-content' }) {
   return (
-    <Panel className="p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-content-muted">{label}</span>
-        <Icon size={16} className={tone} />
-      </div>
-      <div className={`mt-1 text-2xl font-bold nums ${tone}`}>
-        <AnimatedNumber value={value} />
-      </div>
-      {hint && <div className="mt-0.5 text-[11px] text-content-subtle">{hint}</div>}
-    </Panel>
+    <div className="flex items-center gap-2">
+      <Icon size={15} className={tone} />
+      <span className="nums text-sm font-bold text-content">{value}</span>
+      <span className="text-[11px] text-content-muted">{label}</span>
+      {hint && <span className="nums text-[10px] text-content-subtle">· {hint}</span>}
+    </div>
   );
 }
 
-function MiniStat({ icon: Icon, label, value, hint, tone }) {
+function MiniStat({ icon: Icon, label, value, tone = 'text-content' }) {
   return (
-    <Panel className="p-4">
-      <div className="flex items-center gap-2 text-xs font-semibold text-content">
-        <Icon size={16} className={tone} /> {label}
+    <div className="rounded-lg border border-border bg-surface-soft px-3 py-2.5">
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-content-muted">
+        <Icon size={14} className={tone} />
+        <span className="truncate">{label}</span>
       </div>
-      <div className="mt-2 text-2xl font-bold text-content nums">{value}</div>
-      <div className="text-[11px] text-content-muted">{hint}</div>
-    </Panel>
+      <div className="mt-1 text-xl font-bold text-content nums">{value}</div>
+    </div>
   );
 }

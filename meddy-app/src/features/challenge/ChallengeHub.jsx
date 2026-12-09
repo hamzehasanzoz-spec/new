@@ -18,6 +18,7 @@ import {
 } from '../learn/progress';
 import SessionPlayer from '../learn/SessionPlayer';
 import ActivityPlayer from '../learn/ActivityPlayer';
+import ShowMore from '../../components/ui/ShowMore';
 import { toast } from '../../lib/toast';
 
 export default function ChallengeHub({ profile, session, switchTab }) {
@@ -30,6 +31,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const [activity, setActivity] = useState(null);
   const [trackId, setTrackId] = useState(null);
   const [practiceId, setPracticeId] = useState(null);
+  const [showAllSubjects, setShowAllSubjects] = useState(false);
 
   useEffect(() => {
     const onChange = () => setProgress(getProgress());
@@ -61,6 +63,8 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   }, [activeTrack, profile?.year]);
 
   const subjects = activeUnit?.subjects || [];
+  const visibleSubjects = showAllSubjects ? subjects : subjects.slice(0, 5);
+  const hiddenSubjects = subjects.length - visibleSubjects.length;
 
   const allSubjects = useMemo(() => {
     const seen = new Set();
@@ -146,7 +150,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
       <PageHeader
         icon={Trophy}
         title="التحدي"
-        description={`${facultyDef.label} · ${activeUnit?.year ? `السنة ${activeUnit.year}` : activeTrack?.label || ''} — تحديات وأنشطة لا تستهلك القلوب.`}
+        description={facultyDef.label}
         actions={(
           <StatStrip
             items={[
@@ -203,7 +207,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
               <button
                 key={tr.id}
                 type="button"
-                onClick={() => { setTrackId(tr.id); setPracticeId(null); }}
+                onClick={() => { setTrackId(tr.id); setPracticeId(null); setShowAllSubjects(false); }}
                 className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
                   on
                     ? 'border-brand/30 bg-brand/10 text-brand'
@@ -223,7 +227,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
         <SectionHeader
           icon={Target}
           title="تحديات المواد"
-          description="تفتح بعد إكمال كل جلسات المادة · 20 سؤالاً · النجاح 80% · المكافأة مرة واحدة."
+          description="تفتح بعد إكمال الجلسات · 20 سؤالاً · النجاح 80%"
         />
 
         {subjects.length === 0 ? (
@@ -240,7 +244,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
           </Panel>
         ) : (
           <Panel className="divide-y divide-border overflow-hidden">
-            {subjects.map((subj) => {
+            {visibleSubjects.map((subj) => {
               const st = subjectProgress(subj, progress.completed);
               const best = getChallengeResult(subj.id);
               const unlocked = st.allPassed && st.questions >= 4;
@@ -294,6 +298,13 @@ export default function ChallengeHub({ profile, session, switchTab }) {
             })}
           </Panel>
         )}
+        {hiddenSubjects > 0 || showAllSubjects ? (
+          <ShowMore
+            hiddenCount={hiddenSubjects}
+            expanded={showAllSubjects}
+            onToggle={() => setShowAllSubjects((v) => !v)}
+          />
+        ) : null}
       </section>
 
       {/* ── تدريب حر وأنشطة ───────────────────────────────────────────────── */}
@@ -302,7 +313,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
           <SectionHeader
             icon={Zap}
             title="تدريب حر وأنشطة"
-            description="بدون قلوب وبدون XP — اختر مادة ثم ابدأ."
+            description="بدون قلوب — اختر مادة ثم ابدأ."
           />
           <Panel className="p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -335,10 +346,6 @@ export default function ChallengeHub({ profile, session, switchTab }) {
           </Panel>
         </section>
       )}
-
-      <p className="text-center text-xs text-content-subtle">
-        التحدي اليومي وتحدي المادة لا يستهلكان القلوب، والمكافآت تُمنح مرة واحدة فقط لكل تحدي.
-      </p>
     </Page>
   );
 }
