@@ -48,10 +48,11 @@
 
 ## 5. طبقة الحركة (Animations) — آخر الإضافات
 - **Confetti** عند إكمال الدرس (`src/components/ui/Confetti.jsx`).
-- **AnimatedNumber** (Count-up via framer-motion) — `src/components/ui/AnimatedNumber.jsx`.
-- **LearnPath:** نابضة حلقة الحالة الحالية، سهم Play متحرك، node scale، hero blobs.
-- **Dashboard:** StatCard مكوّن motion + AnimatedNumber + hover/tap.
-- **StreakCard:** نبضة لنار (flame) + scale pulse + رجوع تلقائي للسلسلة المحلية.
+- **AnimatedNumber** (Count-up via framer-motion) — `src/components/ui/AnimatedNumber.jsx` (لم يعد مستخدماً في الرئيسية بعد التبسيط).
+- **LearnPath:** نابضة حلقة الحالة الحالية، node scale، hero blobs.
+- **Dashboard:** بطاقة «التالي في مسارك» + شريط أرقام هادئ بدل شبكة StatCards.
+- **StreakCard:** زر ثابت بلا نبض/دوران لا نهائي (تحسين أداء 9 ديسمبر).
+- **Disclosure/ShowMore:** انتقالات قصيرة تحترم `prefers-reduced-motion`.
 
 ## 6. الربط مع Supabase (best-effort)
 - `src/features/learn/sync.js`: `syncLesson`, `fetchCloudProgress`, `mergeCloudIntoLocal`.
@@ -59,9 +60,10 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `088085a` — `fix(app): prevent blank screen when empty states render Lucide icons`.
-- **حالة البناء:** أخضر (~20–40s).
+- **آخر commit:** `42a0e09` — `ux: focus dashboard and simplify learn, challenge, and profile screens`.
+- **حالة البناء:** أخضر (~20s).
 - **الاختبارات:** 51/51 pass.
+- **الحزمة:** `index-*.js` ≈ 81 KB gzip؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`.
 - **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100، دخول بنموذج ثابت ورسالة خطأ عربية، ولوحة رئيسية تُرسم مع الحالة الفارغة.
 
 ## 8. ما تبقى (Next steps)
@@ -70,6 +72,7 @@
 3. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
 4. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
 5. إكمال i18n قبل إعادة مبدّل اللغة.
+6. جولة تبسيط UX تالية: الدردشة/الامتحان/التقرير الأسبوعي + اختبار جوال 390px فعلياً.
 
 ---
 
