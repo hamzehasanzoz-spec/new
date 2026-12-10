@@ -60,19 +60,22 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `42a0e09` — `ux: focus dashboard and simplify learn, challenge, and profile screens`.
-- **حالة البناء:** أخضر (~20s).
+- **آخر commit:** `33a6a51` — `ux: simplify chat, exam, and weekly screens; localize learning paths`.
+- **حالة البناء:** أخضر (~23s).
 - **الاختبارات:** 51/51 pass.
-- **الحزمة:** `index-*.js` ≈ 81 KB gzip؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`.
-- **فحص حي:** 0 console errors، overflowX = 0، Lighthouse a11y/BP/SEO = 100، دخول بنموذج ثابت ورسالة خطأ عربية، ولوحة رئيسية تُرسم مع الحالة الفارغة.
+- **الحزمة:** `index-*.js` ≈ 248 KB خام / 81.3 KB gzip؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`.
+- **فحص حي:** 0 console errors، overflowX = 0 على 390px و1280px (فاتح/داكن)، Lighthouse a11y/BP/SEO = 100.
+- **التقييم الاستراتيجي الكامل:** راجع `UX_STRATEGY.md` (بطاقة تقييم، فجوات، بنية محتوى قابلة للتوسّع، وخطة Now/Next/Later).
 
 ## 8. ما تبقى (Next steps)
 1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية + أسئلة لكل مادة.
-2. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
-3. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
-4. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
-5. إكمال i18n قبل إعادة مبدّل اللغة.
-6. جولة تبسيط UX تالية: الدردشة/الامتحان/التقرير الأسبوعي + اختبار جوال 390px فعلياً.
+2. نقل المحتوى خارج حزمة JS: تحميل كسول لكل مادة + تخزين محلي (يمنع تضخّم الحزمة مع المكتبة الضخمة).
+3. طبقة مراجعة متباعدة (SRS) فوق بنك الأخطاء + «مراجعة اليوم».
+4. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
+5. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
+6. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
+7. هدف يومي وحلقة تقدّم على الرئيسية + ملخص جلسة ذكي.
+8. إكمال i18n قبل إعادة مبدّل اللغة.
 
 ---
 
@@ -98,4 +101,4 @@
 
 ---
 
-*آخر تحديث: 4 ديسمبر 2026.*
+*آخر تحديث: 10 ديسمبر 2026.*
