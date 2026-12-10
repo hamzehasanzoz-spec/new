@@ -17,7 +17,7 @@ import { toast, confirmDialog } from './lib/toast';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { LogIn, UserPlus, Check, AlertCircle } from 'lucide-react';
+import { LogIn, UserPlus, Check, AlertCircle, Pause } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
 const Profile = lazy(() => import('./components/Profile'));
@@ -497,7 +497,7 @@ export default function App() {
                   textAlign: 'center',
                   fontWeight: 600,
                 }}>
-                  ⏸️ {activeWork.type} قيد التنفيذ — لا تغادر الصفحة
+                  <span className="inline-flex items-center gap-1.5"><Pause size={14} /> {activeWork.type} قيد التنفيذ — لا تغادر الصفحة</span>
                 </div>
               )}
 
@@ -561,7 +561,7 @@ export default function App() {
                   textAlign: 'center',
                   fontWeight: 600,
                 }}>
-                  ⏸️ {activeWork.type} قيد التنفيذ — لا تغادر الصفحة
+                  <span className="inline-flex items-center gap-1.5"><Pause size={14} /> {activeWork.type} قيد التنفيذ — لا تغادر الصفحة</span>
                 </div>
               )}
 

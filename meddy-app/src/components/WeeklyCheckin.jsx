@@ -269,18 +269,12 @@ export default function WeeklyCheckin({ session, profile }) {
       />
 
       {currentWeekDone ? (
-        <div className="flex items-center gap-2 rounded-lg border border-accent/25 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent">
-          <CheckCircle2 size={16} /> أحسنت! سجّلت تقرير هذا الأسبوع.
+        <div className="flex items-center gap-2 rounded-lg border border-accent/25 bg-accent/10 px-4 py-2.5 text-sm font-semibold text-accent">
+          <CheckCircle2 size={16} /> سجّلت تقرير هذا الأسبوع.
         </div>
       ) : (
-        <div className="flex flex-col gap-3 rounded-lg border border-warn/30 bg-warn/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="text-sm font-bold text-warn">لم تُسجّل تقرير هذا الأسبوع</div>
-            <div className="mt-0.5 text-xs text-warn/80">خصص دقيقتين لتقييم تقدمك.</div>
-          </div>
-          <Button variant="primary" size="sm" onClick={() => setStage('form')}>
-            <Plus size={14} /> إضافة تقرير الآن
-          </Button>
+        <div className="flex items-center gap-2 rounded-lg border border-warn/30 bg-warn/10 px-4 py-2.5 text-sm font-semibold text-warn">
+          <AlertTriangle size={16} /> لم تُسجّل تقرير هذا الأسبوع بعد.
         </div>
       )}
 

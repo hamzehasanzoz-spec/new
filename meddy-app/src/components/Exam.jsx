@@ -328,7 +328,7 @@ export default function Exam({ profile, session, setActiveWork }) {
       <Page>
         <PageHeader
           title="محاكاة الامتحان الحقيقي"
-          description="امتحان كامل بمؤقت — الأسئلة تُولّد على دفعات لتوفير وقت الانتظار."
+          description="امتحان كامل بمؤقت — تبدأ الأسئلة خلال ~15 ثانية."
           actions={(
             <Button variant="outline" size="sm" onClick={() => setActiveWork(null)}>
               <RefreshCcw size={16} /> إعادة تعيين
@@ -349,7 +349,7 @@ export default function Exam({ profile, session, setActiveWork }) {
 
             <div>
               <label className="text-xs font-semibold text-content-muted mb-2 block">حجم الامتحان</label>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {EXAM_PRESETS.map((p, i) => {
                   const active = presetIndex === i;
                   return (
@@ -358,13 +358,13 @@ export default function Exam({ profile, session, setActiveWork }) {
                       variant={active ? 'primary' : 'ghost'}
                       size="sm"
                       onClick={() => setPresetIndex(i)}
-                      className="text-right justify-between py-4"
+                      className="justify-center px-2 py-3 sm:justify-between sm:px-4 sm:py-4"
                     >
-                      <div>
+                      <div className="text-center sm:text-right">
                         <div className="font-semibold text-sm">{p.label}</div>
-                        <div className="text-xs text-content-muted mt-0.5">{p.sub}</div>
+                        <div className={`mt-0.5 text-[11px] sm:text-xs ${active ? 'text-white/80' : 'text-content-muted'}`}>{p.sub}</div>
                       </div>
-                      <div className={`text-xs ${active ? 'text-brand' : 'text-content-subtle'}`}>
+                      <div className={`hidden text-xs sm:block ${active ? 'text-white/80' : 'text-content-subtle'}`}>
                         {Math.ceil(p.numQuestions / BATCH_SIZE)} دفعات
                       </div>
                     </Button>
@@ -410,18 +410,6 @@ export default function Exam({ profile, session, setActiveWork }) {
               </span>
             </div>
 
-            <div className="bg-brand/5 border border-brand/20 rounded-xl p-4">
-              <div className="flex items-start gap-2 mb-2">
-                <TrendingUp size={16} className="text-brand mt-0.5" />
-                <span className="font-semibold text-xs text-content uppercase">نصيحة:</span>
-              </div>
-              <ul className="text-xs text-content-muted space-y-1 list-disc pr-4">
-                <li>الدفعة الأولى (10 أسئلة) جاهزة خلال ~15 ثانية</li>
-                <li>ابدأ الإجابة فورًا بينما تُولّد البقية في الخلفية</li>
-                <li>الأسئلة الجديدة تُضاف تلقائيًا أثناء تقدمك</li>
-              </ul>
-            </div>
-
             {error && (
               <ErrorState 
                 error={error} 
@@ -453,7 +441,9 @@ export default function Exam({ profile, session, setActiveWork }) {
     return (
       <Page width="narrow">
         <Panel className="p-8 text-center">
-          <div className="text-6xl mb-6">⏸️</div>
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-surface-soft text-brand">
+            <Pause size={30} />
+          </div>
           <h2 className="text-2xl font-bold text-content mb-2">الامتحان متوقف</h2>
           <p className="text-content-muted text-sm mb-8">
             الوقت المتبقي: <span className="font-mono font-bold text-brand">{formatTime(timeLeft)}</span>

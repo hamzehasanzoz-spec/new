@@ -220,7 +220,7 @@ export function getFacultyTracks(facultyId) {
   const faculty = getFaculty(facultyId);
   const tracks = [{
     id: `${faculty.id}-years`,
-    label: 'السنوات الدراسية',
+    label: 'السنوات',
     en: 'Academic Years',
     kind: 'years',
     units: yearUnits(faculty),
@@ -228,12 +228,12 @@ export function getFacultyTracks(facultyId) {
 
   if (faculty.id === 'medicine') {
     tracks.push({
-      id: 'step1', label: 'Step 1', en: 'USMLE Step 1', kind: 'path',
-      units: [{ id: 'step1', year: 0, title: 'Step 1', subtitle: 'حسب الأجهزة والأنظمة', subjects: STEP1_SUBJECTS.map((s) => ({ ...s, faculty: 'medicine' })) }],
+      id: 'step1', label: 'أساسي', en: 'USMLE Step 1', kind: 'path',
+      units: [{ id: 'step1', year: 0, title: 'العلوم الأساسية', subtitle: 'حسب الأجهزة والأنظمة', subjects: STEP1_SUBJECTS.map((s) => ({ ...s, faculty: 'medicine' })) }],
     });
     tracks.push({
-      id: 'step2', label: 'Step 2', en: 'USMLE Step 2', kind: 'path',
-      units: [{ id: 'step2', year: 0, title: 'Step 2', subtitle: 'حسب التخصصات السريرية', subjects: STEP2_SUBJECTS.map((s) => ({ ...s, faculty: 'medicine' })) }],
+      id: 'step2', label: 'سريري', en: 'USMLE Step 2', kind: 'path',
+      units: [{ id: 'step2', year: 0, title: 'العلوم السريرية', subtitle: 'حسب التخصصات السريرية', subjects: STEP2_SUBJECTS.map((s) => ({ ...s, faculty: 'medicine' })) }],
     });
   } else {
     const legacy = faculty.id === 'dentistry' ? DENTISTRY_LEGACY : PHARMACY_LEGACY;

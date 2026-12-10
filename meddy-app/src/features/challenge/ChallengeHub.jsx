@@ -266,7 +266,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
                     </div>
                     <div className="mt-0.5 text-xs text-content-muted">
                       {st.passed}/{st.total} جلسة · {st.questions} سؤال
-                      {!st.allPassed && <span className="text-content-subtle"> · أكمل الجلسات للفتح</span>}
+                      {!st.allPassed && <span className="text-content-subtle"> · أكمل الجلسات</span>}
                     </div>
                   </div>
 
@@ -336,7 +336,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
                   <BookOpen size={14} /> تدريب حر
                 </Button>
                 <Button variant="outline" size="sm" disabled={!buildRapidActivity(practiceSubject)} onClick={() => startActivity(practiceSubject, 'rapid')}>
-                  <Zap size={14} /> Rapid Fire
+                  <Zap size={14} /> سرعة
                 </Button>
                 <Button variant="outline" size="sm" disabled={!buildMatchActivity(practiceSubject)} onClick={() => startActivity(practiceSubject, 'match')}>
                   <Puzzle size={14} /> مطابقة

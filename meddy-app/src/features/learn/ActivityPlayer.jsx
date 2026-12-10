@@ -123,7 +123,7 @@ function RapidActivity({ activity, subject, onBack }) {
       </div>
 
       <div className="flex items-center gap-2 text-[11px]">
-        <span className="font-bold text-brand bg-brand/10 rounded-full px-2.5 py-1">Rapid Fire</span>
+        <span className="font-bold text-brand bg-brand/10 rounded-full px-2.5 py-1">سرعة</span>
         <span className="text-content-subtle">{subject?.ar}</span>
       </div>
 

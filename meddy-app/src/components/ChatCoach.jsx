@@ -32,6 +32,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
   const isMobile = useIsMobile();
+  // على الجوال تبدأ الدردشة مركّزة على المحادثة (السجل عبر زر القائمة)، وعلى الشاشات الكبيرة يظهر السجل مباشرة.
   const [showSidebar, setShowSidebar] = useState(!isMobile);
   const userId = session?.user?.id;
 
