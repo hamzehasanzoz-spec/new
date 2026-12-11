@@ -236,3 +236,27 @@ export function consumeReviewIntent() {
   } catch {}
   return false;
 }
+
+/* ── نيّة متابعة جلسة محدّدة من الرئيسية ← التعلّم ─────────────────────────── */
+const CONTINUE_KEY = 'meddy_continue_intent';
+
+/** يطلب فتح جلسة بعينها عند الانتقال إلى تبويب التعلّم. */
+export function requestContinueIntent({ subjectId, sessionId } = {}) {
+  if (!subjectId) return;
+  try {
+    sessionStorage.setItem(CONTINUE_KEY, JSON.stringify({ subjectId, sessionId: sessionId || null }));
+  } catch {}
+}
+
+/** يستهلك النيّة مرة واحدة فقط. */
+export function consumeContinueIntent() {
+  try {
+    const raw = sessionStorage.getItem(CONTINUE_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(CONTINUE_KEY);
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.subjectId ? parsed : null;
+  } catch {
+    return null;
+  }
+}

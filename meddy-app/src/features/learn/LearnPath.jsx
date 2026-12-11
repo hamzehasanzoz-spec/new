@@ -9,13 +9,14 @@ import {
 } from '../../content/curriculum';
 import { facultySlugToKey } from '../../content';
 import {
-  buildFreeSession, buildRapidActivity, buildMatchActivity,
+  buildFreeSession, buildRapidActivity, buildMatchActivity, buildSessions,
 } from './sessions';
 import {
   getProgress, getMaxHearts, getLevel,
 } from './progress';
 import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
-import { buildReviewSession, getReviewSummary, consumeReviewIntent } from './srs';
+import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent } from './srs';
+import { loadSubject } from '../../content/library';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
@@ -146,6 +147,39 @@ export default function LearnPath({ profile, session }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* ── نيّة المتابعة من الرئيسية: افتح الجلسة التالية مباشرة ─────────────── */
+  useEffect(() => {
+    let alive = true;
+    const intent = consumeContinueIntent();
+    if (!intent?.subjectId) return undefined;
+
+    (async () => {
+      const subj = findSubject(faculty, intent.subjectId);
+      if (!subj) {
+        toast.info('هذه المادة ليست ضمن مسارك الحالي');
+        return;
+      }
+      let sessions = buildSessions(subj);
+      if (!sessions.length) {
+        await loadSubject(subj.id);
+        sessions = buildSessions(subj);
+      }
+      if (!alive) return;
+      if (!sessions.length) {
+        toast.info('لا يوجد محتوى لهذه المادة بعد');
+        return;
+      }
+      const done = getProgress().completed || {};
+      const target = sessions.find((s) => s.id === intent.sessionId)
+        || sessions.find((s) => !done[s.id])
+        || sessions[0];
+      setActive({ subject: subj, session: target, mode: 'normal' });
+    })();
+
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openUnit = (u) => {
     setUnitId(u.id);
     setSubjectId(null);
@@ -167,6 +201,7 @@ export default function LearnPath({ profile, session }) {
   if (active) {
     return (
       <SessionPlayer
+        key={`${active.mode}:${active.session?.id || 'session'}`}
         subject={active.subject}
         session={active.session}
         mode={active.mode}

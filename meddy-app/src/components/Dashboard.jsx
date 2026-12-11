@@ -20,7 +20,7 @@ import {
   getProgress, levelInfo, nextHeartIn, getDailyChallengeResult,
   getDailyProgress, setDailyGoal,
 } from '../features/learn/progress';
-import { getReviewSummary, requestReviewIntent } from '../features/learn/srs';
+import { getReviewSummary, requestReviewIntent, requestContinueIntent } from '../features/learn/srs';
 import { LeagueCard, DailyQuests, HeartsShop, StreakFreezeShop } from '../features/learn/Gamification';
 
 /**
@@ -72,6 +72,14 @@ export default function Dashboard({ profile, session, switchTab }) {
 
   const startReview = () => {
     requestReviewIntent();
+    switchTab?.('learn');
+  };
+
+  /** يفتح الجلسة التالية مباشرة بدل الاكتفاء بفتح تبويب التعلّم. */
+  const openNext = () => {
+    if (nextUp?.subject && nextUp?.session) {
+      requestContinueIntent({ subjectId: nextUp.subject.id, sessionId: nextUp.session.id });
+    }
     switchTab?.('learn');
   };
 
@@ -165,7 +173,7 @@ export default function Dashboard({ profile, session, switchTab }) {
             )}
           </div>
           <div className="relative mt-5">
-            <Button variant="primary" onClick={() => switchTab?.('learn')}>
+            <Button variant="primary" onClick={openNext}>
               {nextUp ? <Play size={15} /> : <ArrowLeft size={15} />}
               {nextUp ? 'متابعة التعلّم' : 'فتح مسار التعلّم'}
             </Button>
