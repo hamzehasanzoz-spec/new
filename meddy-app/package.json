@@ -8,6 +8,8 @@
     "build": "npx vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
+    "content:validate": "node scripts/validate-content.mjs",
+    "content:import": "node scripts/import-content.mjs",
     "cap:sync": "cap sync",
     "cap:android": "cap open android",
     "cap:ios": "cap open ios",

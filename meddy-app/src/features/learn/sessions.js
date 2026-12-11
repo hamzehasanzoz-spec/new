@@ -1,6 +1,7 @@
 // sessions.js — مولّد الجلسات: يحوّل المحتوى (دروس/أسئلة) إلى جلسات 8–12 سؤالاً.
 // الترتيب والتوزيع عشوائي لكنه ثابت لكل مادة (seed من معرّف المادة) — كل الطلاب يرون نفس المسار.
 import { LESSONS } from '../../content/lessons.js';
+import { getSubjectQuestions } from '../../content/library.js';
 
 /* ── PRNG ثابت ─────────────────────────────────────────────────────────────── */
 function hashStr(str) {
@@ -90,6 +91,8 @@ export function poolForSubject(subject) {
     lessonToQuestions(LESSONS[id]).forEach(push);
   });
   (subject.questions || []).forEach(push);
+  // مكتبة الأسئلة المحمّلة كسولاً لهذه المادة (public/content/subjects/*.json)
+  (getSubjectQuestions(subject.id) || []).forEach(push);
 
   return out;
 }

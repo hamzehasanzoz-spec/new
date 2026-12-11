@@ -15,6 +15,7 @@ import {
   subjectProgress, sessionState,
 } from './sessions';
 import { getChallengeResult } from './progress';
+import { useSubjectContent } from '../../hooks/useSubjectContent';
 
 /**
  * StageScreen — المستوى L2: داخل المرحلة.
@@ -41,6 +42,7 @@ export default function StageScreen({
   mistakesCount = 0,
 }) {
   const [primerOpen, setPrimerOpen] = useState(false);
+  const content = useSubjectContent(subject?.id);
 
   const st = subjectProgress(subject, progress.completed);
   const sys = getSystem(subject.system);
@@ -160,11 +162,15 @@ export default function StageScreen({
       {st.total === 0 ? (
         <Panel className="p-10 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-soft">
-            <BookOpen size={22} className="text-content-subtle" />
+            <BookOpen size={22} className={content.status === 'loading' ? 'animate-pulse text-brand' : 'text-content-subtle'} />
           </div>
-          <h3 className="mt-3 font-bold text-content">هذه المادة بانتظار المحتوى</h3>
+          <h3 className="mt-3 font-bold text-content">
+            {content.status === 'loading' ? 'جارٍ تحميل أسئلة المادة…' : 'هذه المادة بانتظار المحتوى'}
+          </h3>
           <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-content-muted">
-            الهيكل جاهز لكن لم تُضف أسئلة بعد. تُضاف من لوحة الإدارة ثم تتحول تلقائياً إلى جلسات من 8–12 سؤالاً.
+            {content.status === 'loading'
+              ? 'تُحمّل الأسئلة عند فتح المادة فقط، ثم تُحفظ على جهازك للزيارات التالية.'
+              : 'الهيكل جاهز لكن لم تُضف أسئلة بعد. تُضاف من لوحة الإدارة ثم تتحول تلقائياً إلى جلسات من 8–12 سؤالاً.'}
           </p>
         </Panel>
       ) : (
