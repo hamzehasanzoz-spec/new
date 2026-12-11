@@ -36,8 +36,8 @@
 - **الدردشة:** depth simple/medium/deep + `depthConfig` في backend + textarea auto-grow + typing indicator + AbortController 45s.
 
 ## 4. ميزات التطبيق الحالية
-- **Learn:** مسار متدرّج (وحدات/مراحل/جلسات)، تصحيح فوري، بنك أخطاء، تدريب حر.
-- **Gamification:** XP/Levels, Hearts (5→8), Gems, Streaks + Streak Freeze, Leagues, DailyQuests, HeartsShop.
+- **Learn:** مسار متدرّج (وحدات/مراحل/جلسات)، تصحيح فوري، بنك أخطاء، تدريب حر، **مراجعة متباعدة (SRS)** تلقائية كل خطأ + «مراجعة اليوم» بلا قلوب.
+- **Gamification:** XP/Levels, Hearts (5→8), Gems, Streaks + Streak Freeze, Leagues, DailyQuests, HeartsShop, **هدف XP يومي قابل للتعديل (20/30/50/100)**.
 - **Games:** لوحة + نماذج + نتائج (saveGameResult) + GameStats.
 - **Exam:** محاكاة كاملة + results + أخطاء محفوظة.
 - **Chat:** مساعد MEDDY BUDDY (LangGraph) + أزرار عمق.
@@ -60,22 +60,21 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `33a6a51` — `ux: simplify chat, exam, and weekly screens; localize learning paths`.
-- **حالة البناء:** أخضر (~23s).
-- **الاختبارات:** 51/51 pass.
-- **الحزمة:** `index-*.js` ≈ 248 KB خام / 81.3 KB gzip؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`.
+- **آخر commit:** `eaa3bb5` — `feat: add spaced review queue and daily XP goal`.
+- **حالة البناء:** أخضر (~29s).
+- **الاختبارات:** 63/63 pass (منها 12 اختباراً جديداً لـ SRS والهدف اليومي).
+- **الحزمة:** `index-*.js` ≈ 252 KB خام / 82.7 KB gzip؛ `LearnPath` 30 KB؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`.
 - **فحص حي:** 0 console errors، overflowX = 0 على 390px و1280px (فاتح/داكن)، Lighthouse a11y/BP/SEO = 100.
 - **التقييم الاستراتيجي الكامل:** راجع `UX_STRATEGY.md` (بطاقة تقييم، فجوات، بنية محتوى قابلة للتوسّع، وخطة Now/Next/Later).
 
 ## 8. ما تبقى (Next steps)
 1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية + أسئلة لكل مادة.
 2. نقل المحتوى خارج حزمة JS: تحميل كسول لكل مادة + تخزين محلي (يمنع تضخّم الحزمة مع المكتبة الضخمة).
-3. طبقة مراجعة متباعدة (SRS) فوق بنك الأخطاء + «مراجعة اليوم».
-4. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
-5. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
-6. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
-7. هدف يومي وحلقة تقدّم على الرئيسية + ملخص جلسة ذكي.
-8. إكمال i18n قبل إعادة مبدّل اللغة.
+3. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
+4. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
+5. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
+6. مزامنة بطاقات SRS سحابياً + إشعار «مراجعتك جاهزة» (Web Push).
+7. إكمال i18n قبل إعادة مبدّل اللغة.
 
 ---
 
