@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Heart, CheckCircle2, XCircle, RotateCcw, Sparkles, BookmarkPlus, Info, PartyPopper,
+  ChevronDown,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -10,6 +11,7 @@ import {
   completeSession, completeChallenge, completeDailyChallenge,
   loseHeart, getProgress, addMistakes, getMaxHearts, getLevel,
 } from './progress';
+import { buildSessions } from './sessions';
 import { syncLesson } from './sync';
 import { recordReview } from './srs';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
@@ -56,12 +58,15 @@ function correctLabel(question) {
   return '—';
 }
 
-export default function SessionPlayer({ subject, session, userId, mode = 'normal', onBack, onActivity }) {
+export default function SessionPlayer({
+  subject, session, userId, mode = 'normal', onBack, onActivity, onNext, onReviewWrong,
+}) {
   const isFree = mode === 'free';
   const isChallenge = mode === 'challenge';
   const isDaily = mode === 'daily';
   const isReview = mode === 'review';
-  const noHearts = isFree || isChallenge || isDaily || isReview;
+  const isRetry = mode === 'retry';
+  const noHearts = isFree || isChallenge || isDaily || isReview || isRetry;
   const questions = session?.questions || [];
 
   const [index, setIndex] = useState(0);
@@ -75,7 +80,6 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
   const [savedBank, setSavedBank] = useState(false);
 
   const answersRef = useRef([]);
-  const timerRef = useRef(null);
   const heartLostRef = useRef(false);
 
   const maxHearts = getMaxHearts(getLevel(getProgress().xp));
@@ -85,12 +89,19 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     return questions.filter((q) => wrongIds.has(q.id));
   }, [answers, questions]);
 
+  /** الجلسة التالية في نفس المادة (للجلسات العادية فقط). */
+  const nextSession = useMemo(() => {
+    if (!subject || isFree || isChallenge || isDaily || isReview || isRetry) return null;
+    const sessions = buildSessions(subject);
+    const idx = sessions.findIndex((s) => s.id === session?.id);
+    return idx >= 0 ? sessions[idx + 1] || null : null;
+  }, [subject, session, isFree, isChallenge, isDaily, isReview, isRetry]);
+
   useEffect(() => {
     const onProgress = () => setHearts(getProgress().hearts);
     window.addEventListener('meddy-progress-change', onProgress);
     return () => {
       window.removeEventListener('meddy-progress-change', onProgress);
-      if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
 
@@ -107,13 +118,12 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
 
   if (!session || !question) return null;
 
-  const finish = (timedOut) => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+  const finish = () => {
     const answered = answersRef.current;
     const correct = answered.filter((a) => a.correct).length;
     const total = questions.length;
     const score = answered.length ? Math.round((correct / answered.length) * 100) : 0;
-    const passed = !timedOut && score >= (session.passScore || 60) && answered.length === total;
+    const passed = score >= (session.passScore || 60) && answered.length === total;
 
     let awardedXp = 0;
     let firstPass = false;
@@ -135,7 +145,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
       const res = completeSession(session.id, { score, xp, passed: true });
       firstPass = res.firstPass;
       awardedXp = res.awardedXp;
-    } else if (passed && !isFree) {
+    } else if (passed && !isFree && !isRetry) {
       const xp = 20 + Math.round(score / 5);
       const res = completeSession(session.id, { score, xp, passed: true });
       firstPass = res.firstPass;
@@ -148,14 +158,14 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     wrong.forEach((q) => { preselect[q.id] = true; });
 
     setResult({
-      total, answered: answered.length, correct, score, passed, timedOut,
+      total, answered: answered.length, correct, score, passed,
       awardedXp, firstPass, already, wrong,
     });
     setSelectedBank(preselect);
     setSavedBank(false);
     setPhase('result');
     track('session_complete', {
-      kind: mode, score, passed, timedOut, firstPass, xp: awardedXp, answered: answered.length, total,
+      kind: mode, score, passed, firstPass, xp: awardedXp, answered: answered.length, total,
     });
     const after = getProgress();
     track('streak', { current: after.streak.current, freezes: after.freezes || 0 });
@@ -169,7 +179,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
   const advance = () => {
     setPicked(null);
     setFeedback(null);
-    if (index + 1 >= questions.length) finish(false);
+    if (index + 1 >= questions.length) finish();
     else setIndex((i) => i + 1);
   };
 
@@ -193,14 +203,10 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
         heartLostRef.current = true;
         const left = loseHeart();
         setHearts(left);
-        if (left <= 0) {
-          timerRef.current = setTimeout(() => finish(true), 1500);
-          return;
-        }
+        // لا نقطع الجلسة عند نفاد القلوب: يكمل الطالب ثم تتجدد لاحقاً.
+        if (left <= 0) toast.info('نفدت القلوب — أكمل الجلسة، ثم تتجدد تلقائياً');
       }
     }
-
-    timerRef.current = setTimeout(advance, correct ? 850 : 1500);
   };
 
   const handleBack = async () => {
@@ -240,6 +246,31 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
   /* ── شاشة النتيجة ──────────────────────────────────────────────────────── */
   if (phase === 'result' && result) {
     const passed = result.passed;
+    const title = passed
+      ? (isChallenge ? 'اجتزت التحدي!' : isDaily ? 'أتممت تحدي اليوم!' : isReview ? 'أتممت المراجعة!' : isRetry ? 'أتممت مراجعة أخطائك!' : 'أحسنت!')
+      : (isChallenge ? 'لم تجتز التحدي' : isDaily ? 'انتهى التحدي' : isReview || isRetry ? 'لم تكتمل المراجعة' : 'لم تجتز الجلسة');
+
+    let note = '';
+    if (isFree) note = 'تدريب حر — بلا XP وبلا قلوب.';
+    else if (isRetry) note = 'مراجعة أخطاء — بلا XP.';
+    else if (isChallenge) {
+      note = passed
+        ? (result.awardedXp > 0 ? `مكافأة أول اجتياز: +${result.awardedXp} XP` : 'أعدت التحدي — المكافأة مرة واحدة.')
+        : 'تحتاج 80% لاجتياز التحدي.';
+    } else if (isDaily) {
+      note = result.already ? 'لعبت تحديك اليوم — عد غداً.' : 'تحدي اليوم — بلا مضاعفة XP.';
+    } else if (isReview) {
+      note = passed
+        ? (result.awardedXp > 0 ? `مكافأة المراجعة: +${result.awardedXp} XP` : 'أعدت المراجعة — لا XP إضافية.')
+        : 'أكمل كل الأسئلة لتحصل على المكافأة.';
+    } else if (passed) {
+      note = result.awardedXp > 0 ? 'أول اجتياز — أحسنت!' : 'أعدت الجلسة بنجاح.';
+    } else {
+      note = 'تحتاج 60% للنجاح.';
+    }
+
+    const canReviewWrong = result.wrong.length > 0 && typeof onReviewWrong === 'function';
+
     return (
       <div className="max-w-2xl mx-auto space-y-4 pb-8" dir="rtl">
         <div className="flex items-center justify-between">
@@ -253,16 +284,9 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center ${passed ? 'bg-accent/10 text-accent' : 'bg-danger/10 text-danger'}`}>
               {passed ? <CheckCircle2 size={34} /> : <XCircle size={34} />}
             </div>
-            <h2 className="text-2xl font-extrabold text-content">
-              {passed
-                ? (isChallenge ? 'اجتزت تحدي المادة!' : isDaily ? 'أتممت تحدي اليوم!' : isReview ? 'أتممت مراجعة اليوم!' : 'أحسنت!')
-                : result.timedOut
-                  ? 'نفدت قلوبك'
-                  : isChallenge ? 'لم تجتز التحدي' : isDaily ? 'انتهى التحدي اليومي' : isReview ? 'لم تُكمل المراجعة' : 'لم تجتز الجلسة'}
-            </h2>
+            <h2 className="text-2xl font-extrabold text-content">{title}</h2>
             <p className="text-sm text-content-muted">
               {result.correct} من {result.answered} إجابة صحيحة
-              {result.answered < result.total && ` · توقفت عند السؤال ${result.answered} من ${result.total}`}
             </p>
 
             <div className="flex items-center justify-center gap-6 py-2">
@@ -273,7 +297,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
               <div className="w-px h-10 bg-border" />
               <div>
                 <div className="text-3xl font-black nums text-brand">{result.awardedXp || 0}</div>
-                <div className="text-[10px] text-content-subtle">XP مكتسبة</div>
+                <div className="text-[10px] text-content-subtle">XP</div>
               </div>
               {!noHearts && (
                 <>
@@ -286,46 +310,30 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
               )}
             </div>
 
-            {isFree && (
-              <p className="text-[11px] text-content-subtle">تدريب حر — لا يمنح XP ولا يستهلك قلوباً.</p>
-            )}
-            {isChallenge && passed && result.awardedXp > 0 && (
-              <p className="text-[11px] text-accent font-semibold">مكافأة أول اجتياز: +{result.awardedXp} XP</p>
-            )}
-            {isChallenge && passed && result.awardedXp === 0 && (
-              <p className="text-[11px] text-content-subtle">أعدت التحدي — المكافأة تُمنح مرة واحدة فقط.</p>
-            )}
-            {isChallenge && !passed && (
-              <p className="text-[11px] text-content-subtle">تحتاج 80% لاجتياز تحدي المادة. راجع الأخطاء ثم أعد المحاولة.</p>
-            )}
-            {isDaily && result.already && (
-              <p className="text-[11px] text-content-subtle">لعبت تحدي اليوم مسبقاً — عد غداً لتحدٍ جديد.</p>
-            )}
-            {isDaily && !result.already && result.awardedXp > 0 && (
-              <p className="text-[11px] text-accent font-semibold">مكافأة التحدي اليومي — بلا مضاعفة XP.</p>
-            )}
-            {isReview && passed && result.awardedXp > 0 && (
-              <p className="text-[11px] text-accent font-semibold">مكافأة مراجعة اليوم: +{result.awardedXp} XP</p>
-            )}
-            {isReview && passed && result.awardedXp === 0 && (
-              <p className="text-[11px] text-content-subtle">أعدت مراجعة اليوم — لا XP إضافية.</p>
-            )}
-            {isReview && !passed && !result.timedOut && (
-              <p className="text-[11px] text-content-subtle">أكمل كل الأسئلة لتحصل على مكافأة المراجعة.</p>
-            )}
-            {!isFree && !isChallenge && !isDaily && !isReview && passed && result.awardedXp === 0 && (
-              <p className="text-[11px] text-content-subtle">أعدت الجلسة بنجاح — لا XP إضافية بعد أول اجتياز.</p>
-            )}
-            {!isFree && !isChallenge && !isDaily && !isReview && !passed && !result.timedOut && (
-              <p className="text-[11px] text-content-subtle">تحتاج 60% للنجاح. راجع الأخطاء ثم أعد المحاولة.</p>
-            )}
+            {note && <p className="text-[11px] text-content-subtle">{note}</p>}
 
             <div className="flex gap-2 justify-center flex-wrap pt-1">
+              {passed && nextSession && typeof onNext === 'function' ? (
+                <Button variant="primary" size="sm" onClick={() => onNext(nextSession)}>
+                  <ArrowLeft size={15} /> الجلسة التالية
+                </Button>
+              ) : !passed && canReviewWrong ? (
+                <Button variant="primary" size="sm" onClick={() => onReviewWrong(result.wrong)}>
+                  <RotateCcw size={15} /> راجع أخطاءك الآن
+                </Button>
+              ) : (
+                <Button variant="primary" size="sm" onClick={onBack}>رجوع</Button>
+              )}
+
+              {passed && canReviewWrong && (
+                <Button variant="outline" size="sm" onClick={() => onReviewWrong(result.wrong)}>
+                  <RotateCcw size={15} /> راجع الأخطاء
+                </Button>
+              )}
+
               <Button variant="outline" size="sm" onClick={retry}><RotateCcw size={15} /> إعادة</Button>
-              <Button variant="primary" size="sm" onClick={onBack}>
-                {isChallenge || isDaily ? 'العودة للتحدي' : isReview ? 'العودة' : 'العودة للمادة'}
-              </Button>
-              {onActivity && passed && !isDaily && (
+
+              {onActivity && passed && !isDaily && !isReview && !isRetry && !isFree && (
                 <Button variant="ghost" size="sm" onClick={() => onActivity('rapid')}>
                   <Sparkles size={15} /> نشاط سريع
                 </Button>
@@ -334,51 +342,53 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
           </Card>
         </motion.div>
 
-        {result.wrong.length > 0 && (
-          <Card variant="elevated" className="p-5 space-y-3" hover={false}>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-bold text-content flex items-center gap-2"><BookmarkPlus size={18} className="text-brand" /> مراجعة الأخطاء</h3>
-              <span className="text-[11px] text-content-subtle">{result.wrong.length} سؤال</span>
-            </div>
-            <p className="text-[11px] text-content-muted">حدّد الأسئلة التي تريد حفظها في بنك الأخطاء لمراجعتها لاحقاً.</p>
+        {result.wrong.length > 0 ? (
+          <details className="group rounded-xl border border-border bg-surface-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2 text-sm font-bold text-content">
+                <BookmarkPlus size={17} className="text-brand" /> تفاصيل الأخطاء
+                <span className="nums rounded bg-brand/10 px-1.5 text-[10px] text-brand">{result.wrong.length}</span>
+              </span>
+              <ChevronDown size={17} className="text-content-subtle transition-transform group-open:rotate-180" />
+            </summary>
 
-            <div className="space-y-2 max-h-80 overflow-auto pr-1">
-              {result.wrong.map((q) => {
-                const ans = answers.find((a) => a.qid === q.id);
-                return (
-                  <label key={q.id} className="flex gap-2 items-start bg-surface-soft border border-border rounded-xl p-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="mt-1 accent-[var(--brand)]"
-                      checked={!!selectedBank[q.id]}
-                      onChange={(e) => setSelectedBank((s) => ({ ...s, [q.id]: e.target.checked }))}
-                    />
-                    <div className="space-y-1 min-w-0">
-                      <p className="text-sm font-semibold text-content leading-relaxed">{q.prompt}</p>
-                      <p className="text-[11px] text-danger">إجابتك: {answerLabel(q, ans?.picked)}</p>
-                      <p className="text-[11px] text-accent">الصحيح: {correctLabel(q)}</p>
-                      <p className="text-[11px] text-content-muted leading-relaxed">{q.explanation}</p>
-                      {q.source && <p className="text-[10px] text-content-subtle">المصدر: {q.source}</p>}
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
+            <div className="space-y-3 border-t border-border p-4">
+              <p className="text-[11px] text-content-muted">احفظ ما تريد مراجعته في بنك الأخطاء.</p>
 
-            <div className="flex justify-end">
-              <Button variant={savedBank ? 'ghost' : 'primary'} size="sm" onClick={saveToBank} disabled={savedBank}>
-                <BookmarkPlus size={15} /> {savedBank ? 'تم الحفظ' : 'حفظ المحدد في بنك الأخطاء'}
-              </Button>
-            </div>
-          </Card>
-        )}
+              <div className="space-y-2 max-h-80 overflow-auto pr-1">
+                {result.wrong.map((q) => {
+                  const ans = answers.find((a) => a.qid === q.id);
+                  return (
+                    <label key={q.id} className="flex gap-2 items-start bg-surface-soft border border-border rounded-xl p-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="mt-1 accent-[var(--brand)]"
+                        checked={!!selectedBank[q.id]}
+                        onChange={(e) => setSelectedBank((s) => ({ ...s, [q.id]: e.target.checked }))}
+                      />
+                      <div className="space-y-1 min-w-0">
+                        <p className="text-sm font-semibold text-content leading-relaxed">{q.prompt}</p>
+                        <p className="text-[11px] text-danger">إجابتك: {answerLabel(q, ans?.picked)}</p>
+                        <p className="text-[11px] text-accent">الصحيح: {correctLabel(q)}</p>
+                        <p className="text-[11px] text-content-muted leading-relaxed">{q.explanation}</p>
+                        {q.source && <p className="text-[10px] text-content-subtle">المصدر: {q.source}</p>}
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
 
-        {result.wrong.length === 0 && (
-          <Card variant="elevated" className="p-4 text-center text-sm text-content-muted" hover={false}>
-            <span className="inline-flex items-center justify-center gap-2">
-              <PartyPopper size={16} className="text-accent" /> لا أخطاء في هذه الجلسة
-            </span>
-          </Card>
+              <div className="flex justify-end">
+                <Button variant={savedBank ? 'ghost' : 'primary'} size="sm" onClick={saveToBank} disabled={savedBank}>
+                  <BookmarkPlus size={15} /> {savedBank ? 'تم الحفظ' : 'حفظ المحدد'}
+                </Button>
+              </div>
+            </div>
+          </details>
+        ) : (
+          <p className="flex items-center justify-center gap-2 text-xs text-content-muted">
+            <PartyPopper size={15} className="text-accent" /> لا أخطاء في هذه الجلسة
+          </p>
         )}
       </div>
     );
@@ -401,6 +411,8 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             <span className="text-[11px] font-bold text-brand bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">التحدي اليومي</span>
           ) : isReview ? (
             <span className="text-[11px] font-bold text-brand bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">مراجعة</span>
+          ) : isRetry ? (
+            <span className="text-[11px] font-bold text-accent bg-accent/10 border border-accent/20 rounded-full px-2.5 py-1">مراجعة أخطاء</span>
           ) : (
             <span className="flex items-center gap-1 text-danger font-bold text-sm nums">
               <Heart size={15} className="fill-danger" /> {hearts}/{maxHearts}
@@ -413,6 +425,10 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
       <div className="h-2 bg-surface-soft rounded-full overflow-hidden">
         <motion.div className="h-full bg-brand-gradient rounded-full" animate={{ width: `${pct}%` }} transition={{ duration: 0.3 }} />
       </div>
+
+      {!noHearts && hearts === 0 && (
+        <p className="text-[11px] text-warn">نفدت القلوب — أكمل الجلسة، ثم تتجدد تلقائياً.</p>
+      )}
 
       <div className="flex items-center gap-2 text-[11px]">
         <span className="font-bold text-brand bg-brand/10 rounded-full px-2.5 py-1">{TYPE_LABEL[question.type] || 'سؤال'}</span>
@@ -465,10 +481,28 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             )}
 
             {feedback === 'wrong' && (
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[11px] text-danger flex items-start gap-1.5 border-t border-border pt-3">
-                <Info size={14} className="shrink-0 mt-0.5" />
-                الإجابة الصحيحة ظاهرة بالأخضر — الشرح الكامل في مراجعة نهاية الجلسة.
-              </motion.p>
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-xl border border-brand/20 bg-brand/[0.04] p-3"
+              >
+                <p className="flex items-center gap-1.5 text-[11px] font-bold text-brand">
+                  <Info size={13} /> لماذا؟
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-content">
+                  {question.explanation || 'راجع المصدر لمزيد من التفصيل.'}
+                </p>
+                {question.source && (
+                  <p className="mt-1 text-[10px] text-content-subtle">المصدر: {question.source}</p>
+                )}
+              </motion.div>
+            )}
+
+            {feedback && (
+              <Button variant="primary" size="sm" fullWidth onClick={advance}>
+                {isLast ? 'إنهاء الجلسة' : 'متابعة'}
+                <ArrowLeft size={15} />
+              </Button>
             )}
           </Card>
         </motion.div>
@@ -480,7 +514,8 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             : isChallenge ? 'النجاح 80% · بلا قلوب · مكافأة أول اجتياز'
               : isDaily ? '10 أسئلة · مرة واحدة يومياً · بلا مضاعفة XP'
                 : isReview ? 'مراجعة متباعدة · بلا قلوب'
-                  : 'النجاح 60% · قلب لكل خطأ'}
+                  : isRetry ? 'مراجعة أخطاء · بلا XP'
+                    : 'النجاح 60% · قلب لكل خطأ'}
         </span>
         {isLast && <span className="inline-flex items-center gap-1 text-brand font-semibold"><Sparkles size={13} /> آخر سؤال</span>}
       </div>

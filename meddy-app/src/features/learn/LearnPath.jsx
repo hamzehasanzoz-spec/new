@@ -207,7 +207,22 @@ export default function LearnPath({ profile, session }) {
         mode={active.mode}
         userId={session?.user?.id}
         onBack={() => setActive(null)}
-        onActivity={active.mode === 'review' ? undefined : (type) => startActivity(active.subject, type)}
+        onNext={(next) => setActive((cur) => ({ subject: cur.subject, session: next, mode: 'normal' }))}
+        onReviewWrong={(wrong) => setActive((cur) => ({
+          subject: cur.subject,
+          session: {
+            id: `retry#${cur.session?.id || 'session'}#${Date.now()}`,
+            index: 0,
+            subjectId: cur.subject?.id,
+            title: 'مراجعة أخطائك',
+            questions: wrong,
+            partial: false,
+            passScore: 0,
+            retry: true,
+          },
+          mode: 'retry',
+        }))}
+        onActivity={active.mode === 'review' || active.mode === 'retry' ? undefined : (type) => startActivity(active.subject, type)}
       />
     );
   }

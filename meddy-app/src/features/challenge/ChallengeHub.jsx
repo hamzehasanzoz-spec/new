@@ -123,11 +123,26 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   if (active) {
     return (
       <SessionPlayer
+        key={`${active.mode}:${active.session?.id || 'session'}`}
         subject={active.subject}
         session={active.session}
         mode={active.mode}
         userId={session?.user?.id}
         onBack={() => setActive(null)}
+        onReviewWrong={(wrong) => setActive((cur) => ({
+          ...cur,
+          mode: 'retry',
+          session: {
+            id: `retry#${cur.session?.id || 'session'}#${Date.now()}`,
+            index: 0,
+            subjectId: cur.subject?.id,
+            title: 'مراجعة أخطائك',
+            questions: wrong,
+            partial: false,
+            passScore: 0,
+            retry: true,
+          },
+        }))}
         onActivity={active.subject ? (type) => startActivity(active.subject, type) : undefined}
       />
     );
