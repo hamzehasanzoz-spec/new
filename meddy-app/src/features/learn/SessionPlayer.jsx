@@ -11,6 +11,7 @@ import {
   loseHeart, getProgress, addMistakes, getMaxHearts, getLevel,
 } from './progress';
 import { syncLesson } from './sync';
+import { recordReview } from './srs';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
 import { feedback } from '../../lib/feedback';
@@ -59,7 +60,8 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
   const isFree = mode === 'free';
   const isChallenge = mode === 'challenge';
   const isDaily = mode === 'daily';
-  const noHearts = isFree || isChallenge || isDaily;
+  const isReview = mode === 'review';
+  const noHearts = isFree || isChallenge || isDaily || isReview;
   const questions = session?.questions || [];
 
   const [index, setIndex] = useState(0);
@@ -127,6 +129,12 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
       already = res.already;
       firstPass = !res.already;
       awardedXp = res.awardedXp;
+    } else if (isReview && passed) {
+      // مكافأة صغيرة مرة واحدة يومياً — المراجعة لا تستهلك قلوباً
+      const xp = 10 + Math.round(score / 10);
+      const res = completeSession(session.id, { score, xp, passed: true });
+      firstPass = res.firstPass;
+      awardedXp = res.awardedXp;
     } else if (passed && !isFree) {
       const xp = 20 + Math.round(score / 5);
       const res = completeSession(session.id, { score, xp, passed: true });
@@ -172,6 +180,8 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
     setPicked(value);
     setFeedback(correct ? 'correct' : 'wrong');
     track('answer', { correct });
+    // مراجعة متباعدة: الخطأ يُدخل السؤال للبنك، والصحيح يُبعد استحقاقه
+    recordReview(question, correct, { subject });
 
     if (correct) {
       feedback.success();
@@ -222,7 +232,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
       toast.info('لم تحدد أي سؤال');
       return;
     }
-    addMistakes(selected.map((q) => ({ ...q, subjectId: subject?.id })));
+    addMistakes(selected.map((q) => ({ ...q, subjectId: subject?.id || q.subjectId })));
     setSavedBank(true);
     toast.success(`تم حفظ ${selected.length} سؤال في بنك الأخطاء`);
   };
@@ -234,7 +244,7 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
       <div className="max-w-2xl mx-auto space-y-4 pb-8" dir="rtl">
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft size={16} /> رجوع</Button>
-          <span className="text-xs text-content-subtle">{subject?.ar}</span>
+          <span className="text-xs text-content-subtle">{subject?.ar || (isReview ? 'مراجعة اليوم' : '')}</span>
         </div>
 
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative">
@@ -245,10 +255,10 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             </div>
             <h2 className="text-2xl font-extrabold text-content">
               {passed
-                ? (isChallenge ? 'اجتزت تحدي المادة!' : isDaily ? 'أتممت تحدي اليوم!' : 'أحسنت!')
+                ? (isChallenge ? 'اجتزت تحدي المادة!' : isDaily ? 'أتممت تحدي اليوم!' : isReview ? 'أتممت مراجعة اليوم!' : 'أحسنت!')
                 : result.timedOut
                   ? 'نفدت قلوبك'
-                  : isChallenge ? 'لم تجتز التحدي' : isDaily ? 'انتهى التحدي اليومي' : 'لم تجتز الجلسة'}
+                  : isChallenge ? 'لم تجتز التحدي' : isDaily ? 'انتهى التحدي اليومي' : isReview ? 'لم تُكمل المراجعة' : 'لم تجتز الجلسة'}
             </h2>
             <p className="text-sm text-content-muted">
               {result.correct} من {result.answered} إجابة صحيحة
@@ -294,17 +304,26 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             {isDaily && !result.already && result.awardedXp > 0 && (
               <p className="text-[11px] text-accent font-semibold">مكافأة التحدي اليومي — بلا مضاعفة XP.</p>
             )}
-            {!isFree && !isChallenge && !isDaily && passed && result.awardedXp === 0 && (
+            {isReview && passed && result.awardedXp > 0 && (
+              <p className="text-[11px] text-accent font-semibold">مكافأة مراجعة اليوم: +{result.awardedXp} XP</p>
+            )}
+            {isReview && passed && result.awardedXp === 0 && (
+              <p className="text-[11px] text-content-subtle">أعدت مراجعة اليوم — لا XP إضافية.</p>
+            )}
+            {isReview && !passed && !result.timedOut && (
+              <p className="text-[11px] text-content-subtle">أكمل كل الأسئلة لتحصل على مكافأة المراجعة.</p>
+            )}
+            {!isFree && !isChallenge && !isDaily && !isReview && passed && result.awardedXp === 0 && (
               <p className="text-[11px] text-content-subtle">أعدت الجلسة بنجاح — لا XP إضافية بعد أول اجتياز.</p>
             )}
-            {!isFree && !isChallenge && !isDaily && !passed && !result.timedOut && (
+            {!isFree && !isChallenge && !isDaily && !isReview && !passed && !result.timedOut && (
               <p className="text-[11px] text-content-subtle">تحتاج 60% للنجاح. راجع الأخطاء ثم أعد المحاولة.</p>
             )}
 
             <div className="flex gap-2 justify-center flex-wrap pt-1">
               <Button variant="outline" size="sm" onClick={retry}><RotateCcw size={15} /> إعادة</Button>
               <Button variant="primary" size="sm" onClick={onBack}>
-                {isDaily || isChallenge ? 'العودة للتحدي' : 'العودة للمادة'}
+                {isChallenge || isDaily ? 'العودة للتحدي' : isReview ? 'العودة' : 'العودة للمادة'}
               </Button>
               {onActivity && passed && !isDaily && (
                 <Button variant="ghost" size="sm" onClick={() => onActivity('rapid')}>
@@ -380,6 +399,8 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
             <span className="text-[11px] font-bold text-warn bg-warn/10 border border-warn/20 rounded-full px-2.5 py-1">تحدي المادة</span>
           ) : isDaily ? (
             <span className="text-[11px] font-bold text-brand bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">التحدي اليومي</span>
+          ) : isReview ? (
+            <span className="text-[11px] font-bold text-brand bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">مراجعة</span>
           ) : (
             <span className="flex items-center gap-1 text-danger font-bold text-sm nums">
               <Heart size={15} className="fill-danger" /> {hearts}/{maxHearts}
@@ -458,7 +479,8 @@ export default function SessionPlayer({ subject, session, userId, mode = 'normal
           {isFree ? 'بدون قلوب وبدون XP'
             : isChallenge ? 'النجاح 80% · بلا قلوب · مكافأة أول اجتياز'
               : isDaily ? '10 أسئلة · مرة واحدة يومياً · بلا مضاعفة XP'
-                : 'النجاح 60% · قلب لكل خطأ'}
+                : isReview ? 'مراجعة متباعدة · بلا قلوب'
+                  : 'النجاح 60% · قلب لكل خطأ'}
         </span>
         {isLast && <span className="inline-flex items-center gap-1 text-brand font-semibold"><Sparkles size={13} /> آخر سؤال</span>}
       </div>

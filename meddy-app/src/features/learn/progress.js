@@ -16,6 +16,7 @@ function defaultProgress() {
     xp: 0,
     gems: 0,
     hearts: 5,
+    dailyGoal: 30,        // هدف XP اليومي
     heartsUpdatedAt: null,
     freezes: 0,          // تجميدات streak المشتراة (حد أقصى 2)
     streak: { current: 0, longest: 0, lastActive: null, freezeUsedAt: null },
@@ -159,6 +160,28 @@ function write(p) {
 
 export function getProgress() {
   return read();
+}
+
+/* ── الهدف اليومي ─────────────────────────────────────────────────────────── */
+export function getDailyGoal() {
+  const p = read();
+  return typeof p.dailyGoal === 'number' && p.dailyGoal > 0 ? p.dailyGoal : 30;
+}
+
+export function setDailyGoal(xp) {
+  const p = read();
+  const value = Math.max(10, Math.min(200, Math.round(Number(xp) || 30)));
+  p.dailyGoal = value;
+  write(p);
+  return value;
+}
+
+/** تقدّم هدف اليوم: XP المكتسبة اليوم ونسبتها. */
+export function getDailyProgress() {
+  const p = read();
+  const goal = typeof p.dailyGoal === 'number' && p.dailyGoal > 0 ? p.dailyGoal : 30;
+  const xp = p.daily?.xp || 0;
+  return { xp, goal, pct: Math.min(100, Math.round((xp / goal) * 100)), done: xp >= goal };
 }
 
 export function isCompleted(sessionId) {

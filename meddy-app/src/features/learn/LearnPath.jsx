@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Heart, Bookmark } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Heart, Bookmark, RotateCcw } from 'lucide-react';
 import {
   Page, PageHeader,
 } from '../../components/ui/Page';
@@ -15,6 +15,7 @@ import {
   getProgress, getMaxHearts, getLevel,
 } from './progress';
 import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
+import { buildReviewSession, getReviewSummary, consumeReviewIntent } from './srs';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
@@ -45,6 +46,7 @@ export default function LearnPath({ profile, session }) {
   const [activity, setActivity] = useState(null);
   const [showMistakes, setShowMistakes] = useState(false);
   const [progress, setProgress] = useState(() => getProgress());
+  const [reviewDue, setReviewDue] = useState(() => getReviewSummary().due);
 
   /* ── التقدّم: أحداث + تحديث دوري + مزامنة سحابية ─────────────────────── */
   useEffect(() => {
@@ -58,13 +60,28 @@ export default function LearnPath({ profile, session }) {
   }, []);
 
   useEffect(() => {
+    const syncReview = () => setReviewDue(getReviewSummary().due);
+    window.addEventListener('meddy-srs-change', syncReview);
+    window.addEventListener('meddy-progress-change', syncReview);
+    return () => {
+      window.removeEventListener('meddy-srs-change', syncReview);
+      window.removeEventListener('meddy-progress-change', syncReview);
+    };
+  }, []);
+
+  useEffect(() => {
     const uid = session?.user?.id;
     if (!uid) return;
     fetchCloudProgress(uid).then((rows) => mergeCloudIntoLocal(rows));
   }, [session]);
 
   /* ── تغيير الكلية: إعادة ضبط المسار والوحدة ──────────────────────────── */
+  const prevFacultyRef = useRef(faculty);
   useEffect(() => {
+    // التصفير عند تغيير الكلية فقط. المقارنة بالقيمة السابقة (لا بمعلوم أول تشغيل)
+    // تجعل التأثير آمناً مع إعادة تشغيل Effects في StrictMode.
+    if (prevFacultyRef.current === faculty) return;
+    prevFacultyRef.current = faculty;
     const tr = getDefaultTrack(faculty);
     setTrackId(tr.id);
     const onlyUnit = tr.units.length === 1 ? tr.units[0] : null;
@@ -112,6 +129,23 @@ export default function LearnPath({ profile, session }) {
     setActivity({ subject: subj, data });
   };
 
+  const startReview = () => {
+    const s = buildReviewSession({ limit: 12 });
+    if (!s) {
+      toast.info('لا توجد أسئلة مستحقة للمراجعة الآن');
+      return;
+    }
+    setActive({ subject: null, session: s, mode: 'review' });
+  };
+
+  useEffect(() => {
+    if (!consumeReviewIntent()) return;
+    const s = buildReviewSession({ limit: 12 });
+    if (s) setActive({ subject: null, session: s, mode: 'review' });
+    else toast.info('لا توجد أسئلة مستحقة للمراجعة الآن');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openUnit = (u) => {
     setUnitId(u.id);
     setSubjectId(null);
@@ -138,7 +172,7 @@ export default function LearnPath({ profile, session }) {
         mode={active.mode}
         userId={session?.user?.id}
         onBack={() => setActive(null)}
-        onActivity={(type) => startActivity(active.subject, type)}
+        onActivity={active.mode === 'review' ? undefined : (type) => startActivity(active.subject, type)}
       />
     );
   }
@@ -163,12 +197,22 @@ export default function LearnPath({ profile, session }) {
 
   /* ── L0 / L1 ────────────────────────────────────────────────────────── */
   const statusActions = (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <StreakCard userId={session?.user?.id} />
       <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs">
         <Heart size={13} className="text-danger" />
         <span className="nums font-semibold text-content">{progress.hearts}/{maxHearts}</span>
       </span>
+      {reviewDue > 0 && (
+        <button
+          type="button"
+          onClick={startReview}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand/15"
+        >
+          <RotateCcw size={13} /> مراجعة
+          <span className="nums rounded bg-brand/15 px-1.5 text-[10px]">{reviewDue}</span>
+        </button>
+      )}
       <button
         type="button"
         onClick={() => setShowMistakes(true)}
