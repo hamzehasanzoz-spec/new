@@ -36,7 +36,7 @@
 - **الدردشة:** depth simple/medium/deep + `depthConfig` في backend + textarea auto-grow + typing indicator + AbortController 45s.
 
 ## 4. ميزات التطبيق الحالية
-- **Learn:** مسار متدرّج (وحدات/مراحل/جلسات)، تصحيح فوري، بنك أخطاء، تدريب حر، **مراجعة متباعدة (SRS)** تلقائية كل خطأ + «مراجعة اليوم» بلا قلوب.
+- **Learn:** مسار متدرّج (وحدات/مراحل/جلسات)، تصحيح فوري، بنك أخطاء، تدريب حر، **مراجعة متباعدة (SRS)** تلقائية كل خطأ + «مراجعة اليوم» بلا قلوب، **ومكتبة محتوى تُحمَّل لكل مادة على حدة** (خارج حزمة JS) مع استيراد CSV/JSON.
 - **Gamification:** XP/Levels, Hearts (5→8), Gems, Streaks + Streak Freeze, Leagues, DailyQuests, HeartsShop, **هدف XP يومي قابل للتعديل (20/30/50/100)**.
 - **Games:** لوحة + نماذج + نتائج (saveGameResult) + GameStats.
 - **Exam:** محاكاة كاملة + results + أخطاء محفوظة.
@@ -60,21 +60,20 @@
 
 ## 7. حالة النشر
 - **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `eaa3bb5` — `feat: add spaced review queue and daily XP goal`.
-- **حالة البناء:** أخضر (~29s).
-- **الاختبارات:** 63/63 pass (منها 12 اختباراً جديداً لـ SRS والهدف اليومي).
-- **الحزمة:** `index-*.js` ≈ 252 KB خام / 82.7 KB gzip؛ `LearnPath` 30 KB؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`.
+- **آخر commit:** `d08403b` — `feat: add scalable lazy content library with CSV/JSON import`.
+- **حالة البناء:** أخضر (~30s).
+- **الاختبارات:** 91/91 pass (منها 28 اختباراً لبنية المحتوى والمكتبة الكسولة).
+- **الحزمة:** `index-*.js` ≈ 258 KB خام / 84.9 KB gzip؛ `LearnPath` 30 KB؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`. أسئلة المواد تُخزَّن في `public/content/subjects/*.json` ولا تدخل الحزمة.
 - **فحص حي:** 0 console errors، overflowX = 0 على 390px و1280px (فاتح/داكن)، Lighthouse a11y/BP/SEO = 100.
 - **التقييم الاستراتيجي الكامل:** راجع `UX_STRATEGY.md` (بطاقة تقييم، فجوات، بنية محتوى قابلة للتوسّع، وخطة Now/Next/Later).
 
 ## 8. ما تبقى (Next steps)
-1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية + أسئلة لكل مادة.
-2. نقل المحتوى خارج حزمة JS: تحميل كسول لكل مادة + تخزين محلي (يمنع تضخّم الحزمة مع المكتبة الضخمة).
-3. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
-4. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
-5. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
-6. مزامنة بطاقات SRS سحابياً + إشعار «مراجعتك جاهزة» (Web Push).
-7. إكمال i18n قبل إعادة مبدّل اللغة.
+1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية، ثم استيراد مكتبة الأسئلة عبر `npm run content:import` (البنية والتحقق جاهزان — دليل: `docs/CONTENT_IMPORT_GUIDE.md`).
+2. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
+3. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
+4. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
+5. مزامنة بطاقات SRS سحابياً + إشعار «مراجعتك جاهزة» (Web Push).
+6. إكمال i18n قبل إعادة مبدّل اللغة.
 
 ---
 
