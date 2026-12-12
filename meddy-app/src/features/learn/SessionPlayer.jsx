@@ -109,6 +109,7 @@ export default function SessionPlayer({
 
   useEffect(() => {
     track('session_start', { kind: mode, size: questions.length, subject: subject?.id || '' });
+    if (isReview) track('review_start', { size: questions.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -211,6 +212,11 @@ export default function SessionPlayer({
     track('session_complete', {
       kind: mode, score, passed, firstPass, xp: awardedXp, answered: answered.length, total,
     });
+    if (isReview) {
+      track('review_complete', {
+        cards: answered.length, correct, due: total, finished: answered.length === total,
+      });
+    }
     const after = getProgress();
     track('streak', { current: after.streak.current, freezes: after.freezes || 0 });
     if (passed) {
@@ -375,7 +381,14 @@ export default function SessionPlayer({
 
             <div className="flex gap-2 justify-center flex-wrap pt-1">
               {passed && nextSession && typeof onNext === 'function' ? (
-                <Button variant="primary" size="sm" onClick={() => onNext(nextSession)}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    track('next_session_click', { kind: mode, score: result.score });
+                    onNext(nextSession);
+                  }}
+                >
                   <ArrowLeft size={15} /> الجلسة التالية
                 </Button>
               ) : !passed && canReviewWrong ? (

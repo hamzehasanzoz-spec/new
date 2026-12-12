@@ -28,6 +28,7 @@ import StageScreen from './StageScreen';
 import StreakCard from '../../components/StreakCard';
 import { t } from '../../lib/i18n';
 import { toast } from '../../lib/toast';
+import { track } from '../../lib/analytics';
 
 /**
  * LearnPath — موجّه مستويات المسار:
@@ -114,6 +115,7 @@ export default function LearnPath({ profile, session, switchTab }) {
   const startSession = (subj, sess, mode = 'normal') => {
     const p = getProgress();
     if (mode !== 'free' && mode !== 'challenge' && p.hearts <= 0) {
+      track('hearts_blocked', { mode, subject: subj?.id || '' });
       toast.error('لا توجد قلوب — تتجدد قلباً كل ساعة أو اشحنها بالجواهر');
       return;
     }

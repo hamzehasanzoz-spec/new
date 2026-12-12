@@ -28,6 +28,7 @@ import {
 import { getReviewSummary, requestReviewIntent, requestContinueIntent, isReviewDoneToday } from '../features/learn/srs';
 import { getResume, clearResume, requestResumeIntent } from '../features/learn/sessionResume';
 import { LeagueCard, DailyQuests, HeartsShop, StreakFreezeShop } from '../features/learn/Gamification';
+import { track } from '../lib/analytics';
 
 /**
  * لوحة الرئيسية — تركّز على سؤال واحد: «ما الخطوة التالية؟».
@@ -77,12 +78,14 @@ export default function Dashboard({ profile, session, switchTab }) {
   const daily = getDailyProgress();
 
   const startReview = () => {
+    track('home_cta_click', { cta: 'review' });
     requestReviewIntent();
     switchTab?.('learn');
   };
 
   /** يفتح الجلسة التالية مباشرة بدل الاكتفاء بفتح تبويب التعلّم. */
   const openNext = () => {
+    track('continue_intent', { from: 'dashboard' });
     if (nextUp?.subject && nextUp?.session) {
       requestContinueIntent({ subjectId: nextUp.subject.id, sessionId: nextUp.session.id });
     }
@@ -92,6 +95,7 @@ export default function Dashboard({ profile, session, switchTab }) {
   /** يستأنف الجلسة المقطوعة من نفس السؤال. */
   const resumeSession = () => {
     if (!resume) return;
+    track('home_cta_click', { cta: 'resume' });
     requestResumeIntent(resume);
     switchTab?.('learn');
   };
@@ -103,6 +107,7 @@ export default function Dashboard({ profile, session, switchTab }) {
 
   const chooseGoal = (xp) => {
     setDailyGoal(xp);
+    track('goal_set', { xp, where: 'dashboard' });
     setProgress(getProgress());
     setGoalOpen(false);
     toast.success(`هدف اليوم: ${xp} XP`);
@@ -166,7 +171,12 @@ export default function Dashboard({ profile, session, switchTab }) {
       />
 
       {/* ── تذكير واحد بلطف عند تفويت يوم ─────────────────────────────────── */}
-      <ReminderBanner onContinue={openNext} />
+      <ReminderBanner
+        onContinue={() => {
+          track('home_cta_click', { cta: 'reminder_continue' });
+          openNext();
+        }}
+      />
 
       {/* ── استئناف جلسة قُطعت ────────────────────────────────────────────── */}
       {resume && (
@@ -229,7 +239,13 @@ export default function Dashboard({ profile, session, switchTab }) {
             )}
           </div>
           <div className="relative mt-5">
-            <Button variant="primary" onClick={openNext}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                track('home_cta_click', { cta: 'hero_continue' });
+                openNext();
+              }}
+            >
               {nextUp ? <Play size={15} /> : <ArrowLeft size={15} />}
               {nextUp ? 'متابعة التعلّم' : 'فتح مسار التعلّم'}
             </Button>
@@ -311,7 +327,10 @@ export default function Dashboard({ profile, session, switchTab }) {
             label: 'تابع التعلّم',
             hint: nextUp ? `${nextUp.subject.ar} · ${nextUp.session?.title || 'الجلسة الأولى'}` : 'افتح مسارك واختر مادة',
             done: !!progress.daily?.lessons,
-            onClick: openNext,
+            onClick: () => {
+              track('home_cta_click', { cta: 'plan_continue' });
+              openNext();
+            },
           },
           {
             id: 'review',
@@ -320,7 +339,10 @@ export default function Dashboard({ profile, session, switchTab }) {
             hint: reviewDue > 0 ? `${reviewDue} سؤالاً · بلا قلوب` : 'لا مراجعة مستحقة الآن',
             done: reviewDoneToday,
             disabled: reviewDue === 0,
-            onClick: reviewDue > 0 ? startReview : () => switchTab?.('bank'),
+            onClick: reviewDue > 0 ? startReview : () => {
+              track('home_cta_click', { cta: 'plan_review_empty' });
+              switchTab?.('bank');
+            },
           },
           {
             id: 'consolidate',
@@ -328,7 +350,10 @@ export default function Dashboard({ profile, session, switchTab }) {
             label: 'ثبّت بالتحدي',
             hint: dailyDone ? `أُنجز اليوم · ${dailyDone.score}%` : (dailySession ? 'تحدي اليوم · 10 أسئلة' : 'يُفتح قريباً'),
             done: !!dailyDone,
-            onClick: () => switchTab?.('practice'),
+            onClick: () => {
+              track('home_cta_click', { cta: 'plan_consolidate' });
+              switchTab?.('practice');
+            },
           },
         ]}
       />

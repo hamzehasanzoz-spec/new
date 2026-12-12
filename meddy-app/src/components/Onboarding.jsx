@@ -5,6 +5,7 @@ import Button from './ui/Button';
 import { t } from '../lib/i18n';
 import { setDailyGoal } from '../features/learn/progress';
 import { requestStartFirstIntent } from '../features/learn/srs';
+import { track } from '../lib/analytics';
 
 const KEY = 'meddy_onboarded_v1';
 
@@ -47,6 +48,7 @@ export default function Onboarding({ onDone }) {
   const next = () => {
     if (last) {
       setDailyGoal(goal);
+      track('goal_set', { xp: goal, where: 'onboarding' });
       requestStartFirstIntent();
       markOnboarded();
       onDone?.({ start: true });

@@ -37,6 +37,25 @@ test('تعطيل التحليلات يمنع جمع الأحداث', () => {
   setAnalyticsEnabled(true);
 });
 
+test('السجل يحتفظ بآخر 50 حدثاً فقط والأحدث يبقى', () => {
+  setAnalyticsEnabled(true);
+  for (let i = 0; i < 60; i += 1) track('bulk', { i });
+  const events = getAnalyticsSnapshot().events;
+  assert.equal(events.length, 50);
+  assert.equal(events[events.length - 1].p.i, 59);
+});
+
+test('اسم الحدث الفارغ يُتجاهل والطويل يُقصّ إلى 40 حرفاً', () => {
+  setAnalyticsEnabled(true);
+  const before = getAnalyticsSnapshot().events.length;
+  track('');
+  assert.equal(getAnalyticsSnapshot().events.length, before);
+
+  track('y'.repeat(100), { a: 1 });
+  const events = getAnalyticsSnapshot().events;
+  assert.equal(events[events.length - 1].n.length, 40);
+});
+
 /* ── مستقبل /api/analytics ───────────────────────────────────────────────── */
 function mockRes() {
   return {

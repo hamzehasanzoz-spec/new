@@ -1,7 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Inbox } from 'lucide-react';
 import { isIconComponent } from '../../lib/icons';
+import { track } from '../../lib/analytics';
+
+/** اسم التبويب الحالي من المسار — لمعرفة أي شاشة يعرض فيها الطالب حالة فارغة. */
+function currentRoute() {
+  try {
+    const raw = (window.location.hash || '').replace(/^#\/?/, '');
+    const base = raw.split(/[/?]/)[0];
+    return base || 'home';
+  } catch {
+    return 'unknown';
+  }
+}
 
 /**
  * EmptyState - شاشة فارغة احترافية عندما لا توجد بيانات
@@ -18,6 +30,11 @@ export default function EmptyState({
   variant = 'default', // 'default' | 'centered' | 'compact'
 }) {
   const isComponent = isIconComponent(Icon);
+
+  useEffect(() => {
+    track('empty_state_view', { route: currentRoute(), hasAction: !!actionLabel, variant });
+  }, [actionLabel, variant]);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
