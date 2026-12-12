@@ -15,32 +15,38 @@ export default {
           light: '#EDE9FE',
           dark: '#5B21B6',
           '2': '#6366F1',
+          ink: 'var(--brand-ink)',
         },
         primary: 'rgb(var(--brand-rgb) / <alpha-value>)',
         accent: {
           DEFAULT: '#0F766E',
           hover: '#115E59',
           light: '#CCFBF1',
+          ink: 'var(--accent-ink)',
         },
         success: {
           DEFAULT: '#0F766E',
           hover: '#115E59',
           light: '#CCFBF1',
+          ink: 'var(--accent-ink)',
         },
         gold: {
           DEFAULT: '#F5B301',
           hover: '#D99A00',
           light: '#FEF3C7',
+          ink: 'var(--gold-ink)',
         },
         warn: {
           DEFAULT: '#B45309',
           hover: '#92400E',
           light: '#FEF3C7',
+          ink: 'var(--warn-ink)',
         },
         danger: {
           DEFAULT: '#DC2626',
           hover: '#B91C1C',
           light: '#FEE2E2',
+          ink: 'var(--danger-ink)',
         },
         info: {
           DEFAULT: '#3B82F6',

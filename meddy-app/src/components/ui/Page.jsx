@@ -96,10 +96,10 @@ export function Panel({ children, className = '', as: Tag = 'div', ...props }) {
 export function Badge({ children, tone = 'neutral', className = '' }) {
   const tones = {
     neutral: 'bg-surface-soft text-content-muted border-border',
-    brand: 'bg-brand/10 text-brand border-brand/20',
-    success: 'bg-accent/10 text-accent border-accent/20',
-    warn: 'bg-warn/10 text-warn border-warn/20',
-    danger: 'bg-danger/10 text-danger border-danger/20',
+    brand: 'bg-brand/10 text-brand-ink border-brand/20',
+    success: 'bg-success/10 text-success-ink border-success/20',
+    warn: 'bg-warn/10 text-warn-ink border-warn/20',
+    danger: 'bg-danger/10 text-danger-ink border-danger/20',
   };
   return (
     <span

@@ -298,6 +298,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحث في المكتبة…"
+              aria-label="ابحث في المكتبة"
               className="w-full rounded-lg border border-border bg-surface-soft py-2 pl-3 pr-9 text-sm text-content"
             />
           </div>
@@ -305,6 +306,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
             <select
               value={subjectFilter}
               onChange={(e) => setSubjectFilter(e.target.value)}
+              aria-label="تصفية حسب المادة"
               className="w-full appearance-none rounded-lg border border-border bg-surface-soft px-3 py-2 pl-8 text-sm text-content"
             >
               <option value="">كل المواد</option>
@@ -316,6 +318,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
             <select
               value={kindFilter}
               onChange={(e) => setKindFilter(e.target.value)}
+              aria-label="تصفية حسب النوع"
               className="w-full appearance-none rounded-lg border border-border bg-surface-soft px-3 py-2 pl-8 text-sm text-content"
             >
               <option value="">كل الأنواع</option>

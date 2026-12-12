@@ -143,8 +143,8 @@ export default function StageScreen({
                 title={pack ? 'إزالة الحزمة من الجهاز' : 'احفظ أسئلة المادة للعمل بلا إنترنت'}
                 className={`mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   pack
-                    ? 'border-accent/30 bg-accent/10 text-accent'
-                    : 'border-border bg-surface-soft text-content-muted hover:border-brand/40 hover:text-brand'
+                    ? 'border-accent/30 bg-accent/10 text-accent-ink'
+                    : 'border-border bg-surface-soft text-content-muted hover:border-brand/40 hover:text-brand-ink'
                 }`}
               >
                 {packBusy ? <Loader2 size={12} className="animate-spin" />

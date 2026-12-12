@@ -99,7 +99,7 @@ export default function UnitCarousel({
                     {empty ? 'بانتظار أسماء المواد' : `${stats.questions} سؤال متاح`}
                   </span>
                   <motion.span
-                    className="inline-flex items-center gap-1 text-xs font-bold text-brand"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-brand-ink"
                     whileHover={{ x: -3 }}
                     transition={spring.snappy}
                   >

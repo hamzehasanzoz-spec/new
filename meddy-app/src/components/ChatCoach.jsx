@@ -243,10 +243,10 @@ export default function ChatCoach({ profile, session, addToast }) {
                 <Button variant="ghost" size="sm" onClick={() => setShowSidebar(false)} className="p-2" aria-label="إغلاق القائمة">
                   <X size={16} />
                 </Button>
-                <Button variant="ghost" size="sm" onClick={handleNewChat} className="p-2">
+                <Button variant="ghost" size="sm" onClick={handleNewChat} className="p-2" aria-label="محادثة جديدة">
                   <Plus size={16} />
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => setShowSearch(!showSearch)} className="p-2">
+                <Button variant="ghost" size="sm" onClick={() => setShowSearch(!showSearch)} className="p-2" aria-label="بحث في المحادثات">
                   <Search size={16} />
                 </Button>
               </div>
@@ -307,7 +307,7 @@ export default function ChatCoach({ profile, session, addToast }) {
         {/* Header with coach status */}
         <div className="h-16 shrink-0 border-b border-border flex items-center px-4 md:px-5 bg-surface-card/80 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-3 w-full">
-            <button onClick={() => setShowSidebar(!showSidebar)} className="p-2 -ml-2 text-content-muted hover:text-content transition-all duration-200">
+            <button onClick={() => setShowSidebar(!showSidebar)} aria-label={showSidebar ? 'إغلاق قائمة المحادثات' : 'فتح قائمة المحادثات'} aria-expanded={showSidebar} className="p-2 -ml-2 text-content-muted hover:text-content transition-all duration-200">
               <Menu size={20} />
             </button>
             
@@ -322,7 +322,7 @@ export default function ChatCoach({ profile, session, addToast }) {
             </div>
 
             <div className="flex gap-1 ml-2">
-              <Button variant="ghost" size="sm" onClick={handleNewChat} className="p-1.5">
+              <Button variant="ghost" size="sm" onClick={handleNewChat} className="p-1.5" aria-label="بدء محادثة جديدة">
                 <RefreshCcw size={16} />
               </Button>
             </div>

@@ -362,9 +362,9 @@ export default function Exam({ profile, session, setActiveWork }) {
                     >
                       <div className="text-center sm:text-right">
                         <div className="font-semibold text-sm">{p.label}</div>
-                        <div className={`mt-0.5 text-[11px] sm:text-xs ${active ? 'text-white/80' : 'text-content-muted'}`}>{p.sub}</div>
+                        <div className={`mt-0.5 text-[11px] sm:text-xs ${active ? 'text-white/90' : 'text-content-muted'}`}>{p.sub}</div>
                       </div>
-                      <div className={`hidden text-xs sm:block ${active ? 'text-white/80' : 'text-content-subtle'}`}>
+                      <div className={`hidden text-xs sm:block ${active ? 'text-white/90' : 'text-content-subtle'}`}>
                         {Math.ceil(p.numQuestions / BATCH_SIZE)} دفعات
                       </div>
                     </Button>
@@ -398,7 +398,7 @@ export default function Exam({ profile, session, setActiveWork }) {
               </div>
             )}
 
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-soft border border-border cursor-pointer hover:border-brand/50 transition-all duration-300 group">
+            <label className="flex items-center gap-3 p-3 rounded-xl bg-surface-soft border border-border cursor-pointer hover:border-brand/50 transition-all duration-300 group">
               <input
                 type="checkbox"
                 checked={useFiles}
@@ -408,7 +408,7 @@ export default function Exam({ profile, session, setActiveWork }) {
               <span className="text-sm text-content group-hover:text-brand transition-colors">
                 استخدم ملفاتي المرفوعة كمصدر أساسي
               </span>
-            </div>
+            </label>
 
             {error && (
               <ErrorState 

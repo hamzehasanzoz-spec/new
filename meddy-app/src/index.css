@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══ تباين نصوص الألوان (WCAG AA) ══════════════════════════════════════════
+   اللون الصلب #7C3AED يبلغ 3.3:1 فقط على الأسطح الداكنة، و#0F766E نحو 3.4:1،
+   لذلك كل نص ملوّن يستخدم متغيّر «الحبر» المناسب للوضع (فاتح/ليلي).
+   التعبئات والتدرّجات والأيقونات الكبيرة تبقى على اللون الصلب. */
+.text-brand { color: var(--brand-ink); }
+.hover\:text-brand:hover { color: var(--brand-ink); }
+.group:hover .group-hover\:text-brand { color: var(--brand-ink); }
+
+.text-accent,
+.text-success { color: var(--accent-ink); }
+.hover\:text-accent:hover { color: var(--accent-ink); }
+
+.text-warn { color: var(--warn-ink); }
+.text-danger { color: var(--danger-ink); }
+.text-gold { color: var(--gold-ink); }
+
 * {
   box-sizing: border-box;
 }
@@ -32,6 +48,14 @@
   --gold: #F5B301;
   --gold-hover: #D99A00;
   --gold-light: #FEF3C7;
+  --gold-ink: #8A6100;      /* ذهبي داكن للنص على الأسطح الفاتحة */
+
+  /* ألوان «حبر» للنص فقط — تضمن تباين 4.5:1 على خلفية البطاقة في الوضعين.
+     الألوان الأساسية أعلاه تبقى للتعبئة والأيقونات الكبيرة. */
+  --brand-ink: #6D28D9;
+  --accent-ink: #0F766E;
+  --warn-ink: #92400E;
+  --danger-ink: #B91C1C;
 
   --warn: #B45309;
   --warn-hover: #92400E;
@@ -119,6 +143,13 @@
   --content-muted-rgb: 154 160 181;
   --content-subtle-rgb: 124 132 158;
   --content-inverse-rgb: 8 9 13;
+
+  /* حبر أفتح لأن الأسطح داكنة: نفس الهوية بتباين 4.5:1+ */
+  --brand-ink: #B9A5FF;
+  --accent-ink: #5EEAD4;
+  --warn-ink: #FBBF24;
+  --danger-ink: #FCA5A5;
+  --gold-ink: #FCD34D;
 }
 
 html, body, #root {

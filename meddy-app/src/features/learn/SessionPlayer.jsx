@@ -478,15 +478,15 @@ export default function SessionPlayer({
         <Button variant="ghost" size="sm" onClick={handleBack}><ArrowLeft size={16} /> خروج</Button>
         <div className="flex items-center gap-2">
           {isFree ? (
-            <span className="text-[11px] font-bold text-accent bg-accent/10 border border-accent/20 rounded-full px-2.5 py-1">تدريب حر</span>
+            <span className="text-[11px] font-bold text-accent-ink bg-accent/10 border border-accent/20 rounded-full px-2.5 py-1">تدريب حر</span>
           ) : isChallenge ? (
-            <span className="text-[11px] font-bold text-warn bg-warn/10 border border-warn/20 rounded-full px-2.5 py-1">تحدي المادة</span>
+            <span className="text-[11px] font-bold text-warn-ink bg-warn/10 border border-warn/20 rounded-full px-2.5 py-1">تحدي المادة</span>
           ) : isDaily ? (
-            <span className="text-[11px] font-bold text-brand bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">التحدي اليومي</span>
+            <span className="text-[11px] font-bold text-brand-ink bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">التحدي اليومي</span>
           ) : isReview ? (
-            <span className="text-[11px] font-bold text-brand bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">مراجعة</span>
+            <span className="text-[11px] font-bold text-brand-ink bg-brand/10 border border-brand/20 rounded-full px-2.5 py-1">مراجعة</span>
           ) : isRetry ? (
-            <span className="text-[11px] font-bold text-accent bg-accent/10 border border-accent/20 rounded-full px-2.5 py-1">مراجعة أخطاء</span>
+            <span className="text-[11px] font-bold text-accent-ink bg-accent/10 border border-accent/20 rounded-full px-2.5 py-1">مراجعة أخطاء</span>
           ) : (
             <span className="flex items-center gap-1 text-danger font-bold text-sm nums">
               <Heart size={15} className="fill-danger" /> {hearts}/{maxHearts}

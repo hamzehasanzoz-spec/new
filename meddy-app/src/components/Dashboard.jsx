@@ -215,7 +215,7 @@ export default function Dashboard({ profile, session, switchTab }) {
         <Panel className="relative flex flex-col justify-between overflow-hidden p-5 sm:p-6 lg:col-span-2">
           <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
           <div className="relative">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
               <BookOpen size={13} /> التالي في مسارك
             </div>
             {nextUp ? (
@@ -257,7 +257,7 @@ export default function Dashboard({ profile, session, switchTab }) {
           <Panel className="flex flex-col justify-between p-4 sm:col-span-2 lg:col-span-1">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
                   <Target size={13} /> هدف اليوم
                 </div>
                 <button
