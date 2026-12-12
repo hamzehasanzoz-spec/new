@@ -22,6 +22,7 @@ function useProgress() {
 export function LeagueCard() {
   const p = useProgress();
   const { current, next, weekly, pct } = getLeague();
+  const remaining = next ? Math.max(0, next.min - weekly) : 0;
   return (
     <Card variant="elevated" className="p-4 space-y-3">
       <div className="flex items-center gap-3">
@@ -30,10 +31,12 @@ export function LeagueCard() {
         </div>
         <div className="flex-1">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-content">الدوري {current.label}</h3>
-            <span className="text-xs text-content-subtle nums">{weekly} XP</span>
+            <h3 className="font-bold text-content">دوري {current.label}</h3>
+            <span className="text-xs text-content-subtle nums">{weekly} XP هذا الأسبوع</span>
           </div>
-          <p className="text-[11px] text-content-subtle">{next ? `التالي: الدوري ${next.label}` : 'أعلى دوري!'}</p>
+          <p className="text-[11px] text-content-subtle">
+            {next ? `متبقٍ ${remaining} XP للدوري ${next.label}` : 'وصلت أعلى دوري — حافظ على وتيرتك'}
+          </p>
         </div>
       </div>
       <div className="h-2.5 bg-surface-soft rounded-full overflow-hidden">
