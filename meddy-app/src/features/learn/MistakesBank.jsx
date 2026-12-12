@@ -3,9 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Trash2, Bookmark, BookOpen } from 'lucide-react';
 import { getMistakes, removeMistake, clearMistakes } from './progress';
 import { toast, confirmDialog } from '../../lib/toast';
+import useDialogA11y from '../../hooks/useDialogA11y';
 
 export default function MistakesBank({ onClose }) {
   const [items, setItems] = useState(() => getMistakes());
+  const dialogRef = useDialogA11y(true, onClose);
 
   const remove = (id) => {
     removeMistake(id);
@@ -28,13 +30,17 @@ export default function MistakesBank({ onClose }) {
       >
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mistakes-title"
           initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 26 }}
           className="relative w-full sm:max-w-lg max-h-[85vh] bg-surface-card border border-border rounded-t-3xl sm:rounded-2xl shadow-elevated flex flex-col"
           dir="rtl"
         >
           <div className="flex items-center justify-between p-4 border-b border-border">
-            <h2 className="font-bold text-content flex items-center gap-2">
+            <h2 id="mistakes-title" className="font-bold text-content flex items-center gap-2">
               <Bookmark size={18} className="text-brand" /> بنك الأخطاء
               <span className="text-xs text-content-subtle nums">({items.length})</span>
             </h2>

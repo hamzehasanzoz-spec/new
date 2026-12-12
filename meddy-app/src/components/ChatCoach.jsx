@@ -15,6 +15,7 @@ import { toast, confirmDialog } from '../lib/toast';
 import ToastContainer from './ui/Toast';
 import { coachMascotAPI } from './FloatingCoachPro';
 import { consumeAskCoach } from '../lib/askCoach';
+import useDialogA11y from '../hooks/useDialogA11y';
 
 export default function ChatCoach({ profile, session, addToast }) {
   const [messages, setMessages] = useState([]);
@@ -225,6 +226,8 @@ export default function ChatCoach({ profile, session, addToast }) {
   // عرض شاشة تحميل أولية عندما يكون هناك تحميل ولا توجد رسائل بعد
   const isInitialLoading = loading && messages.length <= 1;
 
+  const drawerRef = useDialogA11y(isMobile && showSidebar, () => setShowSidebar(false));
+
   return (
     <div className="mx-auto flex h-[calc(100vh-230px)] w-full max-w-6xl overflow-hidden rounded-xl border border-border bg-surface-card md:h-[calc(100vh-140px)]">
       
@@ -232,14 +235,20 @@ export default function ChatCoach({ profile, session, addToast }) {
       {showSidebar && (
         <div className={`${isMobile ? 'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm' : 'w-72 border-l border-border bg-surface-soft'} flex flex-col transition-all duration-300`}>
           {isMobile && <div className="absolute inset-0" onClick={() => setShowSidebar(false)} />}
-          <div className={`${isMobile ? 'absolute right-0 w-72 h-full bg-surface flex flex-col' : 'flex-1 flex flex-col'}`}>
+          <div
+            ref={isMobile ? drawerRef : undefined}
+            role={isMobile ? 'dialog' : undefined}
+            aria-modal={isMobile ? 'true' : undefined}
+            aria-labelledby={isMobile ? 'coach-conversations-title' : undefined}
+            className={`${isMobile ? 'absolute right-0 w-72 h-full bg-surface flex flex-col' : 'flex-1 flex flex-col'}`}
+          >
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
                   <Bot size={16} />
                 </div>
                 <div className="flex flex-col">
-                  <h2 className="font-bold text-sm text-content tracking-tight">محادثاتي</h2>
+                  <h2 id="coach-conversations-title" className="font-bold text-sm text-content tracking-tight">محادثاتي</h2>
                   <span className="text-xs text-content-muted">MEDDY BUDDY</span>
                 </div>
               </div>

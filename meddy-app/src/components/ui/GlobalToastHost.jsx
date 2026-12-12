@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Toast from './Toast';
+import useDialogA11y from '../../hooks/useDialogA11y';
 
 /**
  * GlobalToastHost - يستمع لأحداث app-toast و app-confirm ويعرضها
@@ -34,6 +35,8 @@ export default function GlobalToastHost() {
     setConfirm(null);
   };
 
+  const confirmRef = useDialogA11y(!!confirm, () => resolveConfirm(false));
+
   return (
     <>
       <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[1000] flex flex-col gap-3 pointer-events-none">
@@ -63,13 +66,17 @@ export default function GlobalToastHost() {
             onClick={() => resolveConfirm(false)}
           >
             <motion.div
+              ref={confirmRef}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="meddy-confirm-message"
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               className="bg-surface-card border border-border rounded-2xl p-6 max-w-sm w-full shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="text-content text-sm leading-relaxed mb-6 whitespace-pre-wrap">{confirm.message}</p>
+              <p id="meddy-confirm-message" className="text-content text-sm leading-relaxed mb-6 whitespace-pre-wrap">{confirm.message}</p>
               <div className="flex gap-3 justify-end">
                 <button
                   onClick={() => resolveConfirm(false)}

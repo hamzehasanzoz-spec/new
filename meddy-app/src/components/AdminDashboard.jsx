@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase';
 import CoverageDashboard from '../features/admin/CoverageDashboard';
 import FilesLibrary from '../features/admin/FilesLibrary';
 import ReviewQueue from '../features/admin/ReviewQueue';
+import useDialogA11y from '../hooks/useDialogA11y';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview'); 
@@ -826,40 +827,66 @@ export default function AdminDashboard() {
 
       {/* نافذة المعاينة */}
       {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-surface-card">
-            <div className="flex items-center justify-between border-b border-border p-4">
-              <h3 className="text-sm font-bold text-content">معاينة: {previewDoc.filename}</h3>
-              <button
-                type="button"
-                onClick={() => setPreviewDoc(null)}
-                aria-label="إغلاق"
-                className="rounded-md p-1 text-content-muted transition-colors hover:bg-surface-soft hover:text-content"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto whitespace-pre-wrap p-6 text-sm leading-relaxed text-content">
-              {loadingPreview ? 'جاري التحميل...' : previewText}
-            </div>
-            <div className="flex justify-end gap-2 border-t border-border p-4">
-              <Button variant="primary" size="sm" onClick={() => { handleReview(previewDoc.id, 'approved'); setPreviewDoc(null); }}>قبول</Button>
-              <Button variant="outline" size="sm" onClick={() => { handleReview(previewDoc.id, 'rejected'); setPreviewDoc(null); }}>رفض</Button>
-            </div>
-          </div>
-        </div>
+        <PreviewModal
+          doc={previewDoc}
+          text={previewText}
+          loading={loadingPreview}
+          onClose={() => setPreviewDoc(null)}
+          onReview={(verdict) => { handleReview(previewDoc.id, verdict); setPreviewDoc(null); }}
+        />
       )}
 
     </Page>
   );
 }
 
-function Modal({ title, onClose, children }) {
+function PreviewModal({ doc, text, loading, onClose, onReview }) {
+  const dialogRef = useDialogA11y(true, onClose);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-surface-card p-6">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-preview-title"
+        className="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-surface-card"
+      >
+        <div className="flex items-center justify-between border-b border-border p-4">
+          <h3 id="admin-preview-title" className="text-sm font-bold text-content">معاينة: {doc.filename}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="rounded-md p-1 text-content-muted transition-colors hover:bg-surface-soft hover:text-content"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto whitespace-pre-wrap p-6 text-sm leading-relaxed text-content">
+          {loading ? 'جاري التحميل...' : text}
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border p-4">
+          <Button variant="primary" size="sm" onClick={() => onReview('approved')}>قبول</Button>
+          <Button variant="outline" size="sm" onClick={() => onReview('rejected')}>رفض</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Modal({ title, onClose, children }) {
+  const dialogRef = useDialogA11y(true, onClose);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-modal-title"
+        className="w-full max-w-sm rounded-xl border border-border bg-surface-card p-6"
+      >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-bold text-content">{title}</h3>
+          <h3 id="admin-modal-title" className="text-sm font-bold text-content">{title}</h3>
           <button
             type="button"
             onClick={onClose}
