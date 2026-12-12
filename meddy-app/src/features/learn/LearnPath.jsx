@@ -15,7 +15,7 @@ import {
   getProgress, getMaxHearts, getLevel,
 } from './progress';
 import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
-import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent } from './srs';
+import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent, consumeStartFirstIntent } from './srs';
 import { loadSubject } from '../../content/library';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
@@ -174,6 +174,35 @@ export default function LearnPath({ profile, session }) {
         || sessions.find((s) => !done[s.id])
         || sessions[0];
       setActive({ subject: subj, session: target, mode: 'normal' });
+    })();
+
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* ── نيّة بدء أول جلسة بعد التعريف بالمنصة ───────────────────────────── */
+  useEffect(() => {
+    if (!consumeStartFirstIntent()) return undefined;
+    let alive = true;
+
+    (async () => {
+      const done = getProgress().completed || {};
+      const allUnits = getFacultyTracks(faculty).flatMap((tr) => tr.units);
+      for (const u of allUnits) {
+        for (const subj of u.subjects || []) {
+          let sessions = buildSessions(subj);
+          if (!sessions.length) {
+            await loadSubject(subj.id);
+            sessions = buildSessions(subj);
+          }
+          if (!alive) return;
+          if (sessions.length) {
+            const target = sessions.find((s) => !done[s.id]) || sessions[0];
+            setActive({ subject: subj, session: target, mode: 'normal' });
+            return;
+          }
+        }
+      }
     })();
 
     return () => { alive = false; };

@@ -10,6 +10,8 @@ import { toast } from '../lib/toast';
 import EmptyState from './ui/EmptyState';
 import ProgressRing from './ui/ProgressRing';
 import DailyPlan from './DailyPlan';
+import ReminderBanner from './ReminderBanner';
+import ExamCountdown from './ExamCountdown';
 import Disclosure from './ui/Disclosure';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
@@ -148,6 +150,9 @@ export default function Dashboard({ profile, session, switchTab }) {
         )}
       />
 
+      {/* ── تذكير واحد بلطف عند تفويت يوم ─────────────────────────────────── */}
+      <ReminderBanner onContinue={openNext} />
+
       {/* ── الخطوة التالية + إجراءان ثانويان ─────────────────────────────── */}
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel className="relative flex flex-col justify-between overflow-hidden p-5 sm:p-6 lg:col-span-2">
@@ -280,6 +285,9 @@ export default function Dashboard({ profile, session, switchTab }) {
           },
         ]}
       />
+
+      {/* ── عدّاد الامتحان ────────────────────────────────────────────────── */}
+      <ExamCountdown />
 
       {/* ── شريط أرقام هادئ ──────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">

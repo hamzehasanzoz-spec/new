@@ -609,7 +609,14 @@ export default function App() {
       <Suspense fallback={null}>
         <FloatingCoachPro />
       </Suspense>
-      {showOnboarding && session && <Onboarding onDone={() => setShowOnboarding(false)} />}
+      {showOnboarding && session && (
+        <Onboarding
+          onDone={(opts) => {
+            setShowOnboarding(false);
+            if (opts?.start) switchTab('learn');
+          }}
+        />
+      )}
     </ReactLenis>
   );
 }

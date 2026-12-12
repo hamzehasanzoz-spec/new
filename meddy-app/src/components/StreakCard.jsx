@@ -165,6 +165,24 @@ export default function StreakCard({ userId }) {
             {todayDone ? <span className="inline-flex items-center justify-center gap-1"><CheckCircle2 size={14} /> أحسنت! أنجزت نشاطًا اليوم</span> : <span className="inline-flex items-center justify-center gap-1"><AlertTriangle size={14} /> لم تُنجز أي نشاط اليوم</span>}
           </div>
 
+          {(() => {
+            const nextMilestone = [3, 7, 14, 30, 60, 100, 365].find((m) => m > current);
+            if (!nextMilestone) return null;
+            const prev = [0, 3, 7, 14, 30, 60, 100].filter((m) => m < nextMilestone).pop() || 0;
+            const pct = Math.min(100, Math.round(((current - prev) / (nextMilestone - prev)) * 100));
+            return (
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72em', color: 'var(--content-muted)', marginBottom: 4, fontWeight: 600 }}>
+                  <span>المعلَم التالي</span>
+                  <span className="nums">{current} / {nextMilestone}</span>
+                </div>
+                <div style={{ height: 6, borderRadius: 999, background: 'var(--surface-soft)', overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${pct}%`, background: '#F59E0B', borderRadius: 999 }} />
+                </div>
+              </div>
+            );
+          })()}
+
           <div style={{ fontSize: '0.7em', color: 'var(--content-muted)', marginBottom: 6, fontWeight: 600 }}>
             آخر 30 يومًا
           </div>

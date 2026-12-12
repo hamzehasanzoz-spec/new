@@ -273,3 +273,20 @@ export function consumeContinueIntent() {
     return null;
   }
 }
+
+/* ── نيّة بدء أول جلسة (بعد التعريف بالمنصة) ─────────────────────────────── */
+const START_FIRST_KEY = 'meddy_start_first_intent';
+
+export function requestStartFirstIntent() {
+  try { sessionStorage.setItem(START_FIRST_KEY, '1'); } catch {}
+}
+
+export function consumeStartFirstIntent() {
+  try {
+    if (sessionStorage.getItem(START_FIRST_KEY) === '1') {
+      sessionStorage.removeItem(START_FIRST_KEY);
+      return true;
+    }
+  } catch {}
+  return false;
+}
