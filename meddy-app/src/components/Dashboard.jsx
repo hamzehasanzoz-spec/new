@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Flame, Heart, Sparkles, Trophy, BookOpen, ArrowLeft, Play,
   FolderOpen, MessageSquare, AlertCircle, Gem, TrendingUp, Library,
-  RotateCcw, Target,
+  RotateCcw, Target, Check, Pencil,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, ProgressBar, Badge } from './ui/Page';
 import Button from './ui/Button';
@@ -36,6 +36,7 @@ export default function Dashboard({ profile, session, switchTab }) {
   const [cloudError, setCloudError] = useState(false);
   const [progress, setProgress] = useState(() => getProgress());
   const [reviewDue, setReviewDue] = useState(() => getReviewSummary().due);
+  const [goalOpen, setGoalOpen] = useState(false);
 
   useEffect(() => {
     const onChange = () => setProgress(getProgress());
@@ -86,6 +87,7 @@ export default function Dashboard({ profile, session, switchTab }) {
   const chooseGoal = (xp) => {
     setDailyGoal(xp);
     setProgress(getProgress());
+    setGoalOpen(false);
     toast.success(`هدف اليوم: ${xp} XP`);
   };
 
@@ -181,6 +183,54 @@ export default function Dashboard({ profile, session, switchTab }) {
         </Panel>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          {/* هدف اليوم — مرئي فوق الطية */}
+          <Panel className="flex flex-col justify-between p-4 sm:col-span-2 lg:col-span-1">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
+                  <Target size={13} /> هدف اليوم
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setGoalOpen((v) => !v)}
+                  aria-expanded={goalOpen}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-content-subtle transition-colors hover:text-brand"
+                >
+                  <Pencil size={11} /> تعديل
+                </button>
+              </div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="nums text-2xl font-bold text-content">{daily.xp}</span>
+                <span className="text-xs text-content-muted">/ {daily.goal} XP</span>
+                {daily.done && <Badge tone="success"><Check size={11} /> مكتمل</Badge>}
+              </div>
+              <ProgressBar value={daily.pct} className="mt-2" />
+            </div>
+            {goalOpen ? (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {[20, 30, 50, 100].map((xp) => (
+                  <button
+                    key={xp}
+                    type="button"
+                    aria-pressed={daily.goal === xp}
+                    onClick={() => chooseGoal(xp)}
+                    className={`nums rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                      daily.goal === xp
+                        ? 'border-brand/30 bg-brand/10 text-brand'
+                        : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
+                    }`}
+                  >
+                    {xp}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 text-[11px] text-content-subtle">
+                {daily.done ? 'أنجزت هدفك اليوم — أحسنت.' : `${Math.max(0, daily.goal - daily.xp)} XP متبقية`}
+              </p>
+            )}
+          </Panel>
+
           {/* مراجعة اليوم */}
           <Panel className="flex flex-col justify-between p-4">
             <div>
@@ -244,13 +294,6 @@ export default function Dashboard({ profile, session, switchTab }) {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">
         <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
         <StatusItem
-          icon={Target}
-          tone={daily.done ? 'text-accent' : 'text-brand'}
-          value={`${daily.xp}/${daily.goal}`}
-          label="هدف اليوم"
-          hint={daily.done ? 'مكتمل' : `${daily.pct}%`}
-        />
-        <StatusItem
           icon={Heart}
           tone="text-danger"
           value={`${progress.hearts}/${maxHearts}`}
@@ -281,29 +324,6 @@ export default function Dashboard({ profile, session, switchTab }) {
         description="ملفاتك ومحادثاتك وموادك"
       >
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface-soft px-3 py-2.5">
-            <Target size={15} className="text-brand" />
-            <span className="text-xs font-semibold text-content">هدفك اليومي</span>
-            <span className="text-[11px] text-content-subtle">نقاط XP</span>
-            <div className="mr-auto flex gap-1.5">
-              {[20, 30, 50, 100].map((xp) => (
-                <button
-                  key={xp}
-                  type="button"
-                  aria-pressed={daily.goal === xp}
-                  onClick={() => chooseGoal(xp)}
-                  className={`nums rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                    daily.goal === xp
-                      ? 'border-brand/30 bg-brand/10 text-brand'
-                      : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
-                  }`}
-                >
-                  {xp}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {cloud && (
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <MiniStat icon={FolderOpen} label="ملف" value={cloud.documentsCount || 0} tone="text-brand" />
