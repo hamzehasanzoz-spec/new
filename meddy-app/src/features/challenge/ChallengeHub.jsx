@@ -15,13 +15,14 @@ import {
   buildRapidActivity, buildMatchActivity, subjectProgress,
 } from '../learn/sessions';
 import {
-  getProgress, getDailyChallengeResult, getChallengeResult,
+  getProgress, getDailyChallengeResult, getChallengeResult, getSubjectAccuracy,
 } from '../learn/progress';
 import SessionPlayer from '../learn/SessionPlayer';
 import ActivityPlayer from '../learn/ActivityPlayer';
 import ShowMore from '../../components/ui/ShowMore';
 import { buildReviewSession, getReviewSummary } from '../learn/srs';
 import { toast } from '../../lib/toast';
+import { requestAskCoach } from '../../lib/askCoach';
 
 export default function ChallengeHub({ profile, session, switchTab }) {
   const faculty = facultySlugToKey(profile?.faculty_slug);
@@ -94,6 +95,15 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const dailySession = useMemo(() => buildDailyChallenge(allSubjects, faculty), [allSubjects, faculty]);
   const dailyDone = getDailyChallengeResult();
 
+  /* ── نقاط الضعف: أضعف مادتين حسب متوسط درجات الجلسات ───────────────────── */
+  const weakSubjects = useMemo(() => {
+    const byId = new Map(allSubjects.map((s) => [s.id, s]));
+    return getSubjectAccuracy()
+      .map((row) => ({ ...row, subject: byId.get(row.subjectId) }))
+      .filter((row) => row.subject && row.count >= 1 && row.accuracy < 80)
+      .slice(0, 2);
+  }, [allSubjects, progress]);
+
   const practiceSubject = useMemo(
     () => subjects.find((s) => s.id === practiceId) || subjects[0] || null,
     [subjects, practiceId],
@@ -158,6 +168,9 @@ export default function ChallengeHub({ profile, session, switchTab }) {
           },
         }))}
         onActivity={active.subject ? (type) => startActivity(active.subject, type) : undefined}
+        onAsk={switchTab ? (q) => {
+          if (requestAskCoach({ question: q, subject: active.subject })) switchTab('chat');
+        } : undefined}
       />
     );
   }
@@ -228,6 +241,37 @@ export default function ChallengeHub({ profile, session, switchTab }) {
           )}
         </div>
       </Panel>
+
+      {/* ── نقاط ضعفك ─────────────────────────────────────────────────────── */}
+      {weakSubjects.length > 0 && (
+        <Panel className="p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-warn">
+              <Target size={13} /> نقاط ضعفك
+            </div>
+            <span className="text-[11px] text-content-subtle">حسب جلساتك السابقة</span>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {weakSubjects.map(({ subject, accuracy, count }) => (
+              <div
+                key={subject.id}
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface-soft/60 p-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-content">{subject.ar}</p>
+                  <p className="text-[11px] text-content-subtle">
+                    دقة <span className="nums font-semibold text-warn">{accuracy}%</span>
+                    <span> · {count} جلسة</span>
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => startFree(subject)}>
+                  <Play size={13} /> تدرّب
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
 
       {/* ── التحدي اليومي ─────────────────────────────────────────────────── */}
       <Panel className="relative overflow-hidden p-5">

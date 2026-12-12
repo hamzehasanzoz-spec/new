@@ -17,6 +17,7 @@ import {
 import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
 import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent, consumeStartFirstIntent } from './srs';
 import { loadSubject } from '../../content/library';
+import { requestAskCoach } from '../../lib/askCoach';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
@@ -34,7 +35,7 @@ import { toast } from '../../lib/toast';
  *   L2 StageScreen  (جلسات المرحلة)
  *   L3 SessionPlayer / ActivityPlayer
  */
-export default function LearnPath({ profile, session }) {
+export default function LearnPath({ profile, session, switchTab }) {
   const isAdmin = profile?.role === 'admin';
   const lockedFaculty = facultySlugToKey(profile?.faculty_slug);
 
@@ -252,6 +253,9 @@ export default function LearnPath({ profile, session }) {
           mode: 'retry',
         }))}
         onActivity={active.mode === 'review' || active.mode === 'retry' ? undefined : (type) => startActivity(active.subject, type)}
+        onAsk={switchTab ? (q) => {
+          if (requestAskCoach({ question: q, subject: active.subject })) switchTab('chat');
+        } : undefined}
       />
     );
   }

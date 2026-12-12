@@ -189,6 +189,56 @@ export function isCompleted(sessionId) {
   return !!read().completed[sessionId];
 }
 
+/* ── الخطة الأسبوعية ──────────────────────────────────────────────────────── */
+export const WEEKLY_SESSION_TARGET = 4;
+
+/** جلسات هذا الأسبوع مقابل هدف بسيط (4 جلسات) — تُحسب من وقت الإكمال. */
+export function getWeeklyPlan(now = Date.now()) {
+  const p = read();
+  const weekStart = weekStartStr();
+  const startMs = new Date(`${weekStart}T00:00:00`).getTime();
+  const done = Object.values(p.completed || {}).filter((c) => {
+    if (!c?.at) return false;
+    const t = new Date(c.at).getTime();
+    return Number.isFinite(t) && t >= startMs && t <= now;
+  }).length;
+  const target = WEEKLY_SESSION_TARGET;
+  return {
+    done,
+    target,
+    pct: Math.min(100, Math.round((done / target) * 100)),
+    left: Math.max(0, target - done),
+    weekStart,
+  };
+}
+
+/* ── دقة الأداء لكل مادة ──────────────────────────────────────────────────── */
+/**
+ * متوسط درجات الجلسات لكل مادة، مرتّباً من الأضعف.
+ * يستخدم `completed[id].score` — معرّف الجلسة يبدأ بمعرّف المادة (`subjectId#i`).
+ * عندما تصبح `topic` متاحة في المكتبة تُضاف نسخة أدق بلا تغيير هنا.
+ */
+export function getSubjectAccuracy() {
+  const p = read();
+  const map = new Map();
+
+  Object.entries(p.completed || {}).forEach(([id, c]) => {
+    if (typeof c?.score !== 'number') return;
+    const subjectId = String(id).split('#')[0];
+    if (!subjectId || subjectId === 'daily') return;
+    const cur = map.get(subjectId) || { subjectId, scoreSum: 0, count: 0, lastAt: 0 };
+    cur.scoreSum += c.score;
+    cur.count += 1;
+    const t = c.at ? new Date(c.at).getTime() : 0;
+    if (Number.isFinite(t) && t > cur.lastAt) cur.lastAt = t;
+    map.set(subjectId, cur);
+  });
+
+  return [...map.values()]
+    .map((s) => ({ ...s, accuracy: Math.round(s.scoreSum / s.count) }))
+    .sort((a, b) => a.accuracy - b.accuracy || b.count - a.count);
+}
+
 /* ── إكمال الجلسات ────────────────────────────────────────────────────────── */
 function touchStreak(p) {
   const today = todayStr();

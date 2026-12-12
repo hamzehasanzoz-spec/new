@@ -155,6 +155,59 @@ export function getLoadedSubjectIds() {
   return [...subjects.keys()];
 }
 
+/* ── حزم أوفلاين لكل مادة ────────────────────────────────────────────────── */
+// الأسئلة تُخزَّن تلقائياً في Cache Storage عند أول تحميل. «تنزيل الحزمة» يعني
+// تحميلها الآن + تسجيلها حتى يجدها الطالب جاهزة بلا إنترنت.
+const PACKS_KEY = 'meddy_offline_packs_v1';
+
+function readPacks() {
+  try {
+    const raw = localStorage.getItem(PACKS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePacks(packs) {
+  try { localStorage.setItem(PACKS_KEY, JSON.stringify(packs)); } catch {}
+}
+
+/** حالة حزمة مادة: `{ at, count, version }` أو null. */
+export function getSubjectPack(subjectId) {
+  if (!subjectId) return null;
+  return readPacks()[subjectId] || null;
+}
+
+/** حمّل أسئلة المادة الآن وعلّمها كحزمة أوفلاين. */
+export async function downloadSubjectPack(subjectId) {
+  const entry = await loadSubject(subjectId);
+  if (!entry?.found) return { ok: false, reason: entry?.error ? 'error' : 'missing' };
+  const packs = readPacks();
+  packs[subjectId] = { at: Date.now(), count: entry.questions.length, version: entry.version };
+  writePacks(packs);
+  return { ok: true, count: entry.questions.length };
+}
+
+/** أزل ملف المادة من الكاش وامسح تسجيل الحزمة (يبقى manifest). */
+export async function removeSubjectPack(subjectId) {
+  const packs = readPacks();
+  delete packs[subjectId];
+  writePacks(packs);
+  try {
+    const data = await loadManifest();
+    const meta = data.subjects?.[subjectId];
+    if (meta?.file && typeof caches !== 'undefined') {
+      const cache = await caches.open(CACHE_NAME);
+      const versionKey = encodeURIComponent(meta.version ?? meta.count ?? 1);
+      const url = `${BASE}/${String(meta.file).replace(/^\/+/, '')}?v=${versionKey}`;
+      await cache.delete(url);
+    }
+  } catch {}
+  return true;
+}
+
 /** يفرّغ الذاكرة و manifest و Cache Storage (للتحديث القسري أو الاختبارات). */
 export async function clearContentCache() {
   manifest = null;

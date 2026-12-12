@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Heart, CheckCircle2, XCircle, RotateCcw, Sparkles, BookmarkPlus, Info, PartyPopper,
-  ChevronDown,
+  ChevronDown, Bot,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -59,7 +59,7 @@ function correctLabel(question) {
 }
 
 export default function SessionPlayer({
-  subject, session, userId, mode = 'normal', onBack, onActivity, onNext, onReviewWrong,
+  subject, session, userId, mode = 'normal', onBack, onActivity, onNext, onReviewWrong, onAsk,
 }) {
   const isFree = mode === 'free';
   const isChallenge = mode === 'challenge';
@@ -496,6 +496,15 @@ export default function SessionPlayer({
                 </p>
                 {question.source && (
                   <p className="mt-1 text-[10px] text-content-subtle">المصدر: {question.source}</p>
+                )}
+                {typeof onAsk === 'function' && (
+                  <button
+                    type="button"
+                    onClick={() => onAsk(question)}
+                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand transition-colors hover:text-brand/80"
+                  >
+                    <Bot size={13} /> اسأل المدرّب عن هذا السؤال
+                  </button>
                 )}
               </motion.div>
             )}

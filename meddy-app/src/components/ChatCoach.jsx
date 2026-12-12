@@ -14,6 +14,7 @@ import MarkdownLite from './ui/MarkdownLite';
 import { toast, confirmDialog } from '../lib/toast';
 import ToastContainer from './ui/Toast';
 import { coachMascotAPI } from './FloatingCoachPro';
+import { consumeAskCoach } from '../lib/askCoach';
 
 export default function ChatCoach({ profile, session, addToast }) {
   const [messages, setMessages] = useState([]);
@@ -28,6 +29,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const [showSearch, setShowSearch] = useState(false);
   const [depth, setDepth] = useState('simple');
   const [depthOpen, setDepthOpen] = useState(false);
+  const [askContext, setAskContext] = useState(null);
 
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
@@ -39,6 +41,22 @@ export default function ChatCoach({ profile, session, addToast }) {
   useEffect(() => { setShowSidebar(!isMobile); }, [isMobile]);
   useEffect(() => { if (userId) refreshConversations(); }, [userId]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
+
+  // نيّة «اسأل المدرّب عن هذا السؤال»: نعبّئ الحقل ونترك الإرسال للطالب.
+  useEffect(() => {
+    const ask = consumeAskCoach();
+    if (!ask) return;
+    setInput(ask.prompt);
+    setAskContext({ context: ask.context, subject: ask.subject });
+    setIsUserTyping(true);
+    setTimeout(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      el.style.height = 'auto';
+      el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+    }, 80);
+  }, []);
 
   // ربط حالة الدردشة بمزامن الماسوك (Rive / fallback)
   useEffect(() => {
@@ -64,6 +82,9 @@ export default function ChatCoach({ profile, session, addToast }) {
     setLastStatus('idle');
     setChatError(null);
     setSearchQuery('');
+    setAskContext(null);
+    setInput('');
+    setIsUserTyping(false);
   }, []);
 
   const handleSelectConversation = async (id) => {
@@ -99,6 +120,7 @@ export default function ChatCoach({ profile, session, addToast }) {
     const userMessage = input.trim();
     setInput('');
     setIsUserTyping(false);
+    setAskContext(null);
     if (textareaRef.current) textareaRef.current.style.height = 'auto';
 
     let currentConvId = conversationId;
@@ -382,6 +404,25 @@ export default function ChatCoach({ profile, session, addToast }) {
         {/* Input Area */}
         <div className="p-3 md:p-4 bg-surface-card border-t border-border">
           <div className="max-w-3xl mx-auto">
+            {askContext && (
+              <div className="mb-2 flex items-start gap-2 rounded-xl border border-brand/20 bg-brand/[0.04] px-3 py-2">
+                <span className="mt-0.5 shrink-0 text-brand"><Bot size={14} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold text-brand">سؤالك من الجلسة</p>
+                  <p className="truncate text-[11px] text-content-muted" title={askContext.context}>
+                    {askContext.subject ? `${askContext.subject} · ` : ''}{askContext.context}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setAskContext(null); setInput(''); setIsUserTyping(false); }}
+                  aria-label="إلغاء سؤال الجلسة"
+                  className="shrink-0 rounded-md p-0.5 text-content-subtle transition-colors hover:text-content"
+                >
+                  <X size={13} />
+                </button>
+              </div>
+            )}
             <div className="relative flex items-end gap-2 bg-surface-soft border border-border rounded-2xl px-3 py-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all duration-300">
               <textarea
                 ref={textareaRef}

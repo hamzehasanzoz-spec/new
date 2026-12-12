@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  completeSession, getWeeklyPlan, getSubjectAccuracy, WEEKLY_SESSION_TARGET,
+} from '../src/features/learn/progress.js';
+import { buildAskPrompt, requestAskCoach, consumeAskCoach } from '../src/lib/askCoach.js';
+
+function makeStore() {
+  const store = new Map();
+  return {
+    store,
+    api: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+      clear: () => store.clear(),
+    },
+  };
+}
+
+const local = makeStore();
+const sessionStore = makeStore();
+globalThis.localStorage = local.api;
+globalThis.sessionStorage = sessionStore.api;
+
+const KEY = 'meddy_progress_v1';
+
+test('الخطة الأسبوعية تحسب جلسات هذا الأسبوع فقط', () => {
+  local.store.clear();
+  completeSession('step1-cardiovascular#0', { score: 80, xp: 10, passed: true });
+  completeSession('step1-renal#0', { score: 75, xp: 5, passed: true });
+
+  const raw = JSON.parse(local.store.get(KEY));
+  raw.completed['step1-msk#0'] = {
+    score: 90,
+    xp: 9,
+    passed: true,
+    at: new Date(Date.now() - 40 * 86400000).toISOString(),
+  };
+  local.store.set(KEY, JSON.stringify(raw));
+
+  const plan = getWeeklyPlan();
+  assert.equal(plan.done, 2);
+  assert.equal(plan.target, WEEKLY_SESSION_TARGET);
+  assert.equal(plan.left, 2);
+  assert.equal(plan.pct, 50);
+});
+
+test('دقة المواد ترتّب الأضعف أولاً وتستثني التحدي اليومي', () => {
+  local.store.clear();
+  completeSession('step1-cardiovascular#0', { score: 60, xp: 10, passed: true });
+  completeSession('step1-cardiovascular#1', { score: 80, xp: 10, passed: true });
+  completeSession('step1-renal#0', { score: 75, xp: 10, passed: true });
+  completeSession('daily#2026-12-12', { score: 20, xp: 5, passed: false });
+
+  const rows = getSubjectAccuracy();
+  assert.deepEqual(
+    rows.map((r) => [r.subjectId, r.accuracy, r.count]),
+    [['step1-cardiovascular', 70, 2], ['step1-renal', 75, 1]],
+  );
+});
+
+test('نص «اسأل المدرّب» يبنى من بيانات السؤال', () => {
+  const mcq = {
+    type: 'mcq',
+    prompt: 'ما التشخيص الأرجح؟',
+    options: ['التهاب التامور', 'احتشاء عضلة القلب'],
+    answer: 1,
+  };
+  const text = buildAskPrompt(mcq, { ar: 'القلب والأوعية' });
+  assert.ok(text.includes('في مادة القلب والأوعية'));
+  assert.ok(text.includes('«ما التشخيص الأرجح؟»'));
+  assert.ok(text.includes('الإجابة الصحيحة: احتشاء عضلة القلب'));
+
+  const tf = buildAskPrompt({ type: 'tf', prompt: 'الحمى علامة؟', answer: true }, null);
+  assert.ok(tf.includes('الإجابة الصحيحة: صح'));
+});
+
+test('نيّة سؤال المدرّب تُستهلك مرة واحدة فقط', () => {
+  sessionStore.store.clear();
+  assert.equal(requestAskCoach({ question: { prompt: 'سؤال', type: 'tf', answer: false } }), true);
+  const first = consumeAskCoach();
+  assert.ok(first?.prompt.includes('سؤال'));
+  assert.equal(consumeAskCoach(), null);
+  assert.equal(requestAskCoach({ question: null }), false);
+});

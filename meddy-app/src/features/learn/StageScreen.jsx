@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Play, Check, Lock, BookOpen,
-  Trophy, Zap, ChevronDown, Bookmark,
+  Trophy, Zap, ChevronDown, Bookmark, Download, Loader2,
 } from 'lucide-react';
 import { Page, SectionHeader, Panel, Badge, ProgressBar } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
@@ -16,6 +16,8 @@ import {
 } from './sessions';
 import { getChallengeResult } from './progress';
 import { useSubjectContent } from '../../hooks/useSubjectContent';
+import { getSubjectPack, downloadSubjectPack, removeSubjectPack } from '../../content/library';
+import { toast } from '../../lib/toast';
 
 /**
  * StageScreen — المستوى L2: داخل المرحلة.
@@ -43,6 +45,30 @@ export default function StageScreen({
 }) {
   const [primerOpen, setPrimerOpen] = useState(false);
   const content = useSubjectContent(subject?.id);
+  const [pack, setPack] = useState(() => getSubjectPack(subject?.id));
+  const [packBusy, setPackBusy] = useState(false);
+
+  const togglePack = async () => {
+    if (packBusy) return;
+    setPackBusy(true);
+    try {
+      if (pack) {
+        await removeSubjectPack(subject.id);
+        setPack(null);
+        toast.info('أُزيلت الحزمة — تحتاج إنترنت لتحميل الأسئلة');
+      } else {
+        const res = await downloadSubjectPack(subject.id);
+        if (res.ok) {
+          setPack(getSubjectPack(subject.id));
+          toast.success('الحزمة جاهزة — تعمل بلا إنترنت');
+        } else {
+          toast.info('لا يوجد محتوى لهذه المادة بعد');
+        }
+      }
+    } finally {
+      setPackBusy(false);
+    }
+  };
 
   const st = subjectProgress(subject, progress.completed);
   const sys = getSystem(subject.system);
@@ -108,6 +134,25 @@ export default function StageScreen({
             <p className="mt-1.5 text-[11px] text-content-muted">
               <span className="nums">{st.total}</span> جلسة · <span className="nums">{st.questions}</span> سؤال · النجاح 60%
             </p>
+
+            {content.status === 'ready' && (
+              <button
+                type="button"
+                onClick={togglePack}
+                disabled={packBusy}
+                title={pack ? 'إزالة الحزمة من الجهاز' : 'احفظ أسئلة المادة للعمل بلا إنترنت'}
+                className={`mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  pack
+                    ? 'border-accent/30 bg-accent/10 text-accent'
+                    : 'border-border bg-surface-soft text-content-muted hover:border-brand/40 hover:text-brand'
+                }`}
+              >
+                {packBusy ? <Loader2 size={12} className="animate-spin" />
+                  : pack ? <Check size={12} /> : <Download size={12} />}
+                {pack ? 'متاح بلا إنترنت' : 'تحميل للعمل بلا إنترنت'}
+                {pack && <span className="nums text-[10px] opacity-80">· {pack.count} سؤال</span>}
+              </button>
+            )}
           </div>
         </div>
       </div>

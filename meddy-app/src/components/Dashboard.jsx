@@ -12,6 +12,7 @@ import ProgressRing from './ui/ProgressRing';
 import DailyPlan from './DailyPlan';
 import ReminderBanner from './ReminderBanner';
 import ExamCountdown from './ExamCountdown';
+import WeeklyPlan from './WeeklyPlan';
 import Disclosure from './ui/Disclosure';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
@@ -287,7 +288,10 @@ export default function Dashboard({ profile, session, switchTab }) {
       />
 
       {/* ── عدّاد الامتحان ────────────────────────────────────────────────── */}
-      <ExamCountdown />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ExamCountdown />
+        <WeeklyPlan />
+      </div>
 
       {/* ── شريط أرقام هادئ ──────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">

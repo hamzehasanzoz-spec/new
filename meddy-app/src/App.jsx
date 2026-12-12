@@ -208,7 +208,7 @@ export default function App() {
   const renderContent = () => (
     <>
       {activeTab === 'dashboard' && <Dashboard profile={profile} session={session} switchTab={switchTab} />}
-      {activeTab === 'learn' && <Learn profile={profile} session={session} />}
+      {activeTab === 'learn' && <Learn profile={profile} session={session} switchTab={switchTab} />}
       {activeTab === 'chat' && <ChatCoach profile={profile} session={session} addToast={addToast} />}
       {activeTab === 'my-chats' && (
         <MyConversations
