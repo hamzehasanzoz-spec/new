@@ -8,6 +8,7 @@ import { Page, PageHeader, Panel, ProgressBar, Badge } from './ui/Page';
 import Button from './ui/Button';
 import { toast } from '../lib/toast';
 import EmptyState from './ui/EmptyState';
+import ProgressRing from './ui/ProgressRing';
 import Disclosure from './ui/Disclosure';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
@@ -199,12 +200,27 @@ export default function Dashboard({ profile, session, switchTab }) {
                   <Pencil size={11} /> تعديل
                 </button>
               </div>
-              <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="nums text-2xl font-bold text-content">{daily.xp}</span>
-                <span className="text-xs text-content-muted">/ {daily.goal} XP</span>
-                {daily.done && <Badge tone="success"><Check size={11} /> مكتمل</Badge>}
+              <div className="mt-3 flex items-center gap-3">
+                <ProgressRing value={daily.pct} size={72} stroke={7} label={`هدف اليوم ${daily.pct}%`}>
+                  <span className="nums text-lg font-bold text-content">{daily.pct}%</span>
+                </ProgressRing>
+                <div className="min-w-0">
+                  <div className="flex items-baseline gap-1">
+                    <span className="nums text-xl font-bold text-content">{daily.xp}</span>
+                    <span className="text-xs text-content-muted">/ {daily.goal} XP</span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-content-subtle">
+                    {daily.done
+                      ? 'أنجزت هدفك اليوم — أحسنت.'
+                      : `متبقٍ ${Math.max(0, daily.goal - daily.xp)} XP`}
+                  </p>
+                  {daily.done && (
+                    <Badge tone="success" className="mt-1">
+                      <Check size={11} /> مكتمل
+                    </Badge>
+                  )}
+                </div>
               </div>
-              <ProgressBar value={daily.pct} className="mt-2" />
             </div>
             {goalOpen ? (
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -226,7 +242,7 @@ export default function Dashboard({ profile, session, switchTab }) {
               </div>
             ) : (
               <p className="mt-2 text-[11px] text-content-subtle">
-                {daily.done ? 'أنجزت هدفك اليوم — أحسنت.' : `${Math.max(0, daily.goal - daily.xp)} XP متبقية`}
+                {daily.done ? 'ابدأ جلسة إضافية لتثبيت ما تعلّمته.' : 'ابدأ جلسة واحدة لتقترب من هدفك.'}
               </p>
             )}
           </Panel>
