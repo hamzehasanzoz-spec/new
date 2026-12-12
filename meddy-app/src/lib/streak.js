@@ -1,10 +1,11 @@
 import { supabase } from './supabase';
+import { dayKey, shiftDayKey } from './dateKey';
 
 // تسجيل نشاط لليوم الحالي
 export async function logActivity(userId, activityType) {
   if (!userId || !activityType) return;
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = dayKey();
 
   try {
     // نحاول تحديث الصف الحالي
@@ -59,11 +60,9 @@ export async function getStreak(userId) {
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const todayStr = today.toISOString().split('T')[0];
+  const todayStr = dayKey(today);
 
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().split('T')[0];
+  const yesterdayStr = shiftDayKey(todayStr, -1);
 
   // حساب الـ current streak
   let current = 0;
@@ -71,15 +70,10 @@ export async function getStreak(userId) {
 
   if (todayDone || dateSet.has(yesterdayStr)) {
     // ابدأ من اليوم أو أمس
-    let checkDate = new Date(todayDone ? today : yesterday);
-    while (true) {
-      const checkStr = checkDate.toISOString().split('T')[0];
-      if (dateSet.has(checkStr)) {
-        current++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        break;
-      }
+    let checkStr = todayDone ? todayStr : yesterdayStr;
+    while (dateSet.has(checkStr)) {
+      current++;
+      checkStr = shiftDayKey(checkStr, -1);
     }
   }
 
@@ -109,12 +103,10 @@ export async function getStreak(userId) {
   // بناء الأيام الـ 30 الأخيرة
   const days = [];
   for (let i = 29; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const dStr = d.toISOString().split('T')[0];
+    const dStr = shiftDayKey(todayStr, -i);
     days.push({
       date: dStr,
-      day: d.getDate(),
+      day: Number(dStr.slice(-2)),
       active: dateSet.has(dStr),
       isToday: dStr === todayStr,
     });

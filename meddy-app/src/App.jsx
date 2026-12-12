@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, Suspense, lazy } from 'react';
+﻿import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { supabase } from './lib/supabase';
 import Dashboard from './components/Dashboard';
 import Logo from './components/Logo';
@@ -116,6 +116,19 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  // عنوان الصفحة + نقل التركيز إلى المحتوى عند تغيير التبويب (لقارئ الشاشة)
+  const firstTabRender = useRef(true);
+  useEffect(() => {
+    const label = PAGE_TITLES[activeTab];
+    if (label) document.title = `${label} · MEDDY BUDDY`;
+    if (firstTabRender.current) {
+      firstTabRender.current = false;
+      return;
+    }
+    const main = document.getElementById('main-content');
+    if (main) main.focus({ preventScroll: true });
+  }, [activeTab]);
 
   // نظام المصادقة
   useEffect(() => {

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Flame, X, ArrowLeft } from 'lucide-react';
 import { getProgress } from '../features/learn/progress';
+import { dayKey, isDayKeyToday } from '../lib/dateKey';
 
 const DISMISS_KEY = 'meddy_reminder_dismissed';
 
 function todayKey() {
-  return new Date().toISOString().split('T')[0];
+  return dayKey();
 }
 
 function dismissedToday() {
@@ -25,7 +26,7 @@ export default function ReminderBanner({ onContinue }) {
   const last = p.streak?.lastActive;
   const current = p.streak?.current || 0;
 
-  if (hidden || !last || last === today || current <= 0) return null;
+  if (hidden || !last || isDayKeyToday(last) || current <= 0) return null;
 
   const days = Math.max(0, Math.round(
     (new Date(`${today}T00:00:00Z`) - new Date(`${last}T00:00:00Z`)) / 86400000,

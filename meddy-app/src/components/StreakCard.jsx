@@ -2,29 +2,20 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Flame, Trophy, CheckCircle2, AlertTriangle, Snowflake } from 'lucide-react';
 import { getStreak } from '../lib/streak';
 import { getFreezeCount, getProgress } from '../features/learn/progress';
-
-function todayKey() {
-  return new Date().toISOString().split('T')[0];
-}
+import { dayKey, shiftDayKey, isDayKeyToday } from '../lib/dateKey';
 
 /** بناء شبكة 30 يوماً من السلسلة المحلية عند غياب بيانات السحابة. */
 function buildLocalDays(local) {
   const active = new Set();
   if (local?.lastActive && local.current > 0) {
-    const end = new Date(`${local.lastActive}T00:00:00Z`);
     for (let i = 0; i < local.current; i += 1) {
-      const d = new Date(end);
-      d.setUTCDate(d.getUTCDate() - i);
-      active.add(d.toISOString().split('T')[0]);
+      active.add(shiftDayKey(local.lastActive, -i));
     }
   }
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
+  const today = dayKey();
   const days = [];
   for (let i = 29; i >= 0; i -= 1) {
-    const d = new Date(today);
-    d.setUTCDate(d.getUTCDate() - i);
-    const key = d.toISOString().split('T')[0];
+    const key = shiftDayKey(today, -i);
     days.push({ date: key, active: active.has(key), isToday: i === 0 });
   }
   return days;
@@ -71,7 +62,7 @@ export default function StreakCard({ userId }) {
   const view = {
     current: Math.max(cloud?.current || 0, local.current || 0),
     longest: Math.max(cloud?.longest || 0, local.longest || 0),
-    todayDone: !!cloud?.todayDone || local.lastActive === todayKey(),
+    todayDone: !!cloud?.todayDone || isDayKeyToday(local.lastActive),
     days: cloud?.days?.length ? cloud.days : buildLocalDays(local),
   };
 

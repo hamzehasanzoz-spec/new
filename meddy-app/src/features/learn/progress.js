@@ -1,5 +1,7 @@
 // progress.js — تقدّم المستخدم + التحفيز (offline-first عبر localStorage)
 // v2: قلوب 5→8 حسب المستوى + تجدد كل ساعة + بنك أخطاء + إكمال جلسات.
+import { dayKey, utcDayKey, shiftDayKey, weekStartKey } from '../../lib/dateKey.js';
+
 const KEY = 'meddy_progress_v1';
 const HOUR = 3600000;
 const LEVEL_XP = 150;
@@ -72,14 +74,11 @@ export function levelInfo(xp = 0) {
 }
 
 function todayStr() {
-  return new Date().toISOString().split('T')[0];
+  return dayKey();
 }
 
 function weekStartStr() {
-  const d = new Date();
-  const day = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - day);
-  return d.toISOString().split('T')[0];
+  return weekStartKey();
 }
 
 /* ── الحالة ───────────────────────────────────────────────────────────────── */
@@ -269,9 +268,10 @@ export function getSubjectAccuracy() {
 /* ── إكمال الجلسات ────────────────────────────────────────────────────────── */
 function touchStreak(p) {
   const today = todayStr();
-  if (p.streak.lastActive === today) return;
-  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
+  // بيانات قديمة كُتبت بتوقيت UTC — نقبلها كي لا تُصفَّر السلسلة عند الترقية.
+  if (p.streak.lastActive === today || p.streak.lastActive === utcDayKey()) return;
+  const yesterday = shiftDayKey(today, -1);
+  const twoDaysAgo = shiftDayKey(today, -2);
 
   if (p.streak.lastActive === yesterday) {
     p.streak.current += 1;

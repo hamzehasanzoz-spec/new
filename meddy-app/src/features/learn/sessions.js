@@ -2,6 +2,7 @@
 // الترتيب والتوزيع عشوائي لكنه ثابت لكل مادة (seed من معرّف المادة) — كل الطلاب يرون نفس المسار.
 import { LESSONS } from '../../content/lessons.js';
 import { getSubjectQuestions } from '../../content/library.js';
+import { dayKey } from '../../lib/dateKey.js';
 
 /* ── PRNG ثابت ─────────────────────────────────────────────────────────────── */
 function hashStr(str) {
@@ -196,7 +197,7 @@ export function buildDailyChallenge(subjects, seedKey = 'global') {
   });
   if (!pool.length) return null;
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = dayKey();
   const rng = mulberry32(hashStr(`${today}:${seedKey}:daily`));
   const questions = shuffle(pool, rng).slice(0, DAILY_SIZE);
   return {

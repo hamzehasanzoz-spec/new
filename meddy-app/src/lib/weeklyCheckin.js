@@ -1,13 +1,13 @@
 import { supabase } from './supabase';
+import { dayKey } from './dateKey';
 
 // الحصول على تاريخ بداية الأسبوع الحالي (السبت)
 export function getCurrentWeekStart() {
   const now = new Date();
   const day = now.getDay(); // 0 = الأحد، 6 = السبت
   const diff = day === 6 ? 0 : day + 1; // نحوّل للسبت كبداية
-  const saturday = new Date(now);
-  saturday.setDate(now.getDate() - diff);
-  return saturday.toISOString().split('T')[0];
+  const saturday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diff, 12, 0, 0);
+  return dayKey(saturday);
 }
 
 // هل يوجد تقرير لهذا الأسبوع؟

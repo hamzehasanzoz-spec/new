@@ -1,6 +1,7 @@
 // srs.js — مراجعة متباعدة خفيفة (SM-2 مبسّط) فوق أسئلة الأخطاء.
 // الفكرة: كل سؤال أخطأ فيه الطالب يدخل «بنك المراجعة» ويُعاد عرضه على فواصل متزايدة.
 // كل إجابة صحيحة تُبعد السؤال، وكل خطأ يُعيده للبداية. لا يستهلك قلوباً.
+import { dayKey } from '../../lib/dateKey.js';
 
 const KEY = 'meddy_srs_v1';
 const INTENT_KEY = 'meddy_review_intent';
@@ -61,10 +62,6 @@ function writeSrs(state) {
   try {
     window.dispatchEvent(new CustomEvent('meddy-srs-change'));
   } catch {}
-}
-
-function dayKey(now) {
-  return new Date(now).toISOString().split('T')[0];
 }
 
 /** يحسب الخطوة القادمة والاستحقاق. دالة نقية قابلة للاختبار. */
