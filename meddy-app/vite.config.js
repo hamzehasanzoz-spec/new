@@ -23,6 +23,13 @@ export default defineConfig({
         // لتجنب الحلقات الدائرية بين الملفات الناتجة.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
+          // React في حزمة مستقلة: يبقى في كاش المتصفح بين النشرات.
+          if (
+            id.includes('node_modules/react/')
+            || id.includes('node_modules/react-dom/')
+            || id.includes('node_modules/scheduler/')
+            || id.includes('node_modules/object-assign/')
+          ) return 'vendor-react';
           if (id.includes('@supabase')) return 'vendor-supabase';
           if (id.includes('framer-motion')) return 'vendor-framer';
           if (id.includes('lucide-react')) return 'vendor-icons';
