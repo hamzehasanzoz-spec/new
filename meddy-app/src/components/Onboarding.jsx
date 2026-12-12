@@ -6,6 +6,7 @@ import { t } from '../lib/i18n';
 import { setDailyGoal } from '../features/learn/progress';
 import { requestStartFirstIntent } from '../features/learn/srs';
 import { track } from '../lib/analytics';
+import useDialogA11y from '../hooks/useDialogA11y';
 
 const KEY = 'meddy_onboarded_v1';
 
@@ -45,13 +46,19 @@ export default function Onboarding({ onDone }) {
     ? 'اختر ما يناسب وقتك — يمكنك تغييره لاحقاً.'
     : t(`onboard.${slide.n}.text`);
 
-  const next = () => {
-    if (last) {
+  const finish = (start) => {
+    if (start) {
       setDailyGoal(goal);
       track('goal_set', { xp: goal, where: 'onboarding' });
       requestStartFirstIntent();
-      markOnboarded();
-      onDone?.({ start: true });
+    }
+    markOnboarded();
+    onDone?.({ start });
+  };
+
+  const next = () => {
+    if (last) {
+      finish(true);
       return;
     }
     setDir(1);
@@ -62,9 +69,29 @@ export default function Onboarding({ onDone }) {
     setDir(-1);
     setI(i - 1);
   };
+  const skip = () => {
+    track('onboarding_skip', { step: i + 1 });
+    finish(false);
+  };
+
+  // Escape يتخطى، كما يتوقع مستخدمو لوحة المفاتيح من أي نافذة تعريف.
+  const dialogRef = useDialogA11y(true, skip);
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" dir="rtl" style={{ background: 'var(--surface-default)' }}>
+    <div
+      ref={dialogRef}
+      className="fixed inset-0 z-[300] flex items-center justify-center p-4"
+      dir="rtl"
+      style={{ background: 'var(--surface-default)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="onboarding-title"
+      onKeyDown={(event) => {
+        if (isGoalSlide) return;
+        if (event.key === 'ArrowLeft') { event.preventDefault(); next(); }
+        else if (event.key === 'ArrowRight') { event.preventDefault(); prev(); }
+      }}
+    >
       <div className="w-full max-w-md text-center">
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div
@@ -84,11 +111,11 @@ export default function Onboarding({ onDone }) {
             >
               <Icon size={36} />
             </motion.div>
-            <h2 className="text-xl font-bold tracking-tight text-content sm:text-2xl">{title}</h2>
+            <h2 id="onboarding-title" className="text-xl font-bold tracking-tight text-content sm:text-2xl">{title}</h2>
             <p className="mx-auto max-w-sm text-sm leading-relaxed text-content-muted">{text}</p>
 
             {isGoalSlide && (
-              <div className="flex flex-wrap items-center justify-center gap-2">
+              <div role="group" aria-label="الهدف اليومي" className="flex flex-wrap items-center justify-center gap-2">
                 {GOALS.map((xp) => (
                   <button
                     key={xp}
@@ -110,7 +137,7 @@ export default function Onboarding({ onDone }) {
         </AnimatePresence>
 
         {/* نقاط التقدم */}
-        <div className="flex items-center justify-center gap-2 my-8">
+        <div className="my-8 flex items-center justify-center gap-2" aria-hidden="true">
           {SLIDES.map((_, idx) => (
             <motion.div
               key={idx}
@@ -128,7 +155,20 @@ export default function Onboarding({ onDone }) {
             {last ? 'ابدأ أول جلسة' : t('common.next')} {!last && <ArrowLeft size={16} />}
           </Button>
         </div>
+
+        <p className="sr-only" aria-live="polite">
+          {`الشريحة ${i + 1} من ${SLIDES.length}: ${title}`}
+        </p>
       </div>
+
+      <button
+        type="button"
+        onClick={skip}
+        aria-label="تخطي التعريف"
+        className="absolute left-4 top-4 rounded-lg px-3 py-1.5 text-xs font-semibold text-content-muted transition-colors hover:bg-surface-card hover:text-content"
+      >
+        تخطي
+      </button>
     </div>
   );
 }
