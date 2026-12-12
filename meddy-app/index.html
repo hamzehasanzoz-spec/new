@@ -53,9 +53,80 @@
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Tajawal-8.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter-1.woff2" crossorigin />
     <link rel="stylesheet" href="/fonts/fonts.css" />
+
+    <!-- شاشة إقلاع فورية: تظهر قبل تحميل React فتمنع الشاشة البيضاء على الشبكات البطيئة -->
+    <style>
+      #meddy-boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #F5F6FA;
+        color: #171A26;
+        font-family: Tajawal, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        z-index: 9999;
+      }
+      [data-theme='dark'] #meddy-boot {
+        background: #08090D;
+        color: #EEF0F6;
+      }
+      #meddy-boot .boot-mark {
+        width: 62px;
+        height: 62px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        background: #7C3AED;
+        box-shadow: 0 12px 30px rgba(124, 58, 237, 0.28);
+      }
+      #meddy-boot .boot-name {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+      }
+      #meddy-boot .boot-track {
+        width: 96px;
+        height: 3px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(124, 58, 237, 0.18);
+      }
+      #meddy-boot .boot-bar {
+        width: 40%;
+        height: 100%;
+        border-radius: 999px;
+        background: #7C3AED;
+        animation: meddy-boot 1.2s ease-in-out infinite;
+      }
+      @keyframes meddy-boot {
+        0% { transform: translateX(-120%); }
+        100% { transform: translateX(320%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #meddy-boot .boot-bar { animation: none; width: 100%; opacity: 0.55; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="meddy-boot" role="presentation">
+        <div class="boot-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 13h4l2-5 3 9 2.5-6 1.5 2h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="boot-name">MEDDY BUDDY</div>
+        <div class="boot-track" aria-hidden="true"><div class="boot-bar"></div></div>
+      </div>
+    </div>
+    <noscript>
+      <p style="padding:24px;font-family:Tajawal,system-ui,sans-serif;text-align:center">
+        يحتاج MEDDY BUDDY إلى تفعيل JavaScript في متصفحك.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
