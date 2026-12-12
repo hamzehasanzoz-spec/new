@@ -15,6 +15,7 @@ import {
   getProgress, getMaxHearts, getLevel,
 } from './progress';
 import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
+import { syncReviewCards } from './srsCloud';
 import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent, consumeStartFirstIntent } from './srs';
 import { loadSubject } from '../../content/library';
 import { requestAskCoach } from '../../lib/askCoach';
@@ -77,6 +78,8 @@ export default function LearnPath({ profile, session, switchTab }) {
     const uid = session?.user?.id;
     if (!uid) return;
     fetchCloudProgress(uid).then((rows) => mergeCloudIntoLocal(rows));
+    // بطاقات المراجعة: سحب + دمج + رفع ما هو أحدث محلياً (أفضل جهد)
+    syncReviewCards(uid);
   }, [session]);
 
   /* ── تغيير الكلية: إعادة ضبط المسار والوحدة ──────────────────────────── */

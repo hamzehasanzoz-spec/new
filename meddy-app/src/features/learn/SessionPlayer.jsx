@@ -13,7 +13,8 @@ import {
 } from './progress';
 import { buildSessions } from './sessions';
 import { syncLesson } from './sync';
-import { recordReview, markReviewDone } from './srs';
+import { recordReview, markReviewDone, getReviewCards } from './srs';
+import { pushReviewCards } from './srsCloud';
 import { saveResume, clearResume } from './sessionResume';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
@@ -201,6 +202,12 @@ export default function SessionPlayer({
     wrong.forEach((q) => { preselect[q.id] = true; });
 
     if (isReview && answered.length === total) markReviewDone();
+
+    // رفع بطاقات هذا الجلسة فقط إلى السحابة (أفضل جهد، بلا انتظار)
+    if (userId) {
+      const touched = new Set(questions.map((q) => q.id));
+      pushReviewCards(userId, getReviewCards().filter((c) => touched.has(c.id)));
+    }
 
     setResult({
       total, answered: answered.length, correct, score, passed,

@@ -219,6 +219,30 @@ export function getReviewCards() {
   return Object.values(readSrs().cards).sort((a, b) => a.due - b.due);
 }
 
+/**
+ * دمج بطاقات قادمة من السحابة في المخزن المحلي.
+ * القاعدة: الأحدث زمنياً (`at`) يفوز، فلا تتراجع مراجعة أجريت على جهاز آخر.
+ * @returns {number} عدد البطاقات التي تغيّرت فعلاً
+ */
+export function mergeCards(incoming = []) {
+  if (!Array.isArray(incoming) || !incoming.length) return 0;
+  const state = readSrs();
+  let changed = 0;
+  for (const card of incoming) {
+    if (!card || !card.id || !isValidQuestion(card)) continue;
+    const local = state.cards[card.id];
+    if (!local || (card.at || 0) > (local.at || 0)) {
+      state.cards[card.id] = card;
+      changed += 1;
+    }
+  }
+  if (changed) {
+    trim(state);
+    writeSrs(state);
+  }
+  return changed;
+}
+
 /* ── إتمام مراجعة اليوم (لخطة اليوم) ──────────────────────────────────────── */
 const REVIEW_DAY_KEY = 'meddy_review_last_day';
 
