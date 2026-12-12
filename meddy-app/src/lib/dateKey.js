@@ -36,7 +36,14 @@ export function weekStartKey(date = new Date()) {
   return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - mondayOffset, 12, 0, 0));
 }
 
-/** هل المفتاح هو يوم اليوم (محلياً أو بتوقيت UTC للبيانات القديمة)؟ */
+/**
+ * هل المفتاح هو يوم اليوم؟ يقبل أيضاً المفاتيح القديمة المكتوبة بـ UTC،
+ * لكن فقط عندما لا تكون «أمس» محلياً — وإلا عُدّت أمسَ يوماً حاضراً في
+ * المناطق شرق UTC عند الساعات الأولى بعد منتصف الليل.
+ */
 export function isDayKeyToday(key, now = new Date()) {
-  return key === dayKey(now) || key === utcDayKey(now);
+  const local = dayKey(now);
+  if (key === local) return true;
+  const utc = utcDayKey(now);
+  return key === utc && utc >= local;
 }

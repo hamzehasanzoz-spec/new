@@ -53,7 +53,9 @@ test('بداية الأسبوع يوم الاثنين', () => {
 
 test('isDayKeyToday يقبل مفتاح اليوم المحلي ومفتاح UTC للبيانات القديمة', () => {
   assert.equal(isDayKeyToday(dayKey()), true);
-  assert.equal(isDayKeyToday(utcDayKey()), true);
+  // مفتاح UTC = اليوم المحلي في معظم ساعات اليوم، ويُقبل فقط إن لم يكن أمس.
+  const utc = utcDayKey();
+  assert.equal(isDayKeyToday(utc), utc === dayKey() || utc >= dayKey());
   assert.equal(isDayKeyToday('2000-01-01'), false);
 });
 
@@ -105,7 +107,19 @@ test('مفتاح UTC القديم لا يُصفّر السلسلة', () => {
   seed({ streak: { current: 3, longest: 5, lastActive: utcDayKey() } });
   completeSession('step1-cardio#4', { score: 70, xp: 10, passed: true });
   const raw = JSON.parse(local.store.get(KEY));
-  assert.equal(raw.streak.current, 3);
+  // قد يعدّه التطبيق «اليوم» أو «أمس» حسب المنطقة الزمنية، لكنه لا يصفّره أبداً.
+  assert.ok(raw.streak.current >= 3, 'السلسلة لا تتراجع بفعل مفتاح UTC قديم');
+  assert.equal(raw.streak.lastActive, dayKey());
+});
+
+test('isDayKeyToday يرفض مفتاح أمس في المناطق شرق UTC', () => {
+  const now = new Date(2026, 11, 13, 0, 30, 0); // 00:30 محلياً
+  const local = dayKey(now);
+  assert.equal(isDayKeyToday(local, now), true);
+  if (utcDayKey(now) < local) {
+    assert.equal(isDayKeyToday(utcDayKey(now), now), false);
+  }
+  assert.equal(isDayKeyToday(shiftDayKey(local, -1), now), false);
 });
 
 test('الخطة الأسبوعية تبدأ من منتصف ليل الاثنين المحلي', () => {

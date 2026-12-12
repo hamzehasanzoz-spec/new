@@ -268,8 +268,14 @@ export function getSubjectAccuracy() {
 /* ── إكمال الجلسات ────────────────────────────────────────────────────────── */
 function touchStreak(p) {
   const today = todayStr();
-  // بيانات قديمة كُتبت بتوقيت UTC — نقبلها كي لا تُصفَّر السلسلة عند الترقية.
-  if (p.streak.lastActive === today || p.streak.lastActive === utcDayKey()) return;
+  // مفاتيح قديمة كُتبت بـ UTC: نعدّها «اليوم» فقط إن لم تكن أمس محلياً،
+  // فلا تُجمّد السلسلة في المناطق شرق UTC بين منتصف الليل والثالثة فجراً.
+  const legacyToday = utcDayKey();
+  if (
+    p.streak.lastActive === today
+    || (legacyToday >= today && p.streak.lastActive === legacyToday)
+    || (p.streak.lastActive || '') > today   // مفتاح سابق لليوم الحالي (منطقة خلف UTC)
+  ) return;
   const yesterday = shiftDayKey(today, -1);
   const twoDaysAgo = shiftDayKey(today, -2);
 

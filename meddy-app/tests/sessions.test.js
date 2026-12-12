@@ -12,6 +12,7 @@ import {
   sessionState,
 } from '../src/features/learn/sessions.js';
 import { getLevel, getMaxHearts, levelInfo, completeSession, buyStreakFreeze } from '../src/features/learn/progress.js';
+import { dayKey, shiftDayKey } from '../src/lib/dateKey.js';
 
 /* ── أدوات اختبار ─────────────────────────────────────────────────────────── */
 function mcq(id) {
@@ -237,7 +238,8 @@ function patchProgress(store, patch) {
 
 test('تجميد السلسلة يحفظ الـ streak عند تفويت يوم واحد', () => {
   const store = useMemoryStorage();
-  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
+  // مفاتيح محلية (لا UTC) حتى لا يعتمد الاختبار على المنطقة الزمنية للجهاز.
+  const twoDaysAgo = shiftDayKey(dayKey(), -2);
 
   completeSession('s1', { score: 100, xp: 10, passed: true });
   patchProgress(store, { freezes: 1, streak: { current: 4, longest: 4, lastActive: twoDaysAgo } });
@@ -250,7 +252,7 @@ test('تجميد السلسلة يحفظ الـ streak عند تفويت يوم 
 
 test('بدون تجميد تعود السلسلة إلى 1 بعد تفويت يوم', () => {
   const store = useMemoryStorage();
-  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
+  const twoDaysAgo = shiftDayKey(dayKey(), -2);
 
   completeSession('s1', { score: 100, xp: 10, passed: true });
   patchProgress(store, { freezes: 0, streak: { current: 9, longest: 9, lastActive: twoDaysAgo } });
