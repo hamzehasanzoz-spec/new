@@ -238,7 +238,7 @@ export default function Profile({ profile, session, onUpdate }) {
               <GraduationCap size={17} className="text-brand" /> سجلك الأكاديمي
             </h2>
             <p className="mt-0.5 text-xs text-content-muted">
-              {hasGrades ? `${grades.length} مادة · المعدل ${average}%` : 'لم تُضف علامات بعد'}
+              {hasGrades ? `${grades.length} مادة · المعدل ${average}%` : 'لم تسجّل علامات بعد'}
             </p>
           </div>
           <Button

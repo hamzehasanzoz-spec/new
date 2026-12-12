@@ -120,13 +120,13 @@ export default function LearnPath({ profile, session }) {
 
   const startFree = (subj) => {
     const s = buildFreeSession(subj);
-    if (!s) return toast.info('لا يوجد محتوى كافٍ لهذه المادة بعد');
+    if (!s) return toast.info('هذه المادة تحتاج مزيداً من الأسئلة — جرّب مادة أخرى');
     startSession(subj, s, 'free');
   };
 
   const startActivity = (subj, type) => {
     const data = type === 'rapid' ? buildRapidActivity(subj) : buildMatchActivity(subj);
-    if (!data) return toast.info('لا يوجد محتوى كافٍ لهذا النشاط بعد');
+    if (!data) return toast.info('هذا النشاط يحتاج مزيداً من الأسئلة — جرّب جلسة عادية');
     setActivity({ subject: subj, data });
   };
 
@@ -166,7 +166,7 @@ export default function LearnPath({ profile, session }) {
       }
       if (!alive) return;
       if (!sessions.length) {
-        toast.info('لا يوجد محتوى لهذه المادة بعد');
+        toast.info('أسئلة هذه المادة تُفتح قريباً');
         return;
       }
       const done = getProgress().completed || {};

@@ -165,13 +165,21 @@ export default function StageScreen({
             <BookOpen size={22} className={content.status === 'loading' ? 'animate-pulse text-brand' : 'text-content-subtle'} />
           </div>
           <h3 className="mt-3 font-bold text-content">
-            {content.status === 'loading' ? 'جارٍ تحميل أسئلة المادة…' : 'هذه المادة بانتظار المحتوى'}
+            {content.status === 'loading' ? 'نجهّز أسئلة المادة…' : 'أسئلة هذه المادة قادمة قريباً'}
           </h3>
           <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-content-muted">
             {content.status === 'loading'
-              ? 'تُحمّل الأسئلة عند فتح المادة فقط، ثم تُحفظ على جهازك للزيارات التالية.'
-              : 'الهيكل جاهز لكن لم تُضف أسئلة بعد. تُضاف من لوحة الإدارة ثم تتحول تلقائياً إلى جلسات من 8–12 سؤالاً.'}
+              ? 'لحظات فقط — تُحفظ الأسئلة على جهازك بعد أول فتح.'
+              : 'نعمل على إضافة أسئلتها. حتى ذلك الحين يمكنك التدرّب على مواد أخرى من مسارك.'}
           </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-4"
+            onClick={onBack}
+          >
+            <ArrowRight size={15} /> اختر مادة أخرى
+          </Button>
         </Panel>
       ) : (
         <section className="space-y-2">
@@ -272,7 +280,7 @@ export default function StageScreen({
                   <Trophy size={14} className="text-warn" /> تحدي المادة
                 </div>
                 <div className="text-[11px] text-content-muted">
-                  {chal ? `${chal.questions.length} سؤال · النجاح 80%` : 'بانتظار المحتوى'}
+                  {chal ? `${chal.questions.length} سؤال · النجاح 80%` : 'يُفتح قريباً'}
                   {best && <span className="text-accent"> · {best.score}%</span>}
                 </div>
               </div>
@@ -281,7 +289,7 @@ export default function StageScreen({
                   <Play size={12} /> ابدأ
                 </Button>
               ) : (
-                <Badge>{st.allPassed ? 'محتوى غير كافٍ' : 'أكمل الجلسات'}</Badge>
+                <Badge>{st.allPassed ? 'يكتمل قريباً' : 'أكمل الجلسات أولاً'}</Badge>
               )}
             </div>
 

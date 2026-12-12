@@ -271,7 +271,7 @@ export default function Dashboard({ profile, session, switchTab }) {
                 </div>
               ) : (
                 <p className="mt-2 text-sm font-bold text-content">
-                  {dailySession ? '10 أسئلة مختلطة' : 'بانتظار المحتوى'}
+                  {dailySession ? '10 أسئلة مختلطة' : 'يُفتح قريباً'}
                 </p>
               )}
               <p className="mt-0.5 text-xs text-content-subtle">بدون قلوب</p>

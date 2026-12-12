@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import {
   Trophy, Sparkles, CalendarDays, Play, Check, Lock,
   Zap, Puzzle, BookOpen, Flame, Heart, Target, ChevronDown,
@@ -87,7 +87,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
 
   const startDaily = () => {
     if (!dailySession) {
-      toast.info('لا يوجد محتوى كافٍ للتحدي اليومي بعد');
+      toast.info('التحدي اليومي يحتاج مزيداً من الأسئلة — ابدأ بجلسة عادية');
       return;
     }
     setActive({ kind: 'daily', session: dailySession, mode: 'daily' });
@@ -96,7 +96,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const startFree = (subject) => {
     const s = buildFreeSession(subject);
     if (!s) {
-      toast.info('لا يوجد محتوى كافٍ لهذه المادة بعد');
+      toast.info('هذه المادة تحتاج مزيداً من الأسئلة للتدريب الحر');
       return;
     }
     setActive({ kind: 'free', subject, session: s, mode: 'free' });
@@ -105,7 +105,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const startChallenge = (subject) => {
     const s = buildStageChallenge(subject);
     if (!s || s.questions.length < 4) {
-      toast.info('المحتوى غير كافٍ لتحدي المادة بعد');
+      toast.info('تحدي المادة يحتاج مزيداً من الأسئلة — واصل جلساتك');
       return;
     }
     setActive({ kind: 'challenge', subject, session: s, mode: 'challenge' });
@@ -114,7 +114,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const startActivity = (subject, type) => {
     const data = type === 'rapid' ? buildRapidActivity(subject) : buildMatchActivity(subject);
     if (!data) {
-      toast.info('لا يوجد محتوى كافٍ لهذا النشاط');
+      toast.info('هذا النشاط يحتاج مزيداً من الأسئلة — جرّب التحدي اليومي');
       return;
     }
     setActivity({ subject, data });
@@ -193,7 +193,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
               <p className="mt-1 text-sm text-content-muted">
                 {dailySession
                   ? `${dailySession.questions.length} أسئلة مختلطة · مرة واحدة يومياً · بدون قلوب`
-                  : 'بانتظار المحتوى'}
+                  : 'يُفتح قريباً'}
               </p>
               {dailyDone && (
                 <p className="mt-1 text-xs text-content-muted">
@@ -250,7 +250,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-soft">
               <BookOpen size={22} className="text-content-subtle" />
             </div>
-            <p className="mt-3 text-sm text-content-muted">لا توجد مواد لهذه السنة بعد. أضفها من قالب المنهاج.</p>
+            <p className="mt-3 text-sm text-content-muted">لا توجد مواد متاحة لهذه السنة حالياً. جرّب سنة أخرى.</p>
             {switchTab && (
               <Button variant="outline" size="sm" className="mt-4" onClick={() => switchTab('learn')}>
                 فتح مسار التعلّم
@@ -304,7 +304,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
                       </Button>
                     ) : (
                       <Badge tone="neutral">
-                        <Lock size={11} /> {st.allPassed ? 'محتوى غير كافٍ' : 'مغلق'}
+                        <Lock size={11} /> {st.allPassed ? 'يُفتح قريباً' : 'مغلق'}
                       </Badge>
                     )}
                   </div>
