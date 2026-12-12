@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 
@@ -7,6 +7,7 @@ export default function Input({
   error,
   hint,
   icon,
+  trailing,
   type = 'text',
   className = '',
   required,
@@ -14,15 +15,17 @@ export default function Input({
   ...props
 }) {
   const hasError = !!error;
+  const autoId = useId();
+  const inputId = props.id || autoId;
 
   return (
     <div className="flex flex-col gap-2">
       {label && (
         <div className="flex items-baseline gap-2">
-          <label className="text-xs font-semibold text-content-muted leading-none">
+          <label htmlFor={inputId} className="text-xs font-semibold text-content-muted leading-none">
             {label}
           </label>
-          {required && <span className="text-xs text-danger">*</span>}
+          {required && <span className="text-xs text-danger" aria-hidden="true">*</span>}
         </div>
       )}
       <div className="relative group">
@@ -41,13 +44,20 @@ export default function Input({
             transition-all duration-300 ease-out
             ${hasError ? 'border-danger focus:border-danger focus:ring-danger/20' : ''}
             ${icon ? 'pl-11' : ''}
+            ${trailing ? 'pl-12' : ''}
             ${className}
           `}
           aria-label={ariaLabel || label || undefined}
           aria-invalid={hasError || undefined}
           aria-required={required || undefined}
           {...props}
+          id={inputId}
         />
+        {trailing && (
+          <span className="absolute left-2 top-1/2 -translate-y-1/2">
+            {trailing}
+          </span>
+        )}
       </div>
       {hasError && (
         <motion.div

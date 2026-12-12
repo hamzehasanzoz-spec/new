@@ -13,12 +13,15 @@ import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
 import OfflineBanner from './components/ui/OfflineBanner';
 import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
+import PasswordRecovery from './components/PasswordRecovery';
 import { toast, confirmDialog } from './lib/toast';
+import { track } from './lib/analytics';
+import { looksLikeEmail } from './lib/passwords';
 import { shouldPrefetch, runWhenIdle, warmModules } from './lib/prefetch';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { LogIn, UserPlus, Check, AlertCircle, Pause } from 'lucide-react';
+import { LogIn, UserPlus, Check, AlertCircle, Pause, Eye, EyeOff } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
 const importProfile = () => import('./components/Profile');
@@ -89,6 +92,9 @@ export default function App() {
   });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [recovery, setRecovery] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -165,7 +171,8 @@ export default function App() {
       else setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       setSession(session);
       if (session) {
         fetchProfile(session.user.id);
@@ -175,6 +182,10 @@ export default function App() {
         setShowLanding(true);
       }
     });
+    // احتياط: بعض المتصفحات تفتح الرابط برمز في العنوان دون حدث المصادقة.
+    if (typeof window !== 'undefined' && /[#?&]type=recovery/.test(window.location.hash + window.location.search)) {
+      setRecovery(true);
+    }
     return () => subscription.unsubscribe();
   }, []);
 
@@ -217,6 +228,38 @@ export default function App() {
     } finally {
       setAuthLoading(false);
     }
+  };
+
+  const handleForgotPassword = async () => {
+    if (resetLoading) return;
+    if (!looksLikeEmail(email)) {
+      setAuthError('أدخل بريدك الإلكتروني أولاً.');
+      return;
+    }
+    setResetLoading(true);
+    setAuthError('');
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/`,
+      });
+      if (error) throw error;
+      track('password_reset_request', {});
+      toast.success('أرسلنا رابط الاستعادة إلى بريدك.');
+    } catch (err) {
+      setAuthError(authErrorMessage(err));
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const finishRecovery = () => {
+    setRecovery(false);
+    // أزل رمز الاستعادة من العنوان كي لا يعيد التحديث فتح الشاشة.
+    try {
+      if (/type=recovery/.test(window.location.hash + window.location.search)) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch {}
   };
 
   const switchTab = async (newTab) => {
@@ -290,6 +333,16 @@ export default function App() {
         <div className="w-10 h-10 border-4 border-brand/30 border-t-brand rounded-full animate-spin" />
         <p className="text-sm text-content-muted">جارٍ التحميل...</p>
       </div>
+    );
+  }
+
+  // شاشة تعيين كلمة مرور جديدة (رابط الاستعادة من البريد)
+  if (recovery && session) {
+    return (
+      <PasswordRecovery
+        onDone={finishRecovery}
+        onCancel={finishRecovery}
+      />
     );
   }
 
@@ -403,7 +456,7 @@ export default function App() {
                   label="البريد الإلكتروني"
                 />
                 <Input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   name="password"
                   autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   placeholder="••••••••"
@@ -413,7 +466,31 @@ export default function App() {
                   minLength={isSignUp ? 6 : undefined}
                   label="كلمة المرور"
                   hint={isSignUp ? '6 أحرف على الأقل' : undefined}
+                  trailing={(
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                      aria-pressed={showPassword}
+                      className="rounded-md p-1.5 text-content-subtle transition-colors hover:text-content"
+                    >
+                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  )}
                 />
+
+                {!isSignUp && (
+                  <div className="-mt-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      disabled={resetLoading}
+                      className="text-xs font-semibold text-brand hover:underline disabled:opacity-60"
+                    >
+                      {resetLoading ? 'جارٍ الإرسال...' : 'نسيت كلمة المرور؟'}
+                    </button>
+                  </div>
+                )}
 
                 {authError && (
                   <div
