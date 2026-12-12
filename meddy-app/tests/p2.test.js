@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  completeSession, getWeeklyPlan, getSubjectAccuracy, WEEKLY_SESSION_TARGET,
+  completeSession, getWeeklyPlan, getSubjectAccuracy, WEEKLY_SESSION_TARGET, recordAttempt,
 } from '../src/features/learn/progress.js';
 import { buildAskPrompt, requestAskCoach, consumeAskCoach } from '../src/lib/askCoach.js';
 
@@ -58,6 +58,28 @@ test('دقة المواد ترتّب الأضعف أولاً وتستثني ال
     rows.map((r) => [r.subjectId, r.accuracy, r.count]),
     [['step1-cardiovascular', 70, 2], ['step1-renal', 75, 1]],
   );
+});
+
+test('المحاولة الفاشلة تُحتسب في الأسبوع وتُدخل في دقة المادة', () => {
+  local.store.clear();
+  recordAttempt({ sessionId: 'step1-renal#0', score: 40, passed: false });
+  recordAttempt({ sessionId: 'step1-renal#0', score: 50, passed: false });
+
+  // 2 محاولات هذا الأسبوع وإن لم تُجتَز
+  assert.equal(getWeeklyPlan().done, 2);
+
+  // الدقة من المحاولات الفعلية (45%) لا من الجلسات الناجحة فقط
+  const rows = getSubjectAccuracy();
+  assert.deepEqual(rows.map((r) => [r.subjectId, r.accuracy, r.count]), [['step1-renal', 45, 2]]);
+});
+
+test('سجل المحاولات يبقى محدوداً بـ100 عنصر', () => {
+  local.store.clear();
+  for (let i = 0; i < 105; i += 1) {
+    recordAttempt({ sessionId: 'step1-msk#0', score: 50, passed: false });
+  }
+  const raw = JSON.parse(local.store.get(KEY));
+  assert.equal(raw.attempts.length, 100);
 });
 
 test('نص «اسأل المدرّب» يبنى من بيانات السؤال', () => {

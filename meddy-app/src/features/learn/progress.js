@@ -22,6 +22,7 @@ function defaultProgress() {
     streak: { current: 0, longest: 0, lastActive: null, freezeUsedAt: null },
     daily: { date: null, lessons: 0, highScores: 0, xp: 0, claimed: {} },
     weekly: { weekStart: null, xp: 0 },
+    attempts: [], // سجل كل محاولة (نجحت أو لا) — للخطة الأسبوعية وتحليل الضعف
   };
 }
 
@@ -129,6 +130,7 @@ function read() {
   if (!p.challenges || typeof p.challenges !== 'object') { p.challenges = {}; changed = true; }
   if (typeof p.freezes !== 'number' || p.freezes < 0) { p.freezes = 0; changed = true; }
   if (p.freezes > MAX_FREEZES) { p.freezes = MAX_FREEZES; changed = true; }
+  if (!Array.isArray(p.attempts)) { p.attempts = []; changed = true; }
 
   p.daily = { ...defaultProgress().daily, ...(p.daily || {}) };
   p.weekly = { ...defaultProgress().weekly, ...(p.weekly || {}) };
@@ -189,6 +191,21 @@ export function isCompleted(sessionId) {
   return !!read().completed[sessionId];
 }
 
+/* ── سجل المحاولات ────────────────────────────────────────────────────────── */
+/**
+ * يسجّل محاولة جلسة (نجحت أو لا) — بلا XP.
+ * يُستخدم في «الخطة الأسبوعية» و«نقاط الضعف» حتى تُحتسب المحاولة الفاشلة
+ * جهداً حقيقياً، بدل أن يرى الطالب تقدّماً صفرياً بعد دراسة فعلية.
+ */
+export function recordAttempt({ sessionId, score = 0, passed = false, kind = 'normal' } = {}) {
+  if (!sessionId) return read();
+  const p = read();
+  p.attempts.push({ sessionId, score, passed: !!passed, kind, at: new Date().toISOString() });
+  if (p.attempts.length > 100) p.attempts = p.attempts.slice(-100);
+  write(p);
+  return read();
+}
+
 /* ── الخطة الأسبوعية ──────────────────────────────────────────────────────── */
 export const WEEKLY_SESSION_TARGET = 4;
 
@@ -197,11 +214,18 @@ export function getWeeklyPlan(now = Date.now()) {
   const p = read();
   const weekStart = weekStartStr();
   const startMs = new Date(`${weekStart}T00:00:00`).getTime();
-  const done = Object.values(p.completed || {}).filter((c) => {
-    if (!c?.at) return false;
-    const t = new Date(c.at).getTime();
+
+  const inWeek = (iso) => {
+    const t = iso ? new Date(iso).getTime() : NaN;
     return Number.isFinite(t) && t >= startMs && t <= now;
-  }).length;
+  };
+
+  const attemptCount = p.attempts.filter((a) => inWeek(a.at)).length;
+  // حسابات قديمة (قبل سجل المحاولات): نرجع إلى الجلسات الناجحة.
+  const completedCount = Object.values(p.completed || {})
+    .filter((c) => inWeek(c?.at)).length;
+  const done = attemptCount > 0 ? attemptCount : completedCount;
+
   const target = WEEKLY_SESSION_TARGET;
   return {
     done,
@@ -214,22 +238,25 @@ export function getWeeklyPlan(now = Date.now()) {
 
 /* ── دقة الأداء لكل مادة ──────────────────────────────────────────────────── */
 /**
- * متوسط درجات الجلسات لكل مادة، مرتّباً من الأضعف.
- * يستخدم `completed[id].score` — معرّف الجلسة يبدأ بمعرّف المادة (`subjectId#i`).
- * عندما تصبح `topic` متاحة في المكتبة تُضاف نسخة أدق بلا تغيير هنا.
+ * متوسط درجات كل مادة من سجل المحاولات (ويشمل المحاولات الفاشلة)،
+ * مرتّباً من الأضعف. عند غياب السجل نرجع إلى الجلسات الناجحة.
  */
 export function getSubjectAccuracy() {
   const p = read();
   const map = new Map();
 
-  Object.entries(p.completed || {}).forEach(([id, c]) => {
-    if (typeof c?.score !== 'number') return;
-    const subjectId = String(id).split('#')[0];
-    if (!subjectId || subjectId === 'daily') return;
+  const source = p.attempts.length
+    ? p.attempts.map((a) => ({ id: a.sessionId, score: a.score, at: a.at }))
+    : Object.entries(p.completed || {}).map(([id, c]) => ({ id, score: c?.score, at: c?.at }));
+
+  source.forEach((row) => {
+    if (typeof row.score !== 'number') return;
+    const subjectId = String(row.id || '').split('#')[0];
+    if (!subjectId || subjectId === 'daily' || subjectId === 'retry') return;
     const cur = map.get(subjectId) || { subjectId, scoreSum: 0, count: 0, lastAt: 0 };
-    cur.scoreSum += c.score;
+    cur.scoreSum += row.score;
     cur.count += 1;
-    const t = c.at ? new Date(c.at).getTime() : 0;
+    const t = row.at ? new Date(row.at).getTime() : 0;
     if (Number.isFinite(t) && t > cur.lastAt) cur.lastAt = t;
     map.set(subjectId, cur);
   });

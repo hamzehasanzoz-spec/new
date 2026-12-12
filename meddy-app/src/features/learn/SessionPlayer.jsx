@@ -9,7 +9,7 @@ import Button from '../../components/ui/Button';
 import Celebration from '../../components/ui/Celebration';
 import {
   completeSession, completeChallenge, completeDailyChallenge,
-  loseHeart, getProgress, addMistakes, getMaxHearts, getLevel,
+  loseHeart, getProgress, addMistakes, getMaxHearts, getLevel, recordAttempt,
 } from './progress';
 import { buildSessions } from './sessions';
 import { syncLesson } from './sync';
@@ -124,6 +124,9 @@ export default function SessionPlayer({
     const total = questions.length;
     const score = answered.length ? Math.round((correct / answered.length) * 100) : 0;
     const passed = score >= (session.passScore || 60) && answered.length === total;
+
+    // سجل المحاولة: يُحتسب في الخطة الأسبوعية وتحليل الضعف حتى لو لم تُجتَز.
+    recordAttempt({ sessionId: session.id, score, passed, kind: mode });
 
     let awardedXp = 0;
     let firstPass = false;
