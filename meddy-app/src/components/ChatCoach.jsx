@@ -31,7 +31,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const [depthOpen, setDepthOpen] = useState(false);
   const [askContext, setAskContext] = useState(null);
 
-  const bottomRef = useRef(null);
+  const messagesRef = useRef(null);
   const textareaRef = useRef(null);
   const isMobile = useIsMobile();
   // على الجوال تبدأ الدردشة مركّزة على المحادثة (السجل عبر زر القائمة)، وعلى الشاشات الكبيرة يظهر السجل مباشرة.
@@ -40,7 +40,11 @@ export default function ChatCoach({ profile, session, addToast }) {
 
   useEffect(() => { setShowSidebar(!isMobile); }, [isMobile]);
   useEffect(() => { if (userId) refreshConversations(); }, [userId]);
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
+  // نمرّر نافذة الرسائل نفسها فقط؛ scrollIntoView كان يحرّك الصفحة كلها
+  useEffect(() => {
+    const el = messagesRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [messages, loading]);
 
   // نيّة «اسأل المدرّب عن هذا السؤال»: نعبّئ الحقل ونترك الإرسال للطالب.
   useEffect(() => {
@@ -330,7 +334,7 @@ export default function ChatCoach({ profile, session, addToast }) {
         </div>
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-6" data-lenis-prevent>
+        <div ref={messagesRef} className="flex-1 overflow-y-auto p-4 md:p-6" data-lenis-prevent>
           <div className="max-w-3xl mx-auto space-y-6">
           {/* حالة الخطأ في الدردشة */}
           {chatError && (
@@ -397,7 +401,6 @@ export default function ChatCoach({ profile, session, addToast }) {
             </div>
           )}
            
-          <div ref={bottomRef} />
           </div>
         </div>
 

@@ -23,16 +23,16 @@ export const MASCOT_STATES = {
 
 // خريطة الصور البسيطة - صورة واحدة لكل حالة من ملفات الويب الموجودة
 const STATE_IMAGES = {
-  [MASCOT_STATES.IDLE]: '/assets/neutral.png',
-  [MASCOT_STATES.LISTENING]: '/assets/curious.png',
-  [MASCOT_STATES.THINKING]: '/assets/thinking.png',
-  [MASCOT_STATES.TALKING]: '/assets/thinking.png',
-  [MASCOT_STATES.HAPPY]: '/assets/happy.png',
-  [MASCOT_STATES.SAD]: '/assets/sad close up.jfif',
-  [MASCOT_STATES.LOADING]: '/assets/thinking.png',
-  [MASCOT_STATES.SUCCESS]: '/assets/happy.png',
-  [MASCOT_STATES.ERROR]: '/assets/sad close up.jfif',
-  [MASCOT_STATES.WELCOME]: '/assets/welcome.png',
+  [MASCOT_STATES.IDLE]: '/assets/neutral.webp',
+  [MASCOT_STATES.LISTENING]: '/assets/curious.webp',
+  [MASCOT_STATES.THINKING]: '/assets/thinking.webp',
+  [MASCOT_STATES.TALKING]: '/assets/thinking.webp',
+  [MASCOT_STATES.HAPPY]: '/assets/happy.webp',
+  [MASCOT_STATES.SAD]: '/assets/sad.webp',
+  [MASCOT_STATES.LOADING]: '/assets/thinking.webp',
+  [MASCOT_STATES.SUCCESS]: '/assets/happy.webp',
+  [MASCOT_STATES.ERROR]: '/assets/sad.webp',
+  [MASCOT_STATES.WELCOME]: '/assets/welcome.webp',
 };
 
 // ألوان الهالة لكل حالة (خفيفة)

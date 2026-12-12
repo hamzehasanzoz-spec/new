@@ -14,19 +14,25 @@ import GlobalToastHost from './components/ui/GlobalToastHost';
 import OfflineBanner from './components/ui/OfflineBanner';
 import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
 import { toast, confirmDialog } from './lib/toast';
+import { shouldPrefetch, runWhenIdle, warmModules } from './lib/prefetch';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { LogIn, UserPlus, Check, AlertCircle, Pause } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
-const Profile = lazy(() => import('./components/Profile'));
+const importProfile = () => import('./components/Profile');
+const importLearn = () => import('./features/learn/LearnPath');
+const importPractice = () => import('./features/challenge/ChallengeHub');
+const importChat = () => import('./components/ChatCoach');
+
+const Profile = lazy(importProfile);
 const QuizBank = lazy(() => import('./components/QuizBank'));
 const WeeklyCheckin = lazy(() => import('./components/WeeklyCheckin'));
 const Exam = lazy(() => import('./components/Exam'));
-const Challenge = lazy(() => import('./features/challenge/ChallengeHub'));
-const Learn = lazy(() => import('./features/learn/LearnPath'));
-const ChatCoach = lazy(() => import('./components/ChatCoach'));
+const Challenge = lazy(importPractice);
+const Learn = lazy(importLearn);
+const ChatCoach = lazy(importChat);
 const MyConversations = lazy(() => import('./components/MyConversations'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const FilesLibrary = lazy(() => import('./features/admin/FilesLibrary'));
@@ -97,13 +103,18 @@ export default function App() {
   useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
 
   // إظهار التعريف المتحرك مرة واحدة بعد الدخول
-  useEffect(() => {
-    if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
+  useEffect(() => {    if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
   }, [session, profile]);
 
   // الواجهة عربية بالكامل حالياً؛ نثبّت الاتجاه حتى يكتمل i18n
   useEffect(() => {
     applyLang('ar');
+  }, []);
+
+  // التطبيق يبدأ من أعلى الصفحة دائماً؛ لا نترك المتصفح يستعيد تمريراً قديماً
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
   }, []);
 
   // مزامنة activeTab مع الـ hash (يدعم back/forward + 404)
@@ -128,7 +139,23 @@ export default function App() {
     }
     const main = document.getElementById('main-content');
     if (main) main.focus({ preventScroll: true });
+    // التبويب الجديد يبدأ من الأعلى دائماً
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    } catch {}
   }, [activeTab]);
+
+  // تسخين حزم التبويبات الأساسية بعد الدخول وفي وقت الخمول فقط
+  useEffect(() => {
+    if (!session) return undefined;
+    const conn = typeof navigator !== 'undefined'
+      ? (navigator.connection || navigator.mozConnection || navigator.webkitConnection)
+      : null;
+    if (!shouldPrefetch(conn)) return undefined;
+    return runWhenIdle(() => warmModules([importLearn, importPractice, importProfile, importChat]));
+  }, [session]);
 
   // نظام المصادقة
   useEffect(() => {

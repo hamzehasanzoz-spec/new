@@ -1,0 +1,62 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+const { shouldPrefetch, runWhenIdle, warmModules } = await import('../src/lib/prefetch.js');
+
+test('التحميل المسبق يُمنع على الشبكات البطيئة أو عند توفير البيانات', () => {
+  assert.equal(shouldPrefetch(null), true);
+  assert.equal(shouldPrefetch(undefined), true);
+  assert.equal(shouldPrefetch({ effectiveType: '4g' }), true);
+  assert.equal(shouldPrefetch({ effectiveType: '3g' }), true);
+  assert.equal(shouldPrefetch({ effectiveType: '2g' }), false);
+  assert.equal(shouldPrefetch({ effectiveType: 'slow-2g' }), false);
+  assert.equal(shouldPrefetch({ effectiveType: '4g', saveData: true }), false);
+});
+
+test('runWhenIdle يستخدم requestIdleCallback ويُلغي عند التنظيف', () => {
+  const calls = [];
+  let cancelled = null;
+  globalThis.window = {
+    requestIdleCallback: (fn) => { calls.push(fn); return 42; },
+    cancelIdleCallback: (id) => { cancelled = id; },
+  };
+  const cleanup = runWhenIdle(() => calls.push('ran'));
+  assert.equal(calls.length, 1);
+  assert.equal(typeof cleanup, 'function');
+  cleanup();
+  assert.equal(cancelled, 42);
+  delete globalThis.window;
+});
+
+test('runWhenIdle يعود إلى setTimeout عند غياب requestIdleCallback', async () => {
+  globalThis.window = { setTimeout, clearTimeout };
+  let ran = false;
+  const cleanup = runWhenIdle(() => { ran = true; }, { timeout: 5 });
+  assert.equal(typeof cleanup, 'function');
+  cleanup();
+  assert.equal(ran, false);
+  delete globalThis.window;
+});
+
+test('warmModules لا يرمي عند فشل أحد الوحدات', () => {
+  assert.doesNotThrow(() => warmModules([
+    () => { throw new Error('boom'); },
+    () => Promise.reject(new Error('nope')),
+    () => Promise.resolve({ ok: true }),
+  ]));
+});
+
+test('صور الشخصية بصيغة webp خفيفة ولا ملفات قديمة ثقيلة', () => {
+  const src = readFileSync(join(root, 'src/components/CoachMascotPro.jsx'), 'utf8');
+  assert.ok(!/\.png|\.jfif/.test(src.split('const STATE_IMAGES')[1].split('};')[0]), 'mascot map must only use .webp');
+  const files = readdirSync(join(root, 'public/assets'));
+  for (const f of ['neutral.webp', 'sad.webp', 'happy.webp', 'thinking.webp', 'curious.webp', 'welcome.webp']) {
+    assert.ok(files.includes(f), `missing ${f}`);
+  }
+  assert.ok(!files.some((f) => /\.(png|jfif|jpg)$/i.test(f)), 'legacy mascot images still present');
+});
