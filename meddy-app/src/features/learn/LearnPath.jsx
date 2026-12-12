@@ -14,7 +14,7 @@ import {
 import {
   getProgress, getMaxHearts, getLevel,
 } from './progress';
-import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
+import { fetchCloudProgress, mergeCloudIntoLocal, flushLessonQueue } from './sync';
 import { syncReviewCards } from './srsCloud';
 import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent, consumeStartFirstIntent } from './srs';
 import { loadSubject } from '../../content/library';
@@ -77,9 +77,17 @@ export default function LearnPath({ profile, session, switchTab }) {
   useEffect(() => {
     const uid = session?.user?.id;
     if (!uid) return;
-    fetchCloudProgress(uid).then((rows) => mergeCloudIntoLocal(rows));
+    // 1) ارفع ما علق في الصادر، 2) اسحب التقدّم السحابي، 3) ادمجه محلياً.
+    const pull = () => flushLessonQueue(uid)
+      .then(() => fetchCloudProgress(uid))
+      .then((rows) => mergeCloudIntoLocal(rows));
+    pull();
     // بطاقات المراجعة: سحب + دمج + رفع ما هو أحدث محلياً (أفضل جهد)
     syncReviewCards(uid);
+    // عند عودة الاتصال: أعد المحاولة بلا تدخل من الطالب
+    const onOnline = () => { pull(); syncReviewCards(uid); };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
   }, [session]);
 
   /* ── تغيير الكلية: إعادة ضبط المسار والوحدة ──────────────────────────── */
