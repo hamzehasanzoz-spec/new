@@ -2,12 +2,13 @@
 import {
   Trophy, Sparkles, CalendarDays, Play, Check, Lock,
   Zap, Puzzle, BookOpen, Flame, Heart, Target, ChevronDown,
+  RotateCcw, AlertCircle,
 } from 'lucide-react';
 import {
   Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar, StatStrip,
 } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
-import { getFaculty, getFacultyTracks } from '../../content/curriculum';
+import { getFacultyTracks } from '../../content/curriculum';
 import { getSystem, facultySlugToKey } from '../../content';
 import {
   buildDailyChallenge, buildFreeSession, buildStageChallenge,
@@ -19,11 +20,11 @@ import {
 import SessionPlayer from '../learn/SessionPlayer';
 import ActivityPlayer from '../learn/ActivityPlayer';
 import ShowMore from '../../components/ui/ShowMore';
+import { buildReviewSession, getReviewSummary } from '../learn/srs';
 import { toast } from '../../lib/toast';
 
 export default function ChallengeHub({ profile, session, switchTab }) {
   const faculty = facultySlugToKey(profile?.faculty_slug);
-  const facultyDef = getFaculty(faculty);
   const tracks = useMemo(() => getFacultyTracks(faculty), [faculty]);
 
   const [progress, setProgress] = useState(() => getProgress());
@@ -32,12 +33,25 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const [trackId, setTrackId] = useState(null);
   const [practiceId, setPracticeId] = useState(null);
   const [showAllSubjects, setShowAllSubjects] = useState(false);
+  const [reviewDue, setReviewDue] = useState(() => getReviewSummary().due);
 
   useEffect(() => {
-    const onChange = () => setProgress(getProgress());
+    const onChange = () => {
+      setProgress(getProgress());
+      setReviewDue(getReviewSummary().due);
+    };
     window.addEventListener('meddy-progress-change', onChange);
     return () => window.removeEventListener('meddy-progress-change', onChange);
   }, []);
+
+  const startReview = () => {
+    const s = buildReviewSession({ limit: 12 });
+    if (!s) {
+      toast.info('لا توجد أسئلة مستحقة للمراجعة الآن');
+      return;
+    }
+    setActive({ subject: null, session: s, mode: 'review' });
+  };
 
   /* ── اختيار المسار/السنة ───────────────────────────────────────────────── */
   const selectableTracks = useMemo(
@@ -163,9 +177,9 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   return (
     <Page>
       <PageHeader
-        icon={Trophy}
-        title="التحدي"
-        description={facultyDef.label}
+        icon={Zap}
+        title="تدرّب"
+        description="راجع ما نسيت، وثبّت ما تعلمت."
         actions={(
           <StatStrip
             items={[
@@ -176,6 +190,44 @@ export default function ChallengeHub({ profile, session, switchTab }) {
           />
         )}
       />
+
+      {/* ── مراجعة اليوم — الإجراء الأساسي ────────────────────────────────── */}
+      <Panel className="relative overflow-hidden p-5">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${reviewDue > 0 ? 'bg-brand text-white' : 'border border-border bg-surface-soft text-content-subtle'}`}>
+              <RotateCcw size={21} />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-bold text-content">مراجعة اليوم</h2>
+                {reviewDue > 0 ? (
+                  <Badge tone="warn"><AlertCircle size={12} /> {reviewDue} مستحق</Badge>
+                ) : (
+                  <Badge tone="success"><Check size={12} /> لا شيء مستحق</Badge>
+                )}
+              </div>
+              <p className="mt-1 text-sm text-content-muted">
+                {reviewDue > 0
+                  ? 'أسئلة أخطأت فيها سابقاً · بلا قلوب · XP مرة يومياً'
+                  : 'عد غداً — أو راجع بنك أخطائك الآن.'}
+              </p>
+            </div>
+          </div>
+          {reviewDue > 0 ? (
+            <Button variant="primary" size="sm" onClick={startReview}>
+              <Play size={15} /> ابدأ المراجعة
+            </Button>
+          ) : (
+            switchTab && (
+              <Button variant="outline" size="sm" onClick={() => switchTab('bank')}>
+                <BookOpen size={15} /> بنك الأخطاء
+              </Button>
+            )
+          )}
+        </div>
+      </Panel>
 
       {/* ── التحدي اليومي ─────────────────────────────────────────────────── */}
       <Panel className="relative overflow-hidden p-5">

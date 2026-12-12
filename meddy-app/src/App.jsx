@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+﻿import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { supabase } from './lib/supabase';
 import Dashboard from './components/Dashboard';
 import Logo from './components/Logo';
@@ -34,7 +34,7 @@ const Questionnaire = lazy(() => import('./components/Questionnaire'));
 const Waitlist = lazy(() => import('./components/Waitlist'));
 const FloatingCoachPro = lazy(() => import('./components/FloatingCoachPro'));
 
-const TAB_ALIASES = { games: 'challenge' };
+const TAB_ALIASES = { games: 'practice', challenge: 'practice' };
 
 /** هيكل تحميل موحّد للشاشات المؤجّلة (lazy) */
 function ScreenFallback() {
@@ -64,7 +64,7 @@ const PAGE_TITLES = {
   chat: 'الدردشة',
   'my-chats': 'محادثاتي',
   files: 'المكتبة',
-  challenge: 'التحدي',
+  practice: 'تدرّب',
   exam: 'محاكاة امتحان',
   bank: 'بنك الأخطاء',
   weekly: 'التقرير الأسبوعي',
@@ -224,7 +224,7 @@ export default function App() {
         />
       )}
       {activeTab === 'files' && <FilesLibrary session={session} profile={profile} />}
-      {activeTab === 'challenge' && <Challenge session={session} profile={profile} switchTab={switchTab} />}
+      {activeTab === 'practice' && <Challenge session={session} profile={profile} switchTab={switchTab} />}
       {activeTab === 'bank' && <QuizBank session={session} />}
       {activeTab === 'weekly' && <WeeklyCheckin session={session} profile={profile} />}
       {activeTab === 'exam' && <Exam profile={profile} session={session} setActiveWork={setActiveWork} />}

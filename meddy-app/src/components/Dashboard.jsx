@@ -9,6 +9,7 @@ import Button from './ui/Button';
 import { toast } from '../lib/toast';
 import EmptyState from './ui/EmptyState';
 import ProgressRing from './ui/ProgressRing';
+import DailyPlan from './DailyPlan';
 import Disclosure from './ui/Disclosure';
 import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
@@ -21,7 +22,7 @@ import {
   getProgress, levelInfo, nextHeartIn, getDailyChallengeResult,
   getDailyProgress, setDailyGoal,
 } from '../features/learn/progress';
-import { getReviewSummary, requestReviewIntent, requestContinueIntent } from '../features/learn/srs';
+import { getReviewSummary, requestReviewIntent, requestContinueIntent, isReviewDoneToday } from '../features/learn/srs';
 import { LeagueCard, DailyQuests, HeartsShop, StreakFreezeShop } from '../features/learn/Gamification';
 
 /**
@@ -69,7 +70,6 @@ export default function Dashboard({ profile, session, switchTab }) {
   const lvl = levelInfo(progress.xp);
   const maxHearts = lvl.maxHearts;
   const heartTimer = nextHeartIn(progress);
-  const mistakesCount = Object.keys(progress.mistakes || {}).length;
   const daily = getDailyProgress();
 
   const startReview = () => {
@@ -123,6 +123,7 @@ export default function Dashboard({ profile, session, switchTab }) {
     return buildDailyChallenge(all, faculty);
   }, [faculty]);
   const dailyDone = getDailyChallengeResult();
+  const reviewDoneToday = isReviewDoneToday();
 
   const subjectCounts = {};
   (cloud?.wrongAnswers || []).forEach((w) => {
@@ -183,7 +184,7 @@ export default function Dashboard({ profile, session, switchTab }) {
           </div>
         </Panel>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="grid gap-4">
           {/* هدف اليوم — مرئي فوق الطية */}
           <Panel className="flex flex-col justify-between p-4 sm:col-span-2 lg:col-span-1">
             <div>
@@ -246,65 +247,39 @@ export default function Dashboard({ profile, session, switchTab }) {
               </p>
             )}
           </Panel>
-
-          {/* مراجعة اليوم */}
-          <Panel className="flex flex-col justify-between p-4">
-            <div>
-              <div className={`flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider ${reviewDue > 0 ? 'text-brand' : 'text-danger'}`}>
-                {reviewDue > 0 ? <RotateCcw size={13} /> : <AlertCircle size={13} />} مراجعة
-              </div>
-              <div className="mt-2 flex items-baseline gap-1.5">
-                <span className="nums text-2xl font-bold text-content">{reviewDue || mistakesCount}</span>
-                <span className="text-xs text-content-muted">{reviewDue > 0 ? 'مستحق الآن' : 'سؤال'}</span>
-              </div>
-              <p className="mt-0.5 text-xs text-content-subtle">
-                {reviewDue > 0 ? 'مراجعة متباعدة · بلا قلوب' : 'في بنك الأخطاء'}
-              </p>
-            </div>
-            <Button
-              variant={reviewDue > 0 ? 'primary' : 'outline'}
-              size="sm"
-              fullWidth
-              className="mt-3"
-              disabled={reviewDue === 0 && mistakesCount === 0}
-              onClick={() => (reviewDue > 0 ? startReview() : switchTab?.('bank'))}
-            >
-              {reviewDue > 0 ? <RotateCcw size={14} /> : <AlertCircle size={14} />}
-              {reviewDue > 0 ? 'ابدأ المراجعة' : 'فتح بنك الأخطاء'}
-            </Button>
-          </Panel>
-
-          {/* تحدي اليوم */}
-          <Panel className="flex flex-col justify-between p-4">
-            <div>
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-warn">
-                <Trophy size={13} /> تحدي اليوم
-              </div>
-              {dailyDone ? (
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="nums text-2xl font-bold text-content">{dailyDone.score}%</span>
-                  <span className="text-xs text-content-muted">أُنجز اليوم</span>
-                </div>
-              ) : (
-                <p className="mt-2 text-sm font-bold text-content">
-                  {dailySession ? '10 أسئلة مختلطة' : 'يُفتح قريباً'}
-                </p>
-              )}
-              <p className="mt-0.5 text-xs text-content-subtle">بدون قلوب</p>
-            </div>
-            <Button
-              variant={dailyDone ? 'outline' : 'primary'}
-              size="sm"
-              fullWidth
-              className="mt-3"
-              onClick={() => switchTab?.('challenge')}
-            >
-              {dailyDone ? <Trophy size={14} /> : <Play size={14} />}
-              {dailyDone ? 'عرض التحديات' : 'ابدأ التحدي'}
-            </Button>
-          </Panel>
         </div>
       </div>
+
+      {/* ── خطة اليوم: تابع، راجع، ثبّت ─────────────────────────────────── */}
+      <DailyPlan
+        tasks={[
+          {
+            id: 'continue',
+            icon: Play,
+            label: 'تابع التعلّم',
+            hint: nextUp ? `${nextUp.subject.ar} · ${nextUp.session?.title || 'الجلسة الأولى'}` : 'افتح مسارك واختر مادة',
+            done: !!progress.daily?.lessons,
+            onClick: openNext,
+          },
+          {
+            id: 'review',
+            icon: RotateCcw,
+            label: 'راجع المستحق',
+            hint: reviewDue > 0 ? `${reviewDue} سؤالاً · بلا قلوب` : 'لا مراجعة مستحقة الآن',
+            done: reviewDoneToday,
+            disabled: reviewDue === 0,
+            onClick: reviewDue > 0 ? startReview : () => switchTab?.('bank'),
+          },
+          {
+            id: 'consolidate',
+            icon: Trophy,
+            label: 'ثبّت بالتحدي',
+            hint: dailyDone ? `أُنجز اليوم · ${dailyDone.score}%` : (dailySession ? 'تحدي اليوم · 10 أسئلة' : 'يُفتح قريباً'),
+            done: !!dailyDone,
+            onClick: () => switchTab?.('practice'),
+          },
+        ]}
+      />
 
       {/* ── شريط أرقام هادئ ──────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">

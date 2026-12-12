@@ -13,7 +13,7 @@ import {
 } from './progress';
 import { buildSessions } from './sessions';
 import { syncLesson } from './sync';
-import { recordReview } from './srs';
+import { recordReview, markReviewDone } from './srs';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
 import { feedback } from '../../lib/feedback';
@@ -156,6 +156,8 @@ export default function SessionPlayer({
     const wrong = questions.filter((q) => answered.some((a) => a.qid === q.id && !a.correct));
     const preselect = {};
     wrong.forEach((q) => { preselect[q.id] = true; });
+
+    if (isReview && answered.length === total) markReviewDone();
 
     setResult({
       total, answered: answered.length, correct, score, passed,

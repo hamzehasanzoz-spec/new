@@ -222,6 +222,19 @@ export function getReviewCards() {
   return Object.values(readSrs().cards).sort((a, b) => a.due - b.due);
 }
 
+/* ── إتمام مراجعة اليوم (لخطة اليوم) ──────────────────────────────────────── */
+const REVIEW_DAY_KEY = 'meddy_review_last_day';
+
+/** يُسجّل أن الطالب أتمّ مراجعة اليوم. */
+export function markReviewDone(now = Date.now()) {
+  try { localStorage.setItem(REVIEW_DAY_KEY, dayKey(now)); } catch {}
+}
+
+/** هل أتمّ الطالب مراجعة اليوم؟ */
+export function isReviewDoneToday(now = Date.now()) {
+  try { return localStorage.getItem(REVIEW_DAY_KEY) === dayKey(now); } catch { return false; }
+}
+
 /* ── نيّة بدء المراجعة من تبويب آخر (الرئيسية ← التعلّم) ───────────────────── */
 export function requestReviewIntent() {
   try { sessionStorage.setItem(INTENT_KEY, '1'); } catch {}

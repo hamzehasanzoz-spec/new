@@ -5,8 +5,9 @@ const DICT = {
   ar: {
     'nav.learn': 'تعلّم',
     'nav.dashboard': 'الرئيسية',
-    'nav.chat': 'الدردشة',
-    'nav.challenge': 'التحدي',
+    'nav.chat': 'المدرّب',
+    'nav.practice': 'تدرّب',
+    'nav.challenge': 'تدرّب',
     'nav.profile': 'حسابي',
     'nav.my-chats': 'محادثاتي',
     'nav.files': 'المكتبة',
@@ -29,8 +30,9 @@ const DICT = {
   en: {
     'nav.learn': 'Learn',
     'nav.dashboard': 'Home',
-    'nav.chat': 'Chat',
-    'nav.challenge': 'Challenge',
+    'nav.chat': 'Coach',
+    'nav.practice': 'Practice',
+    'nav.challenge': 'Practice',
     'nav.profile': 'Profile',
     'nav.my-chats': 'My Chats',
     'nav.files': 'Library',
