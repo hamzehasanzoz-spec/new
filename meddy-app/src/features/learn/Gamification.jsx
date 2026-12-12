@@ -31,11 +31,11 @@ export function LeagueCard() {
         </div>
         <div className="flex-1">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-content">دوري {current.label}</h3>
+            <h3 className="font-bold text-content">الدوري {current.label}</h3>
             <span className="text-xs text-content-subtle nums">{weekly} XP هذا الأسبوع</span>
           </div>
           <p className="text-[11px] text-content-subtle">
-            {next ? `متبقٍ ${remaining} XP للدوري ${next.label}` : 'وصلت أعلى دوري — حافظ على وتيرتك'}
+            {next ? `متبقٍ ${remaining} XP إلى ${next.label}` : 'وصلت أعلى دوري — حافظ على وتيرتك'}
           </p>
         </div>
       </div>
