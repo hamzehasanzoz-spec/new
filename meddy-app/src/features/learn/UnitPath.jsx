@@ -3,10 +3,9 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Play, Sparkles } from 'lucide-react';
 import PathNode from '../../components/ui/PathNode';
 import PathTrail from '../../components/ui/PathTrail';
-import Pressable from '../../components/ui/Pressable';
 import ShowMore from '../../components/ui/ShowMore';
+import Button from '../../components/ui/Button';
 import { Badge, ProgressBar } from '../../components/ui/Page';
-import { spring } from '../../lib/motion/tokens';
 import {
   buildPathLayout, pathD, pathHeight, pathProgress, currentNode, withStates,
 } from './pathLayout';
@@ -72,12 +71,6 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
   const passedSessions = stages.reduce((a, s) => a + s.stats.passed, 0);
   const pct = totalSessions ? Math.round((passedSessions / totalSessions) * 100) : 0;
 
-  const scrollToCurrent = () => {
-    if (!cur) return;
-    const el = document.getElementById(`stage-${cur.id}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
   return (
     <div className="space-y-4">
       {/* رأس الوحدة */}
@@ -103,11 +96,24 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
               {passedSessions}/{totalSessions} جلسة
             </span>
           </div>
+          {cur && (
+            <Button
+              variant="primary"
+              size="sm"
+              className="mt-4 w-full sm:w-auto"
+              onClick={() => {
+                const stage = stages.find((s) => s.id === cur.id);
+                if (stage) onOpenStage(stage.subject);
+              }}
+            >
+              <Play size={15} /> تابع من حيث توقفت
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* المسار المتعرّج */}
-      <div className="relative mx-auto w-full max-w-[420px]">
+      {/* المسار المتعرّج — الارتفاع صريح لأن العُقد مطلقة الموضع */}
+      <div className="relative mx-auto w-full max-w-[420px]" style={{ height }}>
         <PathTrail d={d} height={height} progress={progress} width={320} />
 
         {points.map((p) => (
@@ -144,24 +150,6 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
       {/* عرض المزيد (الإفصاح التدريجي) */}
       {hiddenCount > 0 && (
         <ShowMore hiddenCount={hiddenCount} expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
-      )}
-
-      {/* زر «تابع» عائم */}
-      {cur && (
-        <div className="sticky bottom-4 z-30 flex justify-center">
-          <Pressable kind="button" as="button" onClick={scrollToCurrent}>
-            <motion.span
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={spring.soft}
-              className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white"
-              style={{ boxShadow: '0 4px 0 0 #6D28D9' }}
-            >
-              <Play size={15} fill="currentColor" />
-              تابع من حيث توقفت
-            </motion.span>
-          </Pressable>
-        </div>
       )}
 
       {stages.length === 0 && (
