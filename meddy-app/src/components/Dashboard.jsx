@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Flame, Heart, Sparkles, Trophy, BookOpen, ArrowLeft, Play,
   FolderOpen, MessageSquare, AlertCircle, Gem, TrendingUp, Library,
-  RotateCcw, Target, Check, Pencil,
+  RotateCcw, Target, Check, Pencil, X,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, ProgressBar, Badge } from './ui/Page';
 import Button from './ui/Button';
@@ -26,6 +26,7 @@ import {
   getDailyProgress, setDailyGoal,
 } from '../features/learn/progress';
 import { getReviewSummary, requestReviewIntent, requestContinueIntent, isReviewDoneToday } from '../features/learn/srs';
+import { getResume, clearResume, requestResumeIntent } from '../features/learn/sessionResume';
 import { LeagueCard, DailyQuests, HeartsShop, StreakFreezeShop } from '../features/learn/Gamification';
 
 /**
@@ -88,6 +89,18 @@ export default function Dashboard({ profile, session, switchTab }) {
     switchTab?.('learn');
   };
 
+  /** يستأنف الجلسة المقطوعة من نفس السؤال. */
+  const resumeSession = () => {
+    if (!resume) return;
+    requestResumeIntent(resume);
+    switchTab?.('learn');
+  };
+
+  const dismissResume = () => {
+    clearResume();
+    setResume(null);
+  };
+
   const chooseGoal = (xp) => {
     setDailyGoal(xp);
     setProgress(getProgress());
@@ -127,6 +140,7 @@ export default function Dashboard({ profile, session, switchTab }) {
   }, [faculty]);
   const dailyDone = getDailyChallengeResult();
   const reviewDoneToday = isReviewDoneToday();
+  const [resume, setResume] = useState(() => getResume());
 
   const subjectCounts = {};
   (cloud?.wrongAnswers || []).forEach((w) => {
@@ -153,6 +167,38 @@ export default function Dashboard({ profile, session, switchTab }) {
 
       {/* ── تذكير واحد بلطف عند تفويت يوم ─────────────────────────────────── */}
       <ReminderBanner onContinue={openNext} />
+
+      {/* ── استئناف جلسة قُطعت ────────────────────────────────────────────── */}
+      {resume && (
+        <Panel className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warn/10 text-warn">
+              <RotateCcw size={17} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-content">لديك جلسة لم تُكملها</p>
+              <p className="truncate text-[11px] text-content-subtle">
+                {resume.subjectName || 'جلستك'} · {resume.sessionTitle || ''} · السؤال{' '}
+                <span className="nums">{Math.min((resume.nextIndex || 0) + 1, resume.total || 0)}</span>
+                {resume.total ? <span className="nums"> / {resume.total}</span> : null}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Button variant="primary" size="sm" onClick={resumeSession}>
+              <Play size={14} /> استئناف
+            </Button>
+            <button
+              type="button"
+              onClick={dismissResume}
+              aria-label="تجاهل الجلسة غير المكتملة"
+              className="rounded-lg p-1.5 text-content-subtle transition-colors hover:text-content"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </Panel>
+      )}
 
       {/* ── الخطوة التالية + إجراءان ثانويان ─────────────────────────────── */}
       <div className="grid gap-4 lg:grid-cols-3">

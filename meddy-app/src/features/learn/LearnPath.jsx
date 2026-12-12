@@ -18,6 +18,7 @@ import { fetchCloudProgress, mergeCloudIntoLocal } from './sync';
 import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent, consumeStartFirstIntent } from './srs';
 import { loadSubject } from '../../content/library';
 import { requestAskCoach } from '../../lib/askCoach';
+import { consumeResumeIntent, clearResume } from './sessionResume';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
@@ -210,6 +211,47 @@ export default function LearnPath({ profile, session, switchTab }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* ── نيّة استئناف جلسة قُطعت ──────────────────────────────────────────── */
+  useEffect(() => {
+    const r = consumeResumeIntent();
+    if (!r) return undefined;
+    let alive = true;
+
+    (async () => {
+      const allUnits = getFacultyTracks(faculty).flatMap((tr) => tr.units);
+      const subject = allUnits.flatMap((u) => u.subjects || []).find((s) => s.id === r.subjectId);
+      if (!subject) {
+        clearResume();
+        return;
+      }
+
+      let sessions = buildSessions(subject);
+      if (!sessions.length) {
+        await loadSubject(subject.id);
+        sessions = buildSessions(subject);
+      }
+      if (!alive) return;
+
+      const target = sessions.find((s) => s.id === r.sessionId);
+      // لا نترك النقر بلا نتيجة: إن تغيّرت الجلسات نفتح شاشة المادة.
+      if (!target) {
+        setSubjectId(subject.id);
+        return;
+      }
+
+      setActive({
+        subject,
+        session: target,
+        mode: 'normal',
+        resumeIndex: Math.min(r.nextIndex || 0, target.questions.length - 1),
+        resumeAnswers: Array.isArray(r.answers) ? r.answers : [],
+      });
+    })();
+
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openUnit = (u) => {
     setUnitId(u.id);
     setSubjectId(null);
@@ -236,6 +278,8 @@ export default function LearnPath({ profile, session, switchTab }) {
         session={active.session}
         mode={active.mode}
         userId={session?.user?.id}
+        initialIndex={active.resumeIndex || 0}
+        initialAnswers={active.resumeAnswers || []}
         onBack={() => setActive(null)}
         onNext={(next) => setActive((cur) => ({ subject: cur.subject, session: next, mode: 'normal' }))}
         onReviewWrong={(wrong) => setActive((cur) => ({

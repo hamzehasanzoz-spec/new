@@ -4,6 +4,9 @@ import {
   completeSession, getWeeklyPlan, getSubjectAccuracy, WEEKLY_SESSION_TARGET, recordAttempt,
 } from '../src/features/learn/progress.js';
 import { buildAskPrompt, requestAskCoach, consumeAskCoach } from '../src/lib/askCoach.js';
+import {
+  saveResume, getResume, clearResume, requestResumeIntent, consumeResumeIntent,
+} from '../src/features/learn/sessionResume.js';
 
 function makeStore() {
   const store = new Map();
@@ -106,3 +109,39 @@ test('نيّة سؤال المدرّب تُستهلك مرة واحدة فقط',
   assert.equal(consumeAskCoach(), null);
   assert.equal(requestAskCoach({ question: null }), false);
 });
+
+test('لقطة الاستئناف تُحفظ وتُقرأ وتُستهلك مرة واحدة', () => {
+  local.store.clear();
+  sessionStore.store.clear();
+
+  saveResume({
+    subjectId: 'step1-renal',
+    subjectName: 'الكلية',
+    sessionId: 'step1-renal#0',
+    sessionTitle: 'الجلسة 1',
+    answers: [{ qid: 'q1', correct: true }],
+    nextIndex: 1,
+    total: 9,
+  });
+
+  const r = getResume();
+  assert.equal(r.subjectId, 'step1-renal');
+  assert.equal(r.nextIndex, 1);
+  assert.equal(r.total, 9);
+  assert.equal(r.answers.length, 1);
+
+  assert.equal(requestResumeIntent(r), true);
+  const intent = consumeResumeIntent();
+  assert.equal(intent.sessionId, 'step1-renal#0');
+  assert.equal(consumeResumeIntent(), null);
+
+  clearResume();
+  assert.equal(getResume(), null);
+});
+
+test('لا لقطة استئناف بلا إجابات', () => {
+  local.store.clear();
+  saveResume({ subjectId: 's', sessionId: 's#0', answers: [], nextIndex: 0, total: 5 });
+  assert.equal(getResume(), null);
+});
+

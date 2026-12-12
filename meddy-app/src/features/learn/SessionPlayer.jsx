@@ -14,6 +14,7 @@ import {
 import { buildSessions } from './sessions';
 import { syncLesson } from './sync';
 import { recordReview, markReviewDone } from './srs';
+import { saveResume, clearResume } from './sessionResume';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
 import { feedback } from '../../lib/feedback';
@@ -60,6 +61,7 @@ function correctLabel(question) {
 
 export default function SessionPlayer({
   subject, session, userId, mode = 'normal', onBack, onActivity, onNext, onReviewWrong, onAsk,
+  initialIndex = 0, initialAnswers = [],
 }) {
   const isFree = mode === 'free';
   const isChallenge = mode === 'challenge';
@@ -69,8 +71,8 @@ export default function SessionPlayer({
   const noHearts = isFree || isChallenge || isDaily || isReview || isRetry;
   const questions = session?.questions || [];
 
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState([]);
+  const [index, setIndex] = useState(initialIndex);
+  const [answers, setAnswers] = useState(initialAnswers);
   const [picked, setPicked] = useState(null);
   const [feedback, setFeedback] = useState(null); // 'correct' | 'wrong'
   const [hearts, setHearts] = useState(() => getProgress().hearts);
@@ -79,7 +81,7 @@ export default function SessionPlayer({
   const [selectedBank, setSelectedBank] = useState({});
   const [savedBank, setSavedBank] = useState(false);
 
-  const answersRef = useRef([]);
+  const answersRef = useRef(initialAnswers);
   const heartLostRef = useRef(false);
 
   const maxHearts = getMaxHearts(getLevel(getProgress().xp));
@@ -116,6 +118,41 @@ export default function SessionPlayer({
     heartLostRef.current = false;
   }, [index, phase]);
 
+  /* ── اختصارات لوحة المفاتيح: 1–4 للاختيار، Enter للمتابعة ──────────────── */
+  const kb = useRef({});
+  useEffect(() => {
+    const onKey = (e) => {
+      const s = kb.current;
+      if (!s || s.phase !== 'quiz') return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      // Enter داخل الاختبار لا يُفعّل أبداً الزر الذي يحمل التركيز (زر الخروج مثلاً).
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (s.feedback) s.advance?.();
+        return;
+      }
+
+      if (s.feedback) return;
+      const q = s.question;
+      if (!q || q.type === 'matching') return;
+      const opts = q.type === 'tf' && !q.options ? [0, 1] : q.options;
+      if (!opts) return;
+      const n = Number(e.key);
+      if (!Number.isInteger(n) || n < 1 || n > opts.length) return;
+
+      e.preventDefault();
+      const correctIdx = q.type === 'tf' && !q.options
+        ? (typeof q.answer === 'boolean' ? (q.answer ? 0 : 1) : q.answer)
+        : q.answer;
+      s.submit?.(n - 1 === correctIdx, n - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (!session || !question) return null;
 
   const finish = () => {
@@ -127,6 +164,8 @@ export default function SessionPlayer({
 
     // سجل المحاولة: يُحتسب في الخطة الأسبوعية وتحليل الضعف حتى لو لم تُجتَز.
     recordAttempt({ sessionId: session.id, score, passed, kind: mode });
+    // انتهت الجلسة: لا حاجة للقطة الاستئناف.
+    clearResume();
 
     let awardedXp = 0;
     let firstPass = false;
@@ -195,6 +234,19 @@ export default function SessionPlayer({
     setPicked(value);
     setFeedback(correct ? 'correct' : 'wrong');
     track('answer', { correct });
+
+    // استئناف: لقطة بعد كل سؤال (لجلسات المسار فقط — قابلة لإعادة البناء).
+    if (mode === 'normal' && index + 1 < questions.length) {
+      saveResume({
+        subjectId: subject?.id || session.subjectId,
+        subjectName: subject?.ar || '',
+        sessionId: session.id,
+        sessionTitle: session.title || '',
+        answers: answersRef.current,
+        nextIndex: index + 1,
+        total: questions.length,
+      });
+    }
     // مراجعة متباعدة: الخطأ يُدخل السؤال للبنك، والصحيح يُبعد استحقاقه
     recordReview(question, correct, { subject });
 
@@ -214,9 +266,12 @@ export default function SessionPlayer({
     }
   };
 
+  // أحدث حالة لمعالج لوحة المفاتيح (بلا إعادة تسجيل المستمع)
+  kb.current = { phase, feedback, question, index, submit, advance };
+
   const handleBack = async () => {
     if (phase === 'quiz' && answersRef.current.length > 0) {
-      const ok = await confirmDialog('سيتم فقدان تقدّم هذه الجلسة. هل تريد الخروج؟');
+      const ok = await confirmDialog('سنحفظ جلستك لتستأنفها من الرئيسية. هل تريد الخروج؟');
       if (!ok) return;
     }
     onBack?.();
@@ -227,6 +282,7 @@ export default function SessionPlayer({
       toast.error('لا توجد قلوب — انتظر التجديد أو اشحن القلوب');
       return;
     }
+    clearResume();
     answersRef.current = [];
     setAnswers([]);
     setResult(null);
@@ -441,6 +497,11 @@ export default function SessionPlayer({
         {session.partial && <span className="text-warn">· محتوى مبدئي</span>}
       </div>
 
+      {/* إعلان النتيجة لقارئ الشاشة (الإجابة الصحيحة بلا صندوق شرح) */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {feedback === 'correct' ? 'إجابة صحيحة' : feedback === 'wrong' ? 'إجابة خاطئة — راجع الشرح' : ''}
+      </p>
+
       <AnimatePresence mode="wait">
         <motion.div key={question.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
           <Card variant="elevated" className="p-5 space-y-4" hover={false}>
@@ -489,6 +550,8 @@ export default function SessionPlayer({
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
+                role="status"
+                aria-live="polite"
                 className="rounded-xl border border-brand/20 bg-brand/[0.04] p-3"
               >
                 <p className="flex items-center gap-1.5 text-[11px] font-bold text-brand">
