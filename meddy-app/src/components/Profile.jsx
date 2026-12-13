@@ -5,7 +5,7 @@ import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, GraduationCap, Mail, ShieldCheck, Pencil, X,
   Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone,
-  CheckCircle2, Share2,
+  CheckCircle2, Share2, RotateCcw,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, Badge, ProgressBar } from './ui/Page';
 import Button from './ui/Button';
@@ -19,7 +19,8 @@ import { toast, confirmDialog } from '../lib/toast';
 import { useFeedback } from '../hooks/useFeedback';
 import useInstallPrompt from '../hooks/useInstallPrompt';
 import { isSoundMuted } from '../lib/sound';
-import { isAnalyticsEnabled, setAnalyticsEnabled } from '../lib/analytics';
+import { isAnalyticsEnabled, setAnalyticsEnabled, track } from '../lib/analytics';
+import { resetLocalProgress } from '../lib/resetLocal';
 
 /**
  * حسابي — هوية + علامات، والإعدادات خلف قسم واحد.
@@ -106,6 +107,23 @@ export default function Profile({ profile, session, onUpdate }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleResetProgress = async () => {
+    if (!(await confirmDialog(
+      'سيُمسح تقدّمك على هذا الجهاز: XP، السلسلة، المراجعة، والأخطاء. حسابك يبقى كما هو.\n\nهل تريد المتابعة؟',
+    ))) return;
+    const { ok } = resetLocalProgress();
+    track('progress_reset', { ok });
+    if (!ok) {
+      toast.error('تعذّر مسح بعض البيانات');
+      return;
+    }
+    toast.success('أُعيد ضبط التقدّم');
+    // إعادة التحميل تضمن أن كل الشاشات تقرأ الحالة الجديدة.
+    setTimeout(() => {
+      try { window.location.reload(); } catch {}
+    }, 450);
   };
 
   const calculateAverage = () => {
@@ -372,6 +390,20 @@ export default function Profile({ profile, session, onUpdate }) {
             }}
           />
           <PushToggle userId={session?.user?.id} />
+
+          <div className="border-t border-border pt-3">
+            <button
+              type="button"
+              onClick={handleResetProgress}
+              className="flex w-full items-center gap-3 rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-right transition-colors hover:bg-danger/10"
+            >
+              <RotateCcw size={18} className="shrink-0 text-danger" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-danger">إعادة ضبط التقدّم</span>
+                <span className="block text-xs text-content-subtle">يمسح XP والسلسلة والمراجعة على هذا الجهاز</span>
+              </span>
+            </button>
+          </div>
 
           <a
             href="/privacy.html"

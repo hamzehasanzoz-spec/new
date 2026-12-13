@@ -1,0 +1,40 @@
+// resetLocal.js — «ابدأ من جديد» على هذا الجهاز فقط.
+//
+// يمسح التقدّم والمراجعة والاستئناف والصادر، ويُبقي الحساب والملف الشخصي.
+// لا يلمس السحابة: مزامنة الدروس في السحابة تبقى كما هي.
+import { resetProgress } from '../features/learn/progress.js';
+import { clearSrs } from '../features/learn/srs.js';
+import { clearResume } from '../features/learn/sessionResume.js';
+import { clearOutbox } from './outbox.js';
+import { LAST_REMINDER_KEY } from './push.js';
+
+const SESSION_KEYS = ['meddy_review_intent', 'meddy_resume_intent'];
+
+/**
+ * @returns {{ok:boolean}}
+ */
+export function resetLocalProgress(scope = globalThis) {
+  let ok = true;
+  try {
+    resetProgress();
+  } catch {
+    ok = false;
+  }
+  try { clearSrs(); } catch { ok = false; }
+  try { clearResume(); } catch { ok = false; }
+  try { clearOutbox(scope); } catch { ok = false; }
+
+  try {
+    SESSION_KEYS.forEach((key) => scope.sessionStorage?.removeItem(key));
+  } catch {}
+  try {
+    scope.localStorage?.removeItem(LAST_REMINDER_KEY);
+  } catch {}
+
+  try {
+    scope.window?.dispatchEvent(new CustomEvent('meddy-progress-change'));
+    scope.window?.dispatchEvent(new CustomEvent('meddy-srs-change'));
+  } catch {}
+
+  return { ok };
+}

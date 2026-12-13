@@ -78,6 +78,16 @@ export function pendingFor(userId, scope = globalThis) {
   return readOutbox(scope).filter((e) => e.userId === userId);
 }
 
+/** يفرّغ الصادر بالكامل (إعادة ضبط محلية). */
+export function clearOutbox(scope = globalThis) {
+  try {
+    store(scope).removeItem(OUTBOX_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** عدد ما ينتظر الرفع لمستخدم. */
 export function outboxSize(userId, scope = globalThis) {
   return pendingFor(userId, scope).length;
