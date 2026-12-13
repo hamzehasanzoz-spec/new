@@ -21,6 +21,7 @@ import useInstallPrompt from '../hooks/useInstallPrompt';
 import { isSoundMuted } from '../lib/sound';
 import { isAnalyticsEnabled, setAnalyticsEnabled, track } from '../lib/analytics';
 import { resetLocalProgress } from '../lib/resetLocal';
+import { exportLocalData, downloadJson } from '../lib/exportData';
 
 /**
  * حسابي — هوية + علامات، والإعدادات خلف قسم واحد.
@@ -124,6 +125,14 @@ export default function Profile({ profile, session, onUpdate }) {
     setTimeout(() => {
       try { window.location.reload(); } catch {}
     }, 450);
+  };
+
+  const handleExportData = () => {
+    const payload = exportLocalData();
+    const ok = downloadJson(payload, `meddy-buddy-${payload.exportedAt.slice(0, 10)}.json`);
+    track('data_export', { ok });
+    if (ok) toast.success('نزّلنا نسخة من بياناتك');
+    else toast.error('تعذّر إنشاء الملف');
   };
 
   const calculateAverage = () => {
@@ -402,6 +411,13 @@ export default function Profile({ profile, session, onUpdate }) {
                 <span className="block text-sm font-semibold text-danger">إعادة ضبط التقدّم</span>
                 <span className="block text-xs text-content-subtle">يمسح XP والسلسلة والمراجعة على هذا الجهاز</span>
               </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportData}
+              className="mt-2 flex w-full items-center gap-2 rounded-xl border border-border bg-surface-soft px-4 py-2.5 text-xs font-semibold text-content-muted transition-colors hover:text-content"
+            >
+              <Download size={15} /> تنزيل نسخة من بياناتي (JSON)
             </button>
           </div>
 
