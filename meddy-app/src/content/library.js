@@ -2,6 +2,7 @@
 // الأسئلة تبقى في public/content/subjects/*.json وتُحمَّل عند فتح المادة فقط،
 // ثم تُخزَّن في الذاكرة + Cache Storage (إن توفر) لتفادي الشبكة في الزيارات التالية.
 import { normalizeQuestion, validateQuestion } from './schema.js';
+import { requestPersistentStorage } from '../lib/persist.js';
 
 const BASE = String(
   import.meta.env?.VITE_CONTENT_BASE
@@ -192,6 +193,8 @@ export async function downloadSubjectPack(subjectId, { title } = {}) {
     ...(title ? { title: String(title).slice(0, 80) } : {}),
   };
   writePacks(packs);
+  // اطلب من المتصفح عدم حذف الحزمة عند ضغط المساحة (قد يرفض، فلا يهم).
+  requestPersistentStorage();
   return { ok: true, count: entry.questions.length };
 }
 
