@@ -96,3 +96,9 @@ test('حقول النموذج 16px على الجوال لمنع تكبير iOS �
     assert.ok(chunk.includes(sel), `القاعدة تشمل ${sel}`);
   }
 });
+
+test('شريط الترحيب يحترم شقّ الشاشة العلوي في تطبيق iOS', () => {
+  const landing = readFileSync(join(root, 'src/components/Landing.jsx'), 'utf8');
+  const nav = landing.slice(landing.indexOf('<nav'), landing.indexOf('</nav>'));
+  assert.ok(nav.includes('safe-area-inset-top'), 'الشريط الثابت يترك مساحة للشق');
+});

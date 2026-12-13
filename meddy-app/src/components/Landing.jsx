@@ -69,7 +69,10 @@ export default function Landing({ onEnter }) {
   return (
     <div className="min-h-screen bg-surface text-content" dir="rtl">
       {/* الشريط العلوي */}
-      <nav className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-md">
+      <nav
+        className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-md"
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2">
             <Logo size={30} showText={false} />
