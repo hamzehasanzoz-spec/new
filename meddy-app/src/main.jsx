@@ -8,10 +8,13 @@ import { initInstallPrompt } from './lib/installPrompt';
 import {
   MOTION_EVENT, applyMotionPreference, isMotionReduced,
 } from './lib/motionPref';
+import { applyTheme, resolveTheme, watchTheme } from './lib/theme';
 import './index.css';
 
 // نطبّق تفضيل الحركة قبل أول رسم كي لا يومض شيء متحرك.
 applyMotionPreference(isMotionReduced());
+// السكربت في index.html يطبّق السمة باكراً؛ نؤكّدها بعد التحميل أيضاً.
+applyTheme(resolveTheme());
 
 function MotionPreference({ children }) {
   const [reduced, setReduced] = useState(isMotionReduced);
@@ -46,6 +49,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 // قياس الأداء والأحداث المجهولة (بلا بيانات شخصية)
 initAnalytics();
+
+// يتابع تغيّر سمة النظام بينما لم يختر الطالب، ويزامن التبويبات المفتوحة.
+watchTheme();
 
 // التقاط حدث تثبيت PWA باكراً قبل تحميل شاشة الحساب
 initInstallPrompt();

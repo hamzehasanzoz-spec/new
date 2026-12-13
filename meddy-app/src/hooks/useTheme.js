@@ -1,25 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
+import {
+  resolveTheme, subscribeTheme, toggleTheme as toggleStoredTheme,
+} from '../lib/theme';
 
-const STORAGE_KEY = 'theme';
-
+/**
+ * useTheme — يقرأ السمة المشتركة من lib/theme بدل state محلي لكل زر،
+ * فيبقى كل من يعرض الزر متطابقاً مع الآخر.
+ */
 export function useTheme() {
-  const [theme, setThemeState] = useState(() => {
-    if (typeof window === 'undefined') return 'light';
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'dark' || stored === 'light') return stored;
-    // prefers-color-scheme
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
-    return 'light';
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(STORAGE_KEY, theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setThemeState(prev => prev === 'light' ? 'dark' : 'light');
-  };
+  const theme = useSyncExternalStore(subscribeTheme, resolveTheme, () => 'light');
+  const toggleTheme = useCallback(() => toggleStoredTheme(), []);
 
   return { theme, toggleTheme, isDark: theme === 'dark' };
 }

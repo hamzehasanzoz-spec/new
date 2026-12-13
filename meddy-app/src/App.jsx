@@ -3,7 +3,6 @@ import { loadSupabase, hasStoredSession, hasRecoveryLink } from './lib/supabaseL
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
-import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ui/ThemeToggle';
 import { applyLang } from './lib/i18n';
 import { authErrorMessage } from './lib/authErrors';
@@ -109,7 +108,6 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const isMobile = useIsMobile();
   const [collapsedDesktop, setCollapsedDesktop] = useState(false);
-  useTheme(); // تهيئة الوضع الفاتح/الليلي بشكل موحد في كل الشاشات
 
   // إظهار التعريف المتحرك مرة واحدة بعد الدخول
   useEffect(() => {    if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
