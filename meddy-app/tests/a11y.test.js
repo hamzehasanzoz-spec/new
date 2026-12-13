@@ -77,3 +77,12 @@ test('شارات الواجهة تستخدم ألوان الحبر لا الأل
     assert.ok(badge.includes(`text-${tone}-ink`), `Badge ${tone} tone must use text-${tone}-ink`);
   }
 });
+
+test('القائمة الجانبية المطوية تخرج من ترتيب التركيز', () => {
+  const nav = readFileSync(join(root, 'src/components/ui/Navigation.jsx'), 'utf8');
+  assert.match(nav, /aria-hidden=\{collapsed \|\| undefined\}/, 'تُخفى من شجرة الإتاحة عند الطيّ');
+  assert.match(nav, /visibility: collapsed \? 'hidden' : 'visible'/, 'visibility يمنع Tab إلى عناصر خارج الشاشة');
+  assert.match(nav, /transition: 'transform[^']*visibility/, 'الانتقال يشمل visibility كي لا تقفز القائمة');
+  assert.match(nav, /reopenRef\.current\?\.focus/, 'ينتقل التركيز إلى زر التوسيع بعد الطيّ');
+  assert.match(nav, /aria-controls="desktop-sidebar"/);
+});

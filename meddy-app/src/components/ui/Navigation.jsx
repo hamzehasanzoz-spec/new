@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { t } from '../../lib/i18n';
 import {
   Home,
@@ -87,6 +87,14 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
     ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#7C3AED' }]
     : STUDY_TABS;
 
+  const reopenRef = useRef(null);
+
+  // عند طيّ القائمة يختفي زر الطيّ معها، فننقل التركيز إلى زر التوسيع
+  // كي لا يفقده مستخدمو لوحة المفاتيح.
+  useEffect(() => {
+    if (collapsed) reopenRef.current?.focus?.({ preventScroll: true });
+  }, [collapsed]);
+
   return (
     <>
       {/* شريط التنقل السفلي للجوال */}
@@ -116,7 +124,9 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
       {!isMobile && (
         <>
           <aside
+            id="desktop-sidebar"
             aria-label="القائمة الجانبية"
+            aria-hidden={collapsed || undefined}
             style={{
               position: 'fixed',
               top: '80px',
@@ -130,7 +140,10 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               display: 'flex',
               flexDirection: 'column',
               transform: collapsed ? 'translateX(280px)' : 'translateX(0)',
-              transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              // visibility يمنع وصول Tab إلى عناصر مخفية خارج الشاشة،
+              // ويبقى الانتقال مرئياً لأن visibility تتغيّر في نهاية المدّة.
+              visibility: collapsed ? 'hidden' : 'visible',
+              transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s',
             }}
           >
             <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
@@ -196,10 +209,13 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
 
           {collapsed && (
             <button
+              ref={reopenRef}
               type="button"
               onClick={() => onCollapseChange?.(false)}
               title="توسيع القائمة"
               aria-label="توسيع القائمة"
+              aria-expanded={false}
+              aria-controls="desktop-sidebar"
               style={{
                 position: 'fixed',
                 top: '96px',
