@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -59,6 +59,23 @@ test('صور الشخصية بصيغة webp خفيفة ولا ملفات قدي�
     assert.ok(files.includes(f), `missing ${f}`);
   }
   assert.ok(!files.some((f) => /\.(png|jfif|jpg)$/i.test(f)), 'legacy mascot images still present');
+});
+
+test('بيان PWA يعرض لقطتين حقيقيتين للهاتف وسطح المكتب', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'public/manifest.webmanifest'), 'utf8'));
+  const shots = manifest.screenshots || [];
+  const narrow = shots.find((s) => s.form_factor === 'narrow');
+  const wide = shots.find((s) => s.form_factor === 'wide');
+  assert.ok(narrow, 'لقطة الهاتف موجودة');
+  assert.ok(wide, 'لقطة سطح المكتب موجودة');
+  for (const shot of [narrow, wide]) {
+    assert.equal(shot.type, 'image/png');
+    assert.match(shot.sizes, /^\d+x\d+$/);
+    assert.ok(shot.label && shot.label.length >= 4, 'لكل لقطة وصف');
+    assert.ok(existsSync(join(root, 'public', shot.src)), `${shot.src} موجود فعلاً`);
+  }
+  assert.equal(narrow.sizes, '780x1688');
+  assert.equal(wide.sizes, '1280x800');
 });
 
 function walk(dir, out = []) {
