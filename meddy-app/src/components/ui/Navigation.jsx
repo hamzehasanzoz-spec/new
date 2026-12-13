@@ -94,6 +94,7 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
         <nav
           aria-label="التنقل السفلي"
           className="fixed bottom-0 left-0 right-0 z-[100] pointer-events-auto"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         >
           <div className="bg-surface-card/95 backdrop-blur-md border border-border rounded-3xl p-2.5 mx-3 mb-4 shadow-xl">
             <div className="flex items-stretch justify-between gap-0.5 w-full">

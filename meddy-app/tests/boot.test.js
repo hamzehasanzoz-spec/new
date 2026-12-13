@@ -24,3 +24,7 @@ test('بديل لمن عطّل JavaScript', () => {
   assert.ok(html.includes('<noscript>'));
   assert.ok(/JavaScript/.test(html));
 });
+
+test('منفذ العرض يفعّل المناطق الآمنة للشاشات المنحوتة', () => {
+  assert.ok(/name="viewport"[^>]*viewport-fit=cover/.test(html));
+});

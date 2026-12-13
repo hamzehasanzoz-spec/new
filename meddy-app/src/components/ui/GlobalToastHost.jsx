@@ -39,7 +39,10 @@ export default function GlobalToastHost() {
 
   return (
     <>
-      <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[1000] flex flex-col gap-3 pointer-events-none">
+      <div
+        className="fixed top-6 left-1/2 -translate-x-1/2 z-[1000] flex flex-col gap-3 pointer-events-none"
+        style={{ top: 'calc(1.5rem + env(safe-area-inset-top, 0px))' }}
+      >
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div

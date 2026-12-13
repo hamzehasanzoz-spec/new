@@ -655,7 +655,10 @@ export default function App() {
           <>
             <div style={{ minHeight: '100vh', background: 'var(--bg)', direction: 'rtl' }}>
               {/* واجهة الجوال الرئيسية */}
-              <nav className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border p-4">
+              <nav
+                className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border p-4"
+                style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}
+              >
                 <div className="max-w-6xl mx-auto px-4">
                   <div className="flex items-center justify-between h-16">
                     <div className="flex items-center gap-2">
@@ -683,7 +686,7 @@ export default function App() {
               )}
 
               <main id="main-content" tabIndex={-1} style={{
-                padding: '20px 20px 110px',
+                padding: '20px 20px calc(110px + env(safe-area-inset-bottom, 0px))',
                 position: 'relative',
               }}>
                 <Suspense fallback={
