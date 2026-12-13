@@ -3,11 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20 <24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "node scripts/check-api-imports.mjs && npx vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
+    "verify": "node scripts/check-api-imports.mjs && npm test && npx vite build",
     "content:validate": "node scripts/validate-content.mjs",
     "content:import": "node scripts/import-content.mjs",
     "vapid": "node scripts/generate-vapid-keys.mjs",
