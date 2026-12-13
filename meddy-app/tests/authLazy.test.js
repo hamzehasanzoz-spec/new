@@ -43,8 +43,8 @@ test('الشاشة الأولى لا تستورد Supabase ولا لوحة ال�
   const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
   assert.ok(!/from '\.\/lib\/supabase'/.test(app), 'يجب ألا يُستورد عميل Supabase استيراداً ثابتاً');
   assert.ok(app.includes("from './lib/supabaseLazy'"), 'نستخدم المحمّل الكسول');
-  assert.ok(/const Dashboard = lazy\(/.test(app), 'الرئيسية تُحمَّل كسولاً كبقية الشاشات');
-  assert.ok(/const PasswordRecovery = lazy\(/.test(app), 'شاشة الاستعادة تُحمَّل عند الحاجة فقط');
+  assert.ok(/const Dashboard = lazyWithRetry\(/.test(app), 'الرئيسية تُحمَّل كسولاً كبقية الشاشات');
+  assert.ok(/const PasswordRecovery = lazyWithRetry\(/.test(app), 'شاشة الاستعادة تُحمَّل عند الحاجة فقط');
 
   const lazy = readFileSync(join(root, 'src/lib/supabaseLazy.js'), 'utf8');
   assert.ok(/import\('\.\/supabase\.js'\)/.test(lazy), 'الاستيراد الفعلي ديناميكي');

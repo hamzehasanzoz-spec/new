@@ -1,5 +1,6 @@
-﻿import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+﻿import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { loadSupabase, hasStoredSession, hasRecoveryLink } from './lib/supabaseLazy';
+import { lazyWithRetry } from './lib/lazyWithRetry';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import { useTheme } from './hooks/useTheme';
@@ -28,21 +29,21 @@ const importLearn = () => import('./features/learn/LearnPath');
 const importPractice = () => import('./features/challenge/ChallengeHub');
 const importChat = () => import('./components/ChatCoach');
 
-const Dashboard = lazy(importDashboard);
-const Profile = lazy(importProfile);
-const QuizBank = lazy(() => import('./components/QuizBank'));
-const WeeklyCheckin = lazy(() => import('./components/WeeklyCheckin'));
-const Exam = lazy(() => import('./components/Exam'));
-const Challenge = lazy(importPractice);
-const Learn = lazy(importLearn);
-const ChatCoach = lazy(importChat);
-const MyConversations = lazy(() => import('./components/MyConversations'));
-const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
-const FilesLibrary = lazy(() => import('./features/admin/FilesLibrary'));
-const Questionnaire = lazy(() => import('./components/Questionnaire'));
-const Waitlist = lazy(() => import('./components/Waitlist'));
-const PasswordRecovery = lazy(() => import('./components/PasswordRecovery'));
-const FloatingCoachPro = lazy(() => import('./components/FloatingCoachPro'));
+const Dashboard = lazyWithRetry(importDashboard);
+const Profile = lazyWithRetry(importProfile);
+const QuizBank = lazyWithRetry(() => import('./components/QuizBank'));
+const WeeklyCheckin = lazyWithRetry(() => import('./components/WeeklyCheckin'));
+const Exam = lazyWithRetry(() => import('./components/Exam'));
+const Challenge = lazyWithRetry(importPractice);
+const Learn = lazyWithRetry(importLearn);
+const ChatCoach = lazyWithRetry(importChat);
+const MyConversations = lazyWithRetry(() => import('./components/MyConversations'));
+const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'));
+const FilesLibrary = lazyWithRetry(() => import('./features/admin/FilesLibrary'));
+const Questionnaire = lazyWithRetry(() => import('./components/Questionnaire'));
+const Waitlist = lazyWithRetry(() => import('./components/Waitlist'));
+const PasswordRecovery = lazyWithRetry(() => import('./components/PasswordRecovery'));
+const FloatingCoachPro = lazyWithRetry(() => import('./components/FloatingCoachPro'));
 
 const TAB_ALIASES = { games: 'practice', challenge: 'practice' };
 
