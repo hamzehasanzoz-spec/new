@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Trash2, Bookmark, BookOpen } from 'lucide-react';
+import { X, Trash2, Bookmark, BookOpen, Search } from 'lucide-react';
 import { getMistakes, removeMistake, clearMistakes } from './progress';
+import { filterMistakes } from '../../lib/mistakeFilter';
 import { toast, confirmDialog } from '../../lib/toast';
 import useDialogA11y from '../../hooks/useDialogA11y';
 
 export default function MistakesBank({ onClose }) {
   const [items, setItems] = useState(() => getMistakes());
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('recent');
   const dialogRef = useDialogA11y(true, onClose);
+  const visible = filterMistakes(items, { query, sort });
+  const filtering = query.trim().length > 0;
 
   const remove = (id) => {
     removeMistake(id);
@@ -42,12 +47,57 @@ export default function MistakesBank({ onClose }) {
           <div className="flex items-center justify-between p-4 border-b border-border">
             <h2 id="mistakes-title" className="font-bold text-content flex items-center gap-2">
               <Bookmark size={18} className="text-brand" /> بنك الأخطاء
-              <span className="text-xs text-content-subtle nums">({items.length})</span>
+              <span className="text-xs text-content-subtle nums">
+                ({filtering ? `${visible.length}/${items.length}` : items.length})
+              </span>
             </h2>
             <button type="button" onClick={onClose} className="p-2 rounded-lg hover:bg-surface-soft" aria-label="إغلاق">
               <X size={18} />
             </button>
           </div>
+
+          {items.length > 0 && (
+            <div className="border-b border-border p-3 space-y-2">
+              <div className="relative">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-content-subtle"
+                  aria-hidden="true"
+                />
+                <input
+                  id="mistakes-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="ابحث في أخطائك"
+                  aria-label="ابحث في أخطائك"
+                  className="w-full rounded-lg border border-border bg-surface-soft py-2 pr-9 pl-3 text-sm text-content placeholder:text-content-subtle focus:border-brand focus:outline-none"
+                />
+              </div>
+              {items.length > 3 && (
+                <div className="flex gap-1" role="group" aria-label="ترتيب القائمة">
+                  {[
+                    { id: 'recent', label: 'الأحدث' },
+                    { id: 'frequent', label: 'الأكثر خطأً' },
+                  ].map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={sort === option.id}
+                      onClick={() => setSort(option.id)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        sort === option.id
+                          ? 'bg-brand/10 text-brand-ink'
+                          : 'text-content-subtle hover:text-content'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="flex-1 overflow-auto p-4 space-y-3">
             {items.length === 0 ? (
@@ -58,8 +108,23 @@ export default function MistakesBank({ onClose }) {
                 <p className="font-semibold text-content">لا أسئلة محفوظة بعد</p>
                 <p className="text-xs mt-1">بعد كل جلسة يمكنك اختيار الأسئلة الخاطئة وحفظها هنا.</p>
               </div>
+            ) : visible.length === 0 ? (
+              <div className="text-center py-10 text-content-muted">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-surface-soft border border-border flex items-center justify-center mb-3">
+                  <Search size={28} className="text-content-subtle" />
+                </div>
+                <p className="font-semibold text-content">لا نتائج مطابقة</p>
+                <p className="text-xs mt-1">جرّب كلمة أقصر أو امسح البحث.</p>
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="mt-3 text-xs font-bold text-brand-ink hover:underline"
+                >
+                  امسح البحث
+                </button>
+              </div>
             ) : (
-              items.map((q) => (
+              visible.map((q) => (
                 <div key={q.id} className="bg-surface-soft border border-border rounded-xl p-3 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-semibold text-content leading-relaxed">{q.prompt}</p>
