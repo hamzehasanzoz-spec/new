@@ -5,7 +5,7 @@ import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, GraduationCap, Mail, ShieldCheck, Pencil, X,
   Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone,
-  CheckCircle2, Share2, RotateCcw,
+  CheckCircle2, Share2, RotateCcw, CloudUpload,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, Badge, ProgressBar } from './ui/Page';
 import Button from './ui/Button';
@@ -22,6 +22,8 @@ import { isSoundMuted } from '../lib/sound';
 import { isAnalyticsEnabled, setAnalyticsEnabled, track } from '../lib/analytics';
 import { resetLocalProgress } from '../lib/resetLocal';
 import { exportLocalData, downloadJson } from '../lib/exportData';
+import { outboxSize } from '../lib/outbox';
+import { flushLessonQueue } from '../features/learn/sync';
 
 /**
  * حسابي — هوية + علامات، والإعدادات خلف قسم واحد.
@@ -33,6 +35,8 @@ export default function Profile({ profile, session, onUpdate }) {
   const [grades, setGrades] = useState([]);
   const [newGrade, setNewGrade] = useState({ subject_name: '', year: profile?.year || '', theory_grade: '', practical_grade: '' });
   const [error, setError] = useState(null);
+  const [pendingSync, setPendingSync] = useState(0);
+  const [syncing, setSyncing] = useState(false);
 
   const fb = useFeedback();
   const [muted, setMutedState] = useState(isSoundMuted);
@@ -51,6 +55,25 @@ export default function Profile({ profile, session, onUpdate }) {
 
   useEffect(() => {
     fetchGrades();
+  }, [session?.user?.id]);
+
+  // كم نتيجة تنتظر الشبكة؟ نحدّثها عندما يتغيّر التقدّم أو يعود الاتصال.
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid) {
+      setPendingSync(0);
+      return undefined;
+    }
+    const refresh = () => setPendingSync(outboxSize(uid));
+    refresh();
+    window.addEventListener('meddy-progress-change', refresh);
+    window.addEventListener('online', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener('meddy-progress-change', refresh);
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('storage', refresh);
+    };
   }, [session?.user?.id]);
 
   const fetchGrades = async () => {
@@ -125,6 +148,22 @@ export default function Profile({ profile, session, onUpdate }) {
     setTimeout(() => {
       try { window.location.reload(); } catch {}
     }, 450);
+  };
+
+  const handleFlushSync = async () => {
+    const uid = session?.user?.id;
+    if (!uid || syncing) return;
+    setSyncing(true);
+    try {
+      const { sent, left } = await flushLessonQueue(uid);
+      setPendingSync(left);
+      track('sync_flush', { sent, left });
+      if (sent > 0 && left === 0) toast.success('تمت مزامنة نتائجك');
+      else if (sent > 0) toast.success(`أُرسلت ${sent} وبقي ${left}`);
+      else toast.error('تعذّرت المزامنة الآن');
+    } finally {
+      setSyncing(false);
+    }
   };
 
   const handleExportData = () => {
@@ -399,6 +438,26 @@ export default function Profile({ profile, session, onUpdate }) {
             }}
           />
           <PushToggle userId={session?.user?.id} />
+
+          {pendingSync > 0 && (
+            <div className="flex items-center gap-3 rounded-xl border border-warn/30 bg-warn/5 px-4 py-3">
+              <CloudUpload size={18} className="shrink-0 text-warn-ink" />
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-semibold text-content">نتائج بانتظار المزامنة</div>
+                <div className="text-xs text-content-subtle" role="status">
+                  {pendingSync} جلسة لم تُرفع بعد
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleFlushSync}
+                disabled={syncing}
+                className="shrink-0 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-content transition-colors hover:bg-surface-soft disabled:opacity-50"
+              >
+                {syncing ? 'جارٍ…' : 'أرسل الآن'}
+              </button>
+            </div>
+          )}
 
           <div className="border-t border-border pt-3">
             <button
