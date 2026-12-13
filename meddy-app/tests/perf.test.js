@@ -82,3 +82,13 @@ test('framer-motion يُحمَّل كسولاً عبر LazyMotion وm', () => {
   });
   assert.deepEqual(offenders, [], 'لا مكوّن motion كامل بعد الانتقال إلى m');
 });
+
+test('الأصول المجزّأة تُخزَّن طويلاً وsw.js لا يُخزَّن', () => {
+  const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+  const bySource = Object.fromEntries((config.headers || []).map((h) => [h.source, h.headers]));
+  const cache = (source) => bySource[source]?.find((h) => h.key === 'Cache-Control')?.value || '';
+  assert.match(cache('/assets/(.*)'), /immutable/);
+  assert.match(cache('/fonts/(.*)'), /immutable/);
+  assert.match(cache('/content/subjects/(.*)'), /immutable/);
+  assert.match(cache('/sw.js'), /must-revalidate/);
+});
