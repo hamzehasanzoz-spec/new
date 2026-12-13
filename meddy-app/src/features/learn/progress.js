@@ -164,6 +164,42 @@ export function getProgress() {
   return read();
 }
 
+/**
+ * يستبدل التقدّم المحلي بلقطة مستوردة بعد تنظيفها.
+ * الأهداف اليومية/الأسبوعية تبدأ من جديد كي لا تختلط بأيام جهاز آخر.
+ */
+export function replaceProgress(snapshot) {
+  const base = defaultProgress();
+  const src = snapshot && typeof snapshot === 'object' ? snapshot : {};
+  const num = (value, fallback = 0) => {
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  };
+  const obj = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+  const p = {
+    ...base,
+    xp: num(src.xp),
+    gems: num(src.gems),
+    hearts: Math.min(8, num(src.hearts, base.hearts)),
+    freezes: Math.min(MAX_FREEZES, num(src.freezes)),
+    dailyGoal: [20, 30, 50, 100].includes(Number(src.dailyGoal))
+      ? Number(src.dailyGoal)
+      : base.dailyGoal,
+    completed: obj(src.completed),
+    mistakes: obj(src.mistakes),
+    challenges: obj(src.challenges),
+    attempts: Array.isArray(src.attempts) ? src.attempts.slice(-100) : [],
+    streak: {
+      current: num(src.streak?.current),
+      longest: num(src.streak?.longest),
+      lastActive: typeof src.streak?.lastActive === 'string' ? src.streak.lastActive : null,
+      freezeUsedAt: null,
+    },
+  };
+  write(p);
+  return p;
+}
+
 /* ── الهدف اليومي ─────────────────────────────────────────────────────────── */
 export function getDailyGoal() {
   const p = read();

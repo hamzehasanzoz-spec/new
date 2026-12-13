@@ -37,6 +37,7 @@ export function buildExport({
       } : null,
       completed: plainObject(p.completed),
       mistakes: plainObject(p.mistakes),
+      challenges: plainObject(p.challenges),
       attempts: Array.isArray(p.attempts) ? p.attempts : [],
     },
     review: {

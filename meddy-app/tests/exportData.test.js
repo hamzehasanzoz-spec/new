@@ -13,6 +13,7 @@ test('buildExport يبني ملفاً منظّماً بلا معرّفات شخ�
       streak: { current: 6, longest: 9, lastActive: '2026-12-13', freezeUsedAt: 'x' },
       completed: { 's1': { score: 80, passed: true } },
       mistakes: { q1: { prompt: 'س' } },
+      challenges: { 'c1': { score: 90 } },
       attempts: [{ sessionId: 's1', score: 80 }],
     },
     cards: [{ id: 'q1', step: 2 }],
@@ -26,6 +27,7 @@ test('buildExport يبني ملفاً منظّماً بلا معرّفات شخ�
   assert.deepEqual(out.progress.streak, { current: 6, longest: 9, lastActive: '2026-12-13' });
   assert.equal(out.progress.xp, 320);
   assert.equal(out.progress.dailyGoal, 50);
+  assert.deepEqual(out.progress.challenges, { c1: { score: 90 } });
   assert.equal(out.review.cards.length, 1);
   assert.deepEqual(out.pendingSync, [{ lessonId: 's2', score: 70, xp: 10, at: 5 }]);
   assert.ok(!JSON.stringify(out).includes('secret-uuid'), 'لا معرّف مستخدم في الملف');

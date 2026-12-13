@@ -5,7 +5,7 @@ import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, GraduationCap, Mail, ShieldCheck, Pencil, X,
   Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone,
-  CheckCircle2, Share2, RotateCcw, CloudUpload, Waves, KeyRound, Eye, EyeOff,
+  CheckCircle2, Share2, RotateCcw, CloudUpload, Waves, KeyRound, Eye, EyeOff, Upload,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, Badge, ProgressBar } from './ui/Page';
 import Button from './ui/Button';
@@ -22,6 +22,7 @@ import { isSoundMuted } from '../lib/sound';
 import { isAnalyticsEnabled, setAnalyticsEnabled, track } from '../lib/analytics';
 import { resetLocalProgress } from '../lib/resetLocal';
 import { exportLocalData, downloadJson } from '../lib/exportData';
+import { parseExport, restoreExport, IMPORT_ERRORS } from '../lib/importData';
 import { outboxSize } from '../lib/outbox';
 import { flushLessonQueue } from '../features/learn/sync';
 import { isMotionReduced, setMotionReduced } from '../lib/motionPref';
@@ -226,6 +227,36 @@ export default function Profile({ profile, session, onUpdate }) {
     track('data_export', { ok });
     if (ok) toast.success('نزّلنا نسخة من بياناتك');
     else toast.error('تعذّر إنشاء الملف');
+  };
+
+  const handleRestoreFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    let text = '';
+    try {
+      text = await file.text();
+    } catch {
+      toast.error('تعذّرت قراءة الملف');
+      return;
+    }
+    const parsed = parseExport(text);
+    if (!parsed.ok) {
+      track('data_restore', { ok: false, reason: parsed.reason });
+      toast.error(IMPORT_ERRORS[parsed.reason] || 'ملف غير صالح');
+      return;
+    }
+    if (!(await confirmDialog('سيستبدل هذا الملف تقدّمك الحالي على هذا الجهاز. متابعة؟'))) return;
+    const res = restoreExport(parsed.data);
+    track('data_restore', { ok: res.ok });
+    if (!res.ok) {
+      toast.error('تعذّرت الاستعادة');
+      return;
+    }
+    toast.success('استُعيدت بياناتك');
+    setTimeout(() => {
+      try { window.location.reload(); } catch {}
+    }, 450);
   };
 
   const calculateAverage = () => {
@@ -637,6 +668,15 @@ export default function Profile({ profile, session, onUpdate }) {
             >
               <Download size={15} /> تنزيل نسخة من بياناتي (JSON)
             </button>
+            <label className="mt-2 flex w-full cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-soft px-4 py-2.5 text-xs font-semibold text-content-muted transition-colors hover:text-content">
+              <Upload size={15} /> استعادة من نسخة
+              <input
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                onChange={handleRestoreFile}
+              />
+            </label>
           </div>
 
           <a
