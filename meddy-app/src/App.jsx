@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { loadSupabase, hasStoredSession, hasRecoveryLink } from './lib/supabaseLazy';
 import { lazyWithRetry } from './lib/lazyWithRetry';
+import { bindLeaveGuard } from './lib/leaveGuard';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import ThemeToggle from './components/ui/ThemeToggle';
@@ -163,6 +164,15 @@ export default function App() {
     if (!shouldPrefetch(conn)) return undefined;
     return runWhenIdle(() => warmModules([importLearn, importPractice, importProfile, importChat]));
   }, [session]);
+
+  // تحذير المتصفح قبل تحديث/إغلاق التبويب أثناء جلسة أو امتحان جارٍ.
+  useEffect(
+    () => bindLeaveGuard(
+      typeof window !== 'undefined' ? window : null,
+      () => !!activeWork,
+    ),
+    [activeWork],
+  );
 
   // نظام المصادقة — نؤجّل تحميل SDK حتى نحتاجه فعلاً (جلسة محفوظة، رابط
   // استعادة، أو محاولة دخول) كي لا يدفع الزائر ثمن حزمة كاملة في أول زيارة.
