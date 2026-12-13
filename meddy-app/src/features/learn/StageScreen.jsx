@@ -57,7 +57,7 @@ export default function StageScreen({
         setPack(null);
         toast.info('أُزيلت الحزمة — تحتاج إنترنت لتحميل الأسئلة');
       } else {
-        const res = await downloadSubjectPack(subject.id);
+        const res = await downloadSubjectPack(subject.id, { title: subject.ar || subject.title });
         if (res.ok) {
           setPack(getSubjectPack(subject.id));
           toast.success('الحزمة جاهزة — تعمل بلا إنترنت');

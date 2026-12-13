@@ -25,6 +25,7 @@ import { exportLocalData, downloadJson } from '../lib/exportData';
 import { outboxSize } from '../lib/outbox';
 import { flushLessonQueue } from '../features/learn/sync';
 import { isMotionReduced, setMotionReduced } from '../lib/motionPref';
+import { listSubjectPacks, removeSubjectPack } from '../content/library';
 
 /**
  * حسابي — هوية + علامات، والإعدادات خلف قسم واحد.
@@ -38,6 +39,7 @@ export default function Profile({ profile, session, onUpdate }) {
   const [error, setError] = useState(null);
   const [pendingSync, setPendingSync] = useState(0);
   const [syncing, setSyncing] = useState(false);
+  const [packs, setPacks] = useState(() => listSubjectPacks());
 
   const fb = useFeedback();
   const [muted, setMutedState] = useState(isSoundMuted);
@@ -150,6 +152,12 @@ export default function Profile({ profile, session, onUpdate }) {
     setTimeout(() => {
       try { window.location.reload(); } catch {}
     }, 450);
+  };
+
+  const handleRemovePack = async (subjectId) => {
+    await removeSubjectPack(subjectId);
+    setPacks(listSubjectPacks());
+    toast.info('أُزيلت الحزمة من هذا الجهاز');
   };
 
   const handleFlushSync = async () => {
@@ -451,6 +459,36 @@ export default function Profile({ profile, session, onUpdate }) {
             }}
           />
           <PushToggle userId={session?.user?.id} />
+
+          {packs.length > 0 && (
+            <div className="space-y-2 border-t border-border pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold text-content">محتوى دون اتصال</div>
+                <span className="text-[11px] text-content-subtle nums">
+                  {packs.reduce((sum, pack) => sum + pack.count, 0)} سؤال
+                </span>
+              </div>
+              {packs.map((pack) => (
+                <div key={pack.subjectId} className="flex items-center gap-2 rounded-lg bg-surface-soft px-3 py-2">
+                  <CheckCircle2 size={15} className="shrink-0 text-accent" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-semibold text-content">
+                      {pack.title || pack.subjectId}
+                    </div>
+                    <div className="text-[11px] text-content-subtle nums">{pack.count} سؤال</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePack(pack.subjectId)}
+                    className="shrink-0 rounded-md p-1.5 text-content-subtle transition-colors hover:text-danger"
+                    aria-label={`إزالة حزمة ${pack.title || pack.subjectId}`}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           {pendingSync > 0 && (
             <div className="flex items-center gap-3 rounded-xl border border-warn/30 bg-warn/5 px-4 py-3">

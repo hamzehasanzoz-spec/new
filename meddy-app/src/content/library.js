@@ -181,13 +181,37 @@ export function getSubjectPack(subjectId) {
 }
 
 /** حمّل أسئلة المادة الآن وعلّمها كحزمة أوفلاين. */
-export async function downloadSubjectPack(subjectId) {
+export async function downloadSubjectPack(subjectId, { title } = {}) {
   const entry = await loadSubject(subjectId);
   if (!entry?.found) return { ok: false, reason: entry?.error ? 'error' : 'missing' };
   const packs = readPacks();
-  packs[subjectId] = { at: Date.now(), count: entry.questions.length, version: entry.version };
+  packs[subjectId] = {
+    at: Date.now(),
+    count: entry.questions.length,
+    version: entry.version,
+    ...(title ? { title: String(title).slice(0, 80) } : {}),
+  };
   writePacks(packs);
   return { ok: true, count: entry.questions.length };
+}
+
+/** كل الحزم المخزّنة، الأحدث أولاً (للإدارة والمسح من الإعدادات). */
+export function listSubjectPacks() {
+  const packs = readPacks();
+  return Object.keys(packs)
+    .map((subjectId) => {
+      const row = packs[subjectId];
+      if (!row || typeof row !== 'object') return null;
+      return {
+        subjectId,
+        title: row.title || '',
+        at: Number(row.at) || 0,
+        count: Number(row.count) || 0,
+        version: row.version ?? null,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.at - a.at);
 }
 
 /** أزل ملف المادة من الكاش وامسح تسجيل الحزمة (يبقى manifest). */
