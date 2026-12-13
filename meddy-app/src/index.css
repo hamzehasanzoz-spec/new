@@ -238,6 +238,16 @@ input, select, textarea, button {
   }
 }
 
+/* تفضيل داخلي للتطبيق: يُفعّل نفس قواعد تقليل الحركة دون تغيير إعداد النظام */
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* أنماط الأساس للعناصر */
 .btn {
   display: inline-flex;

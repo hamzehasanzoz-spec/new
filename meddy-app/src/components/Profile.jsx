@@ -5,7 +5,7 @@ import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, GraduationCap, Mail, ShieldCheck, Pencil, X,
   Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone,
-  CheckCircle2, Share2, RotateCcw, CloudUpload,
+  CheckCircle2, Share2, RotateCcw, CloudUpload, Waves,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, Badge, ProgressBar } from './ui/Page';
 import Button from './ui/Button';
@@ -24,6 +24,7 @@ import { resetLocalProgress } from '../lib/resetLocal';
 import { exportLocalData, downloadJson } from '../lib/exportData';
 import { outboxSize } from '../lib/outbox';
 import { flushLessonQueue } from '../features/learn/sync';
+import { isMotionReduced, setMotionReduced } from '../lib/motionPref';
 
 /**
  * حسابي — هوية + علامات، والإعدادات خلف قسم واحد.
@@ -41,6 +42,7 @@ export default function Profile({ profile, session, onUpdate }) {
   const fb = useFeedback();
   const [muted, setMutedState] = useState(isSoundMuted);
   const [analyticsOn, setAnalyticsOn] = useState(isAnalyticsEnabled);
+  const [reduceMotion, setReduceMotionState] = useState(isMotionReduced);
   const { canInstall, installed, promptInstall } = useInstallPrompt();
   const isIOS = typeof navigator !== 'undefined'
     && (/iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -425,6 +427,17 @@ export default function Profile({ profile, session, onUpdate }) {
             label="الإحساس"
             hint="استجابة لمسية عند الضغط"
             onToggle={fb.toggle}
+          />
+          <ToggleRow
+            icon={Waves}
+            on={reduceMotion}
+            label="تقليل الحركة"
+            hint="أوقف الأنيميشن والانتقالات"
+            onToggle={() => {
+              const next = !reduceMotion;
+              setReduceMotionState(next);
+              setMotionReduced(next);
+            }}
           />
           <ToggleRow
             icon={BarChart3}
