@@ -1,6 +1,8 @@
 // progress.js — تقدّم المستخدم + التحفيز (offline-first عبر localStorage)
 // v2: قلوب 5→8 حسب المستوى + تجدد كل ساعة + بنك أخطاء + إكمال جلسات.
 import { dayKey, utcDayKey, shiftDayKey, weekStartKey } from '../../lib/dateKey.js';
+import { createStorageWriter } from '../../lib/storageWrite.js';
+import { toast } from '../../lib/toast.js';
 
 const KEY = 'meddy_progress_v1';
 const HOUR = 3600000;
@@ -82,10 +84,19 @@ function weekStartStr() {
 }
 
 /* ── الحالة ───────────────────────────────────────────────────────────────── */
+// فشل الحفظ (مساحة ممتلئة) كان صامتاً؛ الآن يُنبَّه الطالب مرة واحدة.
+const saveProgress = createStorageWriter({
+  notify: (message) => toast.warning(message, 7000),
+});
+
 function persist(p) {
+  let json;
   try {
-    localStorage.setItem(KEY, JSON.stringify(p));
-  } catch {}
+    json = JSON.stringify(p);
+  } catch {
+    return;
+  }
+  saveProgress(KEY, json);
 }
 
 function applyRegen(p) {

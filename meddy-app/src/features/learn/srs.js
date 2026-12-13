@@ -2,6 +2,8 @@
 // الفكرة: كل سؤال أخطأ فيه الطالب يدخل «بنك المراجعة» ويُعاد عرضه على فواصل متزايدة.
 // كل إجابة صحيحة تُبعد السؤال، وكل خطأ يُعيده للبداية. لا يستهلك قلوباً.
 import { dayKey } from '../../lib/dateKey.js';
+import { createStorageWriter } from '../../lib/storageWrite.js';
+import { toast } from '../../lib/toast.js';
 
 const KEY = 'meddy_srs_v1';
 const INTENT_KEY = 'meddy_review_intent';
@@ -28,6 +30,10 @@ export const REVIEW_INTERVALS_MS = [
 export const MAX_STEP = REVIEW_INTERVALS_MS.length - 1;
 
 let memory = null; // بديل في البيئات بلا localStorage (اختبارات)
+
+const saveSrs = createStorageWriter({
+  notify: (message) => toast.warning(message, 7000),
+});
 
 function defaultSrs() {
   return { version: 1, cards: {} };
@@ -56,9 +62,7 @@ function writeSrs(state) {
     return;
   }
   memory = json;
-  try {
-    localStorage.setItem(KEY, json);
-  } catch {}
+  saveSrs(KEY, json);
   try {
     window.dispatchEvent(new CustomEvent('meddy-srs-change'));
   } catch {}
