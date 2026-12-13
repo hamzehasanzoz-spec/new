@@ -5,7 +5,7 @@ import { uploadAvatar, deleteAvatar } from '../lib/avatar';
 import {
   Plus, Trash2, Save, User, GraduationCap, Mail, ShieldCheck, Pencil, X,
   Volume2, VolumeX, Vibrate, VibrateOff, BarChart3, Download, Smartphone,
-  CheckCircle2, Share2, RotateCcw, CloudUpload, Waves,
+  CheckCircle2, Share2, RotateCcw, CloudUpload, Waves, KeyRound, Eye, EyeOff,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, Badge, ProgressBar } from './ui/Page';
 import Button from './ui/Button';
@@ -26,6 +26,8 @@ import { outboxSize } from '../lib/outbox';
 import { flushLessonQueue } from '../features/learn/sync';
 import { isMotionReduced, setMotionReduced } from '../lib/motionPref';
 import { listSubjectPacks, removeSubjectPack } from '../content/library';
+import { authErrorMessage } from '../lib/authErrors';
+import { validateNewPassword, MIN_PASSWORD } from '../lib/passwords';
 
 /**
  * حسابي — هوية + علامات، والإعدادات خلف قسم واحد.
@@ -40,6 +42,12 @@ export default function Profile({ profile, session, onUpdate }) {
   const [pendingSync, setPendingSync] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [packs, setPacks] = useState(() => listSubjectPacks());
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [pw, setPw] = useState('');
+  const [pwConfirm, setPwConfirm] = useState('');
+  const [pwShow, setPwShow] = useState(false);
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState('');
 
   const fb = useFeedback();
   const [muted, setMutedState] = useState(isSoundMuted);
@@ -152,6 +160,42 @@ export default function Profile({ profile, session, onUpdate }) {
     setTimeout(() => {
       try { window.location.reload(); } catch {}
     }, 450);
+  };
+
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
+    if (pwBusy) return;
+    const issue = validateNewPassword(pw, pwConfirm);
+    if (issue) {
+      setPwError(issue === 'short'
+        ? `كلمة المرور ${MIN_PASSWORD} أحرف على الأقل.`
+        : 'الكلمتان غير متطابقتين.');
+      return;
+    }
+    setPwError('');
+    setPwBusy(true);
+    try {
+      const { error: err } = await supabase.auth.updateUser({ password: pw });
+      if (err) throw err;
+      toast.success('تم تحديث كلمة المرور');
+      track('password_updated', { from: 'settings' });
+      setShowPasswordForm(false);
+      setPw('');
+      setPwConfirm('');
+      setPwShow(false);
+    } catch (err) {
+      setPwError(authErrorMessage(err));
+    } finally {
+      setPwBusy(false);
+    }
+  };
+
+  const closePasswordForm = () => {
+    setShowPasswordForm(false);
+    setPw('');
+    setPwConfirm('');
+    setPwError('');
+    setPwShow(false);
   };
 
   const handleRemovePack = async (subjectId) => {
@@ -458,6 +502,70 @@ export default function Profile({ profile, session, onUpdate }) {
               setAnalyticsEnabled(next);
             }}
           />
+
+          <div className="border-t border-border pt-3">
+            {!showPasswordForm ? (
+              <button
+                type="button"
+                onClick={() => setShowPasswordForm(true)}
+                className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-right transition-colors hover:text-brand-ink"
+              >
+                <KeyRound size={18} className="shrink-0 text-content-subtle" />
+                <span className="text-sm font-semibold text-content">تغيير كلمة المرور</span>
+              </button>
+            ) : (
+              <form onSubmit={handleChangePassword} className="space-y-3">
+                <div className="text-sm font-semibold text-content">كلمة مرور جديدة</div>
+                <Input
+                  label="كلمة المرور"
+                  type={pwShow ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={pw}
+                  onChange={(e) => setPw(e.target.value)}
+                  required
+                  minLength={MIN_PASSWORD}
+                  trailing={(
+                    <button
+                      type="button"
+                      onClick={() => setPwShow((v) => !v)}
+                      aria-label={pwShow ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                      aria-pressed={pwShow}
+                      className="rounded-md p-1.5 text-content-subtle transition-colors hover:text-content"
+                    >
+                      {pwShow ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  )}
+                />
+                <Input
+                  label="تأكيد كلمة المرور"
+                  type={pwShow ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={pwConfirm}
+                  onChange={(e) => setPwConfirm(e.target.value)}
+                  required
+                  minLength={MIN_PASSWORD}
+                />
+                {pwError && (
+                  <div role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+                    {pwError}
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <Button type="submit" size="sm" loading={pwBusy} disabled={pwBusy}>
+                    <ShieldCheck size={15} /> حفظ
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={closePasswordForm}
+                    className="text-xs font-semibold text-content-muted hover:text-content"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
           <PushToggle userId={session?.user?.id} />
 
           {packs.length > 0 && (
