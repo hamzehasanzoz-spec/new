@@ -488,6 +488,16 @@ html[dir='ltr'] body {
     min-height: 32px;
     min-width: 32px;
   }
+
+  /* iOS يكبّر الصفحة تلقائياً عند تركيز أي حقل نص أصغر من 16px،
+     فنرفع حجم خط الحقول على الجوال فقط (يأتي بعد utilities فيفوز بالتساوي). */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  select,
+  textarea,
+  .input,
+  .form-control {
+    font-size: 16px;
+  }
 }
 
 /* ═══ أدوات الهوية v2 — MEDDY BUDDY ═══ */

@@ -86,3 +86,13 @@ test('القائمة الجانبية المطوية تخرج من ترتيب ا
   assert.match(nav, /reopenRef\.current\?\.focus/, 'ينتقل التركيز إلى زر التوسيع بعد الطيّ');
   assert.match(nav, /aria-controls="desktop-sidebar"/);
 });
+
+test('حقول النموذج 16px على الجوال لمنع تكبير iOS التلقائي', () => {
+  const start = css.indexOf('iOS يكبّر الصفحة');
+  assert.ok(start > 0, 'قاعدة منع التكبير موجودة');
+  const chunk = css.slice(start, start + 420);
+  assert.ok(chunk.includes('font-size: 16px;'));
+  for (const sel of ['input:not(', 'select,', 'textarea,', '.input,', '.form-control']) {
+    assert.ok(chunk.includes(sel), `القاعدة تشمل ${sel}`);
+  }
+});
