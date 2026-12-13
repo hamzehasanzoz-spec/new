@@ -1,6 +1,5 @@
 ﻿import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
-import { supabase } from './lib/supabase';
-import Dashboard from './components/Dashboard';
+import { loadSupabase, hasStoredSession, hasRecoveryLink } from './lib/supabaseLazy';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import { useTheme } from './hooks/useTheme';
@@ -13,7 +12,6 @@ import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
 import OfflineBanner from './components/ui/OfflineBanner';
 import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
-import PasswordRecovery from './components/PasswordRecovery';
 import { toast, confirmDialog } from './lib/toast';
 import { track } from './lib/analytics';
 import { looksLikeEmail } from './lib/passwords';
@@ -24,11 +22,13 @@ import { m, AnimatePresence, MotionConfig } from 'framer-motion';
 import { LogIn, UserPlus, Check, AlertCircle, Pause, Eye, EyeOff } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
+const importDashboard = () => import('./components/Dashboard');
 const importProfile = () => import('./components/Profile');
 const importLearn = () => import('./features/learn/LearnPath');
 const importPractice = () => import('./features/challenge/ChallengeHub');
 const importChat = () => import('./components/ChatCoach');
 
+const Dashboard = lazy(importDashboard);
 const Profile = lazy(importProfile);
 const QuizBank = lazy(() => import('./components/QuizBank'));
 const WeeklyCheckin = lazy(() => import('./components/WeeklyCheckin'));
@@ -41,6 +41,7 @@ const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const FilesLibrary = lazy(() => import('./features/admin/FilesLibrary'));
 const Questionnaire = lazy(() => import('./components/Questionnaire'));
 const Waitlist = lazy(() => import('./components/Waitlist'));
+const PasswordRecovery = lazy(() => import('./components/PasswordRecovery'));
 const FloatingCoachPro = lazy(() => import('./components/FloatingCoachPro'));
 
 const TAB_ALIASES = { games: 'practice', challenge: 'practice' };
@@ -84,7 +85,8 @@ const PAGE_TITLES = {
 export default function App() {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // الزائر بلا جلسة محفوظة يرى الواجهة فوراً بدل شاشة دوران لحظية.
+  const [loading, setLoading] = useState(() => hasStoredSession() || hasRecoveryLink());
   const [activeTab, setActiveTab] = useState(() => {
     const raw = (typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '') || 'dashboard';
     const h = TAB_ALIASES[raw] || raw;
@@ -163,35 +165,68 @@ export default function App() {
     return runWhenIdle(() => warmModules([importLearn, importPractice, importProfile, importChat]));
   }, [session]);
 
-  // نظام المصادقة
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      if (session) fetchProfile(session.user.id);
-      else setLoading(false);
-    });
+  // نظام المصادقة — نؤجّل تحميل SDK حتى نحتاجه فعلاً (جلسة محفوظة، رابط
+  // استعادة، أو محاولة دخول) كي لا يدفع الزائر ثمن حزمة كاملة في أول زيارة.
+  const authClientRef = useRef(null);
+  const authSubRef = useRef(null);
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
-      setSession(session);
-      if (session) {
-        fetchProfile(session.user.id);
-      } else {
-        setProfile(null);
-        setLoading(false);
-        setShowLanding(true);
-      }
-    });
-    // احتياط: بعض المتصفحات تفتح الرابط برمز في العنوان دون حدث المصادقة.
-    if (typeof window !== 'undefined' && /[#?&]type=recovery/.test(window.location.hash + window.location.search)) {
-      setRecovery(true);
+  const applySession = (nextSession, event = '') => {
+    setSession(nextSession);
+    if (nextSession) {
+      fetchProfile(nextSession.user.id);
+      return;
     }
-    return () => subscription.unsubscribe();
+    setProfile(null);
+    setLoading(false);
+    // لا نعود لشاشة الترحيب إلا عند خروج صريح، كي لا تومض أثناء الدخول.
+    if (event === 'SIGNED_OUT') setShowLanding(true);
+  };
+
+  const ensureAuthClient = async () => {
+    if (!authClientRef.current) authClientRef.current = await loadSupabase();
+    const client = authClientRef.current;
+    if (!authSubRef.current) {
+      const { data } = client.auth.onAuthStateChange((event, nextSession) => {
+        if (event === 'PASSWORD_RECOVERY') setRecovery(true);
+        applySession(nextSession, event);
+      });
+      authSubRef.current = data.subscription;
+    }
+    return client;
+  };
+
+  useEffect(() => {
+    let alive = true;
+    const recoveryLink = hasRecoveryLink();
+    if (recoveryLink) setRecovery(true);
+
+    if (!recoveryLink && !hasStoredSession()) {
+      // زائر جديد: لا جلسة محفوظة ولا رابط استعادة → لا ننزّل SDK المصادقة.
+      setLoading(false);
+      return undefined;
+    }
+
+    ensureAuthClient()
+      .then(async (client) => {
+        const { data } = await client.auth.getSession();
+        if (!alive) return;
+        applySession(data?.session || null);
+      })
+      .catch(() => { if (alive) setLoading(false); });
+
+    return () => {
+      alive = false;
+      authSubRef.current?.unsubscribe();
+      authSubRef.current = null;
+    };
+    // يُشغَّل مرة واحدة عند الإقلاع؛ الدوال أعلاه تقرأ أحدث حالة عبر المراجع.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchProfile = async (userId) => {
     try {
-      const { data } = await supabase
+      const client = await loadSupabase();
+      const { data } = await client
         .from('profiles')
         .select('*')
         .eq('id', userId)
@@ -210,8 +245,9 @@ export default function App() {
     setAuthLoading(true);
     setAuthError('');
     try {
+      const client = await ensureAuthClient();
       if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await client.auth.signUp({ email, password });
         if (error) throw error;
         if (data?.session) {
           toast.success('تم إنشاء الحساب وتسجيل الدخول.');
@@ -220,7 +256,7 @@ export default function App() {
           setIsSignUp(false);
         }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
     } catch (err) {
@@ -239,7 +275,8 @@ export default function App() {
     setResetLoading(true);
     setAuthError('');
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      const client = await loadSupabase();
+      const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/`,
       });
       if (error) throw error;
@@ -250,6 +287,13 @@ export default function App() {
     } finally {
       setResetLoading(false);
     }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      const client = authClientRef.current || await loadSupabase();
+      await client.auth.signOut();
+    } catch {}
   };
 
   const finishRecovery = () => {
@@ -339,10 +383,16 @@ export default function App() {
   // شاشة تعيين كلمة مرور جديدة (رابط الاستعادة من البريد)
   if (recovery && session) {
     return (
-      <PasswordRecovery
-        onDone={finishRecovery}
-        onCancel={finishRecovery}
-      />
+      <Suspense fallback={
+        <div className="flex min-h-screen items-center justify-center bg-surface">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand/30 border-t-brand" />
+        </div>
+      }>
+        <PasswordRecovery
+          onDone={finishRecovery}
+          onCancel={finishRecovery}
+        />
+      </Suspense>
     );
   }
 
@@ -593,7 +643,7 @@ export default function App() {
               switchTab={switchTab}
               isMobile={false}
               isAdmin={profile?.role === 'admin'}
-              onSignOut={() => supabase.auth.signOut()}
+              onSignOut={() => handleSignOut()}
               collapsed={collapsedDesktop}
               onCollapseChange={setCollapsedDesktop}
             />
@@ -717,7 +767,7 @@ export default function App() {
                 switchTab={switchTab}
                 isMobile={true}
                 isAdmin={profile?.role === 'admin'}
-                onSignOut={() => supabase.auth.signOut()}
+                onSignOut={() => handleSignOut()}
               />
             </div>
           </>
