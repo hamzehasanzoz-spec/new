@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { press, btnShadow, spring } from '../../lib/motion/tokens';
 import { feedback } from '../../lib/feedback';
 
@@ -8,7 +8,7 @@ import { feedback } from '../../lib/feedback';
  *
  * - `tone`: primary | accent | danger | gold | neutral | ghost | outline
  * - `size`: sm | md | lg
- * - يرث كل خصائص motion.button (onClick, disabled, type, ...)
+ * - يرث كل خصائص m.button (onClick, disabled, type, ...)
  *
  * ملاحظة: الظل السفلي يُدار بـ animate لا بـ className حتى ينكمش مع الضغط.
  */
@@ -51,7 +51,7 @@ export default function MotionButton({
   };
 
   return (
-    <motion.button
+    <m.button
       type="button"
       disabled={inactive}
       onClick={handleClick}
@@ -77,14 +77,14 @@ export default function MotionButton({
       {...props}
     >
       {loading ? (
-        <motion.span
+        <m.span
           className="h-4 w-4 rounded-full border-2 border-current border-t-transparent"
           animate={{ rotate: 360 }}
           transition={{ duration: 0.7, repeat: Infinity, ease: 'linear' }}
         />
       ) : icon}
       {children}
-    </motion.button>
+    </m.button>
   );
 }
 

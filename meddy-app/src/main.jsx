@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { MotionConfig } from 'framer-motion';
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import App from './App.jsx';
 import RootErrorBoundary from './components/RootErrorBoundary';
 import { initAnalytics } from './lib/analytics';
@@ -33,10 +33,13 @@ function MotionPreference({ children }) {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <RootErrorBoundary>
-      {/* "user" يحترم prefers-reduced-motion، و"always" يفعّل التفضيل الداخلي */}
-      <MotionPreference>
-        <App />
-      </MotionPreference>
+      {/* m + LazyMotion يحمّلان ميزات الحركة المطلوبة فقط بدل الحزمة الكاملة */}
+      <LazyMotion features={domAnimation}>
+        {/* "user" يحترم prefers-reduced-motion، و"always" يفعّل التفضيل الداخلي */}
+        <MotionPreference>
+          <App />
+        </MotionPreference>
+      </LazyMotion>
     </RootErrorBoundary>
   </React.StrictMode>
 );

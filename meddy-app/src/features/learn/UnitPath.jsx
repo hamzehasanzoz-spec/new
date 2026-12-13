@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowRight, Play, Sparkles } from 'lucide-react';
 import PathNode from '../../components/ui/PathNode';
 import PathTrail from '../../components/ui/PathTrail';
@@ -127,7 +127,7 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
               }}
             />
             {/* عنوان المرحلة تحت العقدة */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
@@ -142,7 +142,7 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
               >
                 {p.title}
               </div>
-            </motion.div>
+            </m.div>
           </div>
         ))}
       </div>

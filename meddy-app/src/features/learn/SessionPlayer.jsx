@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Heart, CheckCircle2, XCircle, RotateCcw, Sparkles, BookmarkPlus, Info, PartyPopper,
   ChevronDown, Bot,
@@ -352,7 +352,7 @@ export default function SessionPlayer({
           <span className="text-xs text-content-subtle">{subject?.ar || (isReview ? 'مراجعة اليوم' : '')}</span>
         </div>
 
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative">
+        <m.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative">
           {passed && <Celebration />}
           <Card variant="elevated" className="p-6 text-center space-y-3 relative overflow-hidden" hover={false}>
             <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center ${passed ? 'bg-accent/10 text-accent' : 'bg-danger/10 text-danger'}`}>
@@ -421,7 +421,7 @@ export default function SessionPlayer({
               )}
             </div>
           </Card>
-        </motion.div>
+        </m.div>
 
         {result.wrong.length > 0 ? (
           <details className="group rounded-xl border border-border bg-surface-card">
@@ -504,7 +504,7 @@ export default function SessionPlayer({
       </div>
 
       <div className="h-2 bg-surface-soft rounded-full overflow-hidden">
-        <motion.div className="h-full bg-brand-gradient rounded-full" animate={{ width: `${pct}%` }} transition={{ duration: 0.3 }} />
+        <m.div className="h-full bg-brand-gradient rounded-full" animate={{ width: `${pct}%` }} transition={{ duration: 0.3 }} />
       </div>
 
       {!noHearts && hearts === 0 && (
@@ -523,7 +523,7 @@ export default function SessionPlayer({
       </p>
 
       <AnimatePresence mode="wait">
-        <motion.div key={question.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
+        <m.div key={question.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
           <Card variant="elevated" className="p-5 space-y-4" hover={false}>
             <p className="text-base font-semibold text-content leading-relaxed">{question.prompt}</p>
 
@@ -544,7 +544,7 @@ export default function SessionPlayer({
                   const isCorrect = !!feedback && i === correctIdx;
                   const isWrong = !!feedback && picked === i && i !== correctIdx;
                   return (
-                    <motion.button
+                    <m.button
                       key={i}
                       type="button"
                       disabled={!!feedback}
@@ -560,14 +560,14 @@ export default function SessionPlayer({
                       <span className="leading-relaxed">{opt}</span>
                       {isCorrect && <CheckCircle2 size={18} className="shrink-0" />}
                       {isWrong && <XCircle size={18} className="shrink-0" />}
-                    </motion.button>
+                    </m.button>
                   );
                 })}
               </div>
             )}
 
             {feedback === 'wrong' && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 role="status"
@@ -592,7 +592,7 @@ export default function SessionPlayer({
                     <Bot size={13} /> اسأل المدرّب عن هذا السؤال
                   </button>
                 )}
-              </motion.div>
+              </m.div>
             )}
 
             {feedback && (
@@ -602,7 +602,7 @@ export default function SessionPlayer({
               </Button>
             )}
           </Card>
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       <div className="flex items-center justify-between text-[11px] text-content-subtle">

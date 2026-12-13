@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { dur, ease } from '../../lib/motion/tokens';
 
 /**
@@ -21,7 +21,7 @@ export default function PageTransition({
   const sign = dir === 'rtl' ? 1 : -1;
 
   return (
-    <motion.div
+    <m.div
       key={tab}
       initial={{ opacity: 0, x: 24 * sign }}
       animate={{ opacity: 1, x: 0 }}
@@ -30,6 +30,6 @@ export default function PageTransition({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

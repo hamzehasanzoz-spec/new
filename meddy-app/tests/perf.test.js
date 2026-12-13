@@ -60,3 +60,25 @@ test('صور الشخصية بصيغة webp خفيفة ولا ملفات قدي�
   }
   assert.ok(!files.some((f) => /\.(png|jfif|jpg)$/i.test(f)), 'legacy mascot images still present');
 });
+
+function walk(dir, out = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, out);
+    else if (/\.(jsx?|mjs)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+test('framer-motion يُحمَّل كسولاً عبر LazyMotion وm', () => {
+  const main = readFileSync(join(root, 'src/main.jsx'), 'utf8');
+  assert.ok(main.includes('<LazyMotion'), 'LazyMotion موجود');
+  assert.ok(main.includes('domAnimation'), 'الميزات محدودة بـ domAnimation');
+  assert.ok(!main.includes('domMax'), 'لا نحمّل ميزات السحب والتخطيط');
+
+  const offenders = walk(join(root, 'src')).filter((file) => {
+    const src = readFileSync(file, 'utf8');
+    return /import\s*\{[^}]*\bmotion\b[^}]*\}\s*from\s*'framer-motion'/.test(src);
+  });
+  assert.deepEqual(offenders, [], 'لا مكوّن motion كامل بعد الانتقال إلى m');
+});

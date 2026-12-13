@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 /**
  * CoachMascotPro - شخصية MEDDY BUDDY المرافقة الهادئة
@@ -113,7 +113,7 @@ export default function CoachMascotPro({
   const auraColor = STATE_AURA_COLORS[state] || STATE_AURA_COLORS[MASCOT_STATES.IDLE];
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
@@ -169,7 +169,7 @@ export default function CoachMascotPro({
       />
 
       {/* تأثير bounce خفيف عند الضغط */}
-      <motion.div
+      <m.div
         style={{
           position: 'absolute',
           inset: 0,
@@ -180,7 +180,7 @@ export default function CoachMascotPro({
           transition: 'all 0.3s ease-out',
         }}
       />
-    </motion.div>
+    </m.div>
   );
 }
 

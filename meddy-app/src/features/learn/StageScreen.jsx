@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Play, Check, Lock, BookOpen,
   Trophy, Zap, ChevronDown, Bookmark, Download, Loader2,
@@ -175,7 +175,7 @@ export default function StageScreen({
         </button>
         <AnimatePresence initial={false}>
           {primerOpen && (
-            <motion.div
+            <m.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
@@ -198,7 +198,7 @@ export default function StageScreen({
                 )}
                 <p className="border-t border-border pt-2 text-[11px] text-content-subtle">{primer.tip}</p>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </Panel>

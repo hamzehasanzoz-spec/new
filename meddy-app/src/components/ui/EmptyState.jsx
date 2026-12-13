@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Inbox } from 'lucide-react';
 import { isIconComponent } from '../../lib/icons';
 import { track } from '../../lib/analytics';
@@ -36,7 +36,7 @@ export default function EmptyState({
   }, [actionLabel, variant]);
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
@@ -55,6 +55,6 @@ export default function EmptyState({
           {actionLabel}
         </button>
       )}
-    </motion.div>
+    </m.div>
   );
 }

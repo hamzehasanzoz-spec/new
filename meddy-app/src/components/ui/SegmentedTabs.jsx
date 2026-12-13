@@ -1,9 +1,7 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { spring } from '../../lib/motion/tokens';
 
 /**
- * SegmentedTabs — مبدّل شرائح بمؤشر منزلق (layoutId).
+ * SegmentedTabs — مبدّل شرائح بمؤشر خلفي هادئ.
  *
  * الاستخدام:
  *   <SegmentedTabs
@@ -41,9 +39,7 @@ export default function SegmentedTabs({
             }`}
           >
             {active && (
-              <motion.span
-                layoutId={`${idBase}-active`}
-                transition={spring.soft}
+              <span
                 className="absolute inset-0 rounded-lg bg-brand/10"
               />
             )}

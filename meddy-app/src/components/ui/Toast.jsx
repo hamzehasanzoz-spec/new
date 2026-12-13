@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 /**
@@ -31,7 +31,7 @@ export default function Toast({ type = 'info', message, duration = 4000, onClose
   if (!visible) return null;
 
   return (
-    <motion.div
+    <m.div
       initial={{ x: '100%', opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: '100%', opacity: 0 }}
@@ -55,7 +55,7 @@ export default function Toast({ type = 'info', message, duration = 4000, onClose
       >
         <X size={16} />
       </button>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -68,7 +68,7 @@ export function ToastContainer({ toasts = [], onRemove }) {
     <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[1000] flex flex-col gap-3 pointer-events-none">
       <AnimatePresence>
         {toasts.map((toast) => (
-          <motion.div
+          <m.div
             key={toast.id}
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -82,7 +82,7 @@ export function ToastContainer({ toasts = [], onRemove }) {
               duration={toast.duration}
               onClose={() => onRemove(toast.id)}
             />
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 const COLORS = ['#7C3AED', '#6366F1', '#0F766E', '#F5B301', '#DC2626', '#6D28D9'];
 
@@ -18,7 +18,7 @@ export default function Confetti({ count = 24 }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {pieces.map((p) => (
-        <motion.span
+        <m.span
           key={p.i}
           initial={{ y: -20, x: 0, opacity: 1, rotate: 0 }}
           animate={{ y: 320, x: (Math.random() - 0.5) * 120, opacity: 0, rotate: p.rotate }}

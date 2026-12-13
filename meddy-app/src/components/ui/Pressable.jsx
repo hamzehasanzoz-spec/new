@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { press } from '../../lib/motion/tokens';
 import { feedback } from '../../lib/feedback';
 
@@ -29,7 +29,7 @@ export default function Pressable({
 }) {
   const cfg = press[kind] || press.card;
   const isButton = as === 'button';
-  const Tag = isButton ? motion.button : motion.div;
+  const Tag = isButton ? m.button : m.div;
   const interactive = !!onClick && !disabled;
 
   const handleKeyDown = interactive && !isButton

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Send, Check } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import Logo from './Logo';
 import Button from './ui/Button';
@@ -95,7 +95,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
 
         {/* النموذج */}
         <div className="flex items-center justify-center p-6 sm:p-10">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             className="w-full max-w-md"
@@ -210,7 +210,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
                 </button>
               )}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </div>

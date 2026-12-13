@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 /**
  * SkeletonLoader - شاشة تحميل احترافية تظهر بدلاً من المحتوى أثناء الانتظار
@@ -33,7 +33,7 @@ export default function Skeleton({
   const style = styles[variant] || styles.text;
 
   return (
-    <motion.div
+    <m.div
       className={`flex flex-col gap-3 ${className}`}
       animate={{ opacity: [0.4, 0.8, 0.4] }}
       transition={{
@@ -53,7 +53,7 @@ export default function Skeleton({
           }}
         />
       ))}
-    </motion.div>
+    </m.div>
   );
 }
 

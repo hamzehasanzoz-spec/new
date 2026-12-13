@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { m, useScroll, useSpring, useTransform } from 'framer-motion';
 
 /**
  * PathTrail — خط متقطّع يربط العُقد ويمتلئ مع التقدّم.
@@ -42,7 +42,7 @@ export default function PathTrail({ d, height, progress = 0, width = 320 }) {
           strokeDasharray="2 10"
         />
         {/* المقدّمة الممتلئة */}
-        <motion.path
+        <m.path
           d={d}
           fill="none"
           stroke="var(--brand)"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 export default function Reveal({
   children,
@@ -13,7 +13,7 @@ export default function Reveal({
   const y = direction === 'up' ? distance : direction === 'down' ? -distance : 0;
   const x = direction === 'left' ? distance : direction === 'right' ? -distance : 0;
 
-  const Comp = motion[as] || motion.div;
+  const Comp = m[as] || m.div;
 
   return (
     <Comp

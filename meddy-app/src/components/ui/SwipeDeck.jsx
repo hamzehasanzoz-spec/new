@@ -1,12 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { spring } from '../../lib/motion/tokens';
 
 /**
  * SwipeDeck — حامل شرائح أفقي بسحب يمين/يسار.
  *
  * - يعتمد على CSS scroll-snap (أرخص وأسلاسة من مكتبة JS)
- * - نقاط مؤشر بـ layoutId
+ * - نقاط مؤشر بعرض متغيّر وانتقال CSS
  * - دعم لوحة المفاتيح (الأسهم معكوسة في RTL)
  * - `onIndexChange` لإبلاغ الأب
  *
@@ -114,13 +112,11 @@ export default function SwipeDeck({
                 aria-selected={on}
                 aria-label={s.label || `شريحة ${i + 1}`}
                 onClick={() => goTo(i)}
-                className="relative flex h-6 items-center"
+                className="relative flex h-6 items-center transition-[width] duration-200 ease-out"
                 style={{ width: on ? 22 : 8 }}
               >
                 {on && (
-                  <motion.span
-                    layoutId="swipe-dot-active"
-                    transition={spring.soft}
+                  <span
                     className="absolute inset-0 rounded-full bg-brand"
                   />
                 )}

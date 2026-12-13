@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { BookOpen, Trophy, Sparkles, ArrowLeft, ArrowRight, Target } from 'lucide-react';
 import Button from './ui/Button';
 import { t } from '../lib/i18n';
@@ -94,7 +94,7 @@ export default function Onboarding({ onDone }) {
     >
       <div className="w-full max-w-md text-center">
         <AnimatePresence mode="wait" custom={dir}>
-          <motion.div
+          <m.div
             key={i}
             custom={dir}
             initial={{ opacity: 0, x: dir * 60 }}
@@ -103,14 +103,14 @@ export default function Onboarding({ onDone }) {
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="space-y-6"
           >
-            <motion.div
+            <m.div
               initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.05 }}
               className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand"
             >
               <Icon size={36} />
-            </motion.div>
+            </m.div>
             <h2 id="onboarding-title" className="text-xl font-bold tracking-tight text-content sm:text-2xl">{title}</h2>
             <p className="mx-auto max-w-sm text-sm leading-relaxed text-content-muted">{text}</p>
 
@@ -133,13 +133,13 @@ export default function Onboarding({ onDone }) {
                 ))}
               </div>
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
 
         {/* نقاط التقدم */}
         <div className="my-8 flex items-center justify-center gap-2" aria-hidden="true">
           {SLIDES.map((_, idx) => (
-            <motion.div
+            <m.div
               key={idx}
               animate={{ width: idx === i ? 24 : 8, opacity: idx === i ? 1 : 0.4 }}
               className="h-2 rounded-full bg-brand"

@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 
 export default function Input({
@@ -34,7 +34,7 @@ export default function Input({
             {icon}
           </span>
         )}
-        <motion.input
+        <m.input
           type={type}
           whileFocus={{ borderColor: 'var(--brand)' }}
           className={`
@@ -60,7 +60,7 @@ export default function Input({
         )}
       </div>
       {hasError && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -5 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
@@ -70,7 +70,7 @@ export default function Input({
         >
           <span className="text-danger"><AlertCircle size={14} /></span>
           <p className="text-xs text-danger font-medium">{error}</p>
-        </motion.div>
+        </m.div>
       )}
       {!hasError && hint && (
         <p className="text-xs text-content-subtle">{hint}</p>

@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { feedback } from '../../lib/feedback';
 
@@ -60,7 +60,7 @@ export default function Disclosure({
 
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div
+          <m.div
             id={panelId}
             initial={reduceMotion ? false : { height: 0, opacity: 0 }}
             animate={reduceMotion ? false : { height: 'auto', opacity: 1 }}
@@ -69,7 +69,7 @@ export default function Disclosure({
             className="overflow-hidden"
           >
             <div className="border-t border-border p-4">{children}</div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>

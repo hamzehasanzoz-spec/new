@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Check, Lock, Play, Star } from 'lucide-react';
 import { spring, press } from '../../lib/motion/tokens';
 import { feedback } from '../../lib/feedback';
@@ -56,7 +56,7 @@ export default function PathNode({ node, size = 68, onPress }) {
     >
       {/* شارة «ابدأ» فوق العقدة الحالية */}
       {isCurrent && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 6, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ ...spring.bouncy, delay: 0.15 }}
@@ -64,12 +64,12 @@ export default function PathNode({ node, size = 68, onPress }) {
           style={{ top: -22 }}
         >
           ابدأ
-        </motion.div>
+        </m.div>
       )}
 
       {/* الحلقة النابضة للعقدة الحالية */}
       {isCurrent && (
-        <motion.span
+        <m.span
           className="absolute inset-0 rounded-full"
           style={{ background: palette.ring }}
           animate={{ scale: [1, 1.45], opacity: [0.55, 0] }}
@@ -77,7 +77,7 @@ export default function PathNode({ node, size = 68, onPress }) {
         />
       )}
 
-      <motion.button
+      <m.button
         type="button"
         onClick={handlePress}
         aria-label={node.title || 'عقدة مرحلة'}
@@ -111,7 +111,7 @@ export default function PathNode({ node, size = 68, onPress }) {
         ) : (
           <Lock size={size * 0.28} strokeWidth={2.5} />
         )}
-      </motion.button>
+      </m.button>
     </div>
   );
 }

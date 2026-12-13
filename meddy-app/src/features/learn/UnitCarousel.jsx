@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   GraduationCap, Check, Layers, BookOpen, ArrowLeft, Sparkles,
 } from 'lucide-react';
@@ -98,14 +98,14 @@ export default function UnitCarousel({
                   <span className="text-[11px] text-content-subtle">
                     {empty ? 'بانتظار أسماء المواد' : `${stats.questions} سؤال متاح`}
                   </span>
-                  <motion.span
+                  <m.span
                     className="inline-flex items-center gap-1 text-xs font-bold text-brand-ink"
                     whileHover={{ x: -3 }}
                     transition={spring.snappy}
                   >
                     {empty ? 'عرض الهيكل' : 'استعرض الوحدة'}
                     <ArrowLeft size={14} />
-                  </motion.span>
+                  </m.span>
                 </div>
               </div>
             </Pressable>

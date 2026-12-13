@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { feedback } from '../../lib/feedback';
 
@@ -15,7 +15,7 @@ export default function ShowMore({ hiddenCount = 0, expanded = false, onToggle }
   if (!hiddenCount && !expanded) return null;
   return (
     <div className="flex justify-center">
-      <motion.button
+      <m.button
         type="button"
         initial={{ opacity: 0, y: 6 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -32,7 +32,7 @@ export default function ShowMore({ hiddenCount = 0, expanded = false, onToggle }
         ) : (
           <>عرض المزيد ({hiddenCount}) <ChevronDown size={15} /></>
         )}
-      </motion.button>
+      </m.button>
     </div>
   );
 }

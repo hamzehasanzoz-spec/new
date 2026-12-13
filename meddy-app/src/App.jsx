@@ -20,7 +20,7 @@ import { looksLikeEmail } from './lib/passwords';
 import { shouldPrefetch, runWhenIdle, warmModules } from './lib/prefetch';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
+import { m, AnimatePresence, MotionConfig } from 'framer-motion';
 import { LogIn, UserPlus, Check, AlertCircle, Pause, Eye, EyeOff } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
@@ -632,7 +632,7 @@ export default function App() {
                 }>
                   <ErrorBoundary>
                     <AnimatePresence mode="wait">
-                      <motion.div
+                      <m.div
                         key={activeTab}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -640,7 +640,7 @@ export default function App() {
                         transition={{ duration: 0.18, ease: 'easeOut' }}
                       >
                         {renderContent()}
-                      </motion.div>
+                      </m.div>
                     </AnimatePresence>
                   </ErrorBoundary>
                 </Suspense>
@@ -697,7 +697,7 @@ export default function App() {
                 }>
                   <ErrorBoundary>
                     <AnimatePresence mode="wait">
-                      <motion.div
+                      <m.div
                         key={activeTab}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -705,7 +705,7 @@ export default function App() {
                         transition={{ duration: 0.18, ease: 'easeOut' }}
                       >
                         {renderContent()}
-                      </motion.div>
+                      </m.div>
                     </AnimatePresence>
                   </ErrorBoundary>
                 </Suspense>

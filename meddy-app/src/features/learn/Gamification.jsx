@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Trophy, Gem, Heart, CheckCircle2, Gift, ShoppingCart, Snowflake } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -40,7 +40,7 @@ export function LeagueCard() {
         </div>
       </div>
       <div className="h-2.5 bg-surface-soft rounded-full overflow-hidden">
-        <motion.div className="h-full rounded-full" style={{ background: current.color }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
+        <m.div className="h-full rounded-full" style={{ background: current.color }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
       </div>
     </Card>
   );
@@ -71,7 +71,7 @@ export function DailyQuests() {
                   <span className="text-[10px] text-content-subtle nums">{val}/{q.target}</span>
                 </div>
                 <div className="h-1.5 bg-surface-card rounded-full overflow-hidden">
-                  <motion.div className="h-full bg-brand-gradient" initial={{ width: 0 }} animate={{ width: `${(val / q.target) * 100}%` }} />
+                  <m.div className="h-full bg-brand-gradient" initial={{ width: 0 }} animate={{ width: `${(val / q.target) * 100}%` }} />
                 </div>
               </div>
               {claimed ? (

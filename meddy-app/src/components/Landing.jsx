@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   Route, BookOpen, Zap, Clock, AlertCircle, FolderOpen, MessageSquare,
   BarChart3, Shield, CheckCircle2, ArrowLeft, ChevronDown,
@@ -99,7 +99,7 @@ export default function Landing({ onEnter }) {
       {/* الواجهة الرئيسية */}
       <section className="relative overflow-hidden">
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
@@ -129,9 +129,9 @@ export default function Landing({ onEnter }) {
                 تسجيل الدخول
               </Button>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
@@ -141,7 +141,7 @@ export default function Landing({ onEnter }) {
             <span className="inline-flex items-center gap-1.5"><Shield size={14} className="text-brand" /> بيانات محمية</span>
             <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={14} className="text-brand" /> محتوى موثّق</span>
             <span className="inline-flex items-center gap-1.5"><MessageSquare size={14} className="text-brand" /> مصادر عند الطلب</span>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
@@ -157,7 +157,7 @@ export default function Landing({ onEnter }) {
             {features.map((f, i) => {
               const Icon = f.icon;
               return (
-                <motion.div
+                <m.div
                   key={f.title}
                   initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -171,7 +171,7 @@ export default function Landing({ onEnter }) {
                     <h3 className="text-sm font-bold text-content">{f.title}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-content-muted">{f.desc}</p>
                   </Panel>
-                </motion.div>
+                </m.div>
               );
             })}
           </div>

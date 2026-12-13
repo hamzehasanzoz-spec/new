@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowLeft, Clock, CheckCircle2, XCircle, RotateCcw, Sparkles, Puzzle } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -119,7 +119,7 @@ function RapidActivity({ activity, subject, onBack }) {
       </div>
 
       <div className="h-2 bg-surface-soft rounded-full overflow-hidden">
-        <motion.div className="h-full bg-brand-gradient rounded-full" animate={{ width: `${pct}%` }} transition={{ duration: 0.3 }} />
+        <m.div className="h-full bg-brand-gradient rounded-full" animate={{ width: `${pct}%` }} transition={{ duration: 0.3 }} />
       </div>
 
       <div className="flex items-center gap-2 text-[11px]">

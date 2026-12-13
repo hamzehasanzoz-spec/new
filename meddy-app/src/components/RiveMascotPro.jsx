@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useRive, useStateMachineInput, StateMachineInputType } from '@rive-app/react-canvas';
 import { getRiveMascotSrc } from '../lib/riveConfig';
 
@@ -81,7 +81,7 @@ export default function RiveMascotPro({
     : { left: offset, bottom: offset, top: 'auto', right: 'auto' };
 
   return (
-    <motion.div
+    <m.div
       key={state}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -121,7 +121,7 @@ export default function RiveMascotPro({
       </div>
 
       {/* تأثير bounce خفيف عند الضغط */}
-      <motion.div
+      <m.div
         style={{
           position: 'absolute',
           inset: 0,
@@ -132,6 +132,6 @@ export default function RiveMascotPro({
           transition: 'all 0.3s ease-out',
         }}
       />
-    </motion.div>
+    </m.div>
   );
 }

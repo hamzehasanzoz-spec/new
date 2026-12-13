@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { WifiOff, Wifi } from 'lucide-react';
 
 /**
@@ -38,7 +38,7 @@ export default function OfflineBanner() {
 
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         key={offline ? 'offline' : 'online'}
         initial={{ y: -40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -55,7 +55,7 @@ export default function OfflineBanner() {
         {offline
           ? 'أنت دون اتصال — المحتوى المحفوظ فقط متاح، وسيُزامن تقدّمك عند العودة.'
           : 'عاد الاتصال — تمت المزامنة.'}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }
