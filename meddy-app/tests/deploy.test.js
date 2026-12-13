@@ -41,7 +41,7 @@ test('كل حزمة يستوردها api مثبّتة — وإلا فشل بنا
 test('البناء يفحص حزم api قبل البناء كي لا يتكرر فشل النشر', () => {
   assert.match(pkg.scripts.build, /check-api-imports/);
   assert.match(pkg.scripts.verify, /npm test/);
-  assert.match(pkg.engines.node, />=20/);
+  assert.match(pkg.engines.node, /^22\.x$/);
   assert.match(readFileSync(join(root, 'scripts/check-api-imports.mjs'), 'utf8'), /process\.exit\(1\)/);
   const workflow = readFileSync(join(root, '..', '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /npm test/);
