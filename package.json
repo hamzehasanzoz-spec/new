@@ -1,0 +1,12 @@
+{
+  "name": "meddy-buddy-repo",
+  "private": true,
+  "engines": {
+    "node": ">=20 <24"
+  },
+  "scripts": {
+    "build": "npm --prefix meddy-app run build",
+    "test": "npm --prefix meddy-app test",
+    "verify": "npm --prefix meddy-app run verify"
+  }
+}
