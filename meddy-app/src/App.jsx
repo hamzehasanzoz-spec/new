@@ -20,7 +20,7 @@ import { shouldPrefetch, runWhenIdle, warmModules } from './lib/prefetch';
 import { Button, Input, Card, ToastContainer } from './components/ui';
 import { ReactLenis } from 'lenis/react';
 import { m, AnimatePresence, MotionConfig } from 'framer-motion';
-import { LogIn, UserPlus, Check, AlertCircle, Pause, Eye, EyeOff } from 'lucide-react';
+import { LogIn, UserPlus, Check, AlertCircle, Pause, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
 const importDashboard = () => import('./components/Dashboard');
@@ -486,9 +486,27 @@ export default function App() {
           {/* نموذج الدخول */}
           <div className="flex items-center justify-center p-6 sm:p-10">
             <div className="w-full max-w-sm">
+              <div className="mb-4 flex items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLanding(true);
+                    setIsSignUp(false);
+                    setAuthError('');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-content-subtle transition-colors hover:text-brand"
+                >
+                  <ArrowRight size={15} aria-hidden="true" />
+                  الرئيسية
+                </button>
+              </div>
+
               <div className="mb-8 flex flex-col items-center text-center lg:hidden">
                 <Logo size={56} showText={false} />
-                <h1 className="mt-4 text-xl font-bold text-content">MEDDY BUDDY</h1>
+                <p className="mt-4 text-sm font-semibold tracking-wide text-content">MEDDY BUDDY</p>
+                <h1 className="mt-2 text-xl font-bold text-content">
+                  {isSignUp ? 'إنشاء حساب' : 'تسجيل الدخول'}
+                </h1>
                 <p className="mt-1 text-xs text-content-muted">منصة الدراسة الذكية لطلاب الجامعات السورية</p>
               </div>
 

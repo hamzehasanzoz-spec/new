@@ -134,3 +134,13 @@ test('شريط التقدّم يحمل علامتَي المسار والتعب�
   const ring = readFileSync(join(root, 'src/components/ui/ProgressRing.jsx'), 'utf8');
   assert.ok(ring.includes('data-progress-ring'), 'الحلقة تُستثنى من إطار الشريط المربّع');
 });
+
+test('شاشة الدخول فيها عنوان وزر عودة للرئيسية (خصوصاً على الجوال)', () => {
+  const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+  const login = app.slice(app.indexOf("// ═══ Login Page ═══"));
+  assert.match(login, /setShowLanding\(true\)/, 'زر العودة يرجع إلى صفحة الترحيب');
+  assert.match(login, /<ArrowRight size=\{15\}/, 'سهم الرجوع بصري');
+  assert.match(login, /العودة|الرئيسية/, 'نص الزر واضح');
+  const mobile = login.slice(0, login.indexOf('lg:hidden') + 1200);
+  assert.match(mobile, /isSignUp \? 'إنشاء حساب' : 'تسجيل الدخول'/, 'عنوان الشاشة ظاهر على الجوال');
+});
