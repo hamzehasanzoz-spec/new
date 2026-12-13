@@ -35,6 +35,7 @@ export default function ProgressRing({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
+      data-progress-ring
     >
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle

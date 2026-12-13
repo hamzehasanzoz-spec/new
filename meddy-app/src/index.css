@@ -536,3 +536,67 @@ html[dir='ltr'] body {
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
 }
+
+/* ═══ وضع التباين العالي (Windows High Contrast / forced-colors) ═══════════
+   ألوان العلامة تُلغى في هذا الوضع، فما كان يعتمد على لون التعبئة وحدها
+   (شريط التقدّم، التبويب النشط، الزر المضغوط) كان يختفي. نستخدم ألوان النظام
+   (Highlight / CanvasText / Canvas) ويعود التمييز غير اللوني عبر الحدود. */
+@media (forced-colors: active) {
+  :focus-visible,
+  .focus-ring:focus-visible,
+  .skip-link:focus {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  /* أشرطة التقدّم: مسار بحدود واضحة وتعبئة بلون التحديد */
+  [role='progressbar']:not([data-progress-ring]),
+  [data-progress-track] {
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+  }
+  [role='progressbar'] > div,
+  [data-progress-fill] {
+    background-color: Highlight;
+    background-image: none;
+  }
+  /* حلقة التقدّم SVG */
+  [role='progressbar'] svg circle {
+    stroke: CanvasText;
+  }
+  [role='progressbar'] svg circle:last-of-type {
+    stroke: Highlight;
+  }
+
+  /* التبويب النشط والزر المضغوط: إطار لا يعتمد على اللون */
+  [aria-current='page'],
+  [aria-selected='true'],
+  [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* مفتاح تشغيل/إيقاف: المسار يُحدّد والقرص يبقى مرئياً في موضعه */
+  [role='switch'] {
+    border: 1px solid CanvasText;
+  }
+  [role='switch'] > span {
+    background-color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  /* نص التدرّج الشفاف يصبح نصاً عادياً مقروءاً */
+  .text-gradient {
+    background-image: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+
+  /* الأسطح المتدرّجة تحتفظ بشكلها بإطار، والنص يبقى بلون النظام المقروء.
+     نستثني تعبئة أشرطة التقدّم كي لا يضيف الإطار خطاً داخل الشريط الرفيع. */
+  .badge-gradient,
+  .bg-brand-gradient:not([data-progress-fill]) {
+    background-image: none;
+    border: 1px solid CanvasText;
+  }
+}

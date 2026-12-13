@@ -31,10 +31,12 @@ export default function WeeklyPlan() {
         aria-valuemax={plan.target}
         aria-valuenow={Math.min(plan.done, plan.target)}
         aria-label="جلسات هذا الأسبوع"
+        data-progress-track
       >
         <div
           className={`h-full rounded-full transition-all duration-500 ${done ? 'bg-accent' : 'bg-brand'}`}
           style={{ width: `${plan.pct}%` }}
+          data-progress-fill
         />
       </div>
 

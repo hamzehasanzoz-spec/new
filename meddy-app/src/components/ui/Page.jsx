@@ -112,9 +112,14 @@ export function Badge({ children, tone = 'neutral', className = '' }) {
 
 /** شريط تقدم رفيع. */
 export function ProgressBar({ value = 0, className = '', tone = 'bg-brand-gradient' }) {
+  const pct = Math.max(0, Math.min(100, value));
   return (
-    <div className={`h-1.5 overflow-hidden rounded-full bg-surface-soft ${className}`}>
-      <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    <div className={`h-1.5 overflow-hidden rounded-full bg-surface-soft ${className}`} data-progress-track>
+      <div
+        className={`h-full rounded-full ${tone}`}
+        style={{ width: `${pct}%` }}
+        data-progress-fill
+      />
     </div>
   );
 }

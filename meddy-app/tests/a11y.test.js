@@ -102,3 +102,35 @@ test('شريط الترحيب يحترم شقّ الشاشة العلوي في �
   const nav = landing.slice(landing.indexOf('<nav'), landing.indexOf('</nav>'));
   assert.ok(nav.includes('safe-area-inset-top'), 'الشريط الثابت يترك مساحة للشق');
 });
+
+test('وضع التباين العالي يحافظ على التركيز والتقدّم والحالات المختارة', () => {
+  const start = css.indexOf('@media (forced-colors: active)');
+  assert.ok(start > 0, 'كتلة forced-colors موجودة');
+  const block = css.slice(start, css.indexOf('\n}\n', start));
+  assert.ok(block.includes('Highlight'), 'يستخدم ألوان النظام');
+  for (const sel of [
+    ':focus-visible',
+    "[aria-current='page']",
+    "[aria-selected='true']",
+    "[aria-pressed='true']",
+    "[role='switch']",
+    "[data-progress-track]",
+    '[data-progress-fill]',
+    '.text-gradient',
+  ]) {
+    assert.ok(block.includes(sel), `القاعدة تشمل ${sel}`);
+  }
+  assert.ok(!/background-color:\s*Highlight;\s*\n\s*color:/.test(block), 'لا تفرض نصاً على تعبئة Highlight');
+});
+
+test('شريط التقدّم يحمل علامتَي المسار والتعبئة لوضع التباين العالي', () => {
+  const page = readFileSync(join(root, 'src/components/ui/Page.jsx'), 'utf8');
+  const bar = page.slice(page.indexOf('export function ProgressBar'), page.indexOf('export function ProgressBar') + 520);
+  assert.ok(bar.includes('data-progress-track'));
+  assert.ok(bar.includes('data-progress-fill'));
+  const weekly = readFileSync(join(root, 'src/components/WeeklyPlan.jsx'), 'utf8');
+  assert.ok(weekly.includes('data-progress-track'));
+  assert.ok(weekly.includes('data-progress-fill'));
+  const ring = readFileSync(join(root, 'src/components/ui/ProgressRing.jsx'), 'utf8');
+  assert.ok(ring.includes('data-progress-ring'), 'الحلقة تُستثنى من إطار الشريط المربّع');
+});
