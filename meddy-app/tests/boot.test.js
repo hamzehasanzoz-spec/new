@@ -28,3 +28,8 @@ test('بديل لمن عطّل JavaScript', () => {
 test('منفذ العرض يفعّل المناطق الآمنة للشاشات المنحوتة', () => {
   assert.ok(/name="viewport"[^>]*viewport-fit=cover/.test(html));
 });
+
+test('تفضيل تقليل الحركة يُطبَّق قبل رسم شاشة الإقلاع', () => {
+  assert.ok(html.includes("localStorage.getItem('meddy_reduce_motion_v1')"));
+  assert.ok(html.indexOf("meddy_reduce_motion_v1") < html.indexOf('id="meddy-boot"'));
+});

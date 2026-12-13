@@ -16,6 +16,11 @@
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
         }
+        try {
+          if (localStorage.getItem('meddy_reduce_motion_v1') === '1') {
+            document.documentElement.setAttribute('data-reduce-motion', '');
+          }
+        } catch (e) { /* التخزين غير متاح */ }
       })();
     </script>
 
