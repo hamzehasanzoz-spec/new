@@ -1,20 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { safeRead, walkSources } from './helpers/sourceScan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const read = (...parts) => readFileSync(join(root, ...parts), 'utf8');
-
-function walk(dir, files = []) {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, files);
-    else if (/\.jsx?$/.test(name)) files.push(full);
-  }
-  return files;
-}
+const read = (...parts) => safeRead(join(root, ...parts));
+const walk = (dir) => walkSources(dir);
 
 test('شاشة الانتظار المشتركة تُعلن نفسها لقارئ الشاشة', () => {
   const source = read('src/components/ui/LoadingState.jsx');
@@ -48,7 +40,7 @@ test('هيكل التحميل المؤجّل يعلن الانتظار ويخف�
 test('نصوص الانتظار موحّدة بصيغة «جارٍ» في كل الشاشات', () => {
   const offenders = [];
   for (const file of walk(join(root, 'src'))) {
-    const source = readFileSync(file, 'utf8');
+    const source = safeRead(file);
     if (/'جاري (التحميل|التفكير|تحميل|الإرسال)/.test(source)) offenders.push(file);
   }
   assert.deepEqual(offenders, [], 'لا صيغة «جاري» بلا تنوين');
