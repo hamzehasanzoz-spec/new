@@ -12,6 +12,7 @@ import { coachMascotAPI } from './FloatingCoachPro';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
+import { friendlyError } from '../lib/friendlyError';
 import { 
   Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw, 
   Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft 
@@ -182,7 +183,7 @@ export default function Exam({ profile, session, setActiveWork }) {
         }
       }
     } catch (err) {
-      setError(err.message);
+      setError(friendlyError(err));
       setStage('setup');
     }
   };
@@ -412,9 +413,9 @@ export default function Exam({ profile, session, setActiveWork }) {
 
             {error && (
               <ErrorState 
-                error={error} 
-                title="فشل بدء الامتحان"
-                onRetry={() => setError(null)}
+                error={error.message} 
+                title={error.title}
+                onRetry={error.retryable ? handleStart : undefined}
                 className="mt-4 max-w-none"
                 variant="compact"
               />
@@ -617,6 +618,12 @@ export default function Exam({ profile, session, setActiveWork }) {
             </div>
           ))}
         </div>
+
+        {batches.some((batch) => batch.status === 'error') && (
+          <p className="text-xs text-danger text-center">
+            تعذّر تحميل بعض الأسئلة؛ سيستمر الامتحان بعدد أقل. أعد المحاولة لاحقاً للحصول على العدد كاملاً.
+          </p>
+        )}
       </Page>
     );
   }

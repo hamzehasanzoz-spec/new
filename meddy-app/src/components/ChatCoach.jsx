@@ -16,6 +16,7 @@ import ToastContainer from './ui/Toast';
 import { coachMascotAPI } from './FloatingCoachPro';
 import { consumeAskCoach } from '../lib/askCoach';
 import useDialogA11y from '../hooks/useDialogA11y';
+import { friendlyError } from '../lib/friendlyError';
 
 export default function ChatCoach({ profile, session, addToast }) {
   const [messages, setMessages] = useState([]);
@@ -26,6 +27,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   const [conversations, setConversations] = useState([]);
   const [lastStatus, setLastStatus] = useState('idle');
   const [chatError, setChatError] = useState(null);
+  const [pending, setPending] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [depth, setDepth] = useState('simple');
@@ -105,7 +107,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       if (isMobile) setShowSidebar(false);
     } catch (err) {
       setLastStatus('error');
-      setChatError('فشل تحميل المحادثة');
+      setChatError(friendlyError(err || 'فشل تحميل المحادثة'));
       addToast?.('error', 'فشل تحميل المحادثة');
     } finally { setLoading(false); }
   };
@@ -119,40 +121,12 @@ export default function ChatCoach({ profile, session, addToast }) {
     });
   }, []);
 
-  const sendMessage = async () => {
-    if (!input.trim() || loading) return;
-
-    const userMessage = input.trim();
-    setInput('');
-    setIsUserTyping(false);
-    setAskContext(null);
-    if (textareaRef.current) textareaRef.current.style.height = 'auto';
-
-    let currentConvId = conversationId;
-    if (!currentConvId) {
-      try {
-        const title = userMessage.slice(0, 40) + (userMessage.length > 40 ? '...' : '');
-        const newConv = await createConversation(userId, title);
-        currentConvId = newConv.id;
-        setConversationId(currentConvId);
-        refreshConversations();
-      } catch (err) {
-        addToast?.('error', 'فشل إنشاء محادثة');
-        return;
-      }
-    }
-
-    const userMsg = { role: 'user', content: userMessage };
-    setMessages([...messages, userMsg, { role: 'assistant', content: '' }]);
+  /** الطلب نفسه فقط: يُستدعى للإرسال الأول ولإعادة المحاولة بلا تكرار حفظ الرسالة. */
+  const requestAnswer = async (text, convId) => {
     setLoading(true);
     setLastStatus('thinking');
     coachMascotAPI.talking();
     setChatError(null);
-
-    try {
-      await saveMessage(currentConvId, 'user', userMessage);
-      await logActivity(userId, 'chat');
-    } catch (err) {}
 
     try {
       const { data: { session: freshSession } } = await supabase.auth.getSession();
@@ -166,7 +140,7 @@ export default function ChatCoach({ profile, session, addToast }) {
         res = await fetch('/api/langgraph', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: userMessage, accessToken: freshSession.access_token, depth }),
+          body: JSON.stringify({ query: text, accessToken: freshSession.access_token, depth }),
           signal: controller.signal,
         });
       } catch (fetchErr) {
@@ -183,26 +157,72 @@ export default function ChatCoach({ profile, session, addToast }) {
         throw new Error(errBody.error || `فشل الاتصال (${res.status})`);
       }
       const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'حدث خطأ');
 
-      if (data.success) {
-        setLastStatus('success');
-        coachMascotAPI.success();
-        setTimeout(() => setLastStatus('idle'), 2000);
-        updateLastAssistant(data.finalAnswer);
-        await saveMessage(currentConvId, 'assistant', data.finalAnswer);
-      } else {
-        throw new Error(data.error || 'حدث خطأ');
-      }
+      setLastStatus('success');
+      coachMascotAPI.success();
+      setTimeout(() => setLastStatus('idle'), 2000);
+      updateLastAssistant(data.finalAnswer);
+      setPending(null);
+      await saveMessage(convId, 'assistant', data.finalAnswer);
     } catch (err) {
+      const friendly = friendlyError(err);
       setLastStatus('error');
       coachMascotAPI.error();
-      setChatError(err.message || 'حدث خطأ غير متوقع');
       setTimeout(() => setLastStatus('idle'), 3000);
-      updateLastAssistant('عذراً، حدث خطأ: ' + (err.message || 'حدث خطأ غير متوقع'));
-      addToast?.('error', err.message || 'فشل إرسال الرسالة');
+      setChatError(friendly);
+      setPending(text);
+      // لا نكتب التفاصيل التقنية داخل المحادثة، ولا نترك فقاعة مساعد فارغة.
+      setMessages((prev) => (
+        prev.length && prev[prev.length - 1].role === 'assistant' && !prev[prev.length - 1].content
+          ? prev.slice(0, -1)
+          : prev
+      ));
+      addToast?.('error', `${friendly.title} — ${friendly.message}`);
     } finally {
       setLoading(false);
     }
+  };
+
+  const sendMessage = async () => {
+    const text = input.trim();
+    if (!text || loading) return;
+
+    setInput('');
+    setIsUserTyping(false);
+    setAskContext(null);
+    if (textareaRef.current) textareaRef.current.style.height = 'auto';
+
+    let currentConvId = conversationId;
+    if (!currentConvId) {
+      try {
+        const title = text.slice(0, 40) + (text.length > 40 ? '...' : '');
+        const newConv = await createConversation(userId, title);
+        currentConvId = newConv.id;
+        setConversationId(currentConvId);
+        refreshConversations();
+      } catch (err) {
+        addToast?.('error', 'فشل إنشاء محادثة');
+        return;
+      }
+    }
+
+    setMessages((prev) => [...prev, { role: 'user', content: text }, { role: 'assistant', content: '' }]);
+
+    try {
+      await saveMessage(currentConvId, 'user', text);
+      await logActivity(userId, 'chat');
+    } catch (err) {}
+
+    await requestAnswer(text, currentConvId);
+  };
+
+  /** إعادة المحاولة تعيد الطلب الأخير فقط؛ الرسالة محفوظة مرة واحدة. */
+  const retryLast = () => {
+    if (!pending || loading) return;
+    setChatError(null);
+    setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
+    requestAnswer(pending, conversationId);
   };
 
   const handleDeleteConversation = async (id) => {
@@ -349,12 +369,9 @@ export default function ChatCoach({ profile, session, addToast }) {
           {chatError && (
             <div className="flex justify-center">
               <ErrorState
-                error={chatError}
-                title="خطأ في الإرسال"
-                onRetry={() => {
-                  setChatError(null);
-                  if (input.trim()) sendMessage();
-                }}
+                error={chatError.message}
+                title={chatError.title}
+                onRetry={chatError.retryable && pending ? retryLast : undefined}
                 className="w-full max-w-md"
               />
             </div>

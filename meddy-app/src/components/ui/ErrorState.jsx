@@ -21,6 +21,7 @@ export default function ErrorState({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       className={`flex flex-col items-center justify-center text-center p-8 ${variant === 'centered' ? 'h-full' : ''} ${className}`}
+      role="alert"
     >
       <div className="w-16 h-16 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mb-4 text-2xl shrink-0 text-danger">
         {isComponent ? <Icon size={26} /> : Icon}
