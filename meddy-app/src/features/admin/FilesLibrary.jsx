@@ -7,6 +7,7 @@ import {
   Page, PageHeader, Panel, Badge,
 } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
+import EmptyState from '../../components/ui/EmptyState';
 import { supabase } from '../../lib/supabase';
 import { getFacultyTracks, FACULTIES } from '../../content/curriculum';
 import { facultySlugToKey } from '../../content';
@@ -330,10 +331,16 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
       </Panel>
 
       {visible.length === 0 ? (
-        <Panel className="p-12 text-center">
-          <FolderOpen size={28} className="mx-auto text-content-subtle" />
-          <p className="mt-3 text-sm text-content-muted">لا ملفات مطابقة بعد. ارفع أول ملف واربطه بمادة.</p>
-        </Panel>
+        <EmptyState
+          variant="compact"
+          icon={FolderOpen}
+          title={search || subjectFilter || kindFilter ? 'لا ملفات مطابقة' : 'لا ملفات بعد'}
+          description={
+            search || subjectFilter || kindFilter
+              ? 'جرّب كلمة أو مرشّحاً آخر.'
+              : 'ارفع أول ملف واربطه بمادة ليظهر هنا.'
+          }
+        />
       ) : (
         <>
           <div className="flex items-center justify-between">

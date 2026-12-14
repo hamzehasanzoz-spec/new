@@ -29,6 +29,7 @@ test('الشاشات الفارغة تستخدم EmptyState موحّداً بد�
     'src/features/learn/MistakesBank.jsx',
     'src/features/challenge/ChallengeHub.jsx',
     'src/components/MyConversations.jsx',
+    'src/features/admin/FilesLibrary.jsx',
   ];
   for (const file of screens) {
     const source = read(file);
@@ -36,6 +37,8 @@ test('الشاشات الفارغة تستخدم EmptyState موحّداً بد�
     assert.match(source, /variant="compact"/, `${file} يستخدم النسخة المصغّرة`);
     assert.doesNotMatch(source, /text-center py-10/, `${file} بلا نسخة يدوية`);
   }
+  assert.equal(/<Panel className="p-12 text-center">/.test(read('src/features/admin/FilesLibrary.jsx')), false,
+    'مكتبة الملفات لم تعد ترسم حالتها الفارغة بنفسها');
 });
 
 test('بانتظار المحتوى ليس حالة فارغة: StageScreen يفصل التحميل عن الفراغ', () => {

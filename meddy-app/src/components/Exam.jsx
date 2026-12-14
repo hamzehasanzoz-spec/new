@@ -9,12 +9,10 @@ import {
 } from './ui/Page';
 import { toast, confirmDialog } from '../lib/toast';
 import { coachMascotAPI } from './FloatingCoachPro';
-import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
 import { friendlyError } from '../lib/friendlyError';
-import { track } from '../lib/analytics';
-import { 
+import { track } from '../lib/analytics';import { 
   Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw, 
   Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft 
 } from 'lucide-react';
