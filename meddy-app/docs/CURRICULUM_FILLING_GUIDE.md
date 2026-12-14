@@ -1,7 +1,7 @@
 # دليل تعبئة قالب المنهاج — MEDDY BUDDY
 
 > الهدف: بناء **هيكل** الكليات والسنوات والمواد (أسماء + ملاحظات) قبل إدخال أي أسئلة.
-> القالب: `https://new-theta-five-73.vercel.app/curriculum-template.html`
+> القالب يُقدَّم من الموقع نفسه على المسار `/curriculum-template.html` (بعد النشر على Cloudflare Pages).
 > الملف محلي أيضاً: `meddy-app/public/curriculum-template.html` (يعمل دون إنترنت).
 
 ---

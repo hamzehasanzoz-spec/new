@@ -8,10 +8,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-server-imports.mjs && npx vite build",
+    "build": "node scripts/check-server-imports.mjs && npx vite build && node scripts/inject-site-url.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
-    "verify": "node scripts/check-server-imports.mjs && npm test && npx vite build && npm run size",
+    "verify": "node scripts/check-server-imports.mjs && npm test && npx vite build && node scripts/inject-site-url.mjs && npm run size",
     "size": "node scripts/check-bundle-size.mjs",
     "preview:cf": "npx wrangler pages dev dist",
     "content:validate": "node scripts/validate-content.mjs",

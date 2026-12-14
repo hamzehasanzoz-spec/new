@@ -126,7 +126,7 @@ test('CI والنشر يعملان على Node 22 ويشغّلان الاختب�
   assert.match(ci, /node-version: 22/);
   assert.match(ci, /check-server-imports/);
   assert.match(ci, /npm test/);
-  assert.match(ci, /vite build/);
+  assert.match(ci, /npm run build/);
 
   const deploy = readFileSync(join(repo, '.github/workflows/deploy-pages.yml'), 'utf8');
   assert.match(deploy, /cloudflare\/wrangler-action/);

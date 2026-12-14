@@ -25,6 +25,6 @@ jobs:
       - name: Tests
         run: npm test
       - name: Build
-        run: npx vite build
+        run: npm run build
       - name: Performance budget (fails if initial JS grows past 140 KB gzip)
         run: npm run size

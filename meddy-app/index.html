@@ -30,7 +30,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="canonical" href="https://new-theta-five-73.vercel.app/" />
+    <link rel="canonical" href="https://site-url.invalid/" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#7C3AED" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#08090D" media="(prefers-color-scheme: dark)" />
@@ -41,10 +41,10 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MEDDY BUDDY" />
-    <meta property="og:url" content="https://new-theta-five-73.vercel.app/" />
+    <meta property="og:url" content="https://site-url.invalid/" />
     <meta property="og:title" content="MEDDY BUDDY - منصة التعليم الذكي" />
     <meta property="og:description" content="مسار تعلّم يومي قصير لطلاب الطب: جلسات من 8 إلى 12 سؤالاً، مراجعة أخطاء، وتتبّع للتقدّم." />
-    <meta property="og:image" content="https://new-theta-five-73.vercel.app/og-cover.png" />
+    <meta property="og:image" content="https://site-url.invalid/og-cover.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -52,7 +52,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="MEDDY BUDDY - منصة التعليم الذكي" />
     <meta name="twitter:description" content="مسار تعلّم يومي قصير لطلاب الطب: جلسات من 8 إلى 12 سؤالاً، مراجعة أخطاء، وتتبّع للتقدّم." />
-    <meta name="twitter:image" content="https://new-theta-five-73.vercel.app/og-cover.png" />
+    <meta name="twitter:image" content="https://site-url.invalid/og-cover.png" />
     
     <!-- الخطوط (self-host) -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Tajawal-8.woff2" crossorigin />
@@ -106,6 +106,17 @@
         background: #7C3AED;
         animation: meddy-boot 1.2s ease-in-out infinite;
       }
+      #meddy-boot .boot-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
       @keyframes meddy-boot {
         0% { transform: translateX(-120%); }
         100% { transform: translateX(320%); }
@@ -117,7 +128,8 @@
   </head>
   <body>
     <div id="root">
-      <div id="meddy-boot" role="presentation">
+      <div id="meddy-boot" role="status" aria-live="polite">
+        <span class="boot-sr">جارٍ فتح MEDDY BUDDY...</span>
         <div class="boot-mark" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M3 13h4l2-5 3 9 2.5-6 1.5 2h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />

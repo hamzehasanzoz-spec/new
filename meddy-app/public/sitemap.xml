@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- يُستبدل https://site-url.invalid بنطاق النشر وقت البناء عبر scripts/inject-site-url.mjs -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://new-theta-five-73.vercel.app/</loc>
+    <loc>https://site-url.invalid/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://new-theta-five-73.vercel.app/privacy.html</loc>
+    <loc>https://site-url.invalid/privacy.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
