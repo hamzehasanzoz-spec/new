@@ -3,12 +3,14 @@ import ReactDOM from 'react-dom/client';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import App from './App.jsx';
 import RootErrorBoundary from './components/RootErrorBoundary';
+import UpdateBanner from './components/UpdateBanner';
 import { initAnalytics } from './lib/analytics';
 import { installErrorMonitor } from './lib/errorMonitor';
 import { initInstallPrompt } from './lib/installPrompt';
 import {
   MOTION_EVENT, applyMotionPreference, isMotionReduced,
 } from './lib/motionPref';
+import { registerServiceWorker, UPDATE_EVENT } from './lib/swUpdate';
 import { applyTheme, resolveTheme, watchTheme } from './lib/theme';
 import './index.css';
 
@@ -44,6 +46,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <App />
         </MotionPreference>
       </LazyMotion>
+      <UpdateBanner />
     </RootErrorBoundary>
   </React.StrictMode>
 );
@@ -60,9 +63,9 @@ watchTheme();
 // التقاط حدث تثبيت PWA باكراً قبل تحميل شاشة الحساب
 initInstallPrompt();
 
-// تسجيل Service Worker لدعم العمل دون اتصال
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  });
-}
+// تسجيل Service Worker مع إعلان النسخ الجديدة بدل تفعيلها بصمت.
+registerServiceWorker({
+  onUpdate: (applyUpdate) => {
+    window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: { applyUpdate } }));
+  },
+});

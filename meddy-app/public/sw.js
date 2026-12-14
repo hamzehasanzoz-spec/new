@@ -3,7 +3,7 @@
 //  - التنقل (HTML): الشبكة أولاً ثم الكاش ثم app shell
 //  - الأصول الثابتة (JS/CSS/خطوط/صور): الكاش أولاً مع تحديث في الخلفية
 //  - لا نعترض طلبات الـ API
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `meddy-${VERSION}`;
 
 const PRECACHE = [
@@ -21,7 +21,8 @@ self.addEventListener('install', (e) => {
     caches
       .open(CACHE)
       .then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(u))))
-      .then(() => self.skipWaiting())
+    // لا skipWaiting هنا: النسخة الجديدة تنتظر موافقة الطالب عبر رسالة SKIP_WAITING،
+    // فلا يحلّ الـSW الجديد محل القديم وسط جلسة ويطلب حزماً حُذفت من الخادم.
   );
 });
 
