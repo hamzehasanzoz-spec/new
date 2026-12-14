@@ -8,6 +8,7 @@ import {
   Page, PageHeader, SectionHeader, Panel, Badge, ProgressBar, StatStrip,
 } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
+import EmptyState from '../../components/ui/EmptyState';
 import { getFacultyTracks } from '../../content/curriculum';
 import { getSystem, facultySlugToKey } from '../../content';
 import {
@@ -342,17 +343,14 @@ export default function ChallengeHub({ profile, session, switchTab }) {
         />
 
         {subjects.length === 0 ? (
-          <Panel className="p-10 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-soft">
-              <BookOpen size={22} className="text-content-subtle" />
-            </div>
-            <p className="mt-3 text-sm text-content-muted">لا توجد مواد متاحة لهذه السنة حالياً. جرّب سنة أخرى.</p>
-            {switchTab && (
-              <Button variant="outline" size="sm" className="mt-4" onClick={() => switchTab('learn')}>
-                فتح مسار التعلّم
-              </Button>
-            )}
-          </Panel>
+          <EmptyState
+            variant="compact"
+            icon={BookOpen}
+            title="لا توجد مواد متاحة لهذه السنة حالياً"
+            description="جرّب سنة أخرى أو افتح مسار التعلّم لاختيار مادة."
+            actionLabel={switchTab ? 'فتح مسار التعلّم' : undefined}
+            onAction={switchTab ? () => switchTab('learn') : undefined}
+          />
         ) : (
           <Panel className="divide-y divide-border overflow-hidden">
             {visibleSubjects.map((subj) => {

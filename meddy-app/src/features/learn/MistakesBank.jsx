@@ -5,6 +5,7 @@ import { getMistakes, removeMistake, clearMistakes } from './progress';
 import { filterMistakes } from '../../lib/mistakeFilter';
 import { toast, confirmDialog } from '../../lib/toast';
 import useDialogA11y from '../../hooks/useDialogA11y';
+import EmptyState from '../../components/ui/EmptyState';
 
 export default function MistakesBank({ onClose }) {
   const [items, setItems] = useState(() => getMistakes());
@@ -101,28 +102,21 @@ export default function MistakesBank({ onClose }) {
 
           <div className="flex-1 overflow-auto p-4 space-y-3">
             {items.length === 0 ? (
-              <div className="text-center py-10 text-content-muted">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-surface-soft border border-border flex items-center justify-center mb-3">
-                  <BookOpen size={28} className="text-content-subtle" />
-                </div>
-                <p className="font-semibold text-content">لا أسئلة محفوظة بعد</p>
-                <p className="text-xs mt-1">بعد كل جلسة يمكنك اختيار الأسئلة الخاطئة وحفظها هنا.</p>
-              </div>
+              <EmptyState
+                variant="compact"
+                icon={BookOpen}
+                title="لا أسئلة محفوظة بعد"
+                description="بعد كل جلسة يمكنك اختيار الأسئلة الخاطئة وحفظها هنا."
+              />
             ) : visible.length === 0 ? (
-              <div className="text-center py-10 text-content-muted">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-surface-soft border border-border flex items-center justify-center mb-3">
-                  <Search size={28} className="text-content-subtle" />
-                </div>
-                <p className="font-semibold text-content">لا نتائج مطابقة</p>
-                <p className="text-xs mt-1">جرّب كلمة أقصر أو امسح البحث.</p>
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="mt-3 text-xs font-bold text-brand-ink hover:underline"
-                >
-                  امسح البحث
-                </button>
-              </div>
+              <EmptyState
+                variant="compact"
+                icon={Search}
+                title="لا نتائج مطابقة"
+                description="جرّب كلمة أقصر أو امسح البحث."
+                actionLabel="امسح البحث"
+                onAction={() => setQuery('')}
+              />
             ) : (
               visible.map((q) => (
                 <div key={q.id} className="bg-surface-soft border border-border rounded-xl p-3 space-y-1.5">

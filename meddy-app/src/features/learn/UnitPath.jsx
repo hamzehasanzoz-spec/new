@@ -5,6 +5,7 @@ import PathNode from '../../components/ui/PathNode';
 import PathTrail from '../../components/ui/PathTrail';
 import ShowMore from '../../components/ui/ShowMore';
 import Button from '../../components/ui/Button';
+import EmptyState from '../../components/ui/EmptyState';
 import { Badge, ProgressBar } from '../../components/ui/Page';
 import {
   buildPathLayout, pathD, pathHeight, pathProgress, currentNode, withStates,
@@ -153,15 +154,12 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
       )}
 
       {stages.length === 0 && (
-        <div className="rounded-2xl border border-border bg-surface-card p-10 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-soft">
-            <Sparkles size={22} className="text-content-subtle" />
-          </div>
-          <h3 className="mt-3 font-bold text-content">هذه الوحدة بانتظار المواد</h3>
-          <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-content-muted">
-            عبّئ أسماء المواد في قالب المنهاج ثم استوردها لتظهر هنا كعُقد في المسار.
-          </p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Sparkles}
+          title="هذه الوحدة بانتظار المواد"
+          description="عبّئ أسماء المواد في قالب المنهاج ثم استوردها لتظهر هنا كعُقد في المسار."
+        />
       )}
     </div>
   );

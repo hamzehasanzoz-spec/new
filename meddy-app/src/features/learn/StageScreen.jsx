@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { Page, SectionHeader, Panel, Badge, ProgressBar } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
+import EmptyState from '../../components/ui/EmptyState';
+import LoadingState from '../../components/ui/LoadingState';
 import Pressable from '../../components/ui/Pressable';
 import Disclosure from '../../components/ui/Disclosure';
 import { getSystem } from '../../content';
@@ -205,27 +207,22 @@ export default function StageScreen({
 
       {/* الجلسات */}
       {st.total === 0 ? (
-        <Panel className="p-10 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-soft">
-            <BookOpen size={22} className={content.status === 'loading' ? 'animate-pulse text-brand' : 'text-content-subtle'} />
-          </div>
-          <h3 className="mt-3 font-bold text-content">
-            {content.status === 'loading' ? 'نجهّز أسئلة المادة…' : 'أسئلة هذه المادة قادمة قريباً'}
-          </h3>
-          <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-content-muted">
-            {content.status === 'loading'
-              ? 'لحظات فقط — تُحفظ الأسئلة على جهازك بعد أول فتح.'
-              : 'نعمل على إضافة أسئلتها. حتى ذلك الحين يمكنك التدرّب على مواد أخرى من مسارك.'}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4"
-            onClick={onBack}
-          >
-            <ArrowRight size={15} /> اختر مادة أخرى
-          </Button>
-        </Panel>
+        content.status === 'loading' ? (
+          <LoadingState
+            label="نجهّز أسئلة المادة…"
+            hint="لحظات فقط — تُحفظ الأسئلة على جهازك بعد أول فتح."
+            minHeight={220}
+          />
+        ) : (
+          <EmptyState
+            variant="compact"
+            icon={BookOpen}
+            title="أسئلة هذه المادة قادمة قريباً"
+            description="نعمل على إضافة أسئلتها. حتى ذلك الحين يمكنك التدرّب على مواد أخرى من مسارك."
+            actionLabel="اختر مادة أخرى"
+            onAction={onBack}
+          />
+        )
       ) : (
         <section className="space-y-2">
           <SectionHeader

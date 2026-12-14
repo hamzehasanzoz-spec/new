@@ -13,6 +13,7 @@ import React from 'react';
  */
 export default function LoadingState({
   label = 'جارٍ التحميل...',
+  hint,
   full = false,
   minHeight,
   className = '',
@@ -32,6 +33,7 @@ export default function LoadingState({
         className="h-10 w-10 animate-spin rounded-full border-4 border-brand/30 border-t-brand"
       />
       <p className="text-sm text-content-muted">{label}</p>
+      {hint ? <p className="-mt-2 text-xs text-content-subtle">{hint}</p> : null}
     </div>
   );
 }

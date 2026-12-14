@@ -10,6 +10,7 @@ import {
 import { toast, confirmDialog } from '../lib/toast';
 import { Page, PageHeader, Panel, Badge } from './ui/Page';
 import { SkeletonList } from './ui/Skeleton';
+import EmptyState from './ui/EmptyState';
 import Button from './ui/Button';
 
 export default function MyConversations({ session, onOpenConversation }) {
@@ -190,22 +191,21 @@ export default function MyConversations({ session, onOpenConversation }) {
       {loading ? (
         <SkeletonList count={3} />
       ) : filtered.length === 0 ? (
-        <Panel className="p-12 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-soft text-content-subtle">
-            <MessageSquare size={22} />
-          </div>
-          {search ? (
-            <>
-              <p className="mt-3 text-sm font-semibold text-content">لا توجد نتائج لـ «{search}»</p>
-              <p className="mt-1 text-xs text-content-muted">جرّب كلمة أخرى.</p>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 text-sm font-semibold text-content">لا توجد محادثات بعد</p>
-              <p className="mt-1 text-xs text-content-muted">ابدأ من صفحة الدردشة الذكية.</p>
-            </>
-          )}
-        </Panel>
+        search ? (
+          <EmptyState
+            variant="compact"
+            icon={MessageSquare}
+            title={`لا توجد نتائج لـ «${search}»`}
+            description="جرّب كلمة أخرى."
+          />
+        ) : (
+          <EmptyState
+            variant="compact"
+            icon={MessageSquare}
+            title="لا توجد محادثات بعد"
+            description="ابدأ من صفحة الدردشة الذكية."
+          />
+        )
       ) : (
         <div className="space-y-5">
           <ConversationGroup

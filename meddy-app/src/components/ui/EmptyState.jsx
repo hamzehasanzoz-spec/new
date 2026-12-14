@@ -18,6 +18,14 @@ function currentRoute() {
 /**
  * EmptyState - شاشة فارغة احترافية عندما لا توجد بيانات
  * يمكن تخصيص الأيقونة (مكوّن Lucide أو إيموجي)، العنوان، الوصف، والزر الإجرائي
+ *
+ * variant:
+ *  - default: كتلة واسعة داخل الصفحة (أيقونة كبيرة).
+ *  - centered: نفس الكتلة لكن تملأ ارتفاع الحاوية.
+ *  - compact: بطاقة صغيرة داخل قسم أو جدول — أيقونة أصغر ونص أخف، بنفس الشكل
+ *    في كل الشاشات، فلا يخترع كل مكوّن حالته الفارغة من جديد.
+ *
+ * imageSize: حجم مربع الأيقونة بالبكسل (كان يُمرَّر سابقاً ويُتجاهَل).
  */
 export default function EmptyState({
   icon: Icon = Inbox,
@@ -30,6 +38,9 @@ export default function EmptyState({
   variant = 'default', // 'default' | 'centered' | 'compact'
 }) {
   const isComponent = isIconComponent(Icon);
+  const compact = variant === 'compact';
+  const boxSize = compact ? Math.min(imageSize, 56) : imageSize;
+  const glyphSize = Math.max(16, Math.round(boxSize * 0.45));
 
   useEffect(() => {
     track('empty_state_view', { route: currentRoute(), hasAction: !!actionLabel, variant });
@@ -37,20 +48,51 @@ export default function EmptyState({
 
   return (
     <m.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: compact ? 8 : 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`flex flex-col items-center justify-center text-center p-8 ${variant === 'centered' ? 'h-full' : ''} ${className}`}
+      className={`flex flex-col items-center justify-center text-center ${
+        compact
+          ? 'gap-1 rounded-2xl border border-border bg-surface-card p-8'
+          : 'p-8'
+      } ${variant === 'centered' ? 'h-full' : ''} ${className}`}
     >
-      <div className="w-20 h-20 rounded-2xl bg-surface-soft border border-border flex items-center justify-center mb-6 text-3xl shrink-0 text-brand">
-        {isComponent ? <Icon size={36} strokeWidth={1.8} /> : Icon}
+      <div
+        className={`rounded-2xl bg-surface-soft border border-border flex items-center justify-center shrink-0 text-brand ${
+          compact ? '' : 'mb-6'
+        }`}
+        style={{ width: boxSize, height: boxSize }}
+        aria-hidden="true"
+      >
+        {isComponent ? <Icon size={glyphSize} strokeWidth={1.8} /> : Icon}
       </div>
-      <h3 className="text-xl font-bold text-content mb-2">{title}</h3>
-      <p className="text-content-muted text-sm max-w-md leading-relaxed mb-6">{description}</p>
+      <h3
+        className={
+          compact
+            ? 'mt-3 text-base font-bold text-content'
+            : 'text-xl font-bold text-content mb-2'
+        }
+      >
+        {title}
+      </h3>
+      {description ? (
+        <p
+          className={
+            compact
+              ? 'mt-1 max-w-md text-sm leading-relaxed text-content-muted'
+              : 'text-content-muted text-sm max-w-md leading-relaxed mb-6'
+          }
+        >
+          {description}
+        </p>
+      ) : null}
       {actionLabel && onAction && (
         <button
+          type="button"
           onClick={onAction}
-          className="bg-brand text-white px-6 py-3 rounded-2xl font-semibold hover:bg-brand-hover transition-all duration-300"
+          className={`bg-brand text-white rounded-2xl font-semibold transition-all duration-300 hover:bg-brand-hover ${
+            compact ? 'mt-4 px-4 py-2 text-sm' : 'px-6 py-3'
+          }`}
         >
           {actionLabel}
         </button>
