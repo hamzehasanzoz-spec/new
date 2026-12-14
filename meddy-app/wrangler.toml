@@ -1,0 +1,5 @@
+# wrangler.toml — إعداد مشروع Cloudflare Pages
+# البناء يخرج إلى dist، والدوال في functions/ تُحزَّم تلقائياً.
+name = "meddy-buddy"
+compatibility_date = "2026-12-14"
+pages_build_output_dir = "dist"

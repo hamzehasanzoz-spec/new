@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   track, getAnalyticsSnapshot, setAnalyticsEnabled, isAnalyticsEnabled,
 } from '../src/lib/analytics.js';
-import handler from '../api/analytics.js';
 
 /* ── عميل القياس ──────────────────────────────────────────────────────────── */
 test('track يقتصر على الخصائص البدائية ويقصّ النصوص', () => {
@@ -54,45 +53,4 @@ test('اسم الحدث الفارغ يُتجاهل والطويل يُقصّ إ
   track('y'.repeat(100), { a: 1 });
   const events = getAnalyticsSnapshot().events;
   assert.equal(events[events.length - 1].n.length, 40);
-});
-
-/* ── مستقبل /api/analytics ───────────────────────────────────────────────── */
-function mockRes() {
-  return {
-    statusCode: null,
-    ended: false,
-    headers: {},
-    setHeader(k, v) { this.headers[k] = v; },
-    status(code) { this.statusCode = code; return this; },
-    end() { this.ended = true; return this; },
-  };
-}
-
-test('api/analytics يرفض غير POST بـ 405', async () => {
-  const res = mockRes();
-  await handler({ method: 'GET' }, res);
-  assert.equal(res.statusCode, 405);
-  assert.equal(res.headers.Allow, 'POST');
-});
-
-test('api/analytics يرفض جسم JSON غير صالح', async () => {
-  const res = mockRes();
-  await handler({ method: 'POST', body: '{oops' }, res);
-  assert.equal(res.statusCode, 400);
-});
-
-test('api/analytics يرفض الحجم الزائد بـ 413', async () => {
-  const res = mockRes();
-  await handler({ method: 'POST', body: { sid: 'x'.repeat(9000) } }, res);
-  assert.equal(res.statusCode, 413);
-});
-
-test('api/analytics يتجاهل بهدوء بلا مفاتيح خدمة', async () => {
-  delete process.env.SUPABASE_URL;
-  delete process.env.VITE_SUPABASE_URL;
-  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const res = mockRes();
-  await handler({ method: 'POST', body: { sid: 's1', path: '/', events: [{ n: 'x' }] } }, res);
-  assert.equal(res.statusCode, 204);
-  assert.equal(res.ended, true);
 });

@@ -1,0 +1,28 @@
+# _headers — سياسة الكاش على Cloudflare Pages
+# الملفات ذات البصمة (hash) في اسم الملف لا تتغيّر أبداً، فتُخزَّن سنة كاملة.
+# sw.js وmanifest وindex.html تبقى قابلة للتحقق كي تصل التحديثات فوراً.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, max-age=604800
+
+/content/subjects/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/content/manifest.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+  Service-Worker-Allowed: /
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=0, must-revalidate

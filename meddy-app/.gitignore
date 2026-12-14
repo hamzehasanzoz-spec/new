@@ -5,5 +5,7 @@ node_modules/
 .env
 .env.local
 *.local
+.dev.vars
+.wrangler/
 __pycache__/
 *.pyc

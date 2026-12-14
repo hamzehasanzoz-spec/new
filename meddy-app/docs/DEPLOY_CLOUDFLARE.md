@@ -1,0 +1,103 @@
+# النشر على Cloudflare Pages
+
+هذا هو مسار النشر المعتمد. Vercel أُزيل بعد أن فشلت كل نشراته منذ 12 ديسمبر 2025
+بلا سجل يمكن قراءته، بينما كان البناء النظيف ينجح في CI.
+
+## البنية
+
+```
+meddy-app/
+  dist/                  ← ناتج Vite (يُرفع كما هو)
+  functions/api/*.js     ← دوال Pages: chat / langgraph / generate-quiz / analytics / health
+  server/*.js            ← منطق مشترك يعمل على Workers وNode (بلا Buffer أو process.env)
+  public/_routes.json    ← يحصر الدوال في /api/* فقط
+  public/_headers        ← سياسة الكاش
+  wrangler.toml          ← اسم المشروع ومجلد الإخراج
+```
+
+لماذا `_routes.json` مهم: بعد إضافة أي دالة، تُشغَّل الدالة على *كل* طلب ما لم تُستثنَ المسارات.
+`include: ["/api/*"]` يعني أن ملفات التطبيق الثابتة تُخدم مجاناً وبلا حدود، ولا تستهلك حصة الدوال.
+
+## المتغيّرات المطلوبة
+
+| المتغيّر | أين يُستخدم | إلزامي |
+|---|---|---|
+| `VITE_SUPABASE_URL` | وقت البناء (العميل) | نعم عند ربط Supabase |
+| `VITE_SUPABASE_ANON_KEY` | وقت البناء (العميل) | نعم عند ربط Supabase |
+| `GROQ_API_KEYS` | الخادم (مفاتيح مفصولة بفواصل) | للدردشة والتوليد |
+| `OPENROUTER_KEY` | الخادم (احتياطي) | اختياري |
+| `JINA_API_KEY` | الخادم (RAG) | اختياري |
+| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | الخادم (القياس) | اختياري |
+| `SITE_URL` | الخادم (ترويسة OpenRouter) | اختياري |
+| `VITE_VAPID_PUBLIC_KEY` | وقت البناء | عند تفعيل التذكير |
+
+**تنبيه مهم:** كل ما يبدأ بـ `VITE_` يُدمج في الحزمة وقت البناء، فلا بد أن يكون موجوداً
+في بيئة البناء نفسها (لوحة Pages أو GitHub Actions)، وليس فقط في بيئة التشغيل.
+
+## الطريقة أ — ربط Git في لوحة Cloudflare (الأبسط)
+
+1. Workers & Pages → Create → Pages → Connect to Git.
+2. اختر المستودع `hamzehasanzoz-spec/new` والفرع `main`.
+3. الإعدادات:
+   - Framework preset: **Vite**
+   - Root directory: **`meddy-app`**
+   - Build command: **`npm run build`**
+   - Build output directory: **`dist`**
+   - Node version: **22** (متغيّر بيئة `NODE_VERSION=22`)
+4. أضف متغيّرات البيئة من الجدول أعلاه (Production وPreview).
+5. Deploy. بعد أول نجاح، راقب `/api/health`.
+
+## الطريقة ب — النشر من GitHub Actions (موصى به: السجل يظهر في Actions)
+
+1. أنشئ توكن API من Cloudflare: My Profile → API Tokens → Create Token
+   بصلاحية **Cloudflare Pages: Edit**، وحدّد الحساب.
+2. أضف في المستودع → Settings → Secrets and variables → Actions:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID` (من Overview في لوحة Cloudflare)
+   - واختيارياً: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`
+3. ادفع إلى `main`. مسار `.github/workflows/deploy-pages.yml` يشغّل:
+   `npm ci` → فحص حزم الخادم → الاختبارات → البناء → `wrangler pages deploy`.
+4. قبل إضافة الأسرار يتخطّى المسار نفسه بهدوء، فلا يفشل CI.
+
+أول نشر ينشئ المشروع تلقائياً باسم `meddy-buddy`، ويصبح الرابط:
+`https://meddy-buddy.pages.dev`
+
+## التحقق بعد كل نشر
+
+```bash
+curl -s https://meddy-buddy.pages.dev/api/health
+# {"ok":true,"app":"MEDDY BUDDY","providers":["groq"],"supabase":true,"analytics":false}
+```
+
+- `providers` فارغة ⇒ لم تصل مفاتيح الذكاء الاصطناعي إلى بيئة الصفحة.
+- `supabase: false` ⇒ `VITE_SUPABASE_URL` غير موجودة.
+- 404 على `/api/health` ⇒ الدوال لم تُنشر (تحقق من `functions/` و`_routes.json`).
+
+## النطاق المخصص (لاحقاً)
+
+1. Pages → المشروع → Custom domains → Set up a domain.
+2. أضف CNAME إلى `<project>.pages.dev`.
+3. أضف النطاق في Supabase → Authentication → URL Configuration (Site URL + Redirect URLs).
+
+## التراجع
+
+Pages → Deployments → اختر نشراً ناجحاً سابقاً → **Rollback**.
+التراجع فوري ولا يحتاج إعادة بناء.
+
+## ما تغيّر عن Vercel
+
+| Vercel | Cloudflare Pages |
+|---|---|
+| `api/*.js` بصيغة `(req, res)` أو Edge | `functions/api/*.js` بصيغة `onRequestPost(context)` |
+| `vercel.json` rewrites + headers | `public/_redirects` (غير مطلوب) + `public/_headers` |
+| `process.env` | `context.env` |
+| `Buffer` | `atob` + `TextDecoder` |
+| `vercel.json` cron | لاحقاً: دالة مجدولة أو Supabase pg_cron |
+
+## مؤجّل بوعي
+
+- **إرسال Web Push**: يحتاج مفاتيح VAPID وحزمة توقيع؛ سيعود كدالة مجدولة عند تفعيله.
+  منطق التوقيت موجود ومُختبر في `server/pushTime.js`.
+- **Cron التذكير**: Cloudflare Workers Cron متاح، لكنه يحتاج حساباً مربوطاً بالدوال.
+- **التوليد من ملفات PDF**: مسار RAG يعمل عبر `JINA_API_KEY` + `match_document_chunks` في Supabase،
+  ويُختبر بعد ربط مشروع Supabase حقيقي.

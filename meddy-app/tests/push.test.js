@@ -198,7 +198,7 @@ test('علامة آخر تذكير تمنع التكرار داخل اليوم',
 });
 
 /* ── طرف الإرسال: حساب الساعة المحلية ─────────────────────────────────────── */
-const { localHour, isDueNow } = await import('../api/push-send.js');
+const { localHour, isDueNow } = await import('../server/pushTime.js');
 
 test('localHour يحسب الساعة في المنطقة الزمنية ويتعامل مع منتصف الليل', () => {
   const at = new Date('2026-12-13T17:00:00Z');

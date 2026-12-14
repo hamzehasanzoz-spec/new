@@ -20,8 +20,8 @@ jobs:
           cache-dependency-path: meddy-app/package-lock.json
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: API imports (fails faster than a broken deploy)
-        run: node scripts/check-api-imports.mjs
+      - name: Server imports (fails faster than a broken deploy)
+        run: node scripts/check-server-imports.mjs
       - name: Tests
         run: npm test
       - name: Build

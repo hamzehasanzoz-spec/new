@@ -1,0 +1,72 @@
+name: Deploy (Cloudflare Pages)
+
+# النشر يجري من هنا وليس من لوحة Cloudflare، كي يظهر سجل البناء كاملاً
+# في Actions ونرى سبب أي فشل بدل التخمين.
+#
+# يتطلب سِرَّين في المستودع (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   توكن بصلاحية "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  معرّف الحساب من لوحة Cloudflare
+# قبل إضافتهما يتخطّى هذا المسار نفسه بهدوء ولا يفشل الـ CI.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: meddy-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: هل إعدادات Cloudflare موجودة؟
+        id: guard
+        run: |
+          if [ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ] && [ -n "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=النشر متوقف::أضف CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID في أسرار المستودع لتفعيل النشر."
+          fi
+
+      - name: Node 22
+        if: steps.guard.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: meddy-app/package-lock.json
+
+      - name: Install
+        if: steps.guard.outputs.ready == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify (server imports + tests)
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          node scripts/check-server-imports.mjs
+          npm test
+
+      - name: Build
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
+        run: npx vite build
+
+      - name: Publish to Cloudflare Pages
+        if: steps.guard.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: meddy-app
+          command: pages deploy dist --project-name=meddy-buddy --branch=main
