@@ -10,6 +10,7 @@ import {
   readJson,
   retrieveChunks,
 } from '../../server/ai.js';
+import { enforceRateLimit } from '../../server/rateLimit.js';
 
 const GROQ_MODEL_NOTE = 'openai/gpt-oss-20b';
 
@@ -50,6 +51,12 @@ export async function onRequestPost({ request, env }) {
   if (!payload?.sub) {
     return json({ error: 'سجّل الدخول أولاً لإرسال الرسائل' }, 401);
   }
+
+  // حدّ التكلفة قبل أي استرجاع أو توليد: المدرب أغلى من رد عادي.
+  const limited = await enforceRateLimit({
+    request, env, userId: payload.sub, preset: 'coach',
+  });
+  if (limited) return limited;
 
   const depth = Object.prototype.hasOwnProperty.call(DEPTH, body.depth) ? body.depth : 'simple';
   const config = DEPTH[depth];

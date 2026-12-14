@@ -66,12 +66,36 @@ meddy-app/
 
 ```bash
 curl -s https://meddy-buddy.pages.dev/api/health
-# {"ok":true,"app":"MEDDY BUDDY","providers":["groq"],"supabase":true,"analytics":false}
+# {"ok":true,"app":"MEDDY BUDDY","providers":["groq"],"supabase":true,"analytics":false,"rateLimit":"memory"}
 ```
 
 - `providers` فارغة ⇒ لم تصل مفاتيح الذكاء الاصطناعي إلى بيئة الصفحة.
 - `supabase: false` ⇒ `VITE_SUPABASE_URL` غير موجودة.
+- `rateLimit: "memory"` ⇒ العدّاد لكل نسخة على حدة؛ انظر «حدود الطلبات» أدناه.
 - 404 على `/api/health` ⇒ الدوال لم تُنشر (تحقق من `functions/` و`_routes.json`).
+
+## حدود الطلبات (حماية التكلفة)
+
+كل مسار ذكاء اصطناعي يحمل حدّاً افتراضياً في `server/rateLimit.js`:
+
+| المسار | الحد | النافذة | المفتاح |
+|---|---|---|---|
+| `/api/chat` | 40 | 10 دقائق | بصمة IP (الزائر مسموح) |
+| `/api/langgraph` | 20 | 10 دقائق | معرّف المستخدم |
+| `/api/generate-quiz` | 8 | 15 دقيقة | معرّف المستخدم |
+
+عند التجاوز يعود **429** مع `Retry-After` ورسالة عربية، ولا يصل الطلب إلى المزوّد.
+عنوان IP لا يُخزَّن: يُحوَّل إلى بصمة SHA-256 قبل استخدامه مفتاحاً.
+
+الحد يعمل بلا أي إعداد، لكن العدّادات تكون داخل النسخة الحالية. لجعلها مشتركة:
+
+1. Workers & Pages → KV → Create namespace باسم `RATE_LIMIT`.
+2. انسخ Namespace ID إلى `wrangler.toml` (الكتلة المعلّقة في نهاية الملف).
+3. أعد النشر، وتأكد أن `/api/health` يعيد `"rateLimit":"kv"`.
+
+ملاحظة حدّة: KV في الخطة المجانية يسمح بألف كتابة يومياً، أي نحو ألف طلب AI يومياً
+مع الحد المشترك. إن كبر الاستخدام فالانتقال إلى Workers Rate Limiting أو Durable Object
+هو الخطوة التالية، لا رفع الحدود.
 
 ## النطاق المخصص (لاحقاً)
 

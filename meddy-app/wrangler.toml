@@ -3,3 +3,10 @@
 name = "meddy-buddy"
 compatibility_date = "2026-12-14"
 pages_build_output_dir = "dist"
+
+# حدّ الطلبات على مسارات الذكاء الاصطناعي يعمل داخل نسخة الدالة دون أي ربط.
+# لتصبح العدّادات مشتركة بين كل النسخ: Workers & Pages → KV → Create namespace،
+# ثم أزل التعليق واملأ id. التفاصيل في docs/DEPLOY_CLOUDFLARE.md.
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "<namespace-id>"

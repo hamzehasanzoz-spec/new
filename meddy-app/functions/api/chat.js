@@ -8,6 +8,7 @@ import {
   readJson,
   streamCompletion,
 } from '../../server/ai.js';
+import { enforceRateLimit } from '../../server/rateLimit.js';
 
 const MAX_MESSAGES = 40;
 const MAX_CONTENT = 12000;
@@ -46,6 +47,10 @@ export async function onRequestPost({ request, env }) {
   if (!messages.length) {
     return json({ error: 'messages is required' }, 400);
   }
+
+  // الدردشة متاحة للزائر أيضاً: الحد بالـ IP (بصمة مجهولة) لا بالحساب.
+  const limited = await enforceRateLimit({ request, env, preset: 'chat' });
+  if (limited) return limited;
 
   return streamCompletion({ env, request, messages });
 }

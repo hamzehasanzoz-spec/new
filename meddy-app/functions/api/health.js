@@ -14,6 +14,7 @@ export function onRequestGet({ env }) {
     providers,
     supabase: Boolean(envValue(env, 'VITE_SUPABASE_URL', 'SUPABASE_URL')),
     analytics: Boolean(envValue(env, 'SUPABASE_SERVICE_ROLE_KEY')),
+    rateLimit: env?.RATE_LIMIT ? 'kv' : 'memory',
   });
 }
 

@@ -10,6 +10,7 @@ import {
   readJson,
   retrieveChunks,
 } from '../../server/ai.js';
+import { enforceRateLimit } from '../../server/rateLimit.js';
 
 const MAX_QUESTIONS = 20;
 const MAX_EXCLUDED = 10;
@@ -66,6 +67,12 @@ export async function onRequestPost({ request, env }) {
   const payload = decodeJwt(token);
   if (!payload?.sub) return json({ error: 'توكن غير صالح' }, 401);
   const userId = payload.sub;
+
+  // حدّ التكلفة قبل الاسترجاع والتوليد: هذا أغلى مسار في التطبيق.
+  const limited = await enforceRateLimit({
+    request, env, userId, preset: 'quiz',
+  });
+  if (limited) return limited;
 
   const subject = cleanText(body.subject, 160);
   const topic = cleanText(body.topic, 160);
