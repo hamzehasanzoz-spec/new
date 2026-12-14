@@ -4,6 +4,7 @@ import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import App from './App.jsx';
 import RootErrorBoundary from './components/RootErrorBoundary';
 import { initAnalytics } from './lib/analytics';
+import { installErrorMonitor } from './lib/errorMonitor';
 import { initInstallPrompt } from './lib/installPrompt';
 import {
   MOTION_EVENT, applyMotionPreference, isMotionReduced,
@@ -49,6 +50,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 // قياس الأداء والأحداث المجهولة (بلا بيانات شخصية)
 initAnalytics();
+
+// مراقبة أخطاء الإنتاج: تُرسل حدثاً مجهولاً مع القياس نفسه بلا خدمة خارجية.
+installErrorMonitor();
 
 // يتابع تغيّر سمة النظام بينما لم يختر الطالب، ويزامن التبويبات المفتوحة.
 watchTheme();

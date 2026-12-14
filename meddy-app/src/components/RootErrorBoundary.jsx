@@ -1,4 +1,5 @@
 import React from 'react';
+import { reportError } from '../lib/errorMonitor.js';
 
 const buttonStyle = {
   padding: '11px 20px',
@@ -28,6 +29,8 @@ export default class RootErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error('RootErrorBoundary caught an error:', error, info);
+    // خطأ واجهة كامل: نسجّله مجهولاً كي لا يمرّ عطل إنتاجي بلا أثر.
+    reportError(error, { fatal: true, source: 'boundary' });
   }
 
   render() {
