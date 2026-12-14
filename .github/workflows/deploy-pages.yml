@@ -62,6 +62,10 @@ jobs:
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
         run: npx vite build
 
+      - name: Performance budget
+        if: steps.guard.outputs.ready == 'true'
+        run: npm run size
+
       - name: Publish to Cloudflare Pages
         if: steps.guard.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
