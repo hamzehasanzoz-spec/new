@@ -151,6 +151,14 @@ export default function App() {
     } catch {}
   }, [activeTab]);
 
+  // قمع النمو: زيارة الصفحة التعريفية تُقاس مرة واحدة لكل تحميل، بلا معرّفات.
+  const landingTracked = useRef(false);
+  useEffect(() => {
+    if (session || !showLanding || waitlistStatus !== 'none' || landingTracked.current) return;
+    landingTracked.current = true;
+    track('landing_view', {});
+  }, [session, showLanding, waitlistStatus]);
+
   // تسخين حزم التبويبات الأساسية بعد الدخول وفي وقت الخمول فقط
   useEffect(() => {
     if (!session) return undefined;
@@ -254,6 +262,7 @@ export default function App() {
       if (isSignUp) {
         const { data, error } = await client.auth.signUp({ email, password });
         if (error) throw error;
+        track('auth_signup', { confirmed_now: !!data?.session });
         if (data?.session) {
           toast.success('تم إنشاء الحساب وتسجيل الدخول.');
         } else {
@@ -263,6 +272,7 @@ export default function App() {
       } else {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        track('auth_login', {});
       }
     } catch (err) {
       setAuthError(authErrorMessage(err));
@@ -298,6 +308,7 @@ export default function App() {
     try {
       const client = authClientRef.current || await loadSupabase();
       await client.auth.signOut();
+      track('auth_signout', {});
     } catch {}
   };
 

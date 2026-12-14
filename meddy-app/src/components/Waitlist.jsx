@@ -3,6 +3,7 @@ import { Send, Check } from 'lucide-react';
 import { m } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { friendlyAction } from '../lib/friendlyError';
+import { track } from '../lib/analytics';
 import Logo from './Logo';
 import Button from './ui/Button';
 
@@ -50,6 +51,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
       }
 
       localStorage.setItem('waitlist_email', form.email);
+      track('waitlist_join', { year: form.year, faculty: form.faculty_slug });
       onSuccess(form.full_name);
     } catch (err) {
       setError(friendlyAction('إرسال طلب الحجز', err));

@@ -13,6 +13,7 @@ import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
 import { friendlyError } from '../lib/friendlyError';
+import { track } from '../lib/analytics';
 import { 
   Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw, 
   Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft 
@@ -160,6 +161,7 @@ export default function Exam({ profile, session, setActiveWork }) {
       setTotalTime(preset.minutes * 60);
       setBatches(prev => prev.map((b, i) => i === 0 ? { ...b, status: 'ready' } : b));
       setStage('running');
+      track('exam_start', { total, minutes: preset.minutes });
       if (setActiveWork) setActiveWork({ type: 'محاكاة امتحان' });
 
       let allQuestions = [...first];
@@ -248,10 +250,14 @@ export default function Exam({ profile, session, setActiveWork }) {
     const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
     const timeUsed = totalTime - timeLeft;
 
-    if (percentage >= 80) {
-    } else if (percentage >= 60) {
-    } else {
-    }
+    track('exam_complete', {
+      score,
+      total,
+      percentage,
+      passed: percentage >= 60,
+      minutes: Math.round(timeUsed / 60),
+      answered: answers.filter((a) => a !== -1).length,
+    });
 
     try {
       const wrongOnes = questions

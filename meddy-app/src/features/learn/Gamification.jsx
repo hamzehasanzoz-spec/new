@@ -8,6 +8,7 @@ import {
   buyStreakFreeze, getMaxHearts, getLevel, FREEZE_COST, MAX_FREEZES,
 } from './progress';
 import { toast } from '../../lib/toast';
+import { track } from '../../lib/analytics';
 
 function useProgress() {
   const [p, setP] = useState(getProgress());
@@ -95,6 +96,7 @@ export function HeartsShop() {
   const full = p.hearts >= maxHearts;
   const buy = () => {
     const r = buyHearts(50);
+    track('hearts_purchase', { ok: r.ok, cost: 50, reason: r.reason || '' });
     if (r.ok) toast.success('تم تعبئة القلوب');
     else if (r.reason === 'gems') toast.error('تحتاج 50 جوهرة');
     else toast.info('قلوبك ممتلئة بالفعل');
@@ -125,6 +127,7 @@ export function StreakFreezeShop() {
   const full = count >= MAX_FREEZES;
   const buy = () => {
     const r = buyStreakFreeze();
+    track('freeze_purchase', { ok: r.ok, reason: r.reason || '' });
     if (r.ok) toast.success(`تجميد جديد — لديك ${r.freezes}`);
     else if (r.reason === 'gems') toast.error(`تحتاج ${FREEZE_COST} جوهرة`);
     else toast.info('وصلت للحد الأقصى (2)');
