@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Send, Check } from 'lucide-react';
 import { m } from 'framer-motion';
 import { supabase } from '../lib/supabase';
+import { friendlyAction } from '../lib/friendlyError';
 import Logo from './Logo';
 import Button from './ui/Button';
 
@@ -51,7 +52,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
       localStorage.setItem('waitlist_email', form.email);
       onSuccess(form.full_name);
     } catch (err) {
-      setError(err.message);
+      setError(friendlyAction('إرسال طلب الحجز', err));
     } finally {
       setLoading(false);
     }
@@ -178,7 +179,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
               </div>
 
               {error && (
-                <div className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
+                <div role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
                   {error}
                 </div>
               )}

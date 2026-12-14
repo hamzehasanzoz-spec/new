@@ -8,6 +8,7 @@ import {
   renameConversation,
 } from '../lib/chatStorage';
 import { toast, confirmDialog } from '../lib/toast';
+import { friendlyAction } from '../lib/friendlyError';
 import { Page, PageHeader, Panel, Badge } from './ui/Page';
 import { SkeletonList } from './ui/Skeleton';
 import EmptyState from './ui/EmptyState';
@@ -87,7 +88,7 @@ export default function MyConversations({ session, onOpenConversation }) {
       loadData();
       toast.success('تم الحذف');
     } catch (err) {
-      toast.error('فشل الحذف: ' + err.message);
+      toast.error(friendlyAction('حذف المحادثات', err));
     }
   };
 
@@ -98,7 +99,7 @@ export default function MyConversations({ session, onOpenConversation }) {
       loadData();
       toast.success('تم الحذف');
     } catch (err) {
-      toast.error('فشل الحذف: ' + err.message);
+      toast.error(friendlyAction('حذف المحادثة', err));
     }
   };
 
@@ -110,7 +111,7 @@ export default function MyConversations({ session, onOpenConversation }) {
       loadData();
       toast.success('تم تعديل العنوان');
     } catch (err) {
-      toast.error('فشل التعديل: ' + err.message);
+      toast.error(friendlyAction('تعديل العنوان', err));
     }
   };
 

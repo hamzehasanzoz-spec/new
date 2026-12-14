@@ -14,7 +14,7 @@ import {
   getFiles, addFile, deleteFile, updateFile, CONTENT_EVENT,
   FILE_KINDS, LICENSES, STATUS_LABELS,
 } from './contentStore';
-import { toast } from '../../lib/toast';
+import { toast, confirmDialog } from '../../lib/toast';
 
 const KIND_ICON = { pdf: FileText, image: ImageIcon, link: Link2, doc: FileText };
 
@@ -175,8 +175,8 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
     a.click();
   };
 
-  const remove = (file) => {
-    if (!window.confirm('حذف هذا الملف من المكتبة؟')) return;
+  const remove = async (file) => {
+    if (!(await confirmDialog('حذف هذا الملف من المكتبة؟'))) return;
     deleteFile(file.id);
     toast.success('حُذف الملف');
   };

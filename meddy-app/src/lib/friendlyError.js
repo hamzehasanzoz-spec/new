@@ -60,3 +60,28 @@ export function friendlyMessage(input, options) {
   const result = friendlyError(input, options);
   return `${result.title} — ${result.message}`;
 }
+
+// سبب مختصر يُذيّل اسم الإجراء: «تعذّر حفظ المحادثة — …».
+const REASON = {
+  offline: 'تحقّق من الشبكة ثم أعد المحاولة.',
+  timeout: 'أعد المحاولة.',
+  busy: 'جرّب بعد لحظات قصيرة.',
+  auth: 'سجّل الدخول من جديد.',
+  server: 'الخادم غير متاح مؤقتاً، أعد المحاولة بعد لحظات.',
+  network: 'تحقّق من الاتصال ثم أعد المحاولة.',
+  unknown: 'أعد المحاولة بعد لحظات.',
+};
+
+/**
+ * friendlyAction — رسالة إخفاق محدّدة للعملية: «تعذّر حذف المحادثة — …».
+ *
+ * كانت الشاشات تكتب `'فشل الحفظ: ' + err.message`، فيصل نص Supabase الإنجليزي
+ * أو رمز الحالة إلى الطالب. هنا يبقى اسم العملية عربياً واضحاً، ويُستبدل السبب
+ * التقني بما يستطيع الطالب فعله، والرسائل العربية القصيرة الآمنة تبقى كما هي.
+ */
+export function friendlyAction(action, input, options) {
+  const result = friendlyError(input, options);
+  if (typeof action !== 'string' || !action.trim()) return friendlyMessage(input, options);
+  const reason = result.kind === 'info' ? result.message : REASON[result.kind];
+  return `تعذّر ${action.trim()}${reason ? ` — ${reason}` : ''}`;
+}

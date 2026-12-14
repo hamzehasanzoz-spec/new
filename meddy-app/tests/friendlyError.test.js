@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { friendlyError, friendlyMessage } from '../src/lib/friendlyError.js';
+import { friendlyError, friendlyMessage, friendlyAction } from '../src/lib/friendlyError.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -66,6 +66,28 @@ test('الرسالة التقنية لا تصل إلى الطالب أبداً',
 
 test('friendlyMessage يجمع العنوان والرسالة لاستخدامه في toast', () => {
   assert.match(friendlyMessage(new Error('فشل الاتصال (503)'), { offline: false }), /^المساعد غير متاح مؤقتاً — /);
+});
+
+test('friendlyAction يسمّي العملية الفاشلة بلا نص تقني', () => {
+  const offline = friendlyAction('حذف المحادثة', new Error('Failed to fetch'), { offline: false });
+  assert.match(offline, /^تعذّر حذف المحادثة — تحقّق من الاتصال/);
+
+  const server = friendlyAction('حفظ التقرير', new Error('فشل الاتصال (500)'), { offline: false });
+  assert.equal(server.includes('500'), false);
+  assert.match(server, /^تعذّر حفظ التقرير — /);
+
+  const auth = friendlyAction('مزامنة التقدّم', new Error('JWT expired'), { offline: false });
+  assert.match(auth, /سجّل الدخول من جديد/);
+
+  const safe = friendlyAction('تنزيل الملف', new Error('لا يوجد رابط لهذا الملف'), { offline: false });
+  assert.equal(safe, 'تعذّر تنزيل الملف — لا يوجد رابط لهذا الملف');
+});
+
+test('friendlyAction بلا اسم عملية يعود إلى friendlyMessage', () => {
+  assert.equal(
+    friendlyAction('', new Error('Failed to fetch'), { offline: false }),
+    friendlyMessage(new Error('Failed to fetch'), { offline: false }),
+  );
 });
 
 /* ── التكامل مع الشاشات ──────────────────────────────────────────────────── */

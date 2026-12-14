@@ -16,6 +16,7 @@ import Disclosure from './ui/Disclosure';
 import ToggleRow from './ui/ToggleRow';
 import PushToggle from './PushToggle';
 import { toast, confirmDialog } from '../lib/toast';
+import { friendlyAction } from '../lib/friendlyError';
 import { useFeedback } from '../hooks/useFeedback';
 import useInstallPrompt from '../hooks/useInstallPrompt';
 import { isSoundMuted } from '../lib/sound';
@@ -91,10 +92,11 @@ export default function Profile({ profile, session, onUpdate }) {
 
   const fetchGrades = async () => {
     try {
-      const { data } = await supabase.from('student_grades').select('*').eq('user_id', session.user.id).order('created_at', { ascending: false });
+      const { data, error } = await supabase.from('student_grades').select('*').eq('user_id', session.user.id).order('created_at', { ascending: false });
+      if (error) throw error;
       if (data) setGrades(data);
     } catch (err) {
-      setError('فشل تحميل علاماتك الدراسية');
+      setError(friendlyAction('تحميل علاماتك الدراسية', err));
     }
   };
 
@@ -102,11 +104,12 @@ export default function Profile({ profile, session, onUpdate }) {
     setLoading(true);
     setError(null);
     try {
-      await supabase.from('profiles').update(form).eq('id', session.user.id);
+      const { error } = await supabase.from('profiles').update(form).eq('id', session.user.id);
+      if (error) throw error;
       setEditing(false);
       if (onUpdate) onUpdate();
     } catch (err) {
-      setError(err.message || 'فشل حفظ التعديلات');
+      setError(friendlyAction('حفظ التعديلات', err));
     } finally {
       setLoading(false);
     }
@@ -124,11 +127,12 @@ export default function Profile({ profile, session, onUpdate }) {
         practical_grade: parseFloat(newGrade.practical_grade) || 0,
       }]);
       if (error) throw error;
+      if (error) throw error;
       setNewGrade({ subject_name: '', year: profile?.year || '', theory_grade: '', practical_grade: '' });
       setShowAdd(false);
       fetchGrades();
     } catch (err) {
-      setError(err.message || 'فشل إضافة المادة');
+      setError(friendlyAction('إضافة المادة', err));
     }
   };
 
@@ -136,11 +140,12 @@ export default function Profile({ profile, session, onUpdate }) {
     if (!(await confirmDialog('هل أنت متأكد من حذف هذه المادة؟'))) return;
     setLoading(true);
     try {
-      await supabase.from('student_grades').delete().eq('id', id);
+      const { error } = await supabase.from('student_grades').delete().eq('id', id);
+      if (error) throw error;
       fetchGrades();
       toast.success('تم حذف المادة');
     } catch (err) {
-      toast.error('فشل حذف المادة');
+      toast.error(friendlyAction('حذف المادة', err));
     } finally {
       setLoading(false);
     }
@@ -293,7 +298,7 @@ export default function Profile({ profile, session, onUpdate }) {
       />
 
       {error && (
-        <div className="rounded-lg border border-warn/30 bg-warn/10 px-3.5 py-2.5 text-xs font-medium text-warn">
+        <div role="alert" className="rounded-lg border border-warn/30 bg-warn/10 px-3.5 py-2.5 text-xs font-medium text-warn">
           {error}
         </div>
       )}

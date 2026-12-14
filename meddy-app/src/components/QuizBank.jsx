@@ -16,6 +16,7 @@ import {
   clearAllWrongAnswers,
 } from '../lib/wrongAnswers';
 import { toast, confirmDialog } from '../lib/toast';
+import { friendlyAction } from '../lib/friendlyError';
 
 export default function QuizBank({ session }) {
   const [loading, setLoading] = useState(true);
@@ -54,7 +55,7 @@ export default function QuizBank({ session }) {
       setStats(newStats);
       toast.success('تم الحذف');
     } catch (err) {
-      toast.error('فشل الحذف: ' + err.message);
+      toast.error(friendlyAction('حذف السؤال', err));
     }
   };
 
@@ -66,7 +67,7 @@ export default function QuizBank({ session }) {
       setStats({});
       toast.success('تم حذف جميع الأسئلة');
     } catch (err) {
-      toast.error('فشل الحذف: ' + err.message);
+      toast.error(friendlyAction('حذف الأسئلة', err));
     }
   };
 
@@ -76,7 +77,7 @@ export default function QuizBank({ session }) {
       await exportWrongAnswersPDF(answers, null, filterSubject);
       toast.success('تم تصدير الملف');
     } catch (err) {
-      toast.error('فشل التصدير: ' + err.message);
+      toast.error(friendlyAction('تصدير الملف', err));
     }
   };
 

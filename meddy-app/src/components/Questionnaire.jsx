@@ -3,6 +3,7 @@ import {
   User, Clock, BarChart3, BookOpen, Globe, Bot, Check, ChevronLeft,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { friendlyAction } from '../lib/friendlyError';
 import { Page, PageHeader, Panel, ProgressBar } from './ui/Page';
 import Button from './ui/Button';
 
@@ -144,7 +145,7 @@ export default function Questionnaire({ session, onComplete }) {
       if (error) throw error;
       if (onComplete) onComplete();
     } catch (err) {
-      setError(err.message || 'فشل حفظ البيانات');
+      setError(friendlyAction('حفظ بيانات التعريف', err));
       setSubmitting(false);
     }
   };

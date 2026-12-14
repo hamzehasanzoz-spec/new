@@ -20,6 +20,7 @@ import {
   formatWeek,
 } from '../lib/weeklyCheckin';
 import { toast, confirmDialog } from '../lib/toast';
+import { friendlyAction } from '../lib/friendlyError';
 
 const MOODS = [
   { value: 'ممتاز', Icon: Laugh, color: 'text-accent' },
@@ -97,7 +98,7 @@ export default function WeeklyCheckin({ session, profile }) {
       loadData();
       toast.success('تم حفظ التقرير');
     } catch (err) {
-      toast.error('فشل الحفظ: ' + err.message);
+      toast.error(friendlyAction('حفظ التقرير', err));
     } finally {
       setSaving(false);
     }
@@ -110,7 +111,7 @@ export default function WeeklyCheckin({ session, profile }) {
       loadData();
       toast.success('تم الحذف');
     } catch (err) {
-      toast.error('فشل الحذف: ' + err.message);
+      toast.error(friendlyAction('حذف التقرير', err));
     }
   };
 

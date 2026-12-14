@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Camera, Trash2, AlertTriangle, Loader2 } from 'lucide-react';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { confirmDialog } from '../lib/toast';
+import { friendlyAction } from '../lib/friendlyError';
 
 export default function Avatar({ 
   profile, 
@@ -28,7 +29,7 @@ export default function Avatar({
     try {
       await onUpload(file);
     } catch (err) {
-      setError(err.message);
+      setError(friendlyAction('رفع الصورة', err));
     } finally {
       setUploading(false);
     }
@@ -41,7 +42,7 @@ export default function Avatar({
     try {
       await onDelete();
     } catch (err) {
-      setError(err.message);
+      setError(friendlyAction('حذف الصورة', err));
     } finally {
       setUploading(false);
     }
@@ -50,7 +51,7 @@ export default function Avatar({
   const avatarContent = avatarUrl ? (
     <img
       src={avatarUrl}
-      alt={fullName || 'avatar'}
+      alt={fullName || 'صورة الحساب'}
       style={{
         width: '100%',
         height: '100%',
@@ -159,12 +160,7 @@ export default function Avatar({
       )}
 
       {error && (
-        <div style={{
-          fontSize: '0.78em',
-          color: '#DC2626',
-          textAlign: 'center',
-          maxWidth: 200,
-        }}>
+        <div role="alert" className="text-center text-danger" style={{ fontSize: '0.78em', maxWidth: 200 }}>
           <span className="inline-flex items-center gap-1"><AlertTriangle size={14} /> {error}</span>
         </div>
       )}

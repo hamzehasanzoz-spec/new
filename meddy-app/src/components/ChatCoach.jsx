@@ -16,7 +16,7 @@ import ToastContainer from './ui/Toast';
 import { coachMascotAPI } from './FloatingCoachPro';
 import { consumeAskCoach } from '../lib/askCoach';
 import useDialogA11y from '../hooks/useDialogA11y';
-import { friendlyError } from '../lib/friendlyError';
+import { friendlyError, friendlyAction } from '../lib/friendlyError';
 
 export default function ChatCoach({ profile, session, addToast }) {
   const [messages, setMessages] = useState([]);
@@ -108,7 +108,7 @@ export default function ChatCoach({ profile, session, addToast }) {
     } catch (err) {
       setLastStatus('error');
       setChatError(friendlyError(err || 'فشل تحميل المحادثة'));
-      addToast?.('error', 'فشل تحميل المحادثة');
+      addToast?.('error', friendlyAction('تحميل المحادثة', err));
     } finally { setLoading(false); }
   };
 
@@ -202,7 +202,7 @@ export default function ChatCoach({ profile, session, addToast }) {
         setConversationId(currentConvId);
         refreshConversations();
       } catch (err) {
-        addToast?.('error', 'فشل إنشاء محادثة');
+        addToast?.('error', friendlyAction('إنشاء المحادثة', err));
         return;
       }
     }
@@ -228,14 +228,15 @@ export default function ChatCoach({ profile, session, addToast }) {
   const handleDeleteConversation = async (id) => {
     if (!(await confirmDialog('هل أنت متأكد من حذف هذه المحادثة؟'))) return;
     try {
-      await supabase.from('conversations').delete().eq('id', id);
+      const { error } = await supabase.from('conversations').delete().eq('id', id);
+      if (error) throw error;
       refreshConversations();
       if (conversationId === id) {
         handleNewChat();
       }
       toast.success('تم حذف المحادثة');
     } catch (err) {
-      toast.error('فشل حذف المحادثة');
+      toast.error(friendlyAction('حذف المحادثة', err));
     }
   };
 

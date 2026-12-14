@@ -13,6 +13,8 @@ import CoverageDashboard from '../features/admin/CoverageDashboard';
 import FilesLibrary from '../features/admin/FilesLibrary';
 import ReviewQueue from '../features/admin/ReviewQueue';
 import useDialogA11y from '../hooks/useDialogA11y';
+import { toast, confirmDialog } from '../lib/toast';
+import { friendlyAction } from '../lib/friendlyError';
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview'); 
@@ -112,20 +114,20 @@ export default function AdminDashboard() {
         year: editFormData.year 
       }).eq('id', editingUser.id);
       if (error) throw error;
-      alert('تم تحديث بيانات الطالب بنجاح!');
+      toast.success('تم تحديث بيانات الطالب');
       setEditingUser(null);
       fetchData();
-    } catch (err) { alert(err.message); }
+    } catch (err) { toast.error(friendlyAction('تحديث بيانات الطالب', err)); }
   };
 
   const handleDeleteUser = async (id) => {
-    if (!confirm('هل أنت متأكد من حذف هذا الطالب نهائياً؟')) return;
+    if (!(await confirmDialog('هل أنت متأكد من حذف هذا الطالب نهائياً؟'))) return;
     try {
       const { error } = await supabase.from('profiles').delete().eq('id', id);
       if (error) throw error;
-      alert('تم حذف الطالب!');
+      toast.success('تم حذف الطالب');
       fetchData();
-    } catch (err) { alert(err.message); }
+    } catch (err) { toast.error(friendlyAction('حذف الطالب', err)); }
   };
 
   const handleUpdateSubject = async (e) => {
@@ -136,20 +138,20 @@ export default function AdminDashboard() {
         year: parseInt(editFormData.year) 
       }).eq('id', editingSubject.id);
       if (error) throw error;
-      alert('تم تحديث المادة بنجاح!');
+      toast.success('تم تحديث المادة');
       setEditingSubject(null);
       fetchData();
-    } catch (err) { alert(err.message); }
+    } catch (err) { toast.error(friendlyAction('تحديث المادة', err)); }
   };
 
   const handleDeleteSubject = async (id) => {
-    if (!confirm('هل أنت متأكد من حذف هذه المادة؟')) return;
+    if (!(await confirmDialog('هل أنت متأكد من حذف هذه المادة؟'))) return;
     try {
       const { error } = await supabase.from('subjects').delete().eq('id', id);
       if (error) throw error;
-      alert('تم حذف المادة!');
+      toast.success('تم حذف المادة');
       fetchData();
-    } catch (err) { alert(err.message); }
+    } catch (err) { toast.error(friendlyAction('حذف المادة', err)); }
   };
 
   const handleUpdateProfessor = async (e) => {
@@ -160,20 +162,20 @@ export default function AdminDashboard() {
         subject: editFormData.subject 
       }).eq('id', editingProfessor.id);
       if (error) throw error;
-      alert('تم تحديث بيانات الدكتور بنجاح!');
+      toast.success('تم تحديث بيانات الدكتور');
       setEditingProfessor(null);
       fetchData();
-    } catch (err) { alert(err.message); }
+    } catch (err) { toast.error(friendlyAction('تحديث بيانات الدكتور', err)); }
   };
 
   const handleDeleteProfessor = async (id) => {
-    if (!confirm('هل أنت متأكد من حذف هذا الدكتور وأسلوبه؟')) return;
+    if (!(await confirmDialog('هل أنت متأكد من حذف هذا الدكتور وأسلوبه؟'))) return;
     try {
       const { error } = await supabase.from('professors').delete().eq('id', id);
       if (error) throw error;
-      alert('تم حذف الدكتور!');
+      toast.success('تم حذف الدكتور');
       fetchData();
-    } catch (err) { alert(err.message); }
+    } catch (err) { toast.error(friendlyAction('حذف الدكتور', err)); }
   };
 
   // ═══════════════════════════════════════
@@ -186,10 +188,10 @@ export default function AdminDashboard() {
       if (error) throw error;
       setPendingDocs(prev => prev.filter(doc => doc.id !== id));
       setStats(prev => ({ ...prev, documents: Math.max(0, prev.documents - 1) }));
-      alert(`تم ${newStatus === 'approved' ? 'قبول' : 'رفض'} الملف بنجاح`);
+      toast.success(`تم ${newStatus === 'approved' ? 'قبول' : 'رفض'} الملف`);
       fetchData(); 
     } catch (err) {
-      alert('فشل في تحديث الملف: ' + err.message);
+      toast.error(friendlyAction('تحديث حالة الملف', err));
     }
   };
 
@@ -202,7 +204,7 @@ export default function AdminDashboard() {
       if (error) throw error;
       setPreviewText(data.map(c => c.content).join('\n\n') || 'لا يوجد نص متاح.');
     } catch (err) {
-      setPreviewText('حدث خطأ أثناء جلب النص: ' + err.message);
+      setPreviewText(friendlyAction('جلب نص الملف', err));
     } finally {
       setLoadingPreview(false);
     }
@@ -213,8 +215,8 @@ export default function AdminDashboard() {
     try {
       const { error } = await supabase.from('professors').insert([newProf]);
       if (error) throw error;
-      alert('تم إضافة الدكتور بنجاح!'); setNewProf({ name: '', faculty_slug: 'medicine', subject: '' }); fetchData();
-    } catch (err) { alert(err.message); }
+      toast.success('تم إضافة الدكتور'); setNewProf({ name: '', faculty_slug: 'medicine', subject: '' }); fetchData();
+    } catch (err) { toast.error(friendlyAction('إضافة الدكتور', err)); }
   };
 
   const handleAddStyle = async (e) => {
@@ -222,8 +224,8 @@ export default function AdminDashboard() {
     try {
       const { error } = await supabase.from('professor_styles').insert([newStyle]);
       if (error) throw error;
-      alert('تم حفظ أسلوب الدكتور بنجاح!'); setNewStyle({ professor_id: '', explanation_style: '', question_style: '', focus_areas: '' }); fetchData();
-    } catch (err) { alert(err.message); }
+      toast.success('تم حفظ أسلوب الدكتور'); setNewStyle({ professor_id: '', explanation_style: '', question_style: '', focus_areas: '' }); fetchData();
+    } catch (err) { toast.error(friendlyAction('حفظ أسلوب الدكتور', err)); }
   };
 
   if (loading) {
