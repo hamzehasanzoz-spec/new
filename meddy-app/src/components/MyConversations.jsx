@@ -204,7 +204,7 @@ export default function MyConversations({ session, onOpenConversation }) {
             variant="compact"
             icon={MessageSquare}
             title="لا توجد محادثات بعد"
-            description="ابدأ من صفحة الدردشة الذكية."
+            description="ابدأ محادثة جديدة مع المدرّب."
           />
         )
       ) : (

@@ -5,7 +5,7 @@ import { bindLeaveGuard } from './lib/leaveGuard';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import ThemeToggle from './components/ui/ThemeToggle';
-import { applyLang } from './lib/i18n';
+import { applyLang, t } from './lib/i18n';
 import { authErrorMessage } from './lib/authErrors';
 import Landing from './components/Landing';
 import Navigation from './components/ui/Navigation';
@@ -72,19 +72,12 @@ function ScreenFallback({ label = 'جارٍ تحميل الصفحة...' }) {
   );
 }
 
-const PAGE_TITLES = {
-  learn: 'مسار التعلّم',
-  dashboard: 'الرئيسية',
-  chat: 'الدردشة',
-  'my-chats': 'محادثاتي',
-  files: 'المكتبة',
-  practice: 'تدرّب',
-  exam: 'محاكاة امتحان',
-  bank: 'بنك الأخطاء',
-  weekly: 'التقرير الأسبوعي',
-  profile: 'حسابي',
-  admin: 'لوحة الإدارة',
-};
+// تبويبات التطبيق وقائمة "مفاتيح" أسمائها. الأسماء نفسها تعيش في i18n وحده،
+// فلا يتفرّع عنوان المستند عن اسم التبويب في الشريط.
+const TAB_KEYS = new Set([
+  'learn', 'dashboard', 'chat', 'my-chats', 'files',
+  'practice', 'exam', 'bank', 'weekly', 'profile', 'admin',
+]);
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -94,7 +87,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(() => {
     const raw = (typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '') || 'dashboard';
     const h = TAB_ALIASES[raw] || raw;
-    return PAGE_TITLES[h] ? h : 'dashboard';
+    return TAB_KEYS.has(h) ? h : 'dashboard';
   });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -133,7 +126,7 @@ export default function App() {
     const onHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '') || 'dashboard';
       const h = TAB_ALIASES[raw] || raw;
-      setActiveTab(PAGE_TITLES[h] ? h : '__notfound__');
+      setActiveTab(TAB_KEYS.has(h) ? h : '__notfound__');
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -142,7 +135,7 @@ export default function App() {
   // عنوان الصفحة + نقل التركيز إلى المحتوى عند تغيير التبويب (لقارئ الشاشة)
   const firstTabRender = useRef(true);
   useEffect(() => {
-    const label = PAGE_TITLES[activeTab];
+    const label = TAB_KEYS.has(activeTab) ? t('nav.' + activeTab) : '';
     if (label) document.title = `${label} · MEDDY BUDDY`;
     if (firstTabRender.current) {
       firstTabRender.current = false;
