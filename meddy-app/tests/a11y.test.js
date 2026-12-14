@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { safeRead, walkSources } from './helpers/sourceScan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const css = readFileSync(join(root, 'src/index.css'), 'utf8');
+const css = safeRead(join(root, 'src/index.css'));
 
 /** يستخرج كتلة متغيّرات CSS لِمُحدِّد معيّن. */
 function vars(selector) {
@@ -71,7 +71,7 @@ test('حبر الوضع الليلي أفتح من الوضع الفاتح (لأ
 });
 
 test('شارات الواجهة تستخدم ألوان الحبر لا الألوان الصلبة', () => {
-  const page = readFileSync(join(root, 'src/components/ui/Page.jsx'), 'utf8');
+  const page = safeRead(join(root, 'src/components/ui/Page.jsx'));
   const badge = page.slice(page.indexOf('export function Badge'), page.indexOf('export function ProgressBar'));
   for (const tone of ['brand', 'success', 'warn', 'danger']) {
     assert.ok(badge.includes(`text-${tone}-ink`), `Badge ${tone} tone must use text-${tone}-ink`);
@@ -79,7 +79,7 @@ test('شارات الواجهة تستخدم ألوان الحبر لا الأل
 });
 
 test('القائمة الجانبية المطوية تخرج من ترتيب التركيز', () => {
-  const nav = readFileSync(join(root, 'src/components/ui/Navigation.jsx'), 'utf8');
+  const nav = safeRead(join(root, 'src/components/ui/Navigation.jsx'));
   assert.match(nav, /aria-hidden=\{collapsed \|\| undefined\}/, 'تُخفى من شجرة الإتاحة عند الطيّ');
   assert.match(nav, /visibility: collapsed \? 'hidden' : 'visible'/, 'visibility يمنع Tab إلى عناصر خارج الشاشة');
   assert.match(nav, /transition: 'transform[^']*visibility/, 'الانتقال يشمل visibility كي لا تقفز القائمة');
@@ -98,7 +98,7 @@ test('حقول النموذج 16px على الجوال لمنع تكبير iOS �
 });
 
 test('شريط الترحيب يحترم شقّ الشاشة العلوي في تطبيق iOS', () => {
-  const landing = readFileSync(join(root, 'src/components/Landing.jsx'), 'utf8');
+  const landing = safeRead(join(root, 'src/components/Landing.jsx'));
   const nav = landing.slice(landing.indexOf('<nav'), landing.indexOf('</nav>'));
   assert.ok(nav.includes('safe-area-inset-top'), 'الشريط الثابت يترك مساحة للشق');
 });
@@ -124,23 +124,70 @@ test('وضع التباين العالي يحافظ على التركيز وال
 });
 
 test('شريط التقدّم يحمل علامتَي المسار والتعبئة لوضع التباين العالي', () => {
-  const page = readFileSync(join(root, 'src/components/ui/Page.jsx'), 'utf8');
+  const page = safeRead(join(root, 'src/components/ui/Page.jsx'));
   const bar = page.slice(page.indexOf('export function ProgressBar'), page.indexOf('export function ProgressBar') + 520);
   assert.ok(bar.includes('data-progress-track'));
   assert.ok(bar.includes('data-progress-fill'));
-  const weekly = readFileSync(join(root, 'src/components/WeeklyPlan.jsx'), 'utf8');
+  const weekly = safeRead(join(root, 'src/components/WeeklyPlan.jsx'));
   assert.ok(weekly.includes('data-progress-track'));
   assert.ok(weekly.includes('data-progress-fill'));
-  const ring = readFileSync(join(root, 'src/components/ui/ProgressRing.jsx'), 'utf8');
+  const ring = safeRead(join(root, 'src/components/ui/ProgressRing.jsx'));
   assert.ok(ring.includes('data-progress-ring'), 'الحلقة تُستثنى من إطار الشريط المربّع');
 });
 
 test('شاشة الدخول فيها عنوان وزر عودة للرئيسية (خصوصاً على الجوال)', () => {
-  const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+  const app = safeRead(join(root, 'src/App.jsx'));
   const login = app.slice(app.indexOf("// ═══ Login Page ═══"));
   assert.match(login, /setShowLanding\(true\)/, 'زر العودة يرجع إلى صفحة الترحيب');
   assert.match(login, /<ArrowRight size=\{15\}/, 'سهم الرجوع بصري');
   assert.match(login, /العودة|الرئيسية/, 'نص الزر واضح');
   const mobile = login.slice(0, login.indexOf('lg:hidden') + 1200);
   assert.match(mobile, /isSignUp \? 'إنشاء حساب' : 'تسجيل الدخول'/, 'عنوان الشاشة ظاهر على الجوال');
+});
+
+test('لا عنصر يزيل مؤشّر التركيز دون بديل مرئي', () => {
+  const offenders = [];
+  for (const file of walkSources(join(root, 'src'))) {
+    const text = safeRead(file);
+    // حقل شفاف داخل حاوية ترسم الحلقة بـfocus-within مقبول (مثل صندوق كتابة المدرّب).
+    const shellHasRing = /focus-within:ring/.test(text);
+    const re = /className=(?:"([^"]*)"|\{`([^`]*)`\}|`([^`]*)`)/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const cls = m[1] || m[2] || m[3] || '';
+      if (!/(^|\s)(focus:)?outline-none/.test(cls)) continue;
+      if (/focus(-visible|-within)?:(ring|border)/.test(cls)) continue;
+      if (shellHasRing && /bg-transparent/.test(cls)) continue;
+      const line = text.slice(0, m.index).split('\n').length;
+      offenders.push(`${file.slice(root.length + 1)}:${line}`);
+    }
+  }
+  assert.deepEqual(offenders, [], 'أضف focus-visible:ring أو focus:ring مع أي outline-none');
+});
+
+test('حامل الشرائح يقبل الأسهم وHome/End ويُظهر التركيز', () => {
+  const deck = safeRead(join(root, 'src/components/ui/SwipeDeck.jsx'));
+  assert.match(deck, /ArrowLeft/);
+  assert.match(deck, /ArrowRight/);
+  assert.match(deck, /'Home'/);
+  assert.match(deck, /'End'/);
+  assert.match(deck, /focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/, 'التركيز مرئي على الحامل');
+  assert.match(deck, /aria-current=\{on \? 'true' : undefined\}/, 'النقطة النشطة معلومة لقارئ الشاشة');
+  assert.equal(/role="tab"|role="tablist"/.test(deck), false, 'لا تبويبات مزيفة بلا لوحات');
+});
+
+test('حوارات التطبيق تستخدم الفخ الموحّد الذي يعيد التركيز', () => {
+  const hook = safeRead(join(root, 'src/hooks/useDialogA11y.js'));
+  assert.match(hook, /previouslyFocused/, 'يحفظ العنصر الذي فُتح الحوار منه');
+  assert.match(hook, /dialogStack/, 'مكدس الحوارات يمنع الطبقات السفلية من التقاط Escape');
+  assert.match(hook, /previouslyFocused\.focus\(\)/, 'يعيد التركيز عند الإغلاق');
+  for (const rel of [
+    'src/components/Onboarding.jsx',
+    'src/features/learn/MistakesBank.jsx',
+    'src/components/ChatCoach.jsx',
+    'src/components/ui/GlobalToastHost.jsx',
+    'src/components/AdminDashboard.jsx',
+  ]) {
+    assert.match(safeRead(join(root, rel)), /useDialogA11y/, `${rel} يستخدم الفخ الموحّد`);
+  }
 });

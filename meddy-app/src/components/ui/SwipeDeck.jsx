@@ -19,6 +19,7 @@ export default function SwipeDeck({
   dir = 'rtl',
   className = '',
   height,
+  label = 'الوحدات',
 }) {
   const ref = useRef(null);
   const [active, setActive] = useState(index || 0);
@@ -63,11 +64,20 @@ export default function SwipeDeck({
     }
   };
 
-  // لوحة المفاتيح
+  // لوحة المفاتيح: في RTL الشريحة التالية تقع يساراً، فالسهم الأيسر يتقدّم.
   const onKeyDown = (e) => {
+    if (e.key === 'Home') {
+      e.preventDefault();
+      goTo(0);
+      return;
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      goTo(count - 1);
+      return;
+    }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    // في RTL: السهم الأيمن = التالي
     const fwd = dir === 'rtl' ? e.key === 'ArrowLeft' : e.key === 'ArrowRight';
     goTo(active + (fwd ? 1 : -1));
   };
@@ -83,7 +93,8 @@ export default function SwipeDeck({
         tabIndex={0}
         role="group"
         aria-roledescription="carousel"
-        className="swipe-deck w-full focus:outline-none"
+        aria-label={label}
+        className="swipe-deck w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         style={{ height }}
       >
         {slides.map((s, i) => (
@@ -99,20 +110,20 @@ export default function SwipeDeck({
         ))}
       </div>
 
-      {/* نقاط المؤشر */}
+      {/* نقاط المؤشر — أزرار تنقّل عادية لا تبويبات: لا لوحة تبويبات حقيقية هنا،
+          فالتسمية الصادقة تمنع قارئ الشاشة من انتظار أسهم/لوحات غير موجودة. */}
       {count > 1 && (
-        <div className="mt-3 flex items-center justify-center gap-1.5" role="tablist" aria-label="الوحدات">
+        <div className="mt-3 flex items-center justify-center gap-1.5" role="group" aria-label={`التنقل بين ${label}`}>
           {slides.map((s, i) => {
             const on = i === active;
             return (
               <button
                 key={s.key || i}
                 type="button"
-                role="tab"
-                aria-selected={on}
-                aria-label={s.label || `شريحة ${i + 1}`}
+                aria-current={on ? 'true' : undefined}
+                aria-label={s.label || `الشريحة ${i + 1} من ${count}`}
                 onClick={() => goTo(i)}
-                className="relative flex h-6 items-center transition-[width] duration-200 ease-out"
+                className="relative flex h-6 items-center rounded-full transition-[width] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 style={{ width: on ? 22 : 8 }}
               >
                 {on && (

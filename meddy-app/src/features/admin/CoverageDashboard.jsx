@@ -173,7 +173,8 @@ export default function CoverageDashboard() {
                           setForm({ ...form, options });
                         }}
                         placeholder={`الخيار ${i + 1}`}
-                        className="w-full bg-transparent text-sm text-content outline-none"
+                        aria-label={`نص الخيار ${i + 1}`}
+                        className="w-full rounded bg-transparent text-sm text-content outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                       />
                     </label>
                   ))}

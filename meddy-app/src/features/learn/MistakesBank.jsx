@@ -72,7 +72,7 @@ export default function MistakesBank({ onClose }) {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="ابحث في أخطائك"
                   aria-label="ابحث في أخطائك"
-                  className="w-full rounded-lg border border-border bg-surface-soft py-2 pr-9 pl-3 text-sm text-content placeholder:text-content-subtle focus:border-brand focus:outline-none"
+                  className="w-full rounded-lg border border-border bg-surface-soft py-2 pr-9 pl-3 text-sm text-content placeholder:text-content-subtle focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
               {items.length > 3 && (

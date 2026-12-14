@@ -42,12 +42,14 @@ export default function Pressable({
       }
     : undefined;
 
+  // عند التعطيل لا يُربط أي معالج: عنصر div لا يمنع النقر من تلقاء نفسه،
+  // فترك onClick مربوطاً يعني أن البطاقة «المعطّلة» ما زالت تفتح.
   const handleClick = interactive
     ? (e) => {
         feedback.select();
         onClick(e);
       }
-    : onClick;
+    : undefined;
 
   return (
     <Tag

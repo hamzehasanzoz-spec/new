@@ -121,6 +121,7 @@ export default function UnitCarousel({
       index={index}
       onIndexChange={onIndexChange}
       dir="rtl"
+      label="الوحدات"
       className="w-full"
     />
   );
