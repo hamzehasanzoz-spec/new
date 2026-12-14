@@ -187,7 +187,15 @@ test('حوارات التطبيق تستخدم الفخ الموحّد الذي 
     'src/components/ChatCoach.jsx',
     'src/components/ui/GlobalToastHost.jsx',
     'src/components/AdminDashboard.jsx',
+    'src/components/MyConversations.jsx',
   ]) {
     assert.match(safeRead(join(root, rel)), /useDialogA11y/, `${rel} يستخدم الفخ الموحّد`);
   }
+});
+
+test('صف المحادثة يُفتح بلوحة المفاتيح لا بالنقر وحده', () => {
+  const list = safeRead(join(root, 'src/components/MyConversations.jsx'));
+  assert.match(list, /onClick=\{\(e\) => \{ e\.stopPropagation\(\); onOpen\(conv\.id\); \}\}/);
+  assert.match(list, /focus-visible:outline-none focus-visible:ring-2/, 'العنوان يظهر التركيز');
+  assert.equal(/prompt\(/.test(list), false, 'لا نافذة prompt أصلية');
 });

@@ -30,6 +30,7 @@ test('لا حوارات متصفح متزامنة (alert/confirm) في الوا�
     if (rel === 'src/lib/toast.js') continue;
     if (/\balert\(/.test(text)) offenders.push(`${rel}: alert`);
     if (/window\.confirm\(|(?<![.\w])confirm\(/.test(text)) offenders.push(`${rel}: confirm`);
+    if (/(?<![.\w])prompt\(/.test(text)) offenders.push(`${rel}: prompt`);
   }
   assert.deepEqual(offenders, [], 'استخدم toast وconfirmDialog');
 });

@@ -13,6 +13,7 @@ import { Page, PageHeader, Panel, Badge } from './ui/Page';
 import { SkeletonList } from './ui/Skeleton';
 import EmptyState from './ui/EmptyState';
 import Button from './ui/Button';
+import useDialogA11y from '../hooks/useDialogA11y';
 
 export default function MyConversations({ session, onOpenConversation }) {
   const [conversations, setConversations] = useState([]);
@@ -20,6 +21,8 @@ export default function MyConversations({ session, onOpenConversation }) {
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectionMode, setSelectionMode] = useState(false);
+  const [renameTarget, setRenameTarget] = useState(null);
+  const [renameValue, setRenameValue] = useState('');
 
   const userId = session?.user?.id;
 
@@ -103,11 +106,30 @@ export default function MyConversations({ session, onOpenConversation }) {
     }
   };
 
-  const handleRename = async (id, currentTitle) => {
-    const newTitle = prompt('العنوان الجديد:', currentTitle);
-    if (!newTitle || newTitle === currentTitle) return;
+  const handleRename = (id, currentTitle) => {
+    setRenameTarget({ id, title: currentTitle });
+    setRenameValue(currentTitle);
+  };
+
+  const closeRename = () => setRenameTarget(null);
+  const renameRef = useDialogA11y(!!renameTarget, closeRename);
+
+  const submitRename = async (event) => {
+    event.preventDefault();
+    const target = renameTarget;
+    const next = renameValue.trim();
+    if (!target) return;
+    if (!next) {
+      toast.warning('العنوان لا يمكن أن يكون فارغاً');
+      return;
+    }
+    if (next === target.title) {
+      closeRename();
+      return;
+    }
     try {
-      await renameConversation(id, newTitle.trim());
+      await renameConversation(target.id, next);
+      closeRename();
       loadData();
       toast.success('تم تعديل العنوان');
     } catch (err) {
@@ -255,6 +277,45 @@ export default function MyConversations({ session, onOpenConversation }) {
           />
         </div>
       )}
+
+      {renameTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={closeRename}
+        >
+          <div
+            ref={renameRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rename-dialog-title"
+            className="w-full max-w-sm rounded-2xl border border-border bg-surface-card p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="rename-dialog-title" className="text-base font-bold text-content">
+              تعديل عنوان المحادثة
+            </h2>
+            <form onSubmit={submitRename} className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="rename-conversation-input" className="mb-1 block text-xs font-semibold text-content-muted">
+                  العنوان
+                </label>
+                <input
+                  id="rename-conversation-input"
+                  value={renameValue}
+                  onChange={(e) => setRenameValue(e.target.value)}
+                  maxLength={80}
+                  autoComplete="off"
+                  className="form-control"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={closeRename}>إلغاء</Button>
+                <Button type="submit" variant="primary" size="sm">حفظ</Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </Page>
   );
 }
@@ -300,15 +361,19 @@ function ConversationGroup({
                 <MessageSquare size={16} />
               </div>
 
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold text-content">{conv.title}</div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[11px] text-content-subtle">
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onOpen(conv.id); }}
+                className="min-w-0 flex-1 rounded-md text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+              >
+                <span className="block truncate text-sm font-semibold text-content">{conv.title}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[11px] text-content-subtle">
                   <span className="nums">{conv.message_count} رسالة</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock size={11} /> {formatDate(conv.updated_at)}
                   </span>
-                </div>
-              </div>
+                </span>
+              </button>
 
               {!selectionMode && (
                 <div className="flex shrink-0 items-center gap-1">
