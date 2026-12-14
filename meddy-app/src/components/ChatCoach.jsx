@@ -349,8 +349,8 @@ export default function ChatCoach({ profile, session, addToast }) {
                 <div className="font-bold text-sm text-content truncate">MEDDY BUDDY</div>
                 <div className="w-2 h-2 rounded-full bg-accent"></div>
               </div>
-              <div className="text-xs text-brand font-medium flex items-center gap-1">
-                {loading ? 'جاري التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === 'success' ? <span className="inline-flex items-center gap-1">رد بنجاح <Check size={13} /></span> : 'متصل وجاهز'}
+              <div className="text-xs text-brand font-medium flex items-center gap-1" role="status" aria-live="polite">
+                {loading ? 'جارٍ التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === 'success' ? <span className="inline-flex items-center gap-1">رد بنجاح <Check size={13} /></span> : 'متصل وجاهز'}
               </div>
             </div>
 

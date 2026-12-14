@@ -530,7 +530,7 @@ export default function Exam({ profile, session, setActiveWork }) {
           </div>
 
           <h2 className="text-xl font-bold text-content mb-6 leading-relaxed">
-            {q?.q || 'جاري تحميل السؤال...'}
+            {q?.q || 'جارٍ تحميل السؤال...'}
           </h2>
 
           {/* Options */}
@@ -592,7 +592,7 @@ export default function Exam({ profile, session, setActiveWork }) {
 
           {waitingForMore && (
             <div className="mt-4 p-3 rounded-xl bg-warn/10 border border-warn/20 text-center">
-              <p className="text-xs text-warn font-medium">جاري تحميل المزيد من الأسئلة...</p>
+              <p role="status" className="text-xs text-warn font-medium">جارٍ تحميل المزيد من الأسئلة...</p>
             </div>
           )}
         </Panel>

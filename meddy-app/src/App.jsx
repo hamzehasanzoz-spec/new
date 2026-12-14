@@ -12,6 +12,7 @@ import Navigation from './components/ui/Navigation';
 import ErrorBoundary from './components/ErrorBoundary';
 import GlobalToastHost from './components/ui/GlobalToastHost';
 import OfflineBanner from './components/ui/OfflineBanner';
+import LoadingState from './components/ui/LoadingState';
 import Onboarding, { shouldShowOnboarding } from './components/Onboarding';
 import { toast, confirmDialog } from './lib/toast';
 import { track } from './lib/analytics';
@@ -47,12 +48,14 @@ const FloatingCoachPro = lazyWithRetry(() => import('./components/FloatingCoachP
 
 const TAB_ALIASES = { games: 'practice', challenge: 'practice' };
 
-/** هيكل تحميل موحّد للشاشات المؤجّلة (lazy) */
-function ScreenFallback() {
+/** هيكل تحميل موحّد للشاشات المؤجّلة (lazy).
+ *  يُعلن الانتظار لقارئ الشاشة عبر منطقة حالة، والهيكل نفسه زينة بصرية. */
+function ScreenFallback({ label = 'جارٍ تحميل الصفحة...' }) {
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 py-10">
-      <div className="mb-6 h-7 w-40 animate-pulse rounded-lg bg-surface-soft" />
-      <div className="space-y-3">
+    <div role="status" aria-live="polite" className="mx-auto w-full max-w-[760px] px-4 py-10">
+      <p className="sr-only">{label}</p>
+      <div className="mb-6 h-7 w-40 animate-pulse rounded-lg bg-surface-soft" aria-hidden="true" />
+      <div className="space-y-3" aria-hidden="true">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="rounded-2xl border border-border bg-surface-card p-4">
             <div className="flex items-center gap-3">
@@ -381,22 +384,13 @@ export default function App() {
 
   // شاشة التحميل
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-surface gap-4">
-        <div className="w-10 h-10 border-4 border-brand/30 border-t-brand rounded-full animate-spin" />
-        <p className="text-sm text-content-muted">جارٍ التحميل...</p>
-      </div>
-    );
+    return <LoadingState full />;
   }
 
   // شاشة تعيين كلمة مرور جديدة (رابط الاستعادة من البريد)
   if (recovery && session) {
     return (
-      <Suspense fallback={
-        <div className="flex min-h-screen items-center justify-center bg-surface">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand/30 border-t-brand" />
-        </div>
-      }>
+      <Suspense fallback={<LoadingState full label="جارٍ فتح شاشة الاستعادة..." />}>
         <PasswordRecovery
           onDone={finishRecovery}
           onCancel={finishRecovery}
@@ -701,12 +695,7 @@ export default function App() {
                 padding: '20px 24px',
                 position: 'relative',
               }}>
-                <Suspense fallback={
-                  <div className="flex flex-col items-center justify-center min-h-[400px] p-8">
-                    <div className="w-10 h-10 border-4 border-brand/30 border-t-brand rounded-full animate-spin" />
-                    <p className="mt-4 text-sm text-content-muted">جارٍ تحميل الصفحة...</p>
-                  </div>
-                }>
+                <Suspense fallback={<ScreenFallback />}>
                   <ErrorBoundary>
                     <AnimatePresence mode="wait">
                       <m.div
@@ -766,12 +755,7 @@ export default function App() {
                 padding: '20px 20px calc(110px + env(safe-area-inset-bottom, 0px))',
                 position: 'relative',
               }}>
-                <Suspense fallback={
-                  <div className="flex flex-col items-center justify-center min-h-[400px] p-8">
-                    <div className="w-10 h-10 border-4 border-brand/30 border-t-brand rounded-full animate-spin" />
-                    <p className="mt-4 text-sm text-content-muted">جارٍ تحميل الصفحة...</p>
-                  </div>
-                }>
+                <Suspense fallback={<ScreenFallback />}>
                   <ErrorBoundary>
                     <AnimatePresence mode="wait">
                       <m.div

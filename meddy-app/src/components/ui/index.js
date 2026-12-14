@@ -8,6 +8,7 @@ export { default as Card } from './Card';
 export { default as Reveal } from './Reveal';
 export { StaggerContainer, StaggerItem } from './Stagger';
 export { default as Skeleton } from './Skeleton';
+export { default as LoadingState } from './LoadingState';
 export { default as EmptyState } from './EmptyState';
 export { default as ErrorState } from './ErrorState';
 export { default as Toast } from './Toast';

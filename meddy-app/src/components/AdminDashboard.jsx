@@ -863,7 +863,7 @@ function PreviewModal({ doc, text, loading, onClose, onReview }) {
           </button>
         </div>
         <div className="flex-1 overflow-y-auto whitespace-pre-wrap p-6 text-sm leading-relaxed text-content">
-          {loading ? 'جاري التحميل...' : text}
+          {loading ? <span role="status">جارٍ تحميل المعاينة...</span> : text}
         </div>
         <div className="flex justify-end gap-2 border-t border-border p-4">
           <Button variant="primary" size="sm" onClick={() => onReview('approved')}>قبول</Button>
