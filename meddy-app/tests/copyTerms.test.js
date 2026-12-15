@@ -26,3 +26,10 @@ test('لا تسمية قديمة «الدردشة الذكية» في واجهة
   assert.match(conversations, /ابدأ محادثة جديدة مع المدرّب\./);
   assert.equal(conversations.includes('الدردشة الذكية'), false);
 });
+
+test('pdfExport يصدّر ما تستورده الشاشة فقط ولا يسمّي الامتحان «اختبار»', () => {
+  const pdf = read('src/lib/pdfExport.js');
+  const exports = [...pdf.matchAll(/export async function (\w+)/g)].map((m) => m[1]).sort();
+  assert.deepEqual(exports, ['exportHTMLToPDF', 'exportWrongAnswersPDF']);
+  assert.equal(pdf.includes('اختبار'), false);
+});
