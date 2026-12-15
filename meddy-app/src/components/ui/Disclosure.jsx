@@ -1,7 +1,8 @@
 import React, { useId, useState } from 'react';
-import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { feedback } from '../../lib/feedback';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 
 /**
  * Disclosure — قسم ثانوي قابل للفتح والإغلاق.
@@ -26,7 +27,7 @@ export default function Disclosure({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMotionReduced();
 
   return (
     <section className={`overflow-hidden rounded-xl border border-border bg-surface-card ${className}`}>

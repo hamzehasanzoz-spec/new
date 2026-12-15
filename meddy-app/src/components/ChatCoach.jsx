@@ -17,6 +17,7 @@ import { coachMascotAPI } from './FloatingCoachPro';
 import { consumeAskCoach } from '../lib/askCoach';
 import useDialogA11y from '../hooks/useDialogA11y';
 import { friendlyError, friendlyAction } from '../lib/friendlyError';
+import { scrollBehavior } from '../lib/motionPref';
 
 export default function ChatCoach({ profile, session, addToast }) {
   const [messages, setMessages] = useState([]);
@@ -46,7 +47,7 @@ export default function ChatCoach({ profile, session, addToast }) {
   // نمرّر نافذة الرسائل نفسها فقط؛ scrollIntoView كان يحرّك الصفحة كلها
   useEffect(() => {
     const el = messagesRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: scrollBehavior() });
   }, [messages, loading]);
 
   // نيّة «اسأل المدرّب عن هذا السؤال»: نعبّئ الحقل ونترك الإرسال للطالب.

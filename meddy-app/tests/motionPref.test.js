@@ -1,5 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { safeRead } from './helpers/sourceScan.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => safeRead(join(root, rel));
 
 const local = new Map();
 globalThis.localStorage = {
@@ -29,6 +35,7 @@ globalThis.CustomEvent = class CustomEvent {
 
 const {
   MOTION_KEY, MOTION_EVENT, isMotionReduced, applyMotionPreference, setMotionReduced,
+  shouldReduceMotion, scrollBehavior,
 } = await import('../src/lib/motionPref.js');
 
 test('الافتراضي هو الحركة الكاملة', () => {
@@ -69,4 +76,66 @@ test('applyMotionPreference يتجاهل غياب DOM', () => {
 test('setMotionReduced يعيد false بلا تخزين', () => {
   const bare = { window: globalThis.window };
   assert.equal(setMotionReduced(true, bare), false);
+});
+
+test('shouldReduceMotion يدمج الاختيار الداخلي مع إعداد النظام', () => {
+  local.clear();
+  let osReduces = false;
+  const previous = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: osReduces });
+
+  try {
+    assert.equal(shouldReduceMotion(), false);
+    assert.equal(scrollBehavior(), 'smooth');
+
+    osReduces = true;
+    assert.equal(shouldReduceMotion(), true, 'إعداد النظام يكفي');
+    assert.equal(scrollBehavior(), 'auto');
+
+    osReduces = false;
+    local.set(MOTION_KEY, '1');
+    assert.equal(shouldReduceMotion(), true, 'الاختيار الداخلي يكفي وحده');
+    assert.equal(scrollBehavior(), 'auto');
+  } finally {
+    local.clear();
+    globalThis.matchMedia = previous;
+  }
+});
+
+test('scrollBehavior يتحمّل غياب matchMedia أو خطأها', () => {
+  local.clear();
+  const previous = globalThis.matchMedia;
+  delete globalThis.matchMedia;
+  try {
+    assert.equal(scrollBehavior(), 'smooth');
+    globalThis.matchMedia = () => { throw new Error('blocked'); };
+    assert.equal(scrollBehavior(), 'smooth');
+  } finally {
+    globalThis.matchMedia = previous;
+  }
+});
+
+test('كل تمرير برمجي يتبع scrollBehavior بدل smooth الثابت', () => {
+  for (const file of [
+    'src/App.jsx',
+    'src/components/ChatCoach.jsx',
+    'src/components/ui/SwipeDeck.jsx',
+  ]) {
+    const source = read(file);
+    assert.equal(/behavior:\s*'smooth'/.test(source), false, `${file} لا يفرض smooth`);
+    assert.match(source, /scrollBehavior\(\)/, `${file} يستخدم scrollBehavior()`);
+  }
+});
+
+test('Disclosure يتبع تفضيل التطبيق لا إعداد النظام فقط', () => {
+  const source = read('src/components/ui/Disclosure.jsx');
+  assert.match(source, /import \{ useMotionReduced \}/);
+  assert.equal(/useReducedMotion/.test(source), false, 'لا يعتمد على الخطّاف الذي يقرأ النظام فقط');
+});
+
+test('MotionConfig يوقف الحركة بالكامل عند التفضيل الداخلي', () => {
+  const source = read('src/main.jsx');
+  assert.match(source, /reducedMotion=\{reduced \? 'always' : 'user'\}/);
+  assert.match(source, /const reduced = useMotionReduced\(\)/);
+  assert.equal(/useState\(isMotionReduced\)/.test(source), false, 'الخطّاف هو مصدر الحالة الوحيد');
 });

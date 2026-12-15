@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { scrollBehavior } from '../../lib/motionPref';
 
 /**
  * SwipeDeck — حامل شرائح أفقي بسحب يمين/يسار.
@@ -31,7 +32,7 @@ export default function SwipeDeck({
       const el = ref.current;
       if (el) {
         const child = el.children[clamped];
-        if (child) child.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        if (child) child.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'center' });
       }
       setActive(clamped);
       if (onIndexChange) onIndexChange(clamped);
@@ -45,7 +46,7 @@ export default function SwipeDeck({
       setActive(index);
       const el = ref.current;
       const child = el && el.children[index];
-      if (child) child.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      if (child) child.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'center' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);

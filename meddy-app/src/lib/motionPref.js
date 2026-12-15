@@ -40,6 +40,24 @@ export function applyMotionPreference(reduced, scope = globalThis) {
   }
 }
 
+/**
+ * هل تقليل الحركة مطلوب فعلاً؟ اختيار الطالب داخل التطبيق أو إعداد النظام.
+ * القواعد في index.css تغطّي CSS، لكن تمرير JS يتجاهل CSS ويحتاج هذا الفحص.
+ */
+export function shouldReduceMotion(scope = globalThis) {
+  if (isMotionReduced(scope)) return true;
+  try {
+    return !!scope?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  } catch {
+    return false;
+  }
+}
+
+/** 'auto' عند تقليل الحركة، و'smooth' خلاف ذلك — لتمرير JS البرمجي. */
+export function scrollBehavior(scope = globalThis) {
+  return shouldReduceMotion(scope) ? 'auto' : 'smooth';
+}
+
 /** يحفظ الاختيار، يطبّقه فوراً، ويُعلم المستمعين. */
 export function setMotionReduced(value, scope = globalThis) {
   const reduced = !!value;

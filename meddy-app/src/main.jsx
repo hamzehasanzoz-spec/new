@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import App from './App.jsx';
@@ -8,8 +8,9 @@ import { initAnalytics } from './lib/analytics';
 import { installErrorMonitor } from './lib/errorMonitor';
 import { initInstallPrompt } from './lib/installPrompt';
 import {
-  MOTION_EVENT, applyMotionPreference, isMotionReduced,
+  applyMotionPreference, isMotionReduced,
 } from './lib/motionPref';
+import { useMotionReduced } from './hooks/useMotionReduced';
 import { registerServiceWorker, UPDATE_EVENT } from './lib/swUpdate';
 import { applyTheme, resolveTheme, watchTheme } from './lib/theme';
 import './index.css';
@@ -20,13 +21,10 @@ applyMotionPreference(isMotionReduced());
 applyTheme(resolveTheme());
 
 function MotionPreference({ children }) {
-  const [reduced, setReduced] = useState(isMotionReduced);
+  const reduced = useMotionReduced();
 
   useEffect(() => {
     applyMotionPreference(reduced);
-    const onChange = (event) => setReduced(!!event?.detail?.reduced);
-    window.addEventListener(MOTION_EVENT, onChange);
-    return () => window.removeEventListener(MOTION_EVENT, onChange);
   }, [reduced]);
 
   return (

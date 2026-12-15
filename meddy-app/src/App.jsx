@@ -5,6 +5,7 @@ import { bindLeaveGuard } from './lib/leaveGuard';
 import Logo from './components/Logo';
 import { useIsMobile } from './hooks/useMediaQuery';
 import ThemeToggle from './components/ui/ThemeToggle';
+import { scrollBehavior } from './lib/motionPref';
 import { applyLang, t } from './lib/i18n';
 import { authErrorMessage } from './lib/authErrors';
 import Landing from './components/Landing';
@@ -336,7 +337,7 @@ export default function App() {
 
     setActiveTab(target);
     if (typeof window !== 'undefined') window.location.hash = '/' + target;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   // نظام الإشعارات المنبثقة (Toast)
