@@ -108,7 +108,7 @@ export default function ChatCoach({ profile, session, addToast }) {
       if (isMobile) setShowSidebar(false);
     } catch (err) {
       setLastStatus('error');
-      setChatError(friendlyError(err || 'فشل تحميل المحادثة'));
+      setChatError(friendlyError(err));
       addToast?.('error', friendlyAction('تحميل المحادثة', err));
     } finally { setLoading(false); }
   };

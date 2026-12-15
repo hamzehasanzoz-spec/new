@@ -69,3 +69,24 @@ test('رسائل الخطأ المضمّنة تُعلَن لقارئ الشاش�
     assert.match(read(rel), /role="alert"/, `${rel} يعلن الخطأ`);
   }
 });
+
+test('شاشة الامتحان لا تخلط بين الخطأ النصي والخطأ الكائني', () => {
+  const exam = read('src/components/Exam.jsx');
+  // SubjectSelect يرسم {error} كنص، وErrorState يقرأ .message/.title/.retryable.
+  assert.equal(/error=\{error\}/.test(exam), false, 'لا تمرير لكائن الخطأ إلى قائمة المواد');
+  assert.match(exam, /error=\{subjectError\}/);
+  assert.match(exam, /error=\{error\.message\}/);
+  assert.match(exam, /setError\(friendlyError\(err\)\)/);
+  assert.equal(/setError\('[^']*'\)/.test(exam), false, 'حالة error كائنية دائماً');
+  // supabase يعيد { error } بدل أن يرمي؛ بلا الفحص يُعرض نجاح وهمي بقائمة فارغة.
+  assert.match(exam, /if \(subError\) throw subError/);
+  assert.match(exam, /if \(profError\) throw profError/);
+  // فشل توليد الأسئلة وزر إعادته؛ فشل تحميل القوائم بلا زر «بدء الامتحان» مضلّل.
+  assert.match(exam, /setSetupError\(\{ \.\.\.friendlyError\(err\), retryable: false \}\)/);
+});
+
+test('الدردشة تعرض خطأ التحميل عبر friendlyError بلا عبارة قديمة', () => {
+  const chat = read('src/components/ChatCoach.jsx');
+  assert.equal(chat.includes('فشل تحميل المحادثة'), false);
+  assert.match(chat, /setChatError\(friendlyError\(err\)\)/);
+});

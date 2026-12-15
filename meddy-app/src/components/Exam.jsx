@@ -28,6 +28,9 @@ const BATCH_SIZE = 10;
 export default function Exam({ profile, session, setActiveWork }) {
   const [stage, setStage] = useState('setup');
   const [error, setError] = useState(null);
+  // خطأ تحميل القوائم منفصل عن خطأ توليد الامتحان: لكلٍّ سببه وإجراؤه.
+  const [setupError, setSetupError] = useState(null);
+  const [subjectError, setSubjectError] = useState('');
 
   const [subject, setSubject] = useState('');
   const [subjectsList, setSubjectsList] = useState([]);
@@ -70,28 +73,31 @@ export default function Exam({ profile, session, setActiveWork }) {
   useEffect(() => {
     const fetchData = async () => {
       if (!profile?.faculty_slug) return;
-      
+
       setLoading(true);
       try {
-        const { data: subData } = await supabase
+        const { data: subData, error: subError } = await supabase
           .from('subjects')
           .select('*')
           .eq('faculty_slug', profile.faculty_slug)
           .order('name');
+        if (subError) throw subError;
         if (subData && subData.length > 0) {
           setSubjectsList(subData);
           setSubject(subData[0].name);
         }
 
-        const { data: profData } = await supabase
+        const { data: profData, error: profError } = await supabase
           .from('professors')
           .select('*, professor_styles(*)')
           .eq('faculty_slug', profile.faculty_slug);
+        if (profError) throw profError;
         if (profData) {
           setProfessors(profData.filter(p => p.professor_styles && p.professor_styles.length > 0));
         }
       } catch (err) {
-        setError('فشل تحميل المواد والأساتذة');
+        // خطأ تحميل القائمة لا يُصلحه «بدء الامتحان»، فلا نعرض زر إعادة محاولة مضلّلاً.
+        setSetupError({ ...friendlyError(err), retryable: false });
       } finally {
         setLoading(false);
       }
@@ -131,6 +137,12 @@ export default function Exam({ profile, session, setActiveWork }) {
 
   const handleStart = async () => {
     setError(null);
+    setSubjectError('');
+    setSetupError(null);
+    if (!subject || !subject.trim()) {
+      setSubjectError('اختر مادة أو اكتب اسمها أولاً.');
+      return;
+    }
     setStage('loading');
     const preset = EXAM_PRESETS[presetIndex];
     const total = preset.numQuestions;
@@ -347,8 +359,8 @@ export default function Exam({ profile, session, setActiveWork }) {
               <SubjectSelect
                 subjectsList={subjectsList}
                 value={subject}
-                onChange={(val) => setSubject(val)}
-                error={error}
+                onChange={(val) => { setSubject(val); if (val.trim()) setSubjectError(''); }}
+                error={subjectError}
               />
             </div>
 
@@ -414,6 +426,15 @@ export default function Exam({ profile, session, setActiveWork }) {
                 استخدم ملفاتي المرفوعة كمصدر أساسي
               </span>
             </label>
+
+            {setupError && (
+              <ErrorState
+                error={setupError.message}
+                title={setupError.title}
+                className="max-w-none"
+                variant="compact"
+              />
+            )}
 
             {error && (
               <ErrorState 
