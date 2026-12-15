@@ -62,6 +62,7 @@ export default function SubjectSelect({ subjectsList = [], value, onChange, erro
             value={customValue}
             onChange={(e) => { setCustomValue(e.target.value); onChange(e.target.value); }}
             placeholder="اكتب اسم المادة..."
+            aria-label="اسم المادة"
             className="flex-1 bg-surface-soft border border-border rounded-xl px-4 py-3 text-sm text-content placeholder:text-content-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all duration-300"
           />
           <button

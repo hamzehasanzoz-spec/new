@@ -115,8 +115,9 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-content-muted">الاسم الكامل</label>
+                <label htmlFor="waitlist-name" className="mb-1 block text-xs font-semibold text-content-muted">الاسم الكامل</label>
                 <input
+                  id="waitlist-name"
                   required
                   type="text"
                   value={form.full_name}
@@ -128,8 +129,9 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-content-muted">الكلية</label>
+                  <label htmlFor="waitlist-faculty" className="mb-1 block text-xs font-semibold text-content-muted">الكلية</label>
                   <select
+                    id="waitlist-faculty"
                     value={form.faculty_slug}
                     onChange={(e) => setForm({ ...form, faculty_slug: e.target.value })}
                     className="form-control"
@@ -141,8 +143,9 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-content-muted">السنة الدراسية</label>
+                  <label htmlFor="waitlist-year" className="mb-1 block text-xs font-semibold text-content-muted">السنة الدراسية</label>
                   <select
+                    id="waitlist-year"
                     value={form.year}
                     onChange={(e) => setForm({ ...form, year: e.target.value })}
                     className="form-control"
@@ -156,8 +159,9 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-content-muted">البريد الإلكتروني</label>
+                <label htmlFor="waitlist-email" className="mb-1 block text-xs font-semibold text-content-muted">البريد الإلكتروني</label>
                 <input
+                  id="waitlist-email"
                   required
                   type="email"
                   value={form.email}
@@ -169,8 +173,9 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-content-muted">كلمة المرور</label>
+                <label htmlFor="waitlist-password" className="mb-1 block text-xs font-semibold text-content-muted">كلمة المرور</label>
                 <input
+                  id="waitlist-password"
                   required
                   type="password"
                   value={form.password}

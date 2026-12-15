@@ -564,11 +564,13 @@ export default function AdminDashboard() {
               <input
                 required
                 placeholder="اسم الدكتور"
+                aria-label="اسم الدكتور"
                 value={newProf.name}
                 onChange={(e) => setNewProf({ ...newProf, name: e.target.value })}
                 className="form-control"
               />
               <select
+                aria-label="الكلية"
                 value={newProf.faculty_slug}
                 onChange={(e) => setNewProf({ ...newProf, faculty_slug: e.target.value })}
                 className="form-control"
@@ -579,6 +581,7 @@ export default function AdminDashboard() {
               </select>
               <select
                 required
+                aria-label="المادة"
                 value={newProf.subject}
                 onChange={(e) => setNewProf({ ...newProf, subject: e.target.value })}
                 className="form-control"
@@ -601,6 +604,7 @@ export default function AdminDashboard() {
             <form onSubmit={handleAddStyle} className="mt-4 space-y-3">
               <select
                 required
+                aria-label="الدكتور"
                 value={newStyle.professor_id}
                 onChange={(e) => setNewStyle({ ...newStyle, professor_id: e.target.value })}
                 className="form-control"
@@ -612,6 +616,7 @@ export default function AdminDashboard() {
               </select>
               <textarea
                 placeholder="طريقة الشرح"
+                aria-label="طريقة الشرح"
                 value={newStyle.explanation_style}
                 onChange={(e) => setNewStyle({ ...newStyle, explanation_style: e.target.value })}
                 className="form-control resize-y"
@@ -619,6 +624,7 @@ export default function AdminDashboard() {
               />
               <textarea
                 placeholder="نمط الأسئلة"
+                aria-label="نمط الأسئلة"
                 value={newStyle.question_style}
                 onChange={(e) => setNewStyle({ ...newStyle, question_style: e.target.value })}
                 className="form-control resize-y"
@@ -626,6 +632,7 @@ export default function AdminDashboard() {
               />
               <textarea
                 placeholder="نقاط التركيز"
+                aria-label="نقاط التركيز"
                 value={newStyle.focus_areas}
                 onChange={(e) => setNewStyle({ ...newStyle, focus_areas: e.target.value })}
                 className="form-control resize-y"
@@ -729,8 +736,9 @@ export default function AdminDashboard() {
         <Modal title={`تعديل الطالب: ${editingUser.full_name || ''}`} onClose={() => setEditingUser(null)}>
           <form onSubmit={handleUpdateUser} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-content-muted">الصلاحية</label>
+              <label htmlFor="admin-edit-role" className="mb-1 block text-xs font-semibold text-content-muted">الصلاحية</label>
               <select
+                id="admin-edit-role"
                 value={editFormData.role}
                 onChange={(e) => setEditFormData({ ...editFormData, role: e.target.value })}
                 className="form-control"
@@ -740,8 +748,9 @@ export default function AdminDashboard() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-content-muted">السنة الدراسية (لنقله للسنة التالية)</label>
+              <label htmlFor="admin-edit-year" className="mb-1 block text-xs font-semibold text-content-muted">السنة الدراسية (لنقله للسنة التالية)</label>
               <select
+                id="admin-edit-year"
                 value={editFormData.year || ''}
                 onChange={(e) => setEditFormData({ ...editFormData, year: e.target.value })}
                 className="form-control"
@@ -768,8 +777,9 @@ export default function AdminDashboard() {
         <Modal title="تعديل المادة" onClose={() => setEditingSubject(null)}>
           <form onSubmit={handleUpdateSubject} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-content-muted">اسم المادة</label>
+              <label htmlFor="admin-edit-subject-name" className="mb-1 block text-xs font-semibold text-content-muted">اسم المادة</label>
               <input
+                id="admin-edit-subject-name"
                 type="text"
                 value={editFormData.name}
                 onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
@@ -778,8 +788,9 @@ export default function AdminDashboard() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-content-muted">السنة</label>
+              <label htmlFor="admin-edit-subject-year" className="mb-1 block text-xs font-semibold text-content-muted">السنة</label>
               <input
+                id="admin-edit-subject-year"
                 type="number"
                 value={editFormData.year}
                 onChange={(e) => setEditFormData({ ...editFormData, year: e.target.value })}
@@ -800,8 +811,9 @@ export default function AdminDashboard() {
         <Modal title="تعديل الدكتور" onClose={() => setEditingProfessor(null)}>
           <form onSubmit={handleUpdateProfessor} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-content-muted">اسم الدكتور</label>
+              <label htmlFor="admin-edit-prof-name" className="mb-1 block text-xs font-semibold text-content-muted">اسم الدكتور</label>
               <input
+                id="admin-edit-prof-name"
                 type="text"
                 value={editFormData.name}
                 onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
@@ -810,8 +822,9 @@ export default function AdminDashboard() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-content-muted">المادة</label>
+              <label htmlFor="admin-edit-prof-subject" className="mb-1 block text-xs font-semibold text-content-muted">المادة</label>
               <input
+                id="admin-edit-prof-subject"
                 type="text"
                 value={editFormData.subject}
                 onChange={(e) => setEditFormData({ ...editFormData, subject: e.target.value })}

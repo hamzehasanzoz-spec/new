@@ -23,6 +23,11 @@ const LEVELS = ['ضعيف', 'متوسط', 'جيد', 'ممتاز'];
 // ─────────────────────────────────────────────
 
 function Field({ label, hint, required, children }) {
+  // الحقل لا يحمل id مشتركاً مع <label>، فنمرّر اسمه إلى عنصر التحكم نفسه:
+  // TextInput يستلم aria-label، ومجموعات الاختيار تستلم اسم مجموعتها.
+  const control = React.isValidElement(children)
+    ? React.cloneElement(children, { 'aria-label': label })
+    : children;
   return (
     <div>
       <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-content-muted">
@@ -30,12 +35,12 @@ function Field({ label, hint, required, children }) {
         {required && <span className="text-danger">*</span>}
       </label>
       {hint && <p className="mb-1.5 text-[11px] text-content-subtle">{hint}</p>}
-      {children}
+      {control}
     </div>
   );
 }
 
-function TextInput({ value, onChange, placeholder }) {
+function TextInput({ value, onChange, placeholder, ...rest }) {
   return (
     <input
       type="text"
@@ -43,13 +48,14 @@ function TextInput({ value, onChange, placeholder }) {
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       className="form-control"
+      {...rest}
     />
   );
 }
 
-function RadioGroup({ options, value, onChange }) {
+function RadioGroup({ options, value, onChange, ...rest }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role="radiogroup" {...rest} className="flex flex-wrap gap-2">
       {options.map((opt) => {
         const active = value === opt;
         return (
@@ -75,12 +81,12 @@ function RadioGroup({ options, value, onChange }) {
   );
 }
 
-function CheckGroup({ options, values = [], onChange }) {
+function CheckGroup({ options, values = [], onChange, ...rest }) {
   const toggle = (opt) => {
     onChange(values.includes(opt) ? values.filter((v) => v !== opt) : [...values, opt]);
   };
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role="group" {...rest} className="flex flex-wrap gap-2">
       {options.map((opt) => {
         const active = values.includes(opt);
         return (
@@ -305,7 +311,7 @@ export default function Questionnaire({ session, onComplete }) {
               )}
 
               {error && (
-                <div className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
+                <div role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
                   {error}
                 </div>
               )}

@@ -263,6 +263,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
                 type="file"
                 accept=".pdf,image/*,.doc,.docx,.txt"
                 onChange={(e) => pickFile(e.target.files?.[0])}
+                aria-label="ملف المكتبة"
                 className="block w-full text-xs text-content-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-2 file:text-white"
               />
               {form.dataUrl && (

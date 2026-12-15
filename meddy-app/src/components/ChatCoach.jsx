@@ -467,6 +467,7 @@ export default function ChatCoach({ profile, session, addToast }) {
                 }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
                 placeholder="اسأل عن أي شيء طبي..."
+                aria-label="اكتب سؤالك للمدرّب"
                 disabled={loading}
                 rows={1}
                 className="flex-1 bg-transparent text-base text-content resize-none placeholder:text-content-muted focus:outline-none max-h-[200px] leading-relaxed py-2"

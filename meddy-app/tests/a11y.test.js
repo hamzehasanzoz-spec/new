@@ -176,6 +176,41 @@ test('حامل الشرائح يقبل الأسهم وHome/End ويُظهر ال
   assert.equal(/role="tab"|role="tablist"/.test(deck), false, 'لا تبويبات مزيفة بلا لوحات');
 });
 
+test('حقول الطالب لها أسماء برمجية لا مجرد placeholder', () => {
+  const chat = safeRead(join(root, 'src/components/ChatCoach.jsx'));
+  assert.match(chat, /aria-label="اكتب سؤالك للمدرّب"/);
+
+  const conv = safeRead(join(root, 'src/components/MyConversations.jsx'));
+  assert.match(conv, /aria-label="ابحث في المحادثات"/);
+  assert.match(conv, /aria-label=\{`تحديد المحادثة: \$\{conv\.title\}`\}/);
+
+  const subject = safeRead(join(root, 'src/components/ui/SubjectSelect.jsx'));
+  assert.match(subject, /aria-label="اسم المادة"/);
+
+  const waitlist = safeRead(join(root, 'src/components/Waitlist.jsx'));
+  for (const id of ['name', 'faculty', 'year', 'email', 'password']) {
+    assert.match(waitlist, new RegExp(`htmlFor="waitlist-${id}"`), `ملصق waitlist-${id}`);
+    assert.match(waitlist, new RegExp(`id="waitlist-${id}"`), `حقل waitlist-${id}`);
+  }
+
+  const q = safeRead(join(root, 'src/components/Questionnaire.jsx'));
+  assert.match(q, /cloneElement\(children, \{ 'aria-label': label \}\)/);
+  assert.match(q, /role="radiogroup"/);
+  assert.match(q, /role="group"/);
+  assert.match(q, /role="alert"/);
+
+  const admin = safeRead(join(root, 'src/components/AdminDashboard.jsx'));
+  for (const label of ['اسم الدكتور', 'الكلية', 'المادة', 'الدكتور', 'طريقة الشرح', 'نمط الأسئلة', 'نقاط التركيز']) {
+    assert.ok(admin.includes(`aria-label="${label}"`), `حقل الإدارة: ${label}`);
+  }
+  for (const id of ['role', 'year', 'subject-name', 'subject-year', 'prof-name', 'prof-subject']) {
+    assert.ok(admin.includes(`htmlFor="admin-edit-${id}"`), `ملصق admin-edit-${id}`);
+    assert.ok(admin.includes(`id="admin-edit-${id}"`), `حقل admin-edit-${id}`);
+  }
+  const files = safeRead(join(root, 'src/features/admin/FilesLibrary.jsx'));
+  assert.match(files, /aria-label="ملف المكتبة"/);
+});
+
 test('SegmentedTabs لوحة تبويبات حقيقية: أسهم وroving tabIndex وتركيز مرئي', () => {
   const tabs = safeRead(join(root, 'src/components/ui/SegmentedTabs.jsx'));
   assert.match(tabs, /role="tablist"/);

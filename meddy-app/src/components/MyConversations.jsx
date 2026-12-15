@@ -192,6 +192,7 @@ export default function MyConversations({ session, onOpenConversation }) {
           <input
             type="text"
             placeholder="ابحث في المحادثات..."
+            aria-label="ابحث في المحادثات"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="form-control"
@@ -353,6 +354,7 @@ function ConversationGroup({
                   checked={isSelected}
                   onChange={() => onToggle(conv.id)}
                   onClick={(e) => e.stopPropagation()}
+                  aria-label={`تحديد المحادثة: ${conv.title}`}
                   className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--brand)]"
                 />
               )}
