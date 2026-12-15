@@ -176,6 +176,21 @@ test('حامل الشرائح يقبل الأسهم وHome/End ويُظهر ال
   assert.equal(/role="tab"|role="tablist"/.test(deck), false, 'لا تبويبات مزيفة بلا لوحات');
 });
 
+test('SegmentedTabs لوحة تبويبات حقيقية: أسهم وroving tabIndex وتركيز مرئي', () => {
+  const tabs = safeRead(join(root, 'src/components/ui/SegmentedTabs.jsx'));
+  assert.match(tabs, /role="tablist"/);
+  assert.match(tabs, /role="tab"/);
+  assert.match(tabs, /tabIndex=\{active \? 0 : -1\}/, 'التبويب النشط وحده في ترتيب Tab');
+  assert.match(tabs, /'ArrowRight'/);
+  assert.match(tabs, /'ArrowLeft'/);
+  assert.match(tabs, /'Home'/);
+  assert.match(tabs, /'End'/);
+  assert.match(tabs, /rtl \? -1 : 1/, 'اتجاه الأسهم معكوس في RTL');
+  assert.match(tabs, /\.focus\(\)/, 'التركيز ينتقل مع الاختيار');
+  assert.match(tabs, /focus-visible:ring-2 focus-visible:ring-brand\/60/);
+  assert.match(tabs, /aria-selected=\{active\}/);
+});
+
 test('حوارات التطبيق تستخدم الفخ الموحّد الذي يعيد التركيز', () => {
   const hook = safeRead(join(root, 'src/hooks/useDialogA11y.js'));
   assert.match(hook, /previouslyFocused/, 'يحفظ العنصر الذي فُتح الحوار منه');
