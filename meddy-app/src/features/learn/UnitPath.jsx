@@ -76,13 +76,15 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
     <div className="space-y-4">
       {/* رأس الوحدة */}
       <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-content-muted transition-colors hover:bg-surface-soft hover:text-brand"
-        >
-          <ArrowRight size={14} /> كل الوحدات
-        </button>
+        {typeof onBack === 'function' ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-content-muted transition-colors hover:bg-surface-soft hover:text-brand"
+          >
+            <ArrowRight size={14} /> كل الوحدات
+          </button>
+        ) : <span />}
         <Badge tone="brand">{pct}% مكتمل</Badge>
       </div>
 

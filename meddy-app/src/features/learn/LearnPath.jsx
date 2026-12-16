@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Heart, Bookmark, RotateCcw } from 'lucide-react';
+import { Heart, Bookmark, RotateCcw, Layers } from 'lucide-react';
 import {
   Page, PageHeader,
 } from '../../components/ui/Page';
 import SegmentedTabs from '../../components/ui/SegmentedTabs';
+import EmptyState from '../../components/ui/EmptyState';
 import {
   FACULTIES, getFaculty, getFacultyTracks, getDefaultTrack, findSubject,
 } from '../../content/curriculum';
 import { facultySlugToKey } from '../../content';
 import {
-  buildFreeSession, buildRapidActivity, buildMatchActivity, buildSessions,
+  buildFreeSession, buildRapidActivity, buildMatchActivity, buildSessions, activeUnitFor,
 } from './sessions';
 import {
   getProgress, getMaxHearts, getLevel,
@@ -23,7 +24,7 @@ import { consumeResumeIntent, clearResume } from './sessionResume';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
-import UnitCarousel from './UnitCarousel';
+import UnitSwitcher from './UnitSwitcher';
 import UnitPath from './UnitPath';
 import StageScreen from './StageScreen';
 import StreakCard from '../../components/StreakCard';
@@ -32,9 +33,8 @@ import { toast } from '../../lib/toast';
 import { track } from '../../lib/analytics';
 
 /**
- * LearnPath — موجّه مستويات المسار:
- *   L0 UnitCarousel (سحب أفقي للوحدات)
- *   L1 UnitPath     (مسار متعرّج للمراحل)
+ * LearnPath — موجّه مستويات المسار (المسار أولاً):
+ *   المسار        الوحدة الحالية مباشرة + شريط تبديل الوحدات + UnitPath
  *   L2 StageScreen  (جلسات المرحلة)
  *   L3 SessionPlayer / ActivityPlayer
  */
@@ -45,7 +45,6 @@ export default function LearnPath({ profile, session, switchTab }) {
   const [faculty, setFaculty] = useState(lockedFaculty);
   const [trackId, setTrackId] = useState(() => getDefaultTrack(lockedFaculty).id);
   const [unitId, setUnitId] = useState(null);
-  const [unitIndex, setUnitIndex] = useState(0);
   const [subjectId, setSubjectId] = useState(null);
   const [active, setActive] = useState(null);
   const [activity, setActivity] = useState(null);
@@ -99,9 +98,7 @@ export default function LearnPath({ profile, session, switchTab }) {
     prevFacultyRef.current = faculty;
     const tr = getDefaultTrack(faculty);
     setTrackId(tr.id);
-    const onlyUnit = tr.units.length === 1 ? tr.units[0] : null;
-    setUnitId(onlyUnit && onlyUnit.subjects.length ? onlyUnit.id : null);
-    setUnitIndex(0);
+    setUnitId(null);
     setSubjectId(null);
     setActive(null);
   }, [faculty]);
@@ -109,13 +106,19 @@ export default function LearnPath({ profile, session, switchTab }) {
   /* ── تغيير المسار: تصفير الوحدة والمادة ──────────────────────────────── */
   useEffect(() => {
     setUnitId(null);
-    setUnitIndex(0);
     setSubjectId(null);
   }, [trackId]);
 
   const tracks = useMemo(() => getFacultyTracks(faculty), [faculty]);
   const track = tracks.find((x) => x.id === trackId) || tracks[0];
-  const unit = unitId ? track.units.find((x) => x.id === unitId) : null;
+  const unit = useMemo(() => {
+    if (!track) return null;
+    if (unitId) {
+      const picked = track.units.find((x) => x.id === unitId);
+      if (picked) return picked;
+    }
+    return activeUnitFor(track.units, progress.completed);
+  }, [track, unitId, progress.completed]);
   const subject = subjectId ? findSubject(faculty, subjectId) : null;
   const facultyDef = getFaculty(faculty);
 
@@ -265,13 +268,6 @@ export default function LearnPath({ profile, session, switchTab }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const openUnit = (u) => {
-    setUnitId(u.id);
-    setSubjectId(null);
-    const idx = track.units.findIndex((x) => x.id === u.id);
-    setUnitIndex(idx < 0 ? 0 : idx);
-  };
-
   /* ── المستويات الأعمق ───────────────────────────────────────────────── */
   if (activity) {
     return (
@@ -335,7 +331,7 @@ export default function LearnPath({ profile, session, switchTab }) {
     );
   }
 
-  /* ── L0 / L1 ────────────────────────────────────────────────────────── */
+  /* ── المسار: الوحدة الحالية مباشرة ───────────────────────────────────── */
   const statusActions = (
     <div className="flex flex-wrap items-center gap-2">
       <StreakCard userId={session?.user?.id} />
@@ -366,73 +362,70 @@ export default function LearnPath({ profile, session, switchTab }) {
     </div>
   );
 
-  if (!unit) {
-    return (
-      <Page>
-        <PageHeader
-          title={t('learn.title')}
-          description={facultyDef.label}
-          actions={statusActions}
-        />
+  const openUnit = (u) => {
+    setUnitId(u.id);
+    setSubjectId(null);
+  };
 
-        {isAdmin && (
-          <div className="flex flex-wrap items-center gap-2">
-            {FACULTIES.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFaculty(f.id)}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
-                  faculty === f.id
-                    ? 'border-brand/30 bg-brand/10 text-brand'
-                    : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {tracks.length > 1 && (
-          <SegmentedTabs
-            items={tracks.map((tr) => ({ id: tr.id, label: tr.label }))}
-            value={trackId}
-            onChange={setTrackId}
-            idBase="track"
-          />
-        )}
-
-        <UnitCarousel
-          units={track.units}
-          completed={progress.completed}
-          index={unitIndex}
-          onIndexChange={(i) => {
-            setUnitIndex(i);
-            const u = track.units[i];
-            if (u) setUnitId(u.id);
-          }}
-          onOpenUnit={openUnit}
-        />
-
-        {showMistakes && <MistakesBank onClose={() => setShowMistakes(false)} />}
-      </Page>
-    );
-  }
-
-  /* L1: داخل الوحدة — المسار المتعرّج */
   return (
     <Page>
-      <div className="flex justify-end">{statusActions}</div>
-      <UnitPath
-        unit={unit}
-        completed={progress.completed}
-        onBack={() => {
-          setUnitId(null);
-          setSubjectId(null);
-        }}
-        onOpenStage={(subj) => setSubjectId(subj.id)}
+      <PageHeader
+        title={t('learn.title')}
+        description={facultyDef.label}
+        actions={statusActions}
       />
+
+      {isAdmin && (
+        <div className="flex flex-wrap items-center gap-2">
+          {FACULTIES.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFaculty(f.id)}
+              className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
+                faculty === f.id
+                  ? 'border-brand/30 bg-brand/10 text-brand'
+                  : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {tracks.length > 1 && (
+        <SegmentedTabs
+          items={tracks.map((tr) => ({ id: tr.id, label: tr.label }))}
+          value={trackId}
+          onChange={setTrackId}
+          idBase="track"
+        />
+      )}
+
+      {unit ? (
+        <>
+          <UnitSwitcher
+            units={track.units}
+            activeId={unit.id}
+            completed={progress.completed}
+            onSelect={openUnit}
+          />
+          <UnitPath
+            unit={unit}
+            completed={progress.completed}
+            onOpenStage={(subj) => setSubjectId(subj.id)}
+          />
+        </>
+      ) : (
+        <EmptyState
+          variant="compact"
+          icon={Layers}
+          title="لا توجد وحدات في هذا المسار بعد"
+          description="ستظهر الوحدات هنا فور تجهيز المنهاج."
+        />
+      )}
+
       {showMistakes && <MistakesBank onClose={() => setShowMistakes(false)} />}
     </Page>
   );

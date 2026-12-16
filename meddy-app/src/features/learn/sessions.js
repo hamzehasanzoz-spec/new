@@ -273,6 +273,17 @@ export function subjectProgress(subject, completed = {}) {
   };
 }
 
+/** الوحدة الحالية: أول وحدة فيها مادة غير مكتملة، ثم أول وحدة فيها مواد، ثم أول وحدة. */
+export function activeUnitFor(units = [], completed = {}) {
+  if (!Array.isArray(units) || !units.length) return null;
+  const withSubjects = units.filter((u) => (u.subjects || []).length > 0);
+  const current = withSubjects.find((u) => u.subjects.some((s) => {
+    const st = subjectProgress(s, completed);
+    return st.total > 0 && !st.allPassed;
+  }));
+  return current || withSubjects[0] || units[0];
+}
+
 /** حالة الجلسة: مفتوحة إن كانت الأولى غير المكتملة أو أي جلسة سابقة */
 export function sessionState(sessions, completed, index) {
   if (isSessionPassed(completed, sessions[index]?.id)) return 'done';
