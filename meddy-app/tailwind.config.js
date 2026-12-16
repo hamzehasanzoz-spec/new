@@ -86,7 +86,7 @@ export default {
         'lg': '0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.08)',
         'xl': '0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08)',
         'brand': '0 8px 24px -4px rgba(124, 58, 237, 0.28)',
-        'elevated': '0 12px 28px -10 rgb(0 0 0 / 0.18), 0 4px 10px -6 rgb(0 0 0 / 0.10)',
+        'elevated': '0 12px 28px -10px rgb(0 0 0 / 0.18), 0 4px 10px -6px rgb(0 0 0 / 0.10)',
       },
       backgroundImage: {
         'brand-gradient': 'linear-gradient(135deg, #7C3AED 0%, #6366F1 100%)',
