@@ -718,7 +718,7 @@ export default function Profile({ profile, session, onUpdate }) {
                 <Button
                   size="sm"
                   variant="primary"
-                  icon={Download}
+                  icon={<Download size={15} />}
                   onClick={async () => {
                     fb.tap();
                     const outcome = await promptInstall();

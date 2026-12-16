@@ -1,5 +1,6 @@
 import React from 'react';
 import { m } from 'framer-motion';
+import { isIconComponent } from '../../lib/icons';
 import { press, btnShadow, spring } from '../../lib/motion/tokens';
 import { feedback } from '../../lib/feedback';
 
@@ -43,6 +44,9 @@ export default function MotionButton({
   const inactive = disabled || loading;
   const shadow = btnShadow[tone] || btnShadow.primary;
   const is3D = tone !== 'ghost' && tone !== 'outline';
+  // icon يقبل عنصراً جاهزاً (<Download size={15} />) أو مكوّن أيقونة (Download).
+  // تمرير المكوّن الخام كطفل كان يُسقط الصفحة بخطأ React #31.
+  const renderedIcon = isIconComponent(icon) ? React.createElement(icon, { size: 16 }) : icon;
 
   const handleClick = (e) => {
     if (inactive) return;
@@ -82,7 +86,7 @@ export default function MotionButton({
           animate={{ rotate: 360 }}
           transition={{ duration: 0.7, repeat: Infinity, ease: 'linear' }}
         />
-      ) : icon}
+      ) : renderedIcon}
       {children}
     </m.button>
   );
