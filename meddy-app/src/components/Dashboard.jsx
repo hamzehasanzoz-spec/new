@@ -9,7 +9,6 @@ import Button from './ui/Button';
 import { toast } from '../lib/toast';
 import EmptyState from './ui/EmptyState';
 import ProgressRing from './ui/ProgressRing';
-import DailyPlan from './DailyPlan';
 import ReminderBanner from './ReminderBanner';
 import ExamCountdown from './ExamCountdown';
 import WeeklyPlan from './WeeklyPlan';
@@ -18,7 +17,7 @@ import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
 import { facultySlugToKey } from '../content';
 import {
-  getFaculty, getDefaultTrack, getFacultyTracks,
+  getFaculty, getFacultyTracks,
 } from '../content/curriculum';
 import { subjectProgress, sessionState, buildDailyChallenge } from '../features/learn/sessions';
 import {
@@ -33,10 +32,9 @@ import { track } from '../lib/analytics';
 /**
  * لوحة الرئيسية — تركّز على سؤال واحد: «ما الخطوة التالية؟».
  *
- * 1) بطاقة واحدة بارزة لمتابعة المسار.
- * 2) إجراءان ثانويان (تحدي اليوم / مراجعة الأخطاء).
- * 3) شريط أرقام هادئ.
- * 4) كل ما تبقّى خلف أقسام قابلة للفتح.
+ * 1) بطاقة واحدة مسيطرة: التالي في المسار.
+ * 2) «نبض اليوم»: هدف XP + مراجعة اليوم + التحدي اليومي في شريط واحد.
+ * 3) كل ما تبقّى (الخطة الأسبوعية، عدّاد الامتحان، الأرقام، الإنجازات) خلف أقسام قابلة للفتح.
  */
 export default function Dashboard({ profile, session, switchTab }) {
   const [cloud, setCloud] = useState(null);
@@ -44,6 +42,7 @@ export default function Dashboard({ profile, session, switchTab }) {
   const [progress, setProgress] = useState(() => getProgress());
   const [reviewDue, setReviewDue] = useState(() => getReviewSummary().due);
   const [goalOpen, setGoalOpen] = useState(false);
+  const [resume, setResume] = useState(() => getResume());
 
   useEffect(() => {
     const onChange = () => setProgress(getProgress());
@@ -62,7 +61,7 @@ export default function Dashboard({ profile, session, switchTab }) {
   }, []);
 
   useEffect(() => {
-    if (!session?.user?.id) return;
+    if (!session?.user?.id) return undefined;
     let alive = true;
     getDashboardStats(session.user.id)
       .then((data) => { if (alive) setCloud(data); })
@@ -145,7 +144,6 @@ export default function Dashboard({ profile, session, switchTab }) {
   }, [faculty]);
   const dailyDone = getDailyChallengeResult();
   const reviewDoneToday = isReviewDoneToday();
-  const [resume, setResume] = useState(() => getResume());
 
   const subjectCounts = {};
   (cloud?.wrongAnswers || []).forEach((w) => {
@@ -202,7 +200,7 @@ export default function Dashboard({ profile, session, switchTab }) {
               type="button"
               onClick={dismissResume}
               aria-label="تجاهل الجلسة غير المكتملة"
-              className="rounded-lg p-1.5 text-content-subtle transition-colors hover:text-content"
+              className="rounded-lg p-1.5 text-content-subtle transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
             >
               <X size={15} />
             </button>
@@ -210,21 +208,21 @@ export default function Dashboard({ profile, session, switchTab }) {
         </Panel>
       )}
 
-      {/* ── الخطوة التالية + إجراءان ثانويان ─────────────────────────────── */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Panel className="relative flex flex-col justify-between overflow-hidden p-5 sm:p-6 lg:col-span-2">
-          <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
-          <div className="relative">
+      {/* ── البطاقة المسيطرة: التالي في مسارك ─────────────────────────────── */}
+      <Panel className="relative overflow-hidden p-5 sm:p-6">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
               <BookOpen size={13} /> التالي في مسارك
             </div>
             {nextUp ? (
               <>
-                <h2 className="mt-2 truncate text-2xl font-bold text-content">{nextUp.subject.ar}</h2>
-                <p className="mt-1 truncate text-sm text-content-muted">
+                <h2 className="mt-2 text-2xl font-bold text-content sm:text-3xl">{nextUp.subject.ar}</h2>
+                <p className="mt-1 text-sm text-content-muted">
                   {nextUp.label} · {nextUp.session?.title || 'الجلسة الأولى'}
                 </p>
-                <div className="mt-4 flex items-center gap-3">
+                <div className="mt-4 flex max-w-md items-center gap-3">
                   <ProgressBar value={nextUp.st.pct} className="flex-1" />
                   <span className="nums shrink-0 text-xs font-semibold text-content-muted">
                     {nextUp.st.passed}/{nextUp.st.total} جلسة
@@ -233,12 +231,12 @@ export default function Dashboard({ profile, session, switchTab }) {
               </>
             ) : (
               <>
-                <h2 className="mt-2 text-2xl font-bold text-content">ابدأ مسارك الدراسي</h2>
+                <h2 className="mt-2 text-2xl font-bold text-content sm:text-3xl">ابدأ مسارك الدراسي</h2>
                 <p className="mt-1 text-sm text-content-muted">اختر مادتك الأولى وابدأ جلستك الأولى.</p>
               </>
             )}
           </div>
-          <div className="relative mt-5">
+          <div className="shrink-0">
             <Button
               variant="primary"
               onClick={() => {
@@ -250,133 +248,119 @@ export default function Dashboard({ profile, session, switchTab }) {
               {nextUp ? 'متابعة التعلّم' : 'فتح مسار التعلّم'}
             </Button>
           </div>
-        </Panel>
-
-        <div className="grid gap-4">
-          {/* هدف اليوم — مرئي فوق الطية */}
-          <Panel className="flex flex-col justify-between p-4 sm:col-span-2 lg:col-span-1">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
-                  <Target size={13} /> هدف اليوم
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setGoalOpen((v) => !v)}
-                  aria-expanded={goalOpen}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-content-subtle transition-colors hover:text-brand"
-                >
-                  <Pencil size={11} /> تعديل
-                </button>
-              </div>
-              <div className="mt-3 flex items-center gap-3">
-                <ProgressRing value={daily.pct} size={72} stroke={7} label={`هدف اليوم ${daily.pct}%`}>
-                  <span className="nums text-lg font-bold text-content">{daily.pct}%</span>
-                </ProgressRing>
-                <div className="min-w-0">
-                  <div className="flex items-baseline gap-1">
-                    <span className="nums text-xl font-bold text-content">{daily.xp}</span>
-                    <span className="text-xs text-content-muted">/ {daily.goal} XP</span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-content-subtle">
-                    {daily.done
-                      ? 'أنجزت هدفك اليوم — أحسنت.'
-                      : `متبقٍ ${Math.max(0, daily.goal - daily.xp)} XP`}
-                  </p>
-                  {daily.done && (
-                    <Badge tone="success" className="mt-1">
-                      <Check size={11} /> مكتمل
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-            {goalOpen ? (
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {[20, 30, 50, 100].map((xp) => (
-                  <button
-                    key={xp}
-                    type="button"
-                    aria-pressed={daily.goal === xp}
-                    onClick={() => chooseGoal(xp)}
-                    className={`nums rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                      daily.goal === xp
-                        ? 'border-brand/30 bg-brand/10 text-brand'
-                        : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
-                    }`}
-                  >
-                    {xp}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-2 text-[11px] text-content-subtle">
-                {daily.done ? 'ابدأ جلسة إضافية لتثبيت ما تعلّمته.' : 'ابدأ جلسة واحدة لتقترب من هدفك.'}
-              </p>
-            )}
-          </Panel>
         </div>
-      </div>
+      </Panel>
 
-      {/* ── خطة اليوم: تابع، راجع، ثبّت ─────────────────────────────────── */}
-      <DailyPlan
-        tasks={[
-          {
-            id: 'continue',
-            icon: Play,
-            label: 'تابع التعلّم',
-            hint: nextUp ? `${nextUp.subject.ar} · ${nextUp.session?.title || 'الجلسة الأولى'}` : 'افتح مسارك واختر مادة',
-            done: !!progress.daily?.lessons,
-            onClick: () => {
-              track('home_cta_click', { cta: 'plan_continue' });
-              openNext();
-            },
-          },
-          {
-            id: 'review',
-            icon: RotateCcw,
-            label: 'راجع المستحق',
-            hint: reviewDue > 0 ? `${reviewDue} سؤالاً · بلا قلوب` : 'لا مراجعة مستحقة الآن',
-            done: reviewDoneToday,
-            disabled: reviewDue === 0,
-            onClick: reviewDue > 0 ? startReview : () => {
-              track('home_cta_click', { cta: 'plan_review_empty' });
-              switchTab?.('bank');
-            },
-          },
-          {
-            id: 'consolidate',
-            icon: Trophy,
-            label: 'ثبّت بالتحدي',
-            hint: dailyDone ? `أُنجز اليوم · ${dailyDone.score}%` : (dailySession ? 'تحدي اليوم · 10 أسئلة' : 'يُفتح قريباً'),
-            done: !!dailyDone,
-            onClick: () => {
+      {/* ── نبض اليوم: هدف XP + مراجعة + تحدي —— شريط واحد مضغوط ─────────── */}
+      <Panel className="space-y-3 p-3">
+        <div className="grid gap-2 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => setGoalOpen((v) => !v)}
+            aria-expanded={goalOpen}
+            className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+          >
+            <ProgressRing value={daily.pct} size={48} stroke={6} label={`هدف اليوم ${daily.pct}%`}>
+              <span className="nums text-[11px] font-bold text-content">{daily.pct}%</span>
+            </ProgressRing>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-content-muted">
+                <Target size={12} className="text-brand" aria-hidden="true" /> هدف اليوم
+                {daily.done && <Check size={12} className="text-accent-ink" aria-hidden="true" />}
+              </span>
+              <span className="mt-0.5 flex items-baseline gap-1">
+                <span className="nums text-base font-bold text-content">{daily.xp}</span>
+                <span className="text-[11px] text-content-muted">/ {daily.goal} XP</span>
+              </span>
+            </span>
+            <Pencil size={12} className="shrink-0 text-content-subtle" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            disabled={reviewDue === 0}
+            onClick={startReview}
+            className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:cursor-default disabled:opacity-75 disabled:hover:border-border/60"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              <RotateCcw size={16} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] font-semibold text-content-muted">مراجعة اليوم</span>
+              <span className="mt-0.5 block text-sm font-bold text-content">
+                {reviewDue > 0 ? `${reviewDue} سؤالاً مستحقاً` : (reviewDoneToday ? 'تمت مراجعة اليوم' : 'لا مستحق الآن')}
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               track('home_cta_click', { cta: 'plan_consolidate' });
               switchTab?.('practice');
-            },
-          },
-        ]}
-      />
+            }}
+            className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warn/10 text-warn">
+              <Trophy size={16} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] font-semibold text-content-muted">التحدي اليومي</span>
+              <span className="mt-0.5 block text-sm font-bold text-content">
+                {dailyDone ? `أُنجز اليوم · ${dailyDone.score}%` : (dailySession ? 'متاح الآن · 10 أسئلة' : 'يُفتح قريباً')}
+              </span>
+            </span>
+          </button>
+        </div>
 
-      {/* ── عدّاد الامتحان ────────────────────────────────────────────────── */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <ExamCountdown />
-        <WeeklyPlan />
-      </div>
+        {goalOpen && (
+          <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1">
+            <span className="text-[11px] text-content-subtle">هدف يومي:</span>
+            {[20, 30, 50, 100].map((xp) => (
+              <button
+                key={xp}
+                type="button"
+                aria-pressed={daily.goal === xp}
+                onClick={() => chooseGoal(xp)}
+                className={`nums rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
+                  daily.goal === xp
+                    ? 'border-brand/30 bg-brand/10 text-brand-ink'
+                    : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
+                }`}
+              >
+                {xp}
+              </button>
+            ))}
+          </div>
+        )}
+      </Panel>
 
-      {/* ── شريط أرقام هادئ ──────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">
-        <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
-        <StatusItem
-          icon={Heart}
-          tone="text-danger"
-          value={`${progress.hearts}/${maxHearts}`}
-          label="قلوب"
-          hint={heartTimer != null ? `بعد ${Math.ceil(heartTimer / 60)} د` : null}
-        />
-        <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
-        <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
-      </div>
+      {/* ── خطتك وتقدّمك: كل التفاصيل خلف فتحة واحدة ─────────────────────── */}
+      <Disclosure
+        icon={TrendingUp}
+        title="خطتك وتقدّمك"
+        description="عدّاد الامتحان، خطة الأسبوع، وأرقامك"
+      >
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ExamCountdown />
+            <WeeklyPlan />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-soft/50 px-4 py-3">
+            <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
+            <StatusItem
+              icon={Heart}
+              tone="text-danger"
+              value={`${progress.hearts}/${maxHearts}`}
+              label="قلوب"
+              hint={heartTimer != null ? `بعد ${Math.ceil(heartTimer / 60)} د` : null}
+            />
+            <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
+            <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
+          </div>
+        </div>
+      </Disclosure>
 
       {/* ── تفاصيل اختيارية ──────────────────────────────────────────────── */}
       <Disclosure
