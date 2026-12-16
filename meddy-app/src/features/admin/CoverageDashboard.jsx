@@ -115,7 +115,7 @@ export default function CoverageDashboard() {
       {/* نموذج الإضافة */}
       {showForm && (
         <Panel className="p-5">
-          <h3 className="text-sm font-bold text-content">سؤال جديد</h3>
+          <h2 className="text-sm font-bold text-content">سؤال جديد</h2>
           <p className="mt-0.5 text-xs text-content-muted">يُحفظ كمسودة، ثم يُرسل للمراجعة، ثم يُنشر.</p>
           <form onSubmit={submit} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             <Field label="المادة">

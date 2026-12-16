@@ -32,7 +32,7 @@ export function LeagueCard() {
         </div>
         <div className="flex-1">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-content">الدوري {current.label}</h3>
+            <h2 className="font-bold text-content">الدوري {current.label}</h2>
             <span className="text-xs text-content-subtle nums">{weekly} XP هذا الأسبوع</span>
           </div>
           <p className="text-[11px] text-content-subtle">
@@ -57,7 +57,7 @@ export function DailyQuests() {
     <Card variant="elevated" className="p-4 space-y-3">
       <div className="flex items-center gap-2">
         <Gift size={18} className="text-brand" />
-        <h3 className="font-bold text-content">المهام اليومية</h3>
+        <h2 className="font-bold text-content">المهام اليومية</h2>
       </div>
       <div className="space-y-2">
         {QUESTS.map((q) => {
@@ -108,7 +108,7 @@ export function HeartsShop() {
           <Heart size={22} className="fill-danger" />
         </div>
         <div>
-          <h3 className="font-bold text-content">تعبئة القلوب</h3>
+          <h2 className="font-bold text-content">تعبئة القلوب</h2>
           <p className="text-[11px] text-content-subtle inline-flex items-center gap-1">
             <Gem size={12} className="text-accent" /> 50 جوهرة · {p.hearts}/{maxHearts}
           </p>
@@ -139,7 +139,7 @@ export function StreakFreezeShop() {
           <Snowflake size={22} />
         </div>
         <div>
-          <h3 className="font-bold text-content">تجميد السلسلة</h3>
+          <h2 className="font-bold text-content">تجميد السلسلة</h2>
           <p className="text-[11px] text-content-subtle inline-flex items-center gap-1">
             <Gem size={12} className="text-accent" /> {FREEZE_COST} جوهرة · {count}/{MAX_FREEZES} — يحمي سلسلتك عند تفويت يوم
           </p>

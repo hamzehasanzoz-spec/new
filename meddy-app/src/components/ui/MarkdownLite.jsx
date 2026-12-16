@@ -56,14 +56,18 @@ export default function MarkdownLite({ text, className = '' }) {
       return;
     }
 
-    // عنوان
+    // عنوان: كل عناوين ردود المدرّب تُعرض كعناوين h2 فرعية للصفحة،
+    // كي لا يقفز ترتيب العناوين من h1 إلى h3/4 مهما كان عمق # في الرد.
     const heading = line.match(/^(#{1,6})\s+(.*)$/);
     if (heading) {
       flushList();
       const level = heading[1].length;
       const content = renderInline(heading[2]);
-      if (level <= 2) blocks.push(<h3 key={idx} className="text-base font-bold mt-3 mb-1">{content}</h3>);
-      else blocks.push(<h4 key={idx} className="text-sm font-bold mt-2 mb-1">{content}</h4>);
+      blocks.push(
+        <h2 key={idx} className={level <= 2 ? 'text-base font-bold mt-3 mb-1' : 'text-sm font-bold mt-2 mb-1'}>
+          {content}
+        </h2>,
+      );
       return;
     }
 

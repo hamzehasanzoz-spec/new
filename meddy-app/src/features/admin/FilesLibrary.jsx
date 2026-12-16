@@ -216,7 +216,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
 
       {showForm && (
         <Panel className="p-5">
-          <h3 className="text-sm font-bold text-content">إضافة إلى المكتبة</h3>
+          <h2 className="text-sm font-bold text-content">إضافة إلى المكتبة</h2>
           <p className="mt-0.5 text-xs text-content-muted">
             {isAdmin ? 'يُنشر مباشرة بعد الإضافة.' : 'يُرسل للمراجعة قبل الظهور للطلاب.'}
           </p>

@@ -867,7 +867,7 @@ function PreviewModal({ doc, text, loading, onClose, onReview }) {
         className="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-surface-card"
       >
         <div className="flex items-center justify-between border-b border-border p-4">
-          <h3 id="admin-preview-title" className="text-sm font-bold text-content">معاينة: {doc.filename}</h3>
+          <h2 id="admin-preview-title" className="text-sm font-bold text-content">معاينة: {doc.filename}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -901,7 +901,7 @@ function Modal({ title, onClose, children }) {
         className="w-full max-w-sm rounded-xl border border-border bg-surface-card p-6"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 id="admin-modal-title" className="text-sm font-bold text-content">{title}</h3>
+          <h2 id="admin-modal-title" className="text-sm font-bold text-content">{title}</h2>
           <button
             type="button"
             onClick={onClose}

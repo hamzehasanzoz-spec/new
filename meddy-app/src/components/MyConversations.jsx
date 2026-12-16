@@ -332,10 +332,10 @@ function ConversationGroup({
 
   return (
     <section>
-      <h3 className="mb-2 flex items-center gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-content-subtle">
+      <h2 className="mb-2 flex items-center gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-content-subtle">
         {title}
         <Badge tone="neutral">{conversations.length}</Badge>
-      </h3>
+      </h2>
 
       <Panel className="divide-y divide-border overflow-hidden">
         {conversations.map((conv) => {

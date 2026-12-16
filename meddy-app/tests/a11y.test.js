@@ -211,6 +211,38 @@ test('حقول الطالب لها أسماء برمجية لا مجرد placeho
   assert.match(files, /aria-label="ملف المكتبة"/);
 });
 
+test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشاشات الرئيسية', () => {
+  for (const file of [
+    'src/components/Dashboard.jsx',
+    'src/features/learn/Gamification.jsx',
+    'src/components/AdminDashboard.jsx',
+    'src/features/admin/FilesLibrary.jsx',
+    'src/features/admin/CoverageDashboard.jsx',
+  ]) {
+    assert.equal(/<h3\b/.test(safeRead(join(root, file))), false, `${file} بلا h3 تحت h1`);
+  }
+
+  const empty = safeRead(join(root, 'src/components/ui/EmptyState.jsx'));
+  assert.match(empty, /level = 2/, 'الحالة الفارغة تبدأ بـ h2');
+  assert.match(empty, /const Heading = `h\$\{level\}`/);
+
+  const error = safeRead(join(root, 'src/components/ui/ErrorState.jsx'));
+  assert.match(error, /level = 2/, 'حالة الخطأ تبدأ بـ h2');
+  assert.match(error, /const Heading = `h\$\{level\}`/);
+
+  const markdown = safeRead(join(root, 'src/components/ui/MarkdownLite.jsx'));
+  assert.equal(/<h[34]\b/.test(markdown), false, 'عناوين ردود المدرّب h2 فقط');
+});
+
+test('شاشة المدرّب لها h1، ومجموعات المحادثات h2 لا h3', () => {
+  const chat = safeRead(join(root, 'src/components/ChatCoach.jsx'));
+  assert.match(chat, /<h1[^>]*>MEDDY BUDDY<\/h1>/, 'عنوان الصفحة الرئيسي في رأس المدرّب');
+
+  const conv = safeRead(join(root, 'src/components/MyConversations.jsx'));
+  assert.match(conv, /<h2 className="mb-2 flex items-center gap-2 px-1/, 'مجموعات اليوم/الأمس عنوانها h2');
+  assert.equal(/<h3\b/.test(conv), false, 'لا قفز من h1 إلى h3');
+});
+
 test('SegmentedTabs لوحة تبويبات حقيقية: أسهم وroving tabIndex وتركيز مرئي', () => {
   const tabs = safeRead(join(root, 'src/components/ui/SegmentedTabs.jsx'));
   assert.match(tabs, /role="tablist"/);

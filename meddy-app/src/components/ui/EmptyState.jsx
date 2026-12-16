@@ -26,6 +26,8 @@ function currentRoute() {
  *    في كل الشاشات، فلا يخترع كل مكوّن حالته الفارغة من جديد.
  *
  * imageSize: حجم مربع الأيقونة بالبكسل (كان يُمرَّر سابقاً ويُتجاهَل).
+ * level: مستوى العنوان — 2 افتراضياً لأن الحالة الفارغة تظهر عادةً مباشرة
+ *   تحت عنوان الصفحة h1، فيمنع القفز إلى h3. مرّر 3 إذا كانت داخل قسم h2.
  */
 export default function EmptyState({
   icon: Icon = Inbox,
@@ -36,7 +38,9 @@ export default function EmptyState({
   className = '',
   imageSize = 80,
   variant = 'default', // 'default' | 'centered' | 'compact'
+  level = 2,
 }) {
+  const Heading = `h${level}`;
   const isComponent = isIconComponent(Icon);
   const compact = variant === 'compact';
   const boxSize = compact ? Math.min(imageSize, 56) : imageSize;
@@ -66,7 +70,7 @@ export default function EmptyState({
       >
         {isComponent ? <Icon size={glyphSize} strokeWidth={1.8} /> : Icon}
       </div>
-      <h3
+      <Heading
         className={
           compact
             ? 'mt-3 text-base font-bold text-content'
@@ -74,7 +78,7 @@ export default function EmptyState({
         }
       >
         {title}
-      </h3>
+      </Heading>
       {description ? (
         <p
           className={

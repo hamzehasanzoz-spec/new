@@ -348,7 +348,7 @@ export default function ChatCoach({ profile, session, addToast }) {
             
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1 mb-0.5">
-                <div className="font-bold text-sm text-content truncate">MEDDY BUDDY</div>
+                <h1 className="font-bold text-sm text-content truncate">MEDDY BUDDY</h1>
                 <div className="w-2 h-2 rounded-full bg-accent"></div>
               </div>
               <div className="text-xs text-brand font-medium flex items-center gap-1" role="status" aria-live="polite">

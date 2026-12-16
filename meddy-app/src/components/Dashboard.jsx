@@ -420,9 +420,9 @@ export default function Dashboard({ profile, session, switchTab }) {
           </div>
 
           <div>
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-content">
+            <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-content">
               <TrendingUp size={16} className="text-brand" /> أكثر المواد التي تحتاج مراجعة
-            </h3>
+            </h2>
             {topSubjects.length === 0 ? (
               <EmptyState
                 icon={Library}
