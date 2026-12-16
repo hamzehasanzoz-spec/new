@@ -28,3 +28,67 @@ jobs:
         run: npm run build
       - name: Performance budget (fails if initial JS grows past 140 KB gzip)
         run: npm run size
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: meddy-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: meddy-app/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        run: npm run build
+      - name: Lighthouse budgets (perf ≥ 80 · a11y ≥ 95 · best-practices ≥ 90 · SEO ≥ 90)
+        run: npm run audit:lighthouse
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: meddy-app/.lhci-reports
+          if-no-files-found: ignore
+
+  visual:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: meddy-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: meddy-app/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        env:
+          NODE_OPTIONS: --max-old-space-size=1024
+        run: npm run build
+      # نسخة Chrome مثبّتة تطابق خط الأساس؛ عند تعذّر التنزيل يسقط السكربت على Chrome المثبّت على الجهاز.
+      - name: Setup Chrome (pinned to baseline)
+        id: chrome
+        continue-on-error: true
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: 159.0.8154.59
+      - name: Visual regression snapshots
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          SNAPSHOT_TOLERANCE: '0.02'
+        run: npm run snapshots
+      - name: Upload visual diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: meddy-app/tests/visual/diff
+          if-no-files-found: ignore

@@ -9,3 +9,8 @@ node_modules/
 .wrangler/
 __pycache__/
 *.pyc
+
+# تقارير Lighthouse واللقطات الفاشلة
+.lighthouseci/
+.lhci-reports/
+tests/visual/diff/

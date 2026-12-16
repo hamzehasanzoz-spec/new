@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { safeRead } from './helpers/sourceScan.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const pkg = JSON.parse(safeRead(join(root, 'package.json')));
+
+test('أوامر اللقطات المرجعية وLighthouse CI موثّقة وقابلة للتشغيل', () => {
+  assert.equal(pkg.scripts.snapshots, 'node scripts/visual-snapshots.mjs');
+  assert.equal(pkg.scripts['snapshots:update'], 'node scripts/visual-snapshots.mjs --update');
+  assert.equal(pkg.scripts['audit:lighthouse'], 'lhci autorun');
+  assert.ok(pkg.devDependencies['@lhci/cli'], '@lhci/cli ضمن devDependencies');
+  assert.ok(pkg.devDependencies.pixelmatch && pkg.devDependencies.pngjs, 'أدوات مقارنة الصور');
+});
+
+test('لقطات مرجعية محفوظة: 8 شاشات أساسية', () => {
+  const baseline = join(root, 'tests', 'visual', 'baseline');
+  const files = readdirSync(baseline).filter((f) => f.endsWith('.png'));
+  const expected = [
+    'landing-mobile-light', 'dashboard-mobile-light', 'dashboard-mobile-dark',
+    'dashboard-desktop-light', 'learn-mobile-light', 'practice-mobile-light',
+    'question-mobile-light', 'question-feedback-mobile-light',
+  ];
+  for (const name of expected) assert.ok(files.includes(`${name}.png`), `خط الأساس: ${name}`);
+  assert.equal(files.length, expected.length, 'لا لقطات يتيمة');
+});
+
+test('سكربت اللقطات حتمي: تاريخ ثابت، تعطيل حركات، اعتراض Supabase، وتسامح محدود', () => {
+  const src = safeRead(join(root, 'scripts', 'visual-snapshots.mjs'));
+  assert.match(src, /Date\.UTC\(2026, 2, 1, 10, 0, 0\)/, 'تاريخ ثابت للقطات');
+  assert.match(src, /animation:none!important;transition:none!important/, 'تعطيل الحركات');
+  assert.match(src, /urlPattern: '\*supabase\.co\*'/, 'اعتراض طلبات Supabase');
+  assert.match(src, /timezoneId: 'UTC'/, 'منطقة زمنية ثابتة');
+  assert.match(src, /pixelmatch\(/, 'مقارنة بكسلية');
+  assert.match(src, /SNAPSHOT_TOLERANCE/, 'حد التسامح قابل للضبط');
+  assert.match(src, /--update/, 'وضع تحديث خط الأساس');
+});
+
+test('Lighthouse CI: خادم محلي ثابت + حدود صريحة', () => {
+  const cfg = JSON.parse(safeRead(join(root, 'lighthouserc.json')));
+  assert.equal(cfg.ci.collect.startServerCommand, 'node scripts/serve-dist.mjs');
+  assert.equal(cfg.ci.collect.startServerReadyPattern, 'meddy-preview-ready');
+  assert.deepEqual(cfg.ci.collect.url, ['http://127.0.0.1:4173/']);
+  const a = cfg.ci.assert.assertions;
+  assert.ok(a['categories:performance'][1].minScore >= 0.8, 'حد الأداء');
+  assert.ok(a['categories:accessibility'][1].minScore >= 0.95, 'حد الإتاحة');
+  assert.ok(a['categories:best-practices'][1].minScore >= 0.9, 'حد أفضل الممارسات');
+  assert.ok(a['categories:seo'][1].minScore >= 0.9, 'حد SEO');
+  assert.ok(existsSync(join(root, 'scripts', 'serve-dist.mjs')));
+});
+
+test('خط CI يشغّل Lighthouse ويساري اللقطات على Windows مع Chrome مثبّت', () => {
+  const ci = safeRead(join(root, '..', '.github', 'workflows', 'ci.yml'));
+  assert.match(ci, /^  lighthouse:/m, 'وظيفة lighthouse');
+  assert.match(ci, /run: npm run audit:lighthouse/, 'تشغيل Lighthouse CI');
+  assert.match(ci, /^  visual:/m, 'وظيفة اللقطات');
+  assert.match(ci, /runs-on: windows-latest/, 'لقطات متسقة مع خط الأساس');
+  assert.match(ci, /uses: browser-actions\/setup-chrome@v1/, 'تثبيت نسخة Chrome');
+  assert.match(ci, /run: npm run snapshots/, 'تشغيل اللقطات');
+  assert.match(ci, /SNAPSHOT_TOLERANCE: '0\.02'/, 'تسامح CI');
+});
+
+test('تقارير Lighthouse واللقطات الفاشلة لا تُرفع إلى Git', () => {
+  const ignore = readFileSync(join(root, '.gitignore'), 'utf8');
+  for (const entry of ['.lighthouseci/', '.lhci-reports/', 'tests/visual/diff/']) {
+    assert.ok(ignore.includes(entry), `.gitignore يتضمن ${entry}`);
+  }
+});
