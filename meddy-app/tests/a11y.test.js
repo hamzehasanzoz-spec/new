@@ -234,6 +234,14 @@ test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشا�
   assert.equal(/<h[34]\b/.test(markdown), false, 'عناوين ردود المدرّب h2 فقط');
 });
 
+test('كل مراحل الامتحان تحمل h1', () => {
+  const exam = safeRead(join(root, 'src/components/Exam.jsx'));
+  assert.match(exam, /<h1[^>]*>تحضير الامتحان\.\.\.<\/h1>/, 'مرحلة التحميل');
+  assert.match(exam, /<h1 className="sr-only">محاكاة الامتحان<\/h1>/, 'أثناء الامتحان');
+  assert.match(exam, /<h1[^>]*>الامتحان متوقف<\/h1>/, 'الامتحان المتوقف');
+  assert.match(exam, /<h1[^>]*>انتهى الامتحان!<\/h1>/, 'شاشة النتيجة');
+});
+
 test('شاشة المدرّب لها h1، ومجموعات المحادثات h2 لا h3', () => {
   const chat = safeRead(join(root, 'src/components/ChatCoach.jsx'));
   assert.match(chat, /<h1[^>]*>MEDDY BUDDY<\/h1>/, 'عنوان الصفحة الرئيسي في رأس المدرّب');

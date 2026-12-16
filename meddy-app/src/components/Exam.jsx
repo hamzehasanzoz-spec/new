@@ -332,7 +332,7 @@ export default function Exam({ profile, session, setActiveWork }) {
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand/10">
               <Clock size={20} className="animate-spin text-brand" />
             </div>
-            <h2 className="text-xl font-bold text-content">تحضير الامتحان...</h2>
+            <h1 className="text-xl font-bold text-content">تحضير الامتحان...</h1>
           </div>
           <Skeleton variant="text" count={3} className="mx-auto max-w-md" />
         </Panel>
@@ -470,7 +470,7 @@ export default function Exam({ profile, session, setActiveWork }) {
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-surface-soft text-brand">
             <Pause size={30} />
           </div>
-          <h2 className="text-2xl font-bold text-content mb-2">الامتحان متوقف</h2>
+          <h1 className="text-2xl font-bold text-content mb-2">الامتحان متوقف</h1>
           <p className="text-content-muted text-sm mb-8">
             الوقت المتبقي: <span className="font-mono font-bold text-brand">{formatTime(timeLeft)}</span>
           </p>
@@ -502,6 +502,8 @@ export default function Exam({ profile, session, setActiveWork }) {
 
     return (
       <Page width="wide">
+        {/* عنوان الصفحة لقارئ الشاشة: أثناء الامتحان يبقى السؤال h2 تحته */}
+        <h1 className="sr-only">محاكاة الامتحان</h1>
         {/* Timer & Controls Header */}
         <Panel className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -666,7 +668,7 @@ export default function Exam({ profile, session, setActiveWork }) {
               <TrendingUp size={32} />
             </div>
             
-            <h2 className="text-2xl font-bold text-content mb-2">انتهى الامتحان!</h2>
+            <h1 className="text-2xl font-bold text-content mb-2">انتهى الامتحان!</h1>
             <div className="text-6xl font-black text-brand mb-2 tabular-nums">{percentage}%</div>
             <p className="text-lg text-content-muted mb-8">
               {percentage >= 80 ? 'أداء متميز! لقد أتقنت هذه المادة' : 
