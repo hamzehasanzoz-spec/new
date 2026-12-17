@@ -11,6 +11,10 @@ jobs:
     defaults:
       run:
         working-directory: meddy-app
+    # قيم Supabase وهمية لبناء الاختبار/التحقق فقط (النشر الحقيقي يمرّر الأسرار في deploy-pages.yml).
+    env:
+      VITE_SUPABASE_URL: https://placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: placeholder-anon-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +38,9 @@ jobs:
     defaults:
       run:
         working-directory: meddy-app
+    env:
+      VITE_SUPABASE_URL: https://placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: placeholder-anon-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,14 +52,15 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build
         run: npm run build
-      - name: Lighthouse budgets (perf ≥ 80 · a11y ≥ 95 · best-practices ≥ 90 · SEO ≥ 90)
+      # الإتاحة/أفضل الممارسات/SEO إلزامية؛ الأداء تحذيري هنا لأن معالج العدّاءات المشترك متغيّر، والبوابة الصلبة للأداء هي ميزانية الحزمة في verify.
+      - name: Lighthouse budgets (a11y ≥ 95 · best-practices ≥ 90 · SEO ≥ 90 · perf target ≥ 80)
         run: npm run audit:lighthouse
       - name: Upload Lighthouse report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-reports
-          path: meddy-app/.lhci-reports
+          path: meddy-app/lhci-reports
           if-no-files-found: ignore
 
   visual:
@@ -60,6 +68,9 @@ jobs:
     defaults:
       run:
         working-directory: meddy-app
+    env:
+      VITE_SUPABASE_URL: https://placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: placeholder-anon-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

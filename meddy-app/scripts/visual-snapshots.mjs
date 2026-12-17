@@ -221,7 +221,17 @@ try {
   const setViewport = (width, height, mobile) => send('Emulation.setDeviceMetricsOverride', {
     width, height, deviceScaleFactor: 1, mobile,
   });
-  const settle = async (wait = 1200) => {
+  // انتظار شرط داخل الصفحة بدل مدد ثابتة: أجهزة CI أبطأ من الجهاز المحلي.
+  const waitFor = async (expression, label, timeoutMs = 25000) => {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const ok = await evaluate(`(() => { try { return !!(${expression}); } catch { return false; } })()`).catch(() => false);
+      if (ok) return;
+      if (Date.now() > deadline) throw new Error(`انتهت مهلة الانتظار: ${label}`);
+      await sleep(120);
+    }
+  };
+  const settle = async (wait = 250) => {
     await evaluate(`(async () => {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -233,6 +243,7 @@ try {
     const res = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     return Buffer.from(res.result.data, 'base64');
   };
+  const buttonShown = (text) => `[...document.querySelectorAll('main button')].some((el) => (el.textContent || '').includes(${JSON.stringify(text)}) && !el.disabled)`;
   const clickByText = (text) => evaluate(`(() => {
     const b = [...document.querySelectorAll('main button')].find((el) => (el.textContent || '').includes(${JSON.stringify(text)}) && !el.disabled);
     if (!b) return false;
@@ -293,21 +304,32 @@ try {
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} — ${pct}%`);
   };
 
+  // تنقّل كامل بمعرّف استعلام فريد بدل navigate+reload (يتجنّب سباق التحميل على الأجهزة البطيئة).
+  let navSeq = 0;
+  const open = async (hash = '') => {
+    navSeq += 1;
+    const url = hash ? `${BASE}/?shot=${navSeq}#/${hash}` : `${BASE}/?shot=${navSeq}`;
+    await send('Page.navigate', { url });
+  };
+  const SHELL_READY = `!!document.querySelector('main h1') && !!document.querySelector('.skip-link')`;
+  const LANDING_READY = `!!document.querySelector('main h1') && !document.querySelector('.skip-link') && document.querySelector('main').innerText.includes('احجز مقعدك')`;
+
   const loggedIn = async (hash, theme = 'light') => {
     await evaluate(`localStorage.clear(); localStorage.setItem('theme', ${JSON.stringify(theme)});`);
     await evaluate(FAKE_SESSION);
-    await send('Page.navigate', { url: `${BASE}/#/${hash}` });
-    await send('Page.reload');
-    await settle(1900);
+    await open(hash);
+    await waitFor(SHELL_READY, `شاشة ${hash} بالجلسة التجريبية`);
+    await settle(250);
   };
 
   // 1) الترحيب (زائر)
   await setViewport(390, 844, true);
-  await send('Page.navigate', { url: `${BASE}/` });
-  await sleep(900);
+  await open();
+  await waitFor('!!document.querySelector("main")', 'تحميل الصفحة الأولى');
   await evaluate('localStorage.clear()');
-  await send('Page.reload');
-  await settle(2200);
+  await open();
+  await waitFor(LANDING_READY, 'شاشة الترحيب');
+  await settle(300);
   await snap('landing-mobile-light');
 
   // 2) الرئيسية — فاتح
@@ -323,11 +345,14 @@ try {
   await snap('practice-mobile-light');
 
   // 5) سؤال التحدي اليومي + 6) بعد «لا أعرف»
+  await waitFor(buttonShown('ابدأ التحدي'), 'زر «ابدأ التحدي»');
   if (await clickByText('ابدأ التحدي')) {
-    await settle(900);
+    await waitFor(buttonShown('لا أعرف'), 'شاشة السؤال');
+    await settle(250);
     await snap('question-mobile-light');
     if (await clickByText('لا أعرف')) {
-      await settle(600);
+      await waitFor(`document.body.innerText.includes('الإجابة الصحيحة')`, 'شرح الإجابة بعد «لا أعرف»');
+      await settle(250);
       await snap('question-feedback-mobile-light');
     } else {
       results.push({ name: 'question-feedback-mobile-light', ok: false, note: 'زر «لا أعرف» غير موجود' });
@@ -343,7 +368,6 @@ try {
   // 8) الرئيسية — سطح المكتب
   await setViewport(1280, 900, false);
   await loggedIn('dashboard', 'light');
-  await settle(400);
   await snap('dashboard-desktop-light');
 
   const failed = results.filter((r) => !r.ok);

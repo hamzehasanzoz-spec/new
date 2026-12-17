@@ -12,5 +12,5 @@ __pycache__/
 
 # تقارير Lighthouse واللقطات الفاشلة
 .lighthouseci/
-.lhci-reports/
+lhci-reports/
 tests/visual/diff/

@@ -37,6 +37,11 @@ test('سكربت اللقطات حتمي: تاريخ ثابت، تعطيل حر�
   assert.match(src, /pixelmatch\(/, 'مقارنة بكسلية');
   assert.match(src, /SNAPSHOT_TOLERANCE/, 'حد التسامح قابل للضبط');
   assert.match(src, /--update/, 'وضع تحديث خط الأساس');
+  // الانتظار بشرط جاهزية الصفحة (لا مدد ثابتة) وتنقّل كامل بلا reload — ضروري على عدّاءات CI البطيئة.
+  assert.match(src, /const waitFor = async/, 'مساعد انتظار الشرط');
+  assert.match(src, /SHELL_READY = `!!document\.querySelector\('main h1'\) && !!document\.querySelector\('\.skip-link'\)`/, 'انتظار هيكل الجلسة');
+  assert.match(src, /LANDING_READY/, 'انتظار شاشة الترحيب');
+  assert.ok(!src.includes('Page.reload'), 'لا reload بعد navigate');
 });
 
 test('Lighthouse CI: خادم محلي ثابت + حدود صريحة', () => {
@@ -45,10 +50,12 @@ test('Lighthouse CI: خادم محلي ثابت + حدود صريحة', () => {
   assert.equal(cfg.ci.collect.startServerReadyPattern, 'meddy-preview-ready');
   assert.deepEqual(cfg.ci.collect.url, ['http://127.0.0.1:4173/']);
   const a = cfg.ci.assert.assertions;
-  assert.ok(a['categories:performance'][1].minScore >= 0.8, 'حد الأداء');
+  assert.ok(a['categories:performance'][1].minScore >= 0.8, 'هدف الأداء');
+  assert.equal(a['categories:performance'][0], 'warn', 'أداء Lighthouse تحذيري (البوابة الصلبة ميزانية الحزمة)');
   assert.ok(a['categories:accessibility'][1].minScore >= 0.95, 'حد الإتاحة');
   assert.ok(a['categories:best-practices'][1].minScore >= 0.9, 'حد أفضل الممارسات');
   assert.ok(a['categories:seo'][1].minScore >= 0.9, 'حد SEO');
+  assert.equal(cfg.ci.upload.outputDir, './lhci-reports', 'مجلد تقارير غير مخفي كي يرفعه CI');
   assert.ok(existsSync(join(root, 'scripts', 'serve-dist.mjs')));
 });
 
@@ -61,11 +68,15 @@ test('خط CI يشغّل Lighthouse ويساري اللقطات على Windows �
   assert.match(ci, /uses: browser-actions\/setup-chrome@v1/, 'تثبيت نسخة Chrome');
   assert.match(ci, /run: npm run snapshots/, 'تشغيل اللقطات');
   assert.match(ci, /SNAPSHOT_TOLERANCE: '0\.02'/, 'تسامح CI');
+  // كل وظيفة تبني dist يجب أن تمرّر قيم Supabase الوهمية وإلا سقطت الجلسة التجريبية إلى صفحة الزائر.
+  const placeholderCount = (ci.match(/VITE_SUPABASE_URL: https:\/\/placeholder\.supabase\.co/g) || []).length;
+  assert.ok(placeholderCount >= 3, 'قيم Supabase وهمية لبناء CI (verify/lighthouse/visual)');
+  assert.match(ci, /path: meddy-app\/lhci-reports/, 'رفع تقارير Lighthouse من مجلد غير مخفي');
 });
 
 test('تقارير Lighthouse واللقطات الفاشلة لا تُرفع إلى Git', () => {
   const ignore = readFileSync(join(root, '.gitignore'), 'utf8');
-  for (const entry of ['.lighthouseci/', '.lhci-reports/', 'tests/visual/diff/']) {
+  for (const entry of ['.lighthouseci/', 'lhci-reports/', 'tests/visual/diff/']) {
     assert.ok(ignore.includes(entry), `.gitignore يتضمن ${entry}`);
   }
 });
