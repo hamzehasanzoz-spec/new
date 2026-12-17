@@ -45,6 +45,7 @@ const FilesLibrary = lazyWithRetry(() => import('./features/admin/FilesLibrary')
 const Questionnaire = lazyWithRetry(() => import('./components/Questionnaire'));
 const Waitlist = lazyWithRetry(() => import('./components/Waitlist'));
 const PasswordRecovery = lazyWithRetry(() => import('./components/PasswordRecovery'));
+const Insights = lazyWithRetry(() => import('./features/insights/Insights'));
 const FloatingCoachPro = lazyWithRetry(() => import('./components/FloatingCoachPro'));
 
 const TAB_ALIASES = { games: 'practice', challenge: 'practice' };
@@ -77,7 +78,7 @@ function ScreenFallback({ label = 'جارٍ تحميل الصفحة...' }) {
 // فلا يتفرّع عنوان المستند عن اسم التبويب في الشريط.
 const TAB_KEYS = new Set([
   'learn', 'dashboard', 'chat', 'my-chats', 'files',
-  'practice', 'exam', 'bank', 'weekly', 'profile', 'admin',
+  'practice', 'exam', 'bank', 'weekly', 'insights', 'profile', 'admin',
 ]);
 
 export default function App() {
@@ -371,7 +372,8 @@ export default function App() {
       {activeTab === 'practice' && <Challenge session={session} profile={profile} switchTab={switchTab} />}
       {activeTab === 'bank' && <QuizBank session={session} />}
       {activeTab === 'weekly' && <WeeklyCheckin session={session} profile={profile} />}
-      {activeTab === 'exam' && <Exam profile={profile} session={session} setActiveWork={setActiveWork} />}
+      {activeTab === 'exam' && <Exam profile={profile} session={session} setActiveWork={setActiveWork} switchTab={switchTab} />}
+      {activeTab === 'insights' && <Insights profile={profile} switchTab={switchTab} />}
       {activeTab === 'admin' && profile?.role === 'admin' && <AdminDashboard />}
       {activeTab === 'profile' && (
         <Profile profile={profile} session={session} onUpdate={() => fetchProfile(session.user.id)} />

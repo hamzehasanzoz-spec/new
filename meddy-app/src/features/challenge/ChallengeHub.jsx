@@ -21,7 +21,8 @@ import {
 import SessionPlayer from '../learn/SessionPlayer';
 import ActivityPlayer from '../learn/ActivityPlayer';
 import ShowMore from '../../components/ui/ShowMore';
-import { buildReviewSession, getReviewSummary } from '../learn/srs';
+import { buildReviewSession, getReviewCards } from '../learn/srs';
+import { buildReviewQueue } from '../learn/insights';
 import { toast } from '../../lib/toast';
 import { requestAskCoach } from '../../lib/askCoach';
 
@@ -35,15 +36,20 @@ export default function ChallengeHub({ profile, session, switchTab }) {
   const [trackId, setTrackId] = useState(null);
   const [practiceId, setPracticeId] = useState(null);
   const [showAllSubjects, setShowAllSubjects] = useState(false);
-  const [reviewDue, setReviewDue] = useState(() => getReviewSummary().due);
+  const [reviewQueue, setReviewQueue] = useState(() => buildReviewQueue(getReviewCards()));
+  const reviewDue = reviewQueue.dueNow;
 
   useEffect(() => {
     const onChange = () => {
       setProgress(getProgress());
-      setReviewDue(getReviewSummary().due);
+      setReviewQueue(buildReviewQueue(getReviewCards()));
     };
     window.addEventListener('meddy-progress-change', onChange);
-    return () => window.removeEventListener('meddy-progress-change', onChange);
+    window.addEventListener('meddy-srs-change', onChange);
+    return () => {
+      window.removeEventListener('meddy-progress-change', onChange);
+      window.removeEventListener('meddy-srs-change', onChange);
+    };
   }, []);
 
   const startReview = () => {
@@ -241,6 +247,64 @@ export default function ChallengeHub({ profile, session, switchTab }) {
             )
           )}
         </div>
+
+        {/* ── طابور المراجعة: لماذا هذه الأسئلة ومتى تعود ─────────────────── */}
+        {reviewQueue.total > 0 && (
+          <div className="relative mt-4 border-t border-border/70 pt-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-content-muted">
+              <span>
+                مستحق الآن <span className="nums font-semibold text-content">{reviewQueue.dueNow}</span>
+              </span>
+              {reviewQueue.overdue > 0 && (
+                <span className="text-danger-ink">
+                  متأخر <span className="nums font-semibold">{reviewQueue.overdue}</span>
+                </span>
+              )}
+              <span>
+                جديدة <span className="nums font-semibold text-content">{reviewQueue.maturity.fresh}</span>
+              </span>
+              <span>
+                قيد التعلّم <span className="nums font-semibold text-content">{reviewQueue.maturity.learning}</span>
+              </span>
+              <span>
+                راسخة <span className="nums font-semibold text-content">{reviewQueue.maturity.mature}</span>
+              </span>
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-content-subtle">
+              لماذا هذه الأسئلة؟ كل سؤال تخطئ فيه يعود بعد 10 دقائق ثم يوماً فـ 3 و7 و16 و35 و70 يوماً — كلما تذكّرته طال الفاصل.
+              {reviewQueue.nextDue !== null && reviewQueue.dueNow === 0 && (
+                <>
+                  {' '}القادمة بعد{' '}
+                  <span className="nums">
+                    {Math.max(1, Math.round((reviewQueue.nextDue - Date.now()) / 3600000))} ساعة
+                  </span>.
+                </>
+              )}
+            </p>
+
+            <ol className="mt-3 flex items-end gap-1" aria-label="الأسئلة المستحقة خلال الأيام السبعة القادمة">
+              {reviewQueue.days.map((day, i) => {
+                const maxDue = Math.max(1, ...reviewQueue.days.map((d) => d.due));
+                const branch = day.due ? Math.max(6, Math.round((day.due / maxDue) * 28)) : 2;
+                const label = i === 0 ? 'اليوم' : i === 1 ? 'غداً' : `بعد ${i} أيام`;
+                return (
+                  <li key={day.key} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                    <span
+                      aria-hidden="true"
+                      className={`w-full max-w-[18px] rounded-sm ${day.due ? 'bg-brand' : 'bg-surface-soft'}`}
+                      style={{ height: `${branch}px` }}
+                    />
+                    <span className="w-full truncate text-center text-[9px] text-content-subtle" aria-hidden="true">
+                      {i === 0 ? 'اليوم' : i === 1 ? 'غداً' : `+${i}`}
+                    </span>
+                    <span className="sr-only">{label}: {day.due} سؤال</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
       </Panel>
 
       {/* ── نقاط ضعفك ─────────────────────────────────────────────────────── */}

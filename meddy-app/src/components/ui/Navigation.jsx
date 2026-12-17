@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { t } from '../../lib/i18n';
 import {
+  Activity,
   Home,
   MessageSquare,
   FolderOpen,
@@ -30,6 +31,7 @@ const STUDY_TABS = [
   { id: 'exam', label: 'محاكاة امتحان', icon: Clock, color: '#7C3AED' },
   { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle, color: '#DC2626' },
   { id: 'weekly', label: 'التقرير الأسبوعي', icon: BarChart2, color: '#0F766E' },
+  { id: 'insights', label: 'رؤى التعلّم', icon: Activity, color: '#0F766E' },
 ];
 
 function iconColor(tab, isActive) {

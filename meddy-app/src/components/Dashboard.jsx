@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Flame, Heart, Sparkles, Trophy, BookOpen, ArrowLeft, Play,
   FolderOpen, MessageSquare, AlertCircle, Gem, TrendingUp, Library,
-  RotateCcw, Target, Check, Pencil, X,
+  RotateCcw, Target, Check, Pencil, X, Activity, Clock,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, ProgressBar, Badge } from './ui/Page';
 import Button from './ui/Button';
@@ -358,6 +358,23 @@ export default function Dashboard({ profile, session, switchTab }) {
             />
             <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
             <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'insights', label: 'رؤى التعلّم', icon: Activity },
+              { id: 'exam', label: 'محاكاة الامتحان', icon: Clock },
+              { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle },
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => switchTab?.(id)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-3 py-1.5 text-xs font-semibold text-content-muted transition-colors hover:border-brand/30 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              >
+                <Icon size={14} aria-hidden="true" /> {label}
+              </button>
+            ))}
           </div>
         </div>
       </Disclosure>
