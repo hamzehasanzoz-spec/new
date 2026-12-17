@@ -131,6 +131,7 @@ try {
 
   let id = 0;
   const pending = new Map();
+  const pageErrors = [];
   let send;
   ws = new WebSocket(target.webSocketDebuggerUrl);
   ws.onmessage = (e) => {
@@ -138,6 +139,23 @@ try {
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
+      return;
+    }
+    if (msg.method === 'Runtime.exceptionThrown') {
+      const d = msg.params?.exceptionDetails;
+      pageErrors.push(`exception: ${d?.exception?.description || d?.text || ''} @ ${d?.url || ''}:${d?.lineNumber ?? ''}`);
+      return;
+    }
+    if (msg.method === 'Runtime.consoleAPICalled' && (msg.params?.type === 'error' || msg.params?.type === 'warning')) {
+      const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ');
+      pageErrors.push(`console.${msg.params.type}: ${text}`);
+      return;
+    }
+    if (msg.method === 'Log.entryAdded') {
+      const entry = msg.params?.entry || {};
+      if (entry.level === 'error' || entry.level === 'warning') {
+        pageErrors.push(`log.${entry.level}: ${entry.text || ''} ${entry.url || ''}`);
+      }
       return;
     }
     if (msg.method === 'Fetch.requestPaused') {
@@ -185,6 +203,7 @@ try {
   await send('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*', requestStage: 'Request' }] });
   await send('Page.enable');
   await send('Runtime.enable');
+  await send('Log.enable');
   await send('Emulation.setTimezoneOverride', { timezoneId: 'UTC' });
 
   // تاريخ ثابت + تعطيل الحركات + إخفاء مؤشّر الكتابة قبل تنفيذ أي سكربت للتطبيق.
@@ -221,13 +240,24 @@ try {
   const setViewport = (width, height, mobile) => send('Emulation.setDeviceMetricsOverride', {
     width, height, deviceScaleFactor: 1, mobile,
   });
+  const describePage = async () => {
+    const state = await evaluate(`JSON.stringify({
+      href: location.href,
+      ready: document.readyState,
+      title: document.title,
+      hasMain: !!document.querySelector('main'),
+      text: (document.body ? document.body.innerText : '').replace(/\\s+/g, ' ').slice(0, 160),
+    })`).catch(() => null);
+    const errs = pageErrors.slice(-5).join(' | ');
+    return `state=${state || 'unreachable'}${errs ? ` errors=${errs}` : ''}`;
+  };
   // انتظار شرط داخل الصفحة بدل مدد ثابتة: أجهزة CI أبطأ من الجهاز المحلي.
   const waitFor = async (expression, label, timeoutMs = 25000) => {
     const deadline = Date.now() + timeoutMs;
     for (;;) {
       const ok = await evaluate(`(() => { try { return !!(${expression}); } catch { return false; } })()`).catch(() => false);
       if (ok) return;
-      if (Date.now() > deadline) throw new Error(`انتهت مهلة الانتظار: ${label}`);
+      if (Date.now() > deadline) throw new Error(`انتهت مهلة الانتظار: ${label} — ${await describePage()}`);
       await sleep(120);
     }
   };
