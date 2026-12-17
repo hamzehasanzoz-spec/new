@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Flame, Trophy, CheckCircle2, AlertTriangle, Snowflake } from 'lucide-react';
+import { Flame, Trophy, CheckCircle2, AlertTriangle, Snowflake, Share2 } from 'lucide-react';
 import { getStreak } from '../lib/streak';
 import { getFreezeCount, getProgress } from '../features/learn/progress';
 import { dayKey, shiftDayKey, isDayKeyToday } from '../lib/dateKey';
+import { STREAK_MILESTONES, nextStreakMilestone, streakMilestone } from '../lib/achievements';
+import ShareCard from './ui/ShareCard';
 
 /** بناء شبكة 30 يوماً من السلسلة المحلية عند غياب بيانات السحابة. */
 function buildLocalDays(local) {
@@ -25,6 +27,7 @@ export default function StreakCard({ userId }) {
   const [streak, setStreak] = useState(null);
   const [local, setLocal] = useState(() => getProgress().streak);
   const [open, setOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const wrapperRef = useRef(null);
 
   useEffect(() => {
@@ -157,9 +160,9 @@ export default function StreakCard({ userId }) {
           </div>
 
           {(() => {
-            const nextMilestone = [3, 7, 14, 30, 60, 100, 365].find((m) => m > current);
+            const nextMilestone = nextStreakMilestone(current);
             if (!nextMilestone) return null;
-            const prev = [0, 3, 7, 14, 30, 60, 100].filter((m) => m < nextMilestone).pop() || 0;
+            const prev = STREAK_MILESTONES.filter((m) => m < nextMilestone).pop() || 0;
             const pct = Math.min(100, Math.round(((current - prev) / (nextMilestone - prev)) * 100));
             return (
               <div style={{ marginBottom: 12 }}>
@@ -173,6 +176,30 @@ export default function StreakCard({ userId }) {
               </div>
             );
           })()}
+
+          {streakMilestone(current) && (
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              style={{
+                width: '100%',
+                marginBottom: 12,
+                padding: '8px 10px',
+                borderRadius: 10,
+                border: '1px solid #F59E0B',
+                background: '#FFFBEB',
+                color: '#92400E',
+                fontFamily: 'inherit',
+                fontWeight: 700,
+                fontSize: '0.78em',
+                cursor: 'pointer',
+              }}
+            >
+              <span className="inline-flex items-center justify-center gap-1.5">
+                <Share2 size={13} /> شارك إنجاز السلسلة ({current} يوماً)
+              </span>
+            </button>
+          )}
 
           <div style={{ fontSize: '0.7em', color: 'var(--content-muted)', marginBottom: 6, fontWeight: 600 }}>
             آخر 30 يومًا
@@ -193,6 +220,18 @@ export default function StreakCard({ userId }) {
           </div>
         </div>
       )}
+
+      <ShareCard
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title={`سلسلة ${current} يوماً`}
+        subtitle="التزام يومي على MEDDY BUDDY"
+        icon={Flame}
+        stats={[
+          { label: 'الحالية', value: `${current}` },
+          { label: 'الأطول', value: `${longest}` },
+        ]}
+      />
     </div>
   );
 }

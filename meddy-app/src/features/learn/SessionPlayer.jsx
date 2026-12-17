@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Heart, CheckCircle2, XCircle, RotateCcw, Sparkles, BookmarkPlus, Info, PartyPopper,
-  ChevronDown, Bot, HelpCircle,
+  ChevronDown, Bot, HelpCircle, Share2,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Celebration from '../../components/ui/Celebration';
+import ShareCard from '../../components/ui/ShareCard';
 import {
   completeSession, completeChallenge, completeDailyChallenge,
   loseHeart, getProgress, addMistakes, getMaxHearts, getLevel, recordAttempt,
@@ -82,6 +83,7 @@ export default function SessionPlayer({
   const [result, setResult] = useState(null);
   const [selectedBank, setSelectedBank] = useState({});
   const [savedBank, setSavedBank] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const answersRef = useRef(initialAnswers);
   const heartLostRef = useRef(false);
@@ -346,6 +348,8 @@ export default function SessionPlayer({
     }
 
     const canReviewWrong = result.wrong.length > 0 && typeof onReviewWrong === 'function';
+    // تحفيز هادئ: احتفال فقط عند أول اجتياز أو مراجعة اليوم — لا على كل إعادة.
+    const celebrate = passed && !isFree && !isRetry && (result.firstPass || isReview);
 
     return (
       <div className="max-w-2xl mx-auto space-y-4 pb-8" dir="rtl">
@@ -355,7 +359,7 @@ export default function SessionPlayer({
         </div>
 
         <m.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative">
-          {passed && <Celebration />}
+          {celebrate && <Celebration />}
           <Card variant="elevated" className="p-6 text-center space-y-3 relative overflow-hidden" hover={false}>
             <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center ${passed ? 'bg-accent/10 text-accent' : 'bg-danger/10 text-danger'}`}>
               {passed ? <CheckCircle2 size={34} /> : <XCircle size={34} />}
@@ -416,6 +420,12 @@ export default function SessionPlayer({
 
               <Button variant="outline" size="sm" onClick={retry}><RotateCcw size={15} /> إعادة</Button>
 
+              {passed && (
+                <Button variant="ghost" size="sm" onClick={() => setShareOpen(true)}>
+                  <Share2 size={15} /> شارك إنجازك
+                </Button>
+              )}
+
               {onActivity && passed && !isDaily && !isReview && !isRetry && !isFree && (
                 <Button variant="ghost" size="sm" onClick={() => onActivity('rapid')}>
                   <Sparkles size={15} /> نشاط سريع
@@ -473,6 +483,18 @@ export default function SessionPlayer({
             <PartyPopper size={15} className="text-accent" /> لا أخطاء في هذه الجلسة
           </p>
         )}
+
+        <ShareCard
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          title={title}
+          subtitle={subject?.ar || (isReview ? 'مراجعة اليوم' : 'جلسة تدريب')}
+          stats={[
+            { label: 'النتيجة', value: `${result.score}%` },
+            { label: 'صحيحة', value: `${result.correct}/${result.answered}` },
+            ...(result.awardedXp > 0 ? [{ label: 'XP', value: `+${result.awardedXp}` }] : []),
+          ]}
+        />
       </div>
     );
   }

@@ -22,8 +22,9 @@ import { getExamHistory, getExamSummary, saveExamResult } from '../features/lear
 import {
   Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw,
   Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft,
-  ArrowRight, History, RotateCcw,
+  ArrowRight, History, RotateCcw, Share2,
 } from 'lucide-react';
+import ShareCard from './ui/ShareCard';
 
 const EXAM_PRESETS = [
   { label: 'قصير', sub: '30 سؤال - 45 د', numQuestions: 30, minutes: 45 },
@@ -60,6 +61,7 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
   const [batches, setBatches] = useState([]);
   const timerRef = useRef(null);
   const [result, setResult] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   // سجل المحاكاة والجاهزية يُعاد حسابها عند كل محاكاة جديدة (examTick).
   const [examTick, setExamTick] = useState(0);
@@ -924,9 +926,25 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
               >
                 العودة للوحة
               </Button>
+              <Button variant="ghost" onClick={() => setShareOpen(true)} className="px-8">
+                <Share2 size={16} /> شارك نتيجتك
+              </Button>
             </div>
           </div>
         </Panel>
+
+        <ShareCard
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          title="نتيجة المحاكاة"
+          subtitle={subject || 'امتحان شامل'}
+          stats={[
+            { label: 'النتيجة', value: `${percentage}%` },
+            { label: 'صحيحة', value: `${result.score}/${result.total}` },
+            { label: 'الوقت', value: formatTime(result.timeUsed) },
+            { label: 'الأداء', value: performance },
+          ]}
+        />
 
         {result.wrong?.length > 0 && (
           <Disclosure
