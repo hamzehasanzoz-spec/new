@@ -103,7 +103,17 @@ const chrome = spawn(CHROME, [
   '--no-default-browser-check',
   `--user-data-dir=${profileDir}`,
   'about:blank',
-], { stdio: 'ignore' });
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+const chromeErrors = [];
+chrome.stderr?.setEncoding?.('utf8');
+chrome.stderr?.on?.('data', (chunk) => {
+  for (const line of String(chunk).split(/\r?\n/)) {
+    if (line.trim() && /ERROR|FATAL|Failed/i.test(line)) {
+      chromeErrors.push(line.trim().slice(0, 200));
+      if (chromeErrors.length > 4) chromeErrors.shift();
+    }
+  }
+});
 
 let exitCode = 0;
 let ws = null;
@@ -132,6 +142,7 @@ try {
   let id = 0;
   const pending = new Map();
   const pageErrors = [];
+  const pageEvents = [];
   let send;
   ws = new WebSocket(target.webSocketDebuggerUrl);
   ws.onmessage = (e) => {
@@ -139,6 +150,18 @@ try {
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
+      return;
+    }
+    if (msg.method === 'Page.frameNavigated' && !msg.params?.frame?.parentId) {
+      pageEvents.push(`navigated:${msg.params?.frame?.url}`);
+      return;
+    }
+    if (msg.method === 'Page.loadEventFired') {
+      pageEvents.push('load');
+      return;
+    }
+    if (msg.method === 'Network.loadingFailed') {
+      pageEvents.push(`failed:${msg.params?.errorText}:${msg.params?.blockedReason || ''}`);
       return;
     }
     if (msg.method === 'Runtime.exceptionThrown') {
@@ -204,6 +227,7 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Log.enable');
+  await send('Network.enable');
   await send('Emulation.setTimezoneOverride', { timezoneId: 'UTC' });
 
   // تاريخ ثابت + تعطيل الحركات + إخفاء مؤشّر الكتابة قبل تنفيذ أي سكربت للتطبيق.
@@ -249,7 +273,9 @@ try {
       text: (document.body ? document.body.innerText : '').replace(/\\s+/g, ' ').slice(0, 160),
     })`).catch(() => null);
     const errs = pageErrors.slice(-5).join(' | ');
-    return `state=${state || 'unreachable'}${errs ? ` errors=${errs}` : ''}`;
+    const evts = pageEvents.slice(-8).join(' | ');
+    const cerr = chromeErrors.join(' | ');
+    return `state=${state || 'unreachable'}${errs ? ` errors=${errs}` : ''}${evts ? ` events=${evts}` : ''}${cerr ? ` chrome=${cerr}` : ''}`;
   };
   // انتظار شرط داخل الصفحة بدل مدد ثابتة: أجهزة CI أبطأ من الجهاز المحلي.
   const waitFor = async (expression, label, timeoutMs = 25000) => {
@@ -339,7 +365,9 @@ try {
   const open = async (hash = '') => {
     navSeq += 1;
     const url = hash ? `${BASE}/?shot=${navSeq}#/${hash}` : `${BASE}/?shot=${navSeq}`;
-    await send('Page.navigate', { url });
+    const res = await send('Page.navigate', { url });
+    const failure = res?.error?.message || res?.result?.errorText;
+    if (failure) throw new Error(`تعذّر فتح ${url}: ${failure}`);
   };
   const SHELL_READY = `!!document.querySelector('main h1') && !!document.querySelector('.skip-link')`;
   const LANDING_READY = `!!document.querySelector('main h1') && !document.querySelector('.skip-link') && document.querySelector('main').innerText.includes('احجز مقعدك')`;
