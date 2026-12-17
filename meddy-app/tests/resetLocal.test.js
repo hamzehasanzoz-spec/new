@@ -30,6 +30,7 @@ const { resetProgress } = await import('../src/features/learn/progress.js');
 const { recordReview, getReviewCards } = await import('../src/features/learn/srs.js');
 const { saveResume, getResume, requestResumeIntent } = await import('../src/features/learn/sessionResume.js');
 const { enqueueLesson, readOutbox } = await import('../src/lib/outbox.js');
+const { saveExamResult, getExamHistory } = await import('../src/features/learn/examHistory.js');
 const { resetLocalProgress } = await import('../src/lib/resetLocal.js');
 
 function question(id = 'q1') {
@@ -62,6 +63,7 @@ test('resetLocalProgress يمسح التقدّم والمراجعة والاست
   });
   requestResumeIntent({ subjectId: 'step1-cardio', sessionId: 's1' });
   enqueueLesson({ userId: 'u1', lessonId: 's1' });
+  saveExamResult({ subject: 'تشريح', score: 24, total: 30, percentage: 80, timeUsed: 1500 });
   local.set('meddy_push_last_v1', '2026-12-13');
 
   const res = resetLocalProgress(globalThis);
@@ -73,6 +75,7 @@ test('resetLocalProgress يمسح التقدّم والمراجعة والاست
   assert.equal(getReviewCards().length, 0);
   assert.equal(getResume(), null);
   assert.deepEqual(readOutbox(), []);
+  assert.deepEqual(getExamHistory(), []);
   assert.equal(session.has('meddy_resume_intent'), false);
   assert.equal(local.has('meddy_push_last_v1'), false);
   assert.ok(events.includes('meddy-progress-change'));

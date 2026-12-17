@@ -5,6 +5,7 @@
 import { resetProgress } from '../features/learn/progress.js';
 import { clearSrs } from '../features/learn/srs.js';
 import { clearResume } from '../features/learn/sessionResume.js';
+import { clearExamHistory } from '../features/learn/examHistory.js';
 import { clearOutbox } from './outbox.js';
 import { LAST_REMINDER_KEY } from './push.js';
 
@@ -22,6 +23,7 @@ export function resetLocalProgress(scope = globalThis) {
   }
   try { clearSrs(); } catch { ok = false; }
   try { clearResume(); } catch { ok = false; }
+  try { clearExamHistory(); } catch { ok = false; }
   try { clearOutbox(scope); } catch { ok = false; }
 
   try {
@@ -34,6 +36,7 @@ export function resetLocalProgress(scope = globalThis) {
   try {
     scope.window?.dispatchEvent(new CustomEvent('meddy-progress-change'));
     scope.window?.dispatchEvent(new CustomEvent('meddy-srs-change'));
+    scope.window?.dispatchEvent(new CustomEvent('meddy-exam-change'));
   } catch {}
 
   return { ok };
