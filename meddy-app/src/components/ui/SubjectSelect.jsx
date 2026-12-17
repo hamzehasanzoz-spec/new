@@ -78,7 +78,7 @@ export default function SubjectSelect({ subjectsList = [], value, onChange, erro
       {error && <p className="text-xs text-danger mt-1.5 font-medium">{error}</p>}
 
       {open && (
-        <div className="absolute top-full right-0 left-0 mt-2 bg-surface-card border border-border rounded-xl shadow-xl z-30 overflow-hidden max-h-64 overflow-y-auto" data-lenis-prevent>
+        <div className="absolute top-full right-0 left-0 mt-2 bg-surface-card border border-border rounded-xl shadow-xl z-30 overflow-hidden max-h-64 overflow-y-auto">
           {names.length === 0 && (
             <div className="px-4 py-3 text-sm text-content-subtle">لا توجد مواد محمّلة</div>
           )}

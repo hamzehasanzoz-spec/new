@@ -365,7 +365,7 @@ export default function ChatCoach({ profile, session, addToast }) {
         </div>
 
         {/* Messages Area */}
-        <div ref={messagesRef} className="flex-1 overflow-y-auto p-4 md:p-6" data-lenis-prevent>
+        <div ref={messagesRef} className="flex-1 overflow-y-auto p-4 md:p-6">
           <div className="max-w-3xl mx-auto space-y-6">
           {/* حالة الخطأ في الدردشة */}
           {chatError && (

@@ -20,7 +20,6 @@ import { track } from './lib/analytics';
 import { looksLikeEmail } from './lib/passwords';
 import { shouldPrefetch, runWhenIdle, warmModules } from './lib/prefetch';
 import { Button, Input, Card, ToastContainer } from './components/ui';
-import { ReactLenis } from 'lenis/react';
 import { m, AnimatePresence, MotionConfig } from 'framer-motion';
 import { LogIn, UserPlus, Check, AlertCircle, Pause, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
@@ -640,7 +639,7 @@ export default function App() {
 
   // ═══ Main Application Layout ═══
   return (
-    <ReactLenis root>
+    <>
       {/* رابط التخطي للمحتوى الرئيسي (للمستخدمين الذين يتنقلون بلوحة المفاتيح) */}
       <a href="#main-content" className="skip-link">
         تخطي إلى المحتوى الرئيسي
@@ -805,6 +804,6 @@ export default function App() {
           }}
         />
       )}
-    </ReactLenis>
+    </>
   );
 }

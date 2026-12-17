@@ -9,7 +9,7 @@
 - **الاسم المستخدم:** MEDDY BUDDY
 - **الهدف:** رفع مستوى المنصة الحالية إلى تطبيق محمول احترافي للطالب الطبي.
 - **النطاق الحالي:** USMLE Step 1 & 2 كأساس، لاحقاً مكتبة كاملة حسب التخصص (طب/أسنان/صيدلة) + AI/RAG.
-- **التقنيات:** React 18 + Vite + Tailwind CSS + Framer Motion + Lenis + Supabase + LangGraph API (`/api/langgraph`) + Capacitor (PWA/Web) + Rive (ماسوك).
+- **التقنيات:** React 18 + Vite + Tailwind CSS + Framer Motion + Supabase + LangGraph API (`/api/langgraph`) + Capacitor (PWA/Web) + Rive (ماسوك).
 - **المنصة:** Vercel (جانب ويب) ← GitHub `hamzehasanzoz-spec/new`.
 
 ---

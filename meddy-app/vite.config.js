@@ -33,7 +33,6 @@ export default defineConfig({
           if (id.includes('@supabase')) return 'vendor-supabase';
           if (id.includes('framer-motion')) return 'vendor-framer';
           if (id.includes('lucide-react')) return 'vendor-icons';
-          if (id.includes('lenis')) return 'vendor-lenis';
           return undefined;
         },
       },

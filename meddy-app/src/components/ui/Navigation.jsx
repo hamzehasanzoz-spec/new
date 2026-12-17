@@ -165,7 +165,6 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
               <nav
                 className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3"
                 aria-label="القائمة الرئيسية"
-                data-lenis-prevent
               >
                 <div className="mb-4">
                   <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الرئيسية</h6>
