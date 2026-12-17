@@ -1,20 +1,28 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { saveManyWrongAnswers } from '../lib/wrongAnswers';
 import { logActivity } from '../lib/streak';
 import Button from './ui/Button';
 import SubjectSelect from './ui/SubjectSelect';
 import {
-  Page, PageHeader, Panel,
+  Page, PageHeader, Panel, Badge,
 } from './ui/Page';
+import ProgressRing from './ui/ProgressRing';
+import Disclosure from './ui/Disclosure';
 import { toast, confirmDialog } from '../lib/toast';
 import { coachMascotAPI } from './FloatingCoachPro';
 import ErrorState from './ui/ErrorState';
 import Skeleton from './ui/Skeleton';
 import { friendlyError } from '../lib/friendlyError';
-import { track } from '../lib/analytics';import { 
-  Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw, 
-  Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft 
+import { track } from '../lib/analytics';
+import { getProgress } from '../features/learn/progress';
+import { getReviewCards } from '../features/learn/srs';
+import { examReadiness } from '../features/learn/insights';
+import { getExamHistory, getExamSummary, saveExamResult } from '../features/learn/examHistory';
+import {
+  Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw,
+  Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft,
+  ArrowRight, History, RotateCcw,
 } from 'lucide-react';
 
 const EXAM_PRESETS = [
@@ -25,7 +33,7 @@ const EXAM_PRESETS = [
 
 const BATCH_SIZE = 10;
 
-export default function Exam({ profile, session, setActiveWork }) {
+export default function Exam({ profile, session, setActiveWork, switchTab }) {
   const [stage, setStage] = useState('setup');
   const [error, setError] = useState(null);
   // خطأ تحميل القوائم منفصل عن خطأ توليد الامتحان: لكلٍّ سببه وإجراؤه.
@@ -53,6 +61,17 @@ export default function Exam({ profile, session, setActiveWork }) {
   const timerRef = useRef(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  // سجل المحاكاة والجاهزية يُعاد حسابها عند كل محاكاة جديدة (examTick).
+  const [examTick, setExamTick] = useState(0);
+  const history = useMemo(() => getExamHistory(), [examTick]);
+  const summary = useMemo(() => getExamSummary(), [examTick]);
+  const readiness = useMemo(() => examReadiness({
+    attempts: getProgress().attempts,
+    cards: getReviewCards(),
+    exams: history,
+    now: Date.now(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [examTick, history]);
 
   useEffect(() => {
     if (stage === 'running' && timeLeft > 0) {
@@ -258,7 +277,9 @@ export default function Exam({ profile, session, setActiveWork }) {
     );
     const total = questions.length;
     const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
-    const timeUsed = totalTime - timeLeft;
+    const timeUsed = Math.max(0, totalTime - timeLeft);
+    const answeredCount = answers.filter((a) => a !== -1).length;
+    const flaggedCount = flagged.filter(Boolean).length;
 
     track('exam_complete', {
       score,
@@ -266,32 +287,46 @@ export default function Exam({ profile, session, setActiveWork }) {
       percentage,
       passed: percentage >= 60,
       minutes: Math.round(timeUsed / 60),
-      answered: answers.filter((a) => a !== -1).length,
+      answered: answeredCount,
     });
 
-    try {
-      const wrongOnes = questions
-        .map((q, i) => ({ q, i, userAns: answers[i] }))
-        .filter(({ q, i }) => answers[i] !== q.correct)
-        .map(({ q, i, userAns }) => ({
-          question: q.q,
-          options: q.options,
-          correctIndex: q.correct,
-          userAnswerIndex: userAns,
-          explanation: q.explanation,
-        }));
+    const wrongList = questions
+      .map((q, i) => ({ q, i, userAns: answers[i] }))
+      .filter(({ q, i }) => answers[i] !== q.correct)
+      .map(({ q, i, userAns }) => ({
+        question: q.q,
+        options: q.options || [],
+        correctIndex: q.correct,
+        userAnswerIndex: userAns,
+        explanation: q.explanation || '',
+      }));
 
-      if (wrongOnes.length > 0) {
+    // سجل محلي لجاهزية الامتحان وتقرير المواد/الزمن — لا يعتمد على السحابة.
+    if (total > 0) {
+      saveExamResult({
+        subject: subject || '',
+        score,
+        total,
+        percentage,
+        timeUsed,
+        answered: answeredCount,
+        flagged: flaggedCount,
+      });
+      setExamTick((v) => v + 1);
+    }
+
+    try {
+      if (wrongList.length > 0) {
         const { data: { session: freshSession } } = await supabase.auth.getSession();
         if (freshSession?.user?.id) {
-          await saveManyWrongAnswers(freshSession.user.id, wrongOnes, subject, 'محاكاة امتحان');
+          await saveManyWrongAnswers(freshSession.user.id, wrongList, subject, 'محاكاة امتحان');
         }
       }
     } catch (err) {
       console.error('فشل حفظ الأخطاء:', err);
     }
 
-    setResult({ score, total, percentage, timeUsed });
+    setResult({ score, total, percentage, timeUsed, answered: answeredCount, wrong: wrongList });
     setStage('results');
     coachMascotAPI.success();
     if (setActiveWork) setActiveWork(null);
@@ -318,11 +353,67 @@ export default function Exam({ profile, session, setActiveWork }) {
     setTargetCount(0);
   };
 
+  /** إعادة المحاولة على أسئلة الامتحان التي أُخطئ فيها فقط، بمؤقت جديد. */
+  const startRetryWrong = () => {
+    const wrong = result?.wrong || [];
+    if (!wrong.length) return;
+    const retryQuestions = wrong.map((w) => ({
+      q: w.question,
+      options: w.options || [],
+      correct: w.correctIndex,
+      explanation: w.explanation || '',
+    }));
+    const count = retryQuestions.length;
+    const seconds = Math.max(5, count) * 60;
+    clearInterval(timerRef.current);
+    setQuestions(retryQuestions);
+    setAnswers(new Array(count).fill(-1));
+    setFlagged(new Array(count).fill(false));
+    setCurrentQ(0);
+    setTotalTime(seconds);
+    setTimeLeft(seconds);
+    setTargetCount(count);
+    setBatches([{ size: count, status: 'ready' }]);
+    setResult(null);
+    setError(null);
+    setStage('running');
+    track('exam_retry_start', { count });
+    if (setActiveWork) setActiveWork({ type: 'مراجعة أخطاء الامتحان' });
+  };
+
   const formatTime = (sec) => {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
+
+  const formatDate = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getDate()}/${d.getMonth() + 1}`;
+  };
+
+  /** تقرير المواد والزمن من سجل المحاكاة: متوسط النتيجة والوقت لكل مادة. */
+  const subjectReport = (() => {
+    const map = new Map();
+    for (const exam of history) {
+      const name = exam.subject || 'عام';
+      const cur = map.get(name) || { subject: name, count: 0, pctSum: 0, timeSum: 0 };
+      cur.count += 1;
+      cur.pctSum += exam.percentage;
+      cur.timeSum += exam.timeUsed;
+      map.set(name, cur);
+    }
+    return [...map.values()]
+      .map((row) => ({
+        subject: row.subject,
+        count: row.count,
+        average: Math.round(row.pctSum / row.count),
+        minutes: Math.max(1, Math.round(row.timeSum / row.count / 60)),
+      }))
+      .sort((a, b) => b.count - a.count || a.average - b.average)
+      .slice(0, 4);
+  })();
 
   if (loading) {
     return (
@@ -346,12 +437,56 @@ export default function Exam({ profile, session, setActiveWork }) {
         <PageHeader
           title="محاكاة الامتحان الحقيقي"
           description="امتحان كامل بمؤقت — تبدأ الأسئلة خلال ~15 ثانية."
-          actions={(
-            <Button variant="outline" size="sm" onClick={() => setActiveWork(null)}>
-              <RefreshCcw size={16} /> إعادة تعيين
+          actions={switchTab ? (
+            <Button variant="outline" size="sm" onClick={() => switchTab('dashboard')}>
+              <ArrowRight size={16} /> الرئيسية
             </Button>
-          )}
+          ) : undefined}
         />
+
+        {/* ── مركز الامتحان: الجاهزية قبل البدء ─────────────────────────────── */}
+        <Panel className="p-4 sm:p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <ProgressRing value={readiness.score} size={64} stroke={7} label={`جاهزية الامتحان ${readiness.score}%`}>
+                <span className="nums text-sm font-bold text-content">{readiness.score}%</span>
+              </ProgressRing>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-bold text-content">جاهزيتك للامتحان</h2>
+                  <Badge tone={readiness.tone}>{readiness.label}</Badge>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-content-muted">
+                  {readiness.hasData
+                    ? readiness.reasons.join(' · ')
+                    : 'أكمل جلسة تدريب أو محاكاة واحدة لتُحسب جاهزيتك.'}
+                </p>
+              </div>
+            </div>
+            {readiness.hasData && (
+              <div className="grid shrink-0 grid-cols-3 gap-2 text-center">
+                <div className="rounded-lg border border-border bg-surface-soft/60 px-2.5 py-2">
+                  <div className="nums text-sm font-bold text-content">
+                    {readiness.accuracy !== null ? `${readiness.accuracy}%` : '—'}
+                  </div>
+                  <div className="mt-0.5 text-[10px] leading-tight text-content-subtle">دقة 30 يوماً</div>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-soft/60 px-2.5 py-2">
+                  <div className="nums text-sm font-bold text-content">
+                    {readiness.examScore !== null ? `${readiness.examScore}%` : '—'}
+                  </div>
+                  <div className="mt-0.5 text-[10px] leading-tight text-content-subtle">متوسط المحاكاة</div>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-soft/60 px-2.5 py-2">
+                  <div className="nums text-sm font-bold text-content">
+                    {readiness.reviewHealth !== null ? `${readiness.reviewHealth}%` : '—'}
+                  </div>
+                  <div className="mt-0.5 text-[10px] leading-tight text-content-subtle">صحة المراجعة</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </Panel>
 
         <Panel className="p-5 sm:p-6">
           <div className="space-y-6">
@@ -459,6 +594,81 @@ export default function Exam({ profile, session, setActiveWork }) {
             </Button>
           </div>
         </Panel>
+
+        {/* ── سجل المحاكاة وتقرير المواد/الزمن ────────────────────────────── */}
+        <Disclosure
+          icon={History}
+          title="سجل المحاكاة"
+          description={summary.count
+            ? `${summary.count} محاكاة · متوسط ${summary.average}% · أفضل ${summary.best?.percentage}%`
+            : 'لم تخض محاكاة بعد — نتيجتك الأولى ستظهر هنا'}
+        >
+          {history.length === 0 ? (
+            <p className="text-sm text-content-muted">
+              ابدأ محاكاة قصيرة أعلاه، وسنحفظ نتيجتك ووقتك هنا لمتابعة تحسّنك.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+                <div className="rounded-lg border border-border bg-surface-soft/60 px-3 py-2">
+                  <div className="nums text-lg font-bold text-content">{summary.count}</div>
+                  <div className="text-[10px] text-content-subtle">محاكاة</div>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-soft/60 px-3 py-2">
+                  <div className="nums text-lg font-bold text-brand-ink">{summary.average}%</div>
+                  <div className="text-[10px] text-content-subtle">متوسط النتيجة</div>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-soft/60 px-3 py-2">
+                  <div className="nums text-lg font-bold text-success-ink">{summary.best?.percentage}%</div>
+                  <div className="text-[10px] text-content-subtle">أفضل نتيجة</div>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-soft/60 px-3 py-2">
+                  <div className="nums text-lg font-bold text-content">{formatTime(summary.last?.timeUsed || 0)}</div>
+                  <div className="text-[10px] text-content-subtle">زمن آخر محاكاة</div>
+                </div>
+              </div>
+
+              <ol className="divide-y divide-border/60" aria-label="آخر المحاكاة">
+                {history.slice(-4).reverse().map((ex, idx) => (
+                  <li key={`${ex.at}-${idx}`} className="flex items-center justify-between gap-3 py-2 text-xs">
+                    <span className="min-w-0 truncate text-content">
+                      {ex.subject || 'عام'}
+                      <span className="text-content-subtle"> · {formatDate(ex.at)}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      <span className="nums text-content-subtle">{formatTime(ex.timeUsed)}</span>
+                      <span className={`nums w-11 text-left font-bold ${
+                        ex.percentage >= 80 ? 'text-success-ink' : ex.percentage >= 60 ? 'text-warn-ink' : 'text-danger-ink'
+                      }`}>
+                        {ex.percentage}%
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              {subjectReport.length > 0 && (
+                <div>
+                  <h2 className="mb-2 text-xs font-bold text-content">تقرير المواد والزمن</h2>
+                  <ul className="space-y-1.5">
+                    {subjectReport.map((row) => (
+                      <li
+                        key={row.subject}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-surface-soft/50 px-3 py-2 text-xs"
+                      >
+                        <span className="min-w-0 truncate text-content">{row.subject}</span>
+                        <span className="nums shrink-0 text-content-muted">
+                          {row.count} محاولة · {row.minutes} د ·{' '}
+                          <span className="font-bold text-content">{row.average}%</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </Disclosure>
       </Page>
     );
   }
@@ -694,16 +904,63 @@ export default function Exam({ profile, session, setActiveWork }) {
               </div>
             </div>
 
-            <div className="flex gap-3 justify-center">
-              <Button variant="outline" onClick={handleReset} className="px-8">
+            <div className="flex flex-wrap gap-3 justify-center">
+              {result.wrong?.length > 0 && (
+                <Button variant="primary" onClick={startRetryWrong} className="px-8">
+                  <RotateCcw size={16} /> أعد المحاولة على الأخطاء ({result.wrong.length})
+                </Button>
+              )}
+              <Button
+                variant={result.wrong?.length > 0 ? 'outline' : 'primary'}
+                onClick={handleReset}
+                className="px-8"
+              >
                 امتحان جديد
               </Button>
-              <Button variant="primary" onClick={() => setActiveWork(null)} className="px-8">
+              <Button
+                variant="outline"
+                onClick={() => (switchTab ? switchTab('dashboard') : setActiveWork(null))}
+                className="px-8"
+              >
                 العودة للوحة
               </Button>
             </div>
           </div>
         </Panel>
+
+        {result.wrong?.length > 0 && (
+          <Disclosure
+            icon={AlertCircle}
+            title={`راجع أخطاءك (${result.wrong.length})`}
+            description="الإجابة الصحيحة والشرح لكل سؤال أخطأت فيه"
+          >
+            <ol className="space-y-4 text-right">
+              {result.wrong.map((w, idx) => (
+                <li key={idx} className="rounded-xl border border-border bg-surface-soft/50 p-3">
+                  <p className="text-sm font-semibold leading-relaxed text-content">
+                    {idx + 1}. {w.question}
+                  </p>
+                  <div className="mt-2 flex flex-col gap-1 text-xs">
+                    <p className="text-danger-ink">
+                      إجابتك:{' '}
+                      {w.userAnswerIndex >= 0
+                        ? (w.options?.[w.userAnswerIndex] ?? '—')
+                        : 'لم تُجب'}
+                    </p>
+                    <p className="text-success-ink">
+                      الصحيح: {w.options?.[w.correctIndex] ?? '—'}
+                    </p>
+                  </div>
+                  {w.explanation && (
+                    <p className="mt-2 rounded-lg bg-surface-card p-2 text-xs leading-relaxed text-content-muted">
+                      {w.explanation}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </Disclosure>
+        )}
       </Page>
     );
   }
