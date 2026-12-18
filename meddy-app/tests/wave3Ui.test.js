@@ -35,18 +35,23 @@ test('المشاركة تفضّل Web Share ثم النسخ بلا مكتبات'
 
 test('الاحتفال محصور في أول اجتياز أو مراجعة اليوم', () => {
   const src = read('src/features/learn/SessionPlayer.jsx');
+  const result = read('src/features/learn/SessionResult.jsx');
   assert.match(src, /const celebrate = passed && !isFree && !isRetry && \(result\.firstPass \|\| isReview\)/);
-  assert.match(src, /\{celebrate && <Celebration \/>\}/);
-  assert.equal(/\{passed && <Celebration \/>\}/.test(src), false, 'لا احتفال على كل إجادة');
+  assert.match(src, /celebrate=\{celebrate\}/);
+  assert.match(result, /\{celebrate && <Celebration \/>\}/);
+  assert.equal(/\{passed && <Celebration \/>\}/.test(result), false, 'لا احتفال على كل إجادة');
 });
 
 test('نتيجة الجلسة والامتحان والسلسلة تعرض بطاقة المشاركة', () => {
   const session = read('src/features/learn/SessionPlayer.jsx');
-  assert.match(session, /import ShareCard from '\.\.\/\.\.\/components\/ui\/ShareCard'/);
-  assert.match(session, /شارك إنجازك/);
-  assert.match(session, /<ShareCard[\s\S]{0,120}open=\{shareOpen\}/);
+  const result = read('src/features/learn/SessionResult.jsx');
+  assert.match(session, /import SessionResult from '\.\/SessionResult'/);
+  assert.match(session, /<SessionResult/);
+  assert.match(result, /import ShareCard from '\.\.\/\.\.\/components\/ui\/ShareCard'/);
+  assert.match(result, /شارك إنجازك/);
+  assert.match(result, /<ShareCard[\s\S]{0,120}open=\{shareOpen\}/);
 
-  const exam = read('src/components/Exam.jsx');
+  const exam = read('src/components/ExamResults.jsx');
   assert.match(exam, /import ShareCard from '\.\/ui\/ShareCard'/);
   assert.match(exam, /شارك نتيجتك/);
   assert.match(exam, /<ShareCard[\s\S]{0,120}title="نتيجة المحاكاة"/);

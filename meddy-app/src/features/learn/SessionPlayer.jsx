@@ -1,13 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Heart, CheckCircle2, XCircle, RotateCcw, Sparkles, BookmarkPlus, Info, PartyPopper,
-  ChevronDown, Bot, HelpCircle, Share2,
+  ArrowLeft, Heart, CheckCircle2, XCircle, Sparkles,
+  Info, Bot, HelpCircle,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import Celebration from '../../components/ui/Celebration';
-import ShareCard from '../../components/ui/ShareCard';
+import SessionResult from './SessionResult';
 import {
   completeSession, completeChallenge, completeDailyChallenge,
   loseHeart, getProgress, addMistakes, getMaxHearts, getLevel, recordAttempt,
@@ -17,7 +16,7 @@ import { syncLesson } from './sync';
 import { recordReview, markReviewDone, getReviewCards } from './srs';
 import { pushReviewCards } from './srsCloud';
 import { saveResume, clearResume } from './sessionResume';
-import { optionLetter, sessionPurpose } from './sessionCopy';
+import { optionLetter, sessionPurpose, correctLabel } from './sessionCopy';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
 import { feedback } from '../../lib/feedback';
@@ -42,26 +41,6 @@ function shuffleById(id, arr) {
   return a;
 }
 
-function answerLabel(question, picked) {
-  if (picked === null || picked === undefined) return '—';
-  if (question.type === 'tf') {
-    const idx = typeof question.answer === 'boolean' ? (question.answer ? 0 : 1) : question.answer;
-    return picked === idx ? 'صح' : 'خطأ';
-  }
-  if (question.type === 'mcq' || question.type === 'term') return question.options?.[picked] ?? '—';
-  return 'مطابقة';
-}
-
-function correctLabel(question) {
-  if (question.type === 'tf') {
-    const idx = typeof question.answer === 'boolean' ? (question.answer ? 0 : 1) : question.answer;
-    return idx === 0 ? 'صح' : 'خطأ';
-  }
-  if (question.type === 'mcq' || question.type === 'term') return question.options?.[question.answer] ?? '—';
-  if (question.type === 'matching') return question.pairs?.map((p) => `${p.left} → ${p.right}`).join(' · ');
-  return '—';
-}
-
 export default function SessionPlayer({
   subject, session, userId, mode = 'normal', onBack, onActivity, onNext, onReviewWrong, onAsk,
   initialIndex = 0, initialAnswers = [],
@@ -81,19 +60,12 @@ export default function SessionPlayer({
   const [hearts, setHearts] = useState(() => getProgress().hearts);
   const [phase, setPhase] = useState('quiz'); // quiz | result
   const [result, setResult] = useState(null);
-  const [selectedBank, setSelectedBank] = useState({});
-  const [savedBank, setSavedBank] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
 
   const answersRef = useRef(initialAnswers);
   const heartLostRef = useRef(false);
 
   const maxHearts = getMaxHearts(getLevel(getProgress().xp));
   const question = questions[index];
-  const wrongQuestions = useMemo(() => {
-    const wrongIds = new Set(answers.filter((a) => !a.correct).map((a) => a.qid));
-    return questions.filter((q) => wrongIds.has(q.id));
-  }, [answers, questions]);
 
   /** الجلسة التالية في نفس المادة (للجلسات العادية فقط). */
   const nextSession = useMemo(() => {
@@ -201,8 +173,6 @@ export default function SessionPlayer({
     }
 
     const wrong = questions.filter((q) => answered.some((a) => a.qid === q.id && !a.correct));
-    const preselect = {};
-    wrong.forEach((q) => { preselect[q.id] = true; });
 
     if (isReview && answered.length === total) markReviewDone();
 
@@ -216,8 +186,6 @@ export default function SessionPlayer({
       total, answered: answered.length, correct, score, passed,
       awardedXp, firstPass, already, wrong,
     });
-    setSelectedBank(preselect);
-    setSavedBank(false);
     setPhase('result');
     track('session_complete', {
       kind: mode, score, passed, firstPass, xp: awardedXp, answered: answered.length, total,
@@ -310,15 +278,14 @@ export default function SessionPlayer({
     setHearts(getProgress().hearts);
   };
 
-  const saveToBank = () => {
-    const selected = wrongQuestions.filter((q) => selectedBank[q.id]);
+  const saveToBank = (selected) => {
     if (!selected.length) {
       toast.info('لم تحدد أي سؤال');
-      return;
+      return false;
     }
     addMistakes(selected.map((q) => ({ ...q, subjectId: subject?.id || q.subjectId })));
-    setSavedBank(true);
     toast.success(`تم حفظ ${selected.length} سؤال في بنك الأخطاء`);
+    return true;
   };
 
   /* ── شاشة النتيجة ──────────────────────────────────────────────────────── */
@@ -347,155 +314,34 @@ export default function SessionPlayer({
       note = 'تحتاج 60% للنجاح.';
     }
 
-    const canReviewWrong = result.wrong.length > 0 && typeof onReviewWrong === 'function';
     // تحفيز هادئ: احتفال فقط عند أول اجتياز أو مراجعة اليوم — لا على كل إعادة.
     const celebrate = passed && !isFree && !isRetry && (result.firstPass || isReview);
+    const subjectLabel = subject?.ar || (isReview ? 'مراجعة اليوم' : '');
 
     return (
-      <div className="max-w-2xl mx-auto space-y-4 pb-8" dir="rtl">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft size={16} /> رجوع</Button>
-          <span className="text-xs text-content-subtle">{subject?.ar || (isReview ? 'مراجعة اليوم' : '')}</span>
-        </div>
-
-        <m.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative">
-          {celebrate && <Celebration />}
-          <Card variant="elevated" className="p-6 text-center space-y-3 relative overflow-hidden" hover={false}>
-            <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center ${passed ? 'bg-accent/10 text-accent' : 'bg-danger/10 text-danger'}`}>
-              {passed ? <CheckCircle2 size={34} /> : <XCircle size={34} />}
-            </div>
-            <h1 className="text-2xl font-extrabold text-content">{title}</h1>
-            <p className="text-sm text-content-muted">
-              {result.correct} من {result.answered} إجابة صحيحة
-            </p>
-
-            <div className="flex items-center justify-center gap-6 py-2">
-              <div>
-                <div className="text-3xl font-black nums" style={{ color: passed ? 'var(--accent)' : 'var(--danger)' }}>{result.score}%</div>
-                <div className="text-[10px] text-content-subtle">النتيجة</div>
-              </div>
-              <div className="w-px h-10 bg-border" />
-              <div>
-                <div className="text-3xl font-black nums text-brand">{result.awardedXp || 0}</div>
-                <div className="text-[10px] text-content-subtle">XP</div>
-              </div>
-              {!noHearts && (
-                <>
-                  <div className="w-px h-10 bg-border" />
-                  <div>
-                    <div className="text-3xl font-black nums text-danger">{hearts}/{maxHearts}</div>
-                    <div className="text-[10px] text-content-subtle">القلوب</div>
-                  </div>
-                </>
-              )}
-            </div>
-
-            {note && <p className="text-[11px] text-content-subtle">{note}</p>}
-
-            <div className="flex gap-2 justify-center flex-wrap pt-1">
-              {passed && nextSession && typeof onNext === 'function' ? (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    track('next_session_click', { kind: mode, score: result.score });
-                    onNext(nextSession);
-                  }}
-                >
-                  <ArrowLeft size={15} /> الجلسة التالية
-                </Button>
-              ) : !passed && canReviewWrong ? (
-                <Button variant="primary" size="sm" onClick={() => onReviewWrong(result.wrong)}>
-                  <RotateCcw size={15} /> راجع أخطاءك الآن
-                </Button>
-              ) : (
-                <Button variant="primary" size="sm" onClick={onBack}>رجوع</Button>
-              )}
-
-              {passed && canReviewWrong && (
-                <Button variant="outline" size="sm" onClick={() => onReviewWrong(result.wrong)}>
-                  <RotateCcw size={15} /> راجع الأخطاء
-                </Button>
-              )}
-
-              <Button variant="outline" size="sm" onClick={retry}><RotateCcw size={15} /> إعادة</Button>
-
-              {passed && (
-                <Button variant="ghost" size="sm" onClick={() => setShareOpen(true)}>
-                  <Share2 size={15} /> شارك إنجازك
-                </Button>
-              )}
-
-              {onActivity && passed && !isDaily && !isReview && !isRetry && !isFree && (
-                <Button variant="ghost" size="sm" onClick={() => onActivity('rapid')}>
-                  <Sparkles size={15} /> نشاط سريع
-                </Button>
-              )}
-            </div>
-          </Card>
-        </m.div>
-
-        {result.wrong.length > 0 ? (
-          <details className="group rounded-xl border border-border bg-surface-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 [&::-webkit-details-marker]:hidden">
-              <span className="flex items-center gap-2 text-sm font-bold text-content">
-                <BookmarkPlus size={17} className="text-brand" /> تفاصيل الأخطاء
-                <span className="nums rounded bg-brand/10 px-1.5 text-[10px] text-brand">{result.wrong.length}</span>
-              </span>
-              <ChevronDown size={17} className="text-content-subtle transition-transform group-open:rotate-180" />
-            </summary>
-
-            <div className="space-y-3 border-t border-border p-4">
-              <p className="text-[11px] text-content-muted">احفظ ما تريد مراجعته في بنك الأخطاء.</p>
-
-              <div className="space-y-2 max-h-80 overflow-auto pr-1">
-                {result.wrong.map((q) => {
-                  const ans = answers.find((a) => a.qid === q.id);
-                  return (
-                    <label key={q.id} className="flex gap-2 items-start bg-surface-soft border border-border rounded-xl p-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        className="mt-1 accent-[var(--brand)]"
-                        checked={!!selectedBank[q.id]}
-                        onChange={(e) => setSelectedBank((s) => ({ ...s, [q.id]: e.target.checked }))}
-                      />
-                      <div className="space-y-1 min-w-0">
-                        <p className="text-sm font-semibold text-content leading-relaxed">{q.prompt}</p>
-                        <p className="text-[11px] text-danger">إجابتك: {answerLabel(q, ans?.picked)}</p>
-                        <p className="text-[11px] text-accent">الصحيح: {correctLabel(q)}</p>
-                        <p className="text-[11px] text-content-muted leading-relaxed">{q.explanation}</p>
-                        {q.source && <p className="text-[10px] text-content-subtle">المصدر: {q.source}</p>}
-                      </div>
-                    </label>
-                  );
-                })}
-              </div>
-
-              <div className="flex justify-end">
-                <Button variant={savedBank ? 'ghost' : 'primary'} size="sm" onClick={saveToBank} disabled={savedBank}>
-                  <BookmarkPlus size={15} /> {savedBank ? 'تم الحفظ' : 'حفظ المحدد'}
-                </Button>
-              </div>
-            </div>
-          </details>
-        ) : (
-          <p className="flex items-center justify-center gap-2 text-xs text-content-muted">
-            <PartyPopper size={15} className="text-accent" /> لا أخطاء في هذه الجلسة
-          </p>
-        )}
-
-        <ShareCard
-          open={shareOpen}
-          onClose={() => setShareOpen(false)}
-          title={title}
-          subtitle={subject?.ar || (isReview ? 'مراجعة اليوم' : 'جلسة تدريب')}
-          stats={[
-            { label: 'النتيجة', value: `${result.score}%` },
-            { label: 'صحيحة', value: `${result.correct}/${result.answered}` },
-            ...(result.awardedXp > 0 ? [{ label: 'XP', value: `+${result.awardedXp}` }] : []),
-          ]}
-        />
-      </div>
+      <SessionResult
+        result={result}
+        title={title}
+        note={note}
+        passed={passed}
+        celebrate={celebrate}
+        subjectLabel={subjectLabel}
+        mode={mode}
+        hearts={hearts}
+        maxHearts={maxHearts}
+        showHearts={!noHearts}
+        nextSession={nextSession}
+        onNext={typeof onNext === 'function' ? (s) => {
+          track('next_session_click', { kind: mode, score: result.score });
+          onNext(s);
+        } : undefined}
+        onBack={onBack}
+        onReviewWrong={onReviewWrong}
+        onRetry={retry}
+        onActivity={onActivity}
+        answers={answers}
+        onSaveToBank={saveToBank}
+      />
     );
   }
 

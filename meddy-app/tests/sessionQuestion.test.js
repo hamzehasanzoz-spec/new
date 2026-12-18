@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { safeRead } from './helpers/sourceScan.js';
-import { optionLetter, sessionPurpose } from '../src/features/learn/sessionCopy.js';
+import { optionLetter, sessionPurpose, answerLabel, correctLabel } from '../src/features/learn/sessionCopy.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -22,6 +22,21 @@ test('sessionPurpose يشرح سبب الجلسة لكل نمط', () => {
   assert.match(sessionPurpose('free'), /بدون قلوب وبدون XP/);
 });
 
+test('answerLabel وcorrectLabel يعرضان نص الإجابة لكل نوع', () => {
+  assert.equal(answerLabel({ type: 'tf', answer: true }, 0), 'صح');
+  assert.equal(answerLabel({ type: 'tf', answer: true }, 1), 'خطأ');
+  assert.equal(answerLabel({ type: 'mcq', options: ['أ', 'ب'] }, 1), 'ب');
+  assert.equal(answerLabel({ type: 'mcq', options: ['أ', 'ب'] }, null), '—');
+  assert.equal(answerLabel({ type: 'matching' }, 0), 'مطابقة');
+  assert.equal(correctLabel({ type: 'tf', answer: false }), 'خطأ');
+  assert.equal(correctLabel({ type: 'mcq', options: ['أ', 'ب'], answer: 0 }), 'أ');
+  assert.equal(
+    correctLabel({ type: 'matching', pairs: [{ left: 'A', right: '1' }, { left: 'B', right: '2' }] }),
+    'A → 1 · B → 2',
+  );
+  assert.equal(correctLabel({ type: 'term' }), '—');
+});
+
 test('شاشة السؤال: شارات خيارات واختصارات وتقدّم مقسّم وh1', () => {
   const src = safeRead(join(root, 'src/features/learn/SessionPlayer.jsx'));
   assert.match(src, /optionLetter\(i\)/, 'شارة حرف لكل خيار');
@@ -29,8 +44,10 @@ test('شاشة السؤال: شارات خيارات واختصارات وتقد
   assert.match(src, /<kbd[^>]*>1<\/kbd>[\s\S]{0,400}<kbd[^>]*>Enter<\/kbd>/, 'تلميح 1–4 وEnter');
   assert.match(src, /aria-label="تقدّم الجلسة"/, 'شريط تقدّم مقسّم مُعلن');
   assert.match(src, /<h1 className="sr-only">سؤال/, 'عنوان h1 مخفي لشاشة السؤال');
-  assert.match(src, /<h1 className="text-2xl font-extrabold text-content">\{title\}<\/h1>/, 'عنوان النتيجة h1');
   assert.match(src, /\{purpose\}/, 'سطر «لماذا هذه الجلسة؟»');
+
+  const result = safeRead(join(root, 'src/features/learn/SessionResult.jsx'));
+  assert.match(result, /<h1 className="text-2xl font-extrabold text-content">\{title\}<\/h1>/, 'عنوان النتيجة h1');
 });
 
 test('شاشة السؤال: «لا أعرف» بلا خسارة قلب والشرح يظهر للصحيح والخطأ', () => {

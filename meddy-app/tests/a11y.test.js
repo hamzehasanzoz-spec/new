@@ -239,7 +239,9 @@ test('كل مراحل الامتحان تحمل h1', () => {
   assert.match(exam, /<h1[^>]*>تحضير الامتحان\.\.\.<\/h1>/, 'مرحلة التحميل');
   assert.match(exam, /<h1 className="sr-only">محاكاة الامتحان<\/h1>/, 'أثناء الامتحان');
   assert.match(exam, /<h1[^>]*>الامتحان متوقف<\/h1>/, 'الامتحان المتوقف');
-  assert.match(exam, /<h1[^>]*>انتهى الامتحان!<\/h1>/, 'شاشة النتيجة');
+
+  const results = safeRead(join(root, 'src/components/ExamResults.jsx'));
+  assert.match(results, /<h1[^>]*>انتهى الامتحان!<\/h1>/, 'شاشة النتيجة');
 });
 
 test('شاشة المدرّب لها h1، ومجموعات المحادثات h2 لا h3', () => {

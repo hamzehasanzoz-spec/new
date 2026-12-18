@@ -25,3 +25,25 @@ export function sessionPurpose(mode, { passScore = 60, size = 0 } = {}) {
       return `جلسة من مسارك: ${count}أسئلة والنجاح ${passScore}%${passScore === 60 ? ' · قلب لكل خطأ' : ''}.`;
   }
 }
+
+/** نص خيار اختاره الطالب — يُستخدم في مراجعة الأخطاء. */
+export function answerLabel(question, picked) {
+  if (picked === null || picked === undefined) return '—';
+  if (question.type === 'tf') {
+    const idx = typeof question.answer === 'boolean' ? (question.answer ? 0 : 1) : question.answer;
+    return picked === idx ? 'صح' : 'خطأ';
+  }
+  if (question.type === 'mcq' || question.type === 'term') return question.options?.[picked] ?? '—';
+  return 'مطابقة';
+}
+
+/** الإجابة الصحيحة النصية لأي نوع سؤال. */
+export function correctLabel(question) {
+  if (question.type === 'tf') {
+    const idx = typeof question.answer === 'boolean' ? (question.answer ? 0 : 1) : question.answer;
+    return idx === 0 ? 'صح' : 'خطأ';
+  }
+  if (question.type === 'mcq' || question.type === 'term') return question.options?.[question.answer] ?? '—';
+  if (question.type === 'matching') return question.pairs?.map((p) => `${p.left} → ${p.right}`).join(' · ');
+  return '—';
+}

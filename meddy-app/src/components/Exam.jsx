@@ -20,11 +20,12 @@ import { getReviewCards } from '../features/learn/srs';
 import { examReadiness } from '../features/learn/insights';
 import { getExamHistory, getExamSummary, saveExamResult } from '../features/learn/examHistory';
 import {
-  Clock, AlertCircle, CheckCircle2, X, Flag, RefreshCcw,
-  Mail, Play, Pause, TrendingUp, ChevronRight, ChevronLeft,
-  ArrowRight, History, RotateCcw, Share2,
+  Clock, AlertCircle, CheckCircle2, X, Flag,
+  Play, Pause, ChevronRight, ChevronLeft,
+  ArrowRight, History,
 } from 'lucide-react';
-import ShareCard from './ui/ShareCard';
+import ExamResults from './ExamResults';
+import { formatClock } from '../lib/formatClock';
 
 const EXAM_PRESETS = [
   { label: 'قصير', sub: '30 سؤال - 45 د', numQuestions: 30, minutes: 45 },
@@ -61,7 +62,6 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
   const [batches, setBatches] = useState([]);
   const timerRef = useRef(null);
   const [result, setResult] = useState(null);
-  const [shareOpen, setShareOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   // سجل المحاكاة والجاهزية يُعاد حسابها عند كل محاكاة جديدة (examTick).
   const [examTick, setExamTick] = useState(0);
@@ -383,12 +383,6 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
     if (setActiveWork) setActiveWork({ type: 'مراجعة أخطاء الامتحان' });
   };
 
-  const formatTime = (sec) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
-
   const formatDate = (iso) => {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
@@ -625,7 +619,7 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
                   <div className="text-[10px] text-content-subtle">أفضل نتيجة</div>
                 </div>
                 <div className="rounded-lg border border-border bg-surface-soft/60 px-3 py-2">
-                  <div className="nums text-lg font-bold text-content">{formatTime(summary.last?.timeUsed || 0)}</div>
+                  <div className="nums text-lg font-bold text-content">{formatClock(summary.last?.timeUsed || 0)}</div>
                   <div className="text-[10px] text-content-subtle">زمن آخر محاكاة</div>
                 </div>
               </div>
@@ -638,7 +632,7 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
                       <span className="text-content-subtle"> · {formatDate(ex.at)}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
-                      <span className="nums text-content-subtle">{formatTime(ex.timeUsed)}</span>
+                      <span className="nums text-content-subtle">{formatClock(ex.timeUsed)}</span>
                       <span className={`nums w-11 text-left font-bold ${
                         ex.percentage >= 80 ? 'text-success-ink' : ex.percentage >= 60 ? 'text-warn-ink' : 'text-danger-ink'
                       }`}>
@@ -684,7 +678,7 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
           </div>
           <h1 className="text-2xl font-bold text-content mb-2">الامتحان متوقف</h1>
           <p className="text-content-muted text-sm mb-8">
-            الوقت المتبقي: <span className="font-mono font-bold text-brand">{formatTime(timeLeft)}</span>
+            الوقت المتبقي: <span className="font-mono font-bold text-brand">{formatClock(timeLeft)}</span>
           </p>
           <div className="flex gap-3 justify-center">
             <Button variant="outline" onClick={handleReset} className="px-6">
@@ -720,7 +714,7 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
         <Panel className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className={`font-mono text-2xl font-bold px-5 py-2 rounded-2xl tabular-nums ${timeColorClass}`}>
-              {formatTime(timeLeft)}
+              {formatClock(timeLeft)}
             </div>
             <Button 
               variant="outline" 
@@ -868,118 +862,14 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
   }
 
   if (stage === 'results') {
-    const percentage = result.percentage;
-    const performance = percentage >= 80 ? 'ممتاز' : percentage >= 60 ? 'جيد' : 'يحتاج مراجعة';
-    const performanceColor = percentage >= 80 ? 'text-accent bg-accent/10' : percentage >= 60 ? 'text-warn bg-warn/10' : 'text-danger bg-danger/10';
-
     return (
-      <Page width="narrow">
-        <Panel className="p-6 sm:p-8 text-center">
-          <div className="flex flex-col items-center justify-center">
-            <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 ${performanceColor}`}>
-              <TrendingUp size={32} />
-            </div>
-            
-            <h1 className="text-2xl font-bold text-content mb-2">انتهى الامتحان!</h1>
-            <div className="text-6xl font-black text-brand mb-2 tabular-nums">{percentage}%</div>
-            <p className="text-lg text-content-muted mb-8">
-              {percentage >= 80 ? 'أداء متميز! لقد أتقنت هذه المادة' : 
-              percentage >= 60 ? 'أداء جيد، يمكنك تحسينه أكثر' : 'يحتاج إلى مراجعة إضافية للمادة'}
-            </p>
-
-            <div className="grid grid-cols-2 gap-4 mb-8 text-left">
-              <div className="p-4 rounded-xl bg-surface-soft border border-border">
-                <div className="text-xs text-content-muted uppercase">الصحيح</div>
-                <div className="text-2xl font-bold text-accent">{result.score}</div>
-              </div>
-              <div className="p-4 rounded-xl bg-surface-soft border border-border">
-                <div className="text-xs text-content-muted uppercase">الخطأ</div>
-                <div className="text-2xl font-bold text-danger">{result.total - result.score}</div>
-              </div>
-              <div className="p-4 rounded-xl bg-surface-soft border border-border">
-                <div className="text-xs text-content-muted uppercase">الوقت المستغرق</div>
-                <div className="text-2xl font-bold text-content">{formatTime(result.timeUsed)}</div>
-              </div>
-              <div className="p-4 rounded-xl bg-surface-soft border border-border">
-                <div className="text-xs text-content-muted uppercase">الأداء</div>
-                <div className="text-2xl font-bold">{performance}</div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3 justify-center">
-              {result.wrong?.length > 0 && (
-                <Button variant="primary" onClick={startRetryWrong} className="px-8">
-                  <RotateCcw size={16} /> أعد المحاولة على الأخطاء ({result.wrong.length})
-                </Button>
-              )}
-              <Button
-                variant={result.wrong?.length > 0 ? 'outline' : 'primary'}
-                onClick={handleReset}
-                className="px-8"
-              >
-                امتحان جديد
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => (switchTab ? switchTab('dashboard') : setActiveWork(null))}
-                className="px-8"
-              >
-                العودة للوحة
-              </Button>
-              <Button variant="ghost" onClick={() => setShareOpen(true)} className="px-8">
-                <Share2 size={16} /> شارك نتيجتك
-              </Button>
-            </div>
-          </div>
-        </Panel>
-
-        <ShareCard
-          open={shareOpen}
-          onClose={() => setShareOpen(false)}
-          title="نتيجة المحاكاة"
-          subtitle={subject || 'امتحان شامل'}
-          stats={[
-            { label: 'النتيجة', value: `${percentage}%` },
-            { label: 'صحيحة', value: `${result.score}/${result.total}` },
-            { label: 'الوقت', value: formatTime(result.timeUsed) },
-            { label: 'الأداء', value: performance },
-          ]}
-        />
-
-        {result.wrong?.length > 0 && (
-          <Disclosure
-            icon={AlertCircle}
-            title={`راجع أخطاءك (${result.wrong.length})`}
-            description="الإجابة الصحيحة والشرح لكل سؤال أخطأت فيه"
-          >
-            <ol className="space-y-4 text-right">
-              {result.wrong.map((w, idx) => (
-                <li key={idx} className="rounded-xl border border-border bg-surface-soft/50 p-3">
-                  <p className="text-sm font-semibold leading-relaxed text-content">
-                    {idx + 1}. {w.question}
-                  </p>
-                  <div className="mt-2 flex flex-col gap-1 text-xs">
-                    <p className="text-danger-ink">
-                      إجابتك:{' '}
-                      {w.userAnswerIndex >= 0
-                        ? (w.options?.[w.userAnswerIndex] ?? '—')
-                        : 'لم تُجب'}
-                    </p>
-                    <p className="text-success-ink">
-                      الصحيح: {w.options?.[w.correctIndex] ?? '—'}
-                    </p>
-                  </div>
-                  {w.explanation && (
-                    <p className="mt-2 rounded-lg bg-surface-card p-2 text-xs leading-relaxed text-content-muted">
-                      {w.explanation}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </Disclosure>
-        )}
-      </Page>
+      <ExamResults
+        result={result}
+        subject={subject}
+        onRetryWrong={startRetryWrong}
+        onReset={handleReset}
+        onDashboard={() => (switchTab ? switchTab('dashboard') : setActiveWork(null))}
+      />
     );
   }
 
