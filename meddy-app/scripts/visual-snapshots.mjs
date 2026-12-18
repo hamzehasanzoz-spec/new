@@ -88,6 +88,18 @@ const PORT = server.address().port;
 const BASE = `http://127.0.0.1:${PORT}`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// تأكيد أن خادم dist يرد فعلاً قبل إقلاع Chrome (أول اتصال قد يبطؤ على CI).
+for (let i = 0; i < 20; i += 1) {
+  try {
+    const probe = await fetch(`${BASE}/`);
+    if (probe.ok) break;
+  } catch {
+    /* الخادم لم يجهز بعد */
+  }
+  await sleep(150);
+}
+
 const profileDir = mkdtempSync(join(tmpdir(), 'meddy-visual-'));
 const DEBUG_PORT = 9400 + Math.floor(Math.random() * 400);
 const chrome = spawn(CHROME, [
@@ -361,13 +373,27 @@ try {
   };
 
   // تنقّل كامل بمعرّف استعلام فريد بدل navigate+reload (يتجنّب سباق التحميل على الأجهزة البطيئة).
+  // قد يرد Chrome بـ net::ERR_ABORTED أثناء إقلاعه على مضيف CI؛ نعيد المحاولة
+  // مرتين إضافيتين بعنوان جديد بدل إسقاط الوظيفة من أول محاولة.
   let navSeq = 0;
   const open = async (hash = '') => {
-    navSeq += 1;
-    const url = hash ? `${BASE}/?shot=${navSeq}#/${hash}` : `${BASE}/?shot=${navSeq}`;
-    const res = await send('Page.navigate', { url });
-    const failure = res?.error?.message || res?.result?.errorText;
-    if (failure) throw new Error(`تعذّر فتح ${url}: ${failure}`);
+    let lastFailure = '';
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      navSeq += 1;
+      const url = hash ? `${BASE}/?shot=${navSeq}#/${hash}` : `${BASE}/?shot=${navSeq}`;
+      const res = await send('Page.navigate', { url });
+      const failure = res?.error?.message || res?.result?.errorText;
+      if (!failure) return;
+      lastFailure = failure;
+      const retryable = /ERR_ABORTED|ERR_CONNECTION|ERR_EMPTY_RESPONSE|ERR_NETWORK|ERR_TIMED_OUT/i.test(failure);
+      if (!retryable || attempt === 3) {
+        throw new Error(`تعذّر فتح ${url}: ${failure}`);
+      }
+      console.warn(`إعادة محاولة فتح ${url} بعد ${failure} (${attempt}/3)`);
+      try { await send('Page.stopLoading'); } catch {}
+      await sleep(400 * attempt);
+    }
+    throw new Error(`تعذّر فتح الصفحة: ${lastFailure}`);
   };
   const SHELL_READY = `!!document.querySelector('main h1') && !!document.querySelector('.skip-link')`;
   const LANDING_READY = `!!document.querySelector('main h1') && !document.querySelector('.skip-link') && document.querySelector('main').innerText.includes('احجز مقعدك')`;
