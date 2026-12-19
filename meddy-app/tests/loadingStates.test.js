@@ -53,7 +53,7 @@ test('لوحة الإدارة وشاشة الأسئلة تعلنان حالات 
   const admin = read('src/features/admin/AdminModals.jsx');
   assert.match(admin, /<span role="status">جارٍ تحميل المعاينة\.\.\.<\/span>/);
 
-  const exam = read('src/components/Exam.jsx');
+  const exam = read('src/features/exam/ExamRunning.jsx');
   assert.match(exam, /جارٍ تحميل السؤال\.\.\./);
   assert.match(exam, /<p role="status"[^>]*>جارٍ تحميل المزيد من الأسئلة\.\.\.<\/p>/);
 

@@ -252,10 +252,14 @@ test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشا�
 });
 
 test('كل مراحل الامتحان تحمل h1', () => {
-  const exam = safeRead(join(root, 'src/components/Exam.jsx'));
-  assert.match(exam, /<h1[^>]*>تحضير الامتحان\.\.\.<\/h1>/, 'مرحلة التحميل');
-  assert.match(exam, /<h1 className="sr-only">محاكاة الامتحان<\/h1>/, 'أثناء الامتحان');
-  assert.match(exam, /<h1[^>]*>الامتحان متوقف<\/h1>/, 'الامتحان المتوقف');
+  const loading = safeRead(join(root, 'src/features/exam/ExamLoading.jsx'));
+  assert.match(loading, /<h1[^>]*>تحضير الامتحان\.\.\.<\/h1>/, 'مرحلة التحميل');
+
+  const running = safeRead(join(root, 'src/features/exam/ExamRunning.jsx'));
+  assert.match(running, /<h1 className="sr-only">محاكاة الامتحان<\/h1>/, 'أثناء الامتحان');
+
+  const paused = safeRead(join(root, 'src/features/exam/ExamPaused.jsx'));
+  assert.match(paused, /<h1[^>]*>الامتحان متوقف<\/h1>/, 'الامتحان المتوقف');
 
   const results = safeRead(join(root, 'src/components/ExamResults.jsx'));
   assert.match(results, /<h1[^>]*>انتهى الامتحان!<\/h1>/, 'شاشة النتيجة');

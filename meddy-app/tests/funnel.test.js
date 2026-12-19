@@ -27,7 +27,7 @@ test('حدث القمع الأساسي يُسجَّل حيث يحدث فعلاً
   assert.match(auth, /track\('auth_signup'/);
   assert.match(auth, /track\('auth_login'/);
 
-  const exam = read('src/components/Exam.jsx');
+  const exam = read('src/features/exam/useExam.js');
   assert.match(exam, /track\('exam_start'/);
   assert.match(exam, /track\('exam_complete'/);
 

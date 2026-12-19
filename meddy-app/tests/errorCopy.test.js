@@ -84,18 +84,19 @@ test('رسائل الخطأ المضمّنة تُعلَن لقارئ الشاش�
 });
 
 test('شاشة الامتحان لا تخلط بين الخطأ النصي والخطأ الكائني', () => {
-  const exam = read('src/components/Exam.jsx');
+  const hook = read('src/features/exam/useExam.js');
+  const setup = read('src/features/exam/ExamSetup.jsx');
   // SubjectSelect يرسم {error} كنص، وErrorState يقرأ .message/.title/.retryable.
-  assert.equal(/error=\{error\}/.test(exam), false, 'لا تمرير لكائن الخطأ إلى قائمة المواد');
-  assert.match(exam, /error=\{subjectError\}/);
-  assert.match(exam, /error=\{error\.message\}/);
-  assert.match(exam, /setError\(friendlyError\(err\)\)/);
-  assert.equal(/setError\('[^']*'\)/.test(exam), false, 'حالة error كائنية دائماً');
+  assert.equal(/error=\{error\}/.test(setup), false, 'لا تمرير لكائن الخطأ إلى قائمة المواد');
+  assert.match(setup, /error=\{subjectError\}/);
+  assert.match(setup, /error=\{error\.message\}/);
+  assert.match(hook, /setError\(friendlyError\(err\)\)/);
+  assert.equal(/setError\('[^']*'\)/.test(hook), false, 'حالة error كائنية دائماً');
   // supabase يعيد { error } بدل أن يرمي؛ بلا الفحص يُعرض نجاح وهمي بقائمة فارغة.
-  assert.match(exam, /if \(subError\) throw subError/);
-  assert.match(exam, /if \(profError\) throw profError/);
+  assert.match(hook, /if \(subError\) throw subError/);
+  assert.match(hook, /if \(profError\) throw profError/);
   // فشل توليد الأسئلة وزر إعادته؛ فشل تحميل القوائم بلا زر «بدء الامتحان» مضلّل.
-  assert.match(exam, /setSetupError\(\{ \.\.\.friendlyError\(err\), retryable: false \}\)/);
+  assert.match(hook, /setSetupError\(\{ \.\.\.friendlyError\(err\), retryable: false \}\)/);
 });
 
 test('الدردشة تعرض خطأ التحميل عبر friendlyError بلا عبارة قديمة', () => {

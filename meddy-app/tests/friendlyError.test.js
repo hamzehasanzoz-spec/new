@@ -103,9 +103,11 @@ test('الدردشة لا تكتب التفاصيل التقنية في المح
 });
 
 test('الامتحان يعرض خطأ مفهوماً ويشرح الدفعات الناقصة', () => {
-  const exam = read('src/components/Exam.jsx');
-  assert.match(exam, /setError\(friendlyError\(err\)\)/);
-  assert.match(exam, /title=\{error\.title\}/);
-  assert.match(exam, /onRetry=\{error\.retryable \? handleStart : undefined\}/);
-  assert.match(exam, /تعذّر تحميل بعض الأسئلة/);
+  const hook = read('src/features/exam/useExam.js');
+  const setup = read('src/features/exam/ExamSetup.jsx');
+  const running = read('src/features/exam/ExamRunning.jsx');
+  assert.match(hook, /setError\(friendlyError\(err\)\)/);
+  assert.match(setup, /title=\{error\.title\}/);
+  assert.match(setup, /onRetry=\{error\.retryable \? handleStart : undefined\}/);
+  assert.match(running, /تعذّر تحميل بعض الأسئلة/);
 });
