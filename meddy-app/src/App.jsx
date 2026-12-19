@@ -56,7 +56,6 @@ export default function App() {
   });
   const [activeWork, setActiveWork] = useState(null);
   const [waitlistStatus, setWaitlistStatus] = useState('none');
-  const [waitlistName, setWaitlistName] = useState('');
   const [showLanding, setShowLanding] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
@@ -240,7 +239,7 @@ export default function App() {
         <OfflineBanner />
         <Suspense fallback={<ScreenFallback />}>
           <Waitlist
-            onSuccess={(name) => setWaitlistName(name)}
+            onSuccess={() => {}}
             onBack={() => setWaitlistStatus('none')}
             onLoginClick={() => {
               setShowLanding(false);
