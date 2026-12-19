@@ -208,7 +208,10 @@ export default function Dashboard({ profile, session, switchTab }) {
         </Panel>
       )}
 
-      {/* ── البطاقة المسيطرة: التالي في مسارك ─────────────────────────────── */}
+      {/* ── شبكة سطح المكتب: المحتوى الأساسي + لمحة جانبية ─────────────────── */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+          {/* ── البطاقة المسيطرة: التالي في مسارك ─────────────────────────────── */}
       <Panel className="relative overflow-hidden p-5 sm:p-6">
         <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -335,49 +338,49 @@ export default function Dashboard({ profile, session, switchTab }) {
         )}
       </Panel>
 
-      {/* ── خطتك وتقدّمك: كل التفاصيل خلف فتحة واحدة ─────────────────────── */}
-      <Disclosure
-        icon={TrendingUp}
-        title="خطتك وتقدّمك"
-        description="عدّاد الامتحان، خطة الأسبوع، وأرقامك"
-      >
-        <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+        </div>
+
+        <aside
+          aria-label="لمحة سريعة"
+          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
+          <div className="space-y-4 lg:sticky lg:top-6">
             <ExamCountdown />
             <WeeklyPlan />
-          </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-soft/50 px-4 py-3">
-            <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
-            <StatusItem
-              icon={Heart}
-              tone="text-danger"
-              value={`${progress.hearts}/${maxHearts}`}
-              label="قلوب"
-              hint={heartTimer != null ? `بعد ${Math.ceil(heartTimer / 60)} د` : null}
-            />
-            <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
-            <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
-          </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">
+              <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
+              <StatusItem
+                icon={Heart}
+                tone="text-danger"
+                value={`${progress.hearts}/${maxHearts}`}
+                label="قلوب"
+                hint={heartTimer != null ? `بعد ${Math.ceil(heartTimer / 60)} د` : null}
+              />
+              <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
+              <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
+            </div>
 
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: 'insights', label: 'رؤى التعلّم', icon: Activity },
-              { id: 'exam', label: 'محاكاة الامتحان', icon: Clock },
-              { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle },
-            ].map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => switchTab?.(id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-3 py-1.5 text-xs font-semibold text-content-muted transition-colors hover:border-brand/30 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
-              >
-                <Icon size={14} aria-hidden="true" /> {label}
-              </button>
-            ))}
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'insights', label: 'رؤى التعلّم', icon: Activity },
+                { id: 'exam', label: 'محاكاة الامتحان', icon: Clock },
+                { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle },
+              ].map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => switchTab?.(id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-3 py-1.5 text-xs font-semibold text-content-muted transition-colors hover:border-brand/30 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+                >
+                  <Icon size={14} aria-hidden="true" /> {label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </Disclosure>
+        </aside>
+
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
 
       {/* ── تفاصيل اختيارية ──────────────────────────────────────────────── */}
       <Disclosure
@@ -453,6 +456,8 @@ export default function Dashboard({ profile, session, switchTab }) {
           </div>
         </div>
       </Disclosure>
+        </div>
+      </div>
     </Page>
   );
 }

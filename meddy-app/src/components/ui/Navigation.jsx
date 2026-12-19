@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { t } from '../../lib/i18n';
+import Logo from '../Logo';
 import {
   Activity,
   Home,
@@ -11,10 +12,10 @@ import {
   User,
   BarChart2,
   ShieldAlert,
-  Menu,
   LogOut,
-  X,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 const MAIN_TABS = [
@@ -39,44 +40,27 @@ function iconColor(tab, isActive) {
   return tab.color;
 }
 
-function NavItem({ tab, isActive, onClick, compact = false }) {
+/** عنصر التنقل السفلي على الجوال. */
+function NavItem({ tab, isActive, onClick }) {
   const Icon = tab.icon;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={isActive ? 'page' : undefined}
-      className={
-        compact
-          ? 'flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl transition-colors duration-200'
-          : `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
-              isActive
-                ? 'bg-brand/10 text-brand border border-brand/20'
-                : 'text-content-muted hover:bg-surface hover:text-content-default'
-            }`
-      }
+      className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl transition-colors duration-200"
     >
       <span
-        className={
-          compact
-            ? `w-9 h-9 flex items-center justify-center rounded-full border transition-all duration-200 ${
-                isActive ? 'bg-brand/10 border-brand/25' : 'bg-surface-soft border-border/40'
-              }`
-            : 'w-5 h-5 flex items-center justify-center shrink-0'
-        }
+        className={`w-9 h-9 flex items-center justify-center rounded-full border transition-all duration-200 ${
+          isActive ? 'bg-brand/10 border-brand/25' : 'bg-surface-soft border-border/40'
+        }`}
       >
         <Icon size={18} color={iconColor(tab, isActive)} />
       </span>
       <span
-        className={
-          compact
-            ? `w-full text-center text-[10px] leading-none font-bold truncate whitespace-nowrap ${
-                isActive ? 'text-brand' : 'text-content-muted'
-              }`
-            : isActive
-              ? 'font-bold'
-              : 'font-medium'
-        }
+        className={`w-full text-center text-[10px] leading-none font-bold truncate whitespace-nowrap ${
+          isActive ? 'text-brand' : 'text-content-muted'
+        }`}
       >
         {t('nav.' + tab.id)}
       </span>
@@ -84,18 +68,70 @@ function NavItem({ tab, isActive, onClick, compact = false }) {
   );
 }
 
-export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = false, onSignOut, collapsed, onCollapseChange }) {
+/**
+ * عنصر الشريط الجانبي على سطح المكتب.
+ * في الوضع المضغوط يبقى الاسم مقروءاً لقارئ الشاشة عبر sr-only، ويظهر
+ * كتلميح عند المرور بالفأرة — فلا يفقد الزر اسمه أبداً.
+ */
+function RailItem({ tab, isActive, collapsed, onClick }) {
+  const Icon = tab.icon;
+  const label = t('nav.' + tab.id);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={isActive ? 'page' : undefined}
+      title={collapsed ? label : undefined}
+      className={`group flex w-full items-center gap-3 rounded-xl border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
+        collapsed ? 'justify-center px-0 py-2' : 'px-3 py-2'
+      } ${
+        isActive
+          ? 'border-brand/20 bg-brand/10 text-brand'
+          : 'border-transparent text-content-muted hover:bg-surface-soft hover:text-content'
+      }`}
+    >
+      <span
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+          isActive ? 'border-brand/20 bg-brand/10' : 'border-border/60 bg-surface-soft'
+        }`}
+      >
+        <Icon size={18} color={iconColor(tab, isActive)} />
+      </span>
+      <span className={collapsed ? 'sr-only' : 'truncate text-sm font-semibold'}>{label}</span>
+    </button>
+  );
+}
+
+function RailGroup({ label, items, activeTab, collapsed, switchTab }) {
+  return (
+    <div role="group" aria-label={label}>
+      {!collapsed && (
+        <div aria-hidden="true" className="px-3 pb-1 pt-2 text-[10px] font-extrabold uppercase tracking-wider text-content-subtle">
+          {label}
+        </div>
+      )}
+      <div className="space-y-1">
+        {items.map((tab) => (
+          <RailItem
+            key={tab.id}
+            tab={tab}
+            isActive={activeTab === tab.id}
+            collapsed={collapsed}
+            onClick={() => switchTab(tab.id)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function Navigation({
+  activeTab, switchTab, isMobile, isAdmin = false, onSignOut,
+  collapsed, onCollapseChange, canCollapse = false, utilities,
+}) {
   const studyTabs = isAdmin
     ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#7C3AED' }]
     : STUDY_TABS;
-
-  const reopenRef = useRef(null);
-
-  // عند طيّ القائمة يختفي زر الطيّ معها، فننقل التركيز إلى زر التوسيع
-  // كي لا يفقده مستخدمو لوحة المفاتيح.
-  useEffect(() => {
-    if (collapsed) reopenRef.current?.focus?.({ preventScroll: true });
-  }, [collapsed]);
 
   return (
     <>
@@ -114,7 +150,6 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
                   tab={tab}
                   isActive={activeTab === tab.id}
                   onClick={() => switchTab(tab.id)}
-                  compact
                 />
               ))}
             </div>
@@ -122,123 +157,91 @@ export default function Navigation({ activeTab, switchTab, isMobile, isAdmin = f
         </nav>
       )}
 
-      {/* الشريط الجانبي لسطح المكتب */}
+      {/* الشريط الجانبي الدائم لسطح المكتب */}
       {!isMobile && (
-        <>
-          <aside
-            id="desktop-sidebar"
-            aria-label="القائمة الجانبية"
-            aria-hidden={collapsed || undefined}
-            style={{
-              position: 'fixed',
-              top: '80px',
-              right: 0,
-              bottom: 0,
-              zIndex: 150,
-              width: '280px',
-              backgroundColor: 'var(--surface-card)',
-              borderLeft: '1px solid var(--surface-border)',
-              boxShadow: 'var(--shadow-xl)',
-              display: 'flex',
-              flexDirection: 'column',
-              transform: collapsed ? 'translateX(280px)' : 'translateX(0)',
-              // visibility يمنع وصول Tab إلى عناصر مخفية خارج الشاشة،
-              // ويبقى الانتقال مرئياً لأن visibility تتغيّر في نهاية المدّة.
-              visibility: collapsed ? 'hidden' : 'visible',
-              transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s',
-            }}
+        <aside
+          id="desktop-rail"
+          aria-label="التنقل الرئيسي"
+          data-rail={collapsed ? 'compact' : 'expanded'}
+          style={{
+            position: 'fixed',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 150,
+            width: collapsed ? '76px' : '248px',
+            backgroundColor: 'var(--surface-card)',
+            borderLeft: '1px solid var(--surface-border)',
+            boxShadow: 'var(--shadow-xl)',
+            display: 'flex',
+            flexDirection: 'column',
+            transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
+          <div className={`flex h-16 shrink-0 items-center border-b border-border ${collapsed ? 'justify-center px-2' : 'px-4'}`}>
+            <Logo size={30} showText={!collapsed} />
+          </div>
+
+          <nav
+            aria-label="أقسام التطبيق"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2.5 space-y-2"
           >
-            <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
-              <span className="text-sm font-extrabold text-content-default">القائمة</span>
-              <button
-                type="button"
-                onClick={() => onCollapseChange?.(true)}
-                title="إغلاق القائمة"
-                aria-label="إغلاق القائمة"
-                className="w-8 h-8 rounded-lg bg-surface-soft border border-border text-content-subtle hover:text-danger transition-all duration-200 flex items-center justify-center"
-              >
-                <X size={16} />
-              </button>
-            </div>
+            <RailGroup
+              label="الرئيسية"
+              items={MAIN_TABS}
+              activeTab={activeTab}
+              collapsed={collapsed}
+              switchTab={switchTab}
+            />
+            <div className="border-t border-border/70" aria-hidden="true" />
+            <RailGroup
+              label="الدراسة"
+              items={studyTabs}
+              activeTab={activeTab}
+              collapsed={collapsed}
+              switchTab={switchTab}
+            />
+          </nav>
 
-            {!collapsed && (
-              <nav
-                className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3"
-                aria-label="القائمة الرئيسية"
-              >
-                <div className="mb-4">
-                  <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الرئيسية</h6>
-                  <div className="space-y-1">
-                    {MAIN_TABS.map((tab) => (
-                      <NavItem
-                        key={tab.id}
-                        tab={tab}
-                        isActive={activeTab === tab.id}
-                        onClick={() => switchTab(tab.id)}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mb-4">
-                  <h6 className="text-[10px] font-extrabold text-content-subtle uppercase px-3 mb-2 tracking-wider">الدراسة</h6>
-                  <div className="space-y-1">
-                    {studyTabs.map((tab) => (
-                      <NavItem
-                        key={tab.id}
-                        tab={tab}
-                        isActive={activeTab === tab.id}
-                        onClick={() => switchTab(tab.id)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </nav>
+          <div className="shrink-0 space-y-1 border-t border-border p-2.5">
+            {utilities && (
+              <div className={`flex pb-1 ${collapsed ? 'justify-center' : 'justify-start'}`}>
+                {utilities}
+              </div>
             )}
+            <button
+              type="button"
+              onClick={onSignOut}
+              title={collapsed ? 'تسجيل الخروج' : undefined}
+              aria-label="تسجيل الخروج"
+              className={`flex w-full items-center gap-3 rounded-xl border border-transparent text-danger transition-colors hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40 ${
+                collapsed ? 'justify-center px-0 py-2.5' : 'px-3 py-2.5'
+              }`}
+            >
+              <LogOut size={18} />
+              <span className={collapsed ? 'sr-only' : 'text-sm font-semibold'}>تسجيل الخروج</span>
+            </button>
 
-            <div className="p-4 border-t border-border shrink-0">
+            {canCollapse && (
               <button
                 type="button"
-                onClick={onSignOut}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-danger/10 border border-danger/20 text-danger hover:bg-danger/20 transition-all duration-200 font-semibold text-sm"
+                onClick={() => onCollapseChange?.(!collapsed)}
+                aria-expanded={!collapsed}
+                aria-controls="desktop-rail"
+                aria-label={collapsed ? 'توسيع القائمة' : 'طيّ القائمة'}
+                title={collapsed ? 'توسيع القائمة' : 'طيّ القائمة'}
+                className={`flex w-full items-center gap-3 rounded-xl border border-transparent text-content-subtle transition-colors hover:bg-surface-soft hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
+                  collapsed ? 'justify-center px-0 py-2.5' : 'px-3 py-2.5'
+                }`}
               >
-                <LogOut size={18} />
-                <span>تسجيل الخروج</span>
+                {collapsed ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+                <span className={collapsed ? 'sr-only' : 'text-xs font-semibold'}>
+                  {collapsed ? 'توسيع القائمة' : 'طيّ القائمة'}
+                </span>
               </button>
-            </div>
-          </aside>
-
-          {collapsed && (
-            <button
-              ref={reopenRef}
-              type="button"
-              onClick={() => onCollapseChange?.(false)}
-              title="توسيع القائمة"
-              aria-label="توسيع القائمة"
-              aria-expanded={false}
-              aria-controls="desktop-sidebar"
-              style={{
-                position: 'fixed',
-                top: '96px',
-                right: '16px',
-                zIndex: 160,
-                width: '40px',
-                height: '40px',
-                borderRadius: '12px',
-                border: '1px solid var(--surface-border)',
-                backgroundColor: 'var(--surface-card)',
-                color: 'var(--brand)',
-                boxShadow: 'var(--shadow-lg)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <Menu size={20} />
-            </button>
-          )}
-        </>
+            )}
+          </div>
+        </aside>
       )}
     </>
   );

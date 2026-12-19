@@ -3,7 +3,7 @@ import { loadSupabase, hasStoredSession, hasRecoveryLink } from './lib/supabaseL
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import { bindLeaveGuard } from './lib/leaveGuard';
 import Logo from './components/Logo';
-import { useIsMobile } from './hooks/useMediaQuery';
+import { useIsMobile, useMediaQuery } from './hooks/useMediaQuery';
 import ThemeToggle from './components/ui/ThemeToggle';
 import { scrollBehavior } from './lib/motionPref';
 import { applyLang, t } from './lib/i18n';
@@ -105,7 +105,10 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const isMobile = useIsMobile();
+  const isWide = useMediaQuery('(min-width: 1280px)');
   const [collapsedDesktop, setCollapsedDesktop] = useState(false);
+  const railCollapsed = !isWide || collapsedDesktop;
+  const railWidth = railCollapsed ? 76 : 248;
 
   // إظهار التعريف المتحرك مرة واحدة بعد الدخول
   useEffect(() => {    if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
@@ -650,36 +653,25 @@ export default function App() {
         background: 'var(--surface-default)',
         direction: 'rtl',
       }}>
-        {/* واجهة سطح المكتب - الشريط الجانبي */}
+        {/* واجهة سطح المكتب — شريط جانبي دائم + شبكة محتوى */}
         {!isMobile && (
           <>
-            {/* رأس سطح المكتب مع زر الثيم */}
-            <header className="fixed inset-x-0 top-0 z-[200] bg-surface/90 backdrop-blur-md border-b border-border p-4">
-              <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Logo size={32} />
-                </div>
-                <div className="flex items-center gap-2">
-                  <ThemeToggle variant="icon" />
-                </div>
-              </div>
-            </header>
-
             <Navigation
               activeTab={activeTab}
               switchTab={switchTab}
               isMobile={false}
               isAdmin={profile?.role === 'admin'}
               onSignOut={() => handleSignOut()}
-              collapsed={collapsedDesktop}
+              collapsed={railCollapsed}
               onCollapseChange={setCollapsedDesktop}
+              canCollapse={isWide}
+              utilities={<ThemeToggle variant="icon" />}
             />
 
             <div style={{
-              paddingRight: collapsedDesktop ? '0' : '280px',
-              transition: 'padding-right 0.3s ease',
+              paddingRight: `${railWidth}px`,
+              transition: 'padding-right 0.25s ease',
               minHeight: '100vh',
-              marginTop: '80px',
             }}>
               {activeWork && (
                 <div style={{
@@ -695,12 +687,11 @@ export default function App() {
                 </div>
               )}
 
-              <main id="main-content" tabIndex={-1} style={{
-                maxWidth: 1200,
-                margin: '0 auto',
-                padding: '20px 24px',
-                position: 'relative',
-              }}>
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8"
+              >
                 <Suspense fallback={<ScreenFallback />}>
                   <ErrorBoundary>
                     <AnimatePresence mode="wait">

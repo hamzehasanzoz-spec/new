@@ -78,13 +78,17 @@ test('شارات الواجهة تستخدم ألوان الحبر لا الأل
   }
 });
 
-test('القائمة الجانبية المطوية تخرج من ترتيب التركيز', () => {
+test('الشريط الجانبي الدائم: متاح عند الطيّ ويُعلن حالته ويُطوى بلا فقدان التركيز', () => {
   const nav = safeRead(join(root, 'src/components/ui/Navigation.jsx'));
-  assert.match(nav, /aria-hidden=\{collapsed \|\| undefined\}/, 'تُخفى من شجرة الإتاحة عند الطيّ');
-  assert.match(nav, /visibility: collapsed \? 'hidden' : 'visible'/, 'visibility يمنع Tab إلى عناصر خارج الشاشة');
-  assert.match(nav, /transition: 'transform[^']*visibility/, 'الانتقال يشمل visibility كي لا تقفز القائمة');
-  assert.match(nav, /reopenRef\.current\?\.focus/, 'ينتقل التركيز إلى زر التوسيع بعد الطيّ');
-  assert.match(nav, /aria-controls="desktop-sidebar"/);
+  assert.match(nav, /id="desktop-rail"/, 'معرّف الشريط');
+  assert.match(nav, /aria-label="التنقل الرئيسي"/);
+  assert.match(nav, /data-rail=\{collapsed \? 'compact' : 'expanded'\}/, 'حالة الشريط معلنة');
+  assert.match(nav, /width: collapsed \? '76px' : '248px'/, 'عرض ثابت في الحالتين');
+  assert.match(nav, /aria-controls="desktop-rail"/, 'زر الطيّ يتحكم بالشريط');
+  assert.match(nav, /aria-expanded=\{!collapsed\}/, 'زر الطيّ يعلن الحالة');
+  assert.match(nav, /collapsed \? 'sr-only' : 'truncate text-sm font-semibold'/, 'الاسم يبقى مقروءاً عند الطيّ');
+  assert.match(nav, /title=\{collapsed \? label : undefined\}/, 'تلميح للفأرة عند الطيّ');
+  assert.equal(/aria-hidden=\{collapsed/.test(nav), false, 'الشريط لا يخرج من شجرة الإتاحة عند الطيّ');
 });
 
 test('حقول النموذج 16px على الجوال لمنع تكبير iOS التلقائي', () => {

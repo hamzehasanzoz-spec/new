@@ -6,19 +6,25 @@ import { safeRead } from './helpers/sourceScan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-test('الرئيسية تركّز على التالي ثم نبض اليوم ثم التفاصيل خلف الفتح', () => {
+test('الرئيسية تركّز على التالي ثم نبض اليوم ثم التفاصيل في شبكة سطح المكتب', () => {
   const src = safeRead(join(root, 'src/components/Dashboard.jsx'));
   assert.equal(/import DailyPlan/.test(src), false, 'لم تعد خطة اليوم المكرّرة مستوردة');
   assert.equal(/<h3\b/.test(src), false, 'لا عناوين h3 تحت h1');
 
   const hero = src.indexOf('البطاقة المسيطرة: التالي في مسارك');
   const pulse = src.indexOf('نبض اليوم: هدف XP + مراجعة + تحدي');
-  const details = src.indexOf('خطتك وتقدّمك: كل التفاصيل خلف فتحة واحدة');
-  assert.ok(hero > 0 && pulse > hero, 'نبض اليوم بعد البطاقة المسيطرة');
-  assert.ok(details > pulse, 'التفاصيل بعد نبض اليوم');
-  assert.ok(src.indexOf('<ExamCountdown') > details, 'عدّاد الامتحان داخل التفاصيل القابلة للفتح');
-  assert.ok(src.indexOf('<WeeklyPlan') > details, 'خطة الأسبوع داخل التفاصيل القابلة للفتح');
-  assert.ok(src.indexOf('title="الإنجازات والمكافآت"') > details, 'الإنجازات قسم ثالث');
+  const grid = src.indexOf('lg:grid-cols-[minmax(0,1fr)_320px]');
+  const aside = src.indexOf('<aside');
+  const asideEnd = src.indexOf('</aside>');
+  const achievements = src.indexOf('title="الإنجازات والمكافآت"');
+  assert.ok(grid > 0, 'شبكة سطح المكتب بعمودين');
+  assert.ok(hero > grid && pulse > hero, 'نبض اليوم بعد البطاقة المسيطرة داخل العمود الرئيسي');
+  assert.ok(aside > pulse && asideEnd > aside, 'اللمحة الجانبية بعد المحتوى العلوي');
+  assert.ok(src.indexOf('<ExamCountdown') > aside && src.indexOf('<ExamCountdown') < asideEnd, 'عدّاد الامتحان في اللمحة الجانبية');
+  assert.ok(src.indexOf('<WeeklyPlan') > aside && src.indexOf('<WeeklyPlan') < asideEnd, 'خطة الأسبوع في اللمحة الجانبية');
+  assert.ok(achievements > asideEnd, 'الإنجازات في العمود الرئيسي أسفل الشريط');
+  assert.match(src, /lg:col-start-2 lg:row-span-2 lg:row-start-1/, 'اللمحة تمتد بجانب العمودين');
+  assert.match(src, /lg:sticky lg:top-6/, 'اللمحة تثبت أثناء التمرير');
 });
 
 test('نبض اليوم يجمع الهدف والمراجعة والتحدي في شريط واحد', () => {
