@@ -3,6 +3,19 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-19 — الموجة 6: تقسيم الملفات الأربعة الكبيرة (`AdminDashboard` · `ChallengeHub` · `ChatCoach` · `App`)
+
+**تقسيم بلا تغيير سلوكي مع تحسينات وصولية صغيرة**
+- `ad0e1ee`: `src/components/AdminDashboard.jsx` (918 سطراً) صار منسّقاً رفيعاً (231 سطراً). الجلب والعمليات في `src/features/admin/useAdminData.js`، والتبويبات في `AdminOverview`/`AdminStudents`/`AdminSubjects`/`AdminFiles`/`AdminProfessors`/`AdminReview`، والنوافذ في `AdminModals.jsx`. التبويبات صارت `tablist`/`tab`/`tabpanel` بأسهم وHome/End وroving tabIndex و`aria-controls`. أُضيف خطأ تحميل `role="alert"` مع «إعادة المحاولة» و`aria-live` للتحديث، وكل العمليات تُرجع نجاحاً صريحاً وتغلق النافذة عند النجاح فقط مع منع الإرسال المزدوج.
+- `59df6f6`: `src/features/challenge/ChallengeHub.jsx` (524 سطراً) صار 107 أسطر. المنطق في `useChallengeHub.js` (الجلسات، المراجعة الذكية SRS، إعادة محاولة الأخطاء، النشاطات، طلب المدرّب)، واللوحات في `ReviewTodayPanel` و`WeakSubjectsPanel` و`DailyChallengePanel` و`SubjectChallenges` و`PracticePanel`.
+- `db8296c`: `src/components/ChatCoach.jsx` (520 سطراً) صار 84 سطراً. المنطق في `src/features/chat/useChatCoach.js`، والواجهة في `ChatSidebar` و`ChatHeader` و`ChatMessages` و`ChatComposer`. صفوف المحادثات أزرار حقيقية مع `focus-visible` و`aria-current`، والدرج الجوال يحتفظ بحوار `useDialogA11y`.
+- `4653e6a`: `src/App.jsx` (800 سطر) صار 303 أسطر. المصادقة في `src/features/app/useAppAuth.js`، وشاشة الدخول في `AuthScreen.jsx`، والهيكل في `AppLayout.jsx`، وهيكل الانتظار في `ScreenFallback.jsx`. `FloatingCoachPro` بقي كسولاً داخل `AppLayout`، و`addToast` يمرّ عبر ناقل الإشعارات الموحّد بدل حالة محلية بلا عارض.
+- `ab522ce`: إزالة حالة `waitlistName` الميتة من `App.jsx` (كانت تُضبط عند نجاح قائمة الانتظار ولا تُقرأ).
+
+**الاختبارات والتحقق**
+- اختبارات جديدة: `tests/adminUi.test.js` (6)، `tests/challengeUi.test.js` (4)، `tests/chatUi.test.js` (5)، `tests/appShell.test.js` (5)، مع تحديث اختبارات `a11y`/`errorCopy`/`loadingStates`/`friendlyError`/`motionPref`/`wave3Ui`/`insightsUi`/`emptyStates`/`funnel`/`authLazy`/`desktopRail`.
+- `npm test`: 428/428 · `npm run build`: ناجح · `npm run size`: 121.0 / 11.2 / 125.5 / 646.9 KB gzip (51 حزمة) · `npm run snapshots`: 11/11 · CI أخضر عند `4653e6a` (`verify` + `visual` + `lighthouse`).
+
 ## 2026-12-19 — الموجة 5: تلميع «حسابي» وتقسيم `Profile.jsx`
 
 **حسابي — مركز حساب بثلاثة أقسام**
