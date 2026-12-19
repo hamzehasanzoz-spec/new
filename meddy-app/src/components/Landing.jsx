@@ -103,8 +103,8 @@ export default function Landing({ onEnter }) {
       <section className="relative overflow-hidden">
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
           <m.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 16 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.5 }}
             className="mx-auto max-w-3xl text-center"
           >
@@ -135,8 +135,8 @@ export default function Landing({ onEnter }) {
           </m.div>
 
           <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
             className="mx-auto mt-14 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-6 py-4 text-xs font-medium text-content-muted"
           >

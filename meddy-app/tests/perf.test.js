@@ -100,6 +100,14 @@ test('framer-motion يُحمَّل كسولاً عبر LazyMotion وm', () => {
   assert.deepEqual(offenders, [], 'لا مكوّن motion كامل بعد الانتقال إلى m');
 });
 
+test('أبطال صفحة الترحيب يبدأ ظاهراً (بلا opacity: 0) حتى لا يتأخر LCP', () => {
+  const landing = readFileSync(join(root, 'src/components/Landing.jsx'), 'utf8');
+  const hero = landing.slice(landing.indexOf('<section className="relative overflow-hidden">'), landing.indexOf('<h1'));
+  assert.equal(/initial=\{\{[^}]*opacity:\s*0/.test(hero), false, 'حركة البطل لا تخفي العنوان عن LCP');
+  const trust = landing.slice(landing.indexOf('mx-auto mt-14'), landing.indexOf('inline-flex items-center gap-1.5'));
+  assert.equal(/initial=\{\{[^}]*opacity:\s*0/.test(trust), false, 'شريط الثقة ظاهر فوراً');
+});
+
 test('الأصول المجزّأة تُخزَّن طويلاً وsw.js لا يُخزَّن', () => {
   const headers = readFileSync(join(root, 'public/_headers'), 'utf8');
   const rule = (path) => {
