@@ -1,37 +1,21 @@
 import React, { useState } from 'react';
 import { CalendarDays, Pencil } from 'lucide-react';
 import { Panel } from './ui/Page';
-
-const KEY = 'meddy_exam_date';
-
-function readDate() {
-  try { return localStorage.getItem(KEY) || ''; } catch { return ''; }
-}
-
-function daysLeft(dateStr) {
-  if (!dateStr) return null;
-  const target = new Date(`${dateStr}T00:00:00`);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return Math.round((target - today) / 86400000);
-}
+import { getExamDate, setExamDate, daysUntilExam } from '../lib/setupPrefs';
 
 /**
  * ExamCountdown — عدّاد شخصي لموعد الامتحان، مخزّن على الجهاز فقط.
  * يذكّر الطالب بموعده الحقيقي بدل أرقام XP المجرّدة.
  */
 export default function ExamCountdown() {
-  const [date, setDate] = useState(readDate);
+  const [date, setDate] = useState(getExamDate);
   const [editing, setEditing] = useState(false);
 
-  const left = daysLeft(date);
+  const left = daysUntilExam(date);
 
   const save = (value) => {
-    setDate(value);
-    try {
-      if (value) localStorage.setItem(KEY, value);
-      else localStorage.removeItem(KEY);
-    } catch {}
+    setDate(setExamDate(value));
+    setEditing(false);
   };
 
   if (!date || left === null || left < 0) {
@@ -49,7 +33,7 @@ export default function ExamCountdown() {
             type="date"
             value={date}
             autoFocus
-            onChange={(e) => { save(e.target.value); setEditing(false); }}
+            onChange={(e) => save(e.target.value)}
             onBlur={() => setEditing(false)}
             aria-label="تاريخ الامتحان"
             className="rounded-lg border border-border bg-surface-soft px-2 py-1.5 text-xs text-content"
@@ -83,7 +67,7 @@ export default function ExamCountdown() {
           type="date"
           value={date}
           autoFocus
-          onChange={(e) => { save(e.target.value); setEditing(false); }}
+          onChange={(e) => save(e.target.value)}
           onBlur={() => setEditing(false)}
           aria-label="تعديل تاريخ الامتحان"
           className="rounded-lg border border-border bg-surface-soft px-2 py-1.5 text-xs text-content"

@@ -8,6 +8,7 @@ import { clearResume } from '../features/learn/sessionResume.js';
 import { clearExamHistory } from '../features/learn/examHistory.js';
 import { clearOutbox } from './outbox.js';
 import { LAST_REMINDER_KEY } from './push.js';
+import { DAILY_MINUTES_KEY } from './setupPrefs.js';
 
 const SESSION_KEYS = ['meddy_review_intent', 'meddy_resume_intent'];
 
@@ -31,6 +32,10 @@ export function resetLocalProgress(scope = globalThis) {
   } catch {}
   try {
     scope.localStorage?.removeItem(LAST_REMINDER_KEY);
+    // دقائق المذاكرة مرتبطة بهدف XP الذي يعيده resetProgress إلى الافتراضي،
+    // فلا نُبقي اختياراً قديماً يناقضه. موعد الامتحان وساعة التذكير تفضيلات
+    // شخصية تبقى كما هي، وكذلك «سُئل عن الإشعار» كي لا نكرر الطلب.
+    scope.localStorage?.removeItem(DAILY_MINUTES_KEY);
   } catch {}
 
   try {

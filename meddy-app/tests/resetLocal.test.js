@@ -65,6 +65,9 @@ test('resetLocalProgress يمسح التقدّم والمراجعة والاست
   enqueueLesson({ userId: 'u1', lessonId: 's1' });
   saveExamResult({ subject: 'تشريح', score: 24, total: 30, percentage: 80, timeUsed: 1500 });
   local.set('meddy_push_last_v1', '2026-12-13');
+  local.set('meddy_daily_minutes_v1', '40');
+  local.set('meddy_exam_date', '2027-01-15');
+  local.set('meddy_reminder_hour_v1', '21');
 
   const res = resetLocalProgress(globalThis);
   assert.deepEqual(res, { ok: true });
@@ -78,6 +81,9 @@ test('resetLocalProgress يمسح التقدّم والمراجعة والاست
   assert.deepEqual(getExamHistory(), []);
   assert.equal(session.has('meddy_resume_intent'), false);
   assert.equal(local.has('meddy_push_last_v1'), false);
+  assert.equal(local.has('meddy_daily_minutes_v1'), false, 'دقائق المذاكرة تُمسح مع هدف XP');
+  assert.equal(local.get('meddy_exam_date'), '2027-01-15', 'موعد الامتحان تفضيل شخصي يبقى');
+  assert.equal(local.get('meddy_reminder_hour_v1'), '21', 'ساعة التذكير تفضيل شخصي يبقى');
   assert.ok(events.includes('meddy-progress-change'));
 });
 
