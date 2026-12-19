@@ -110,15 +110,15 @@ export default function LearnPath({ profile, session, switchTab }) {
   }, [trackId]);
 
   const tracks = useMemo(() => getFacultyTracks(faculty), [faculty]);
-  const track = tracks.find((x) => x.id === trackId) || tracks[0];
+  const selectedTrack = tracks.find((x) => x.id === trackId) || tracks[0];
   const unit = useMemo(() => {
-    if (!track) return null;
+    if (!selectedTrack) return null;
     if (unitId) {
-      const picked = track.units.find((x) => x.id === unitId);
+      const picked = selectedTrack.units.find((x) => x.id === unitId);
       if (picked) return picked;
     }
-    return activeUnitFor(track.units, progress.completed);
-  }, [track, unitId, progress.completed]);
+    return activeUnitFor(selectedTrack.units, progress.completed);
+  }, [selectedTrack, unitId, progress.completed]);
   const subject = subjectId ? findSubject(faculty, subjectId) : null;
   const facultyDef = getFaculty(faculty);
 
@@ -406,7 +406,7 @@ export default function LearnPath({ profile, session, switchTab }) {
       {unit ? (
         <>
           <UnitSwitcher
-            units={track.units}
+            units={selectedTrack.units}
             activeId={unit.id}
             completed={progress.completed}
             onSelect={openUnit}

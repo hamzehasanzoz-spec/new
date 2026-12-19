@@ -19,7 +19,7 @@ import { saveResume, clearResume } from './sessionResume';
 import { optionLetter, sessionPurpose, correctLabel } from './sessionCopy';
 import { coachMascotAPI } from '../../components/FloatingCoachPro';
 import { toast, confirmDialog } from '../../lib/toast';
-import { feedback } from '../../lib/feedback';
+import { feedback as tactileFeedback } from '../../lib/feedback';
 import { track } from '../../lib/analytics';
 
 const TYPE_LABEL = {
@@ -236,10 +236,10 @@ export default function SessionPlayer({
     recordReview(question, correct, { subject });
 
     if (correct) {
-      feedback.success();
+      tactileFeedback.success();
       coachMascotAPI.success();
     } else {
-      feedback.error();
+      tactileFeedback.error();
       coachMascotAPI.error();
       if (!skipped && !noHearts && !heartLostRef.current) {
         heartLostRef.current = true;

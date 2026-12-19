@@ -50,7 +50,7 @@ test('تبويب تعلّم يفتح على المسار مباشرة بلا ش�
   const learn = safeRead(join(root, 'src/features/learn/LearnPath.jsx'));
   assert.equal(/UnitCarousel/.test(learn), false, 'لم يعد هناك مستوى L0 منفصل');
   assert.match(learn, /import UnitSwitcher from '\.\/UnitSwitcher'/, 'شريط تبديل الوحدات المضغوط');
-  assert.match(learn, /activeUnitFor\(track\.units, progress\.completed\)/, 'الوحدة الحالية تُحسب من التقدّم');
+  assert.match(learn, /activeUnitFor\(selectedTrack\.units, progress\.completed\)/, 'الوحدة الحالية تُحسب من التقدّم');
   assert.match(learn, /<UnitSwitcher[\s\S]{0,220}<UnitPath/, 'المسار يظهر مباشرة تحت شريط الوحدات');
   assert.match(learn, /onOpenStage=\{\(subj\) => setSubjectId\(subj\.id\)\}/, 'عقدة المرحلة تفتح شاشة المادة');
 });
