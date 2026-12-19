@@ -3,6 +3,18 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-19 — الموجة 9: إصلاحات أخطاء تكرار أسماء حقيقية كشفها فحص شامل
+
+**أخطاء runtime بسبب تسمية محلية تحجب import**
+- `d0e2ac3`: `src/features/learn/SessionPlayer.jsx` — الـ state `feedback` ('correct'|'wrong') حجب الـ import `feedback` (طبقة الملمس: haptic + sound)، فيتعطل `feedback.success()`/`feedback.error()` في كل إجابة. صار الـ import مسمى `tactileFeedback` (`tactileFeedback.success()`/`tactileFeedback.error()`) مع بقاء state باسم `feedback`.
+- `d0e2ac3`: `src/features/learn/LearnPath.jsx` — المتغير المحلي `track` حجب import `track` (analytics)، فيتعطل `track('hearts_blocked', ...)`. أعيد تعيين المتغير المحلي `selectedTrack` مع بقاء استدعاءات analytics كما هي.
+
+**اختبارات**
+- `tests/shadowing.test.js` جديد + مساعد `tests/helpers/shadowingScan.js` يفحص كل ملف في `src` لا يوجد تكرار أسماء (state/const/function shadow import).
+- تحديث `tests/learningPath.test.js` لمراعاة اسم المتغير الجديد.
+
+**التحقق:** `npm test` 439/439 · `npm run build` ناجح · الميزانية ثابتة (121.0 / 11.2 / 125.5 / 647.8 KB gzip) · `npm run audit:a11y` 22/22 · `npm run snapshots` 11/11.
+
 ## 2026-12-19 — الموجة 8: فحص وصولية تفاعلي بـ axe-core + تحسين LCP لصفحة الترحيب
 
 **فحص وصولية تفاعلي (WCAG 2.2 A/AA)**
