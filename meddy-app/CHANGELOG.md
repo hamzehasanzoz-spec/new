@@ -3,6 +3,21 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-19 — الموجة 5: تلميع «حسابي» وتقسيم `Profile.jsx`
+
+**حسابي — مركز حساب بثلاثة أقسام**
+- `272cbb6`: `src/components/Profile.jsx` (755 سطراً) صار منسّقاً رفيعاً: `PageHeader` + بطاقة هوية ثابتة في الأعلى + `SegmentedTabs` بثلاثة تبويبات («السجل الأكاديمي» / «الإعدادات» / «بياناتي») مع `aria-label` لمجموعة التبويبات و`aria-controls`/`role="tabpanel"`/`aria-labelledby` حقيقية. بدلاً من إخفاء كل الإعدادات والبيانات خلف `Disclosure` واحدة طويلة، كل قسم الآن بطاقات قصيرة مستقلة قابلة للوصول مباشرة.
+- `src/features/profile/ProfileIdentity.jsx`: بطاقة الهوية والصورة الرمزية وتعديل البيانات عبر `<form>` حقيقي (Enter يُرسل)، تحقق من الاسم، نجاح عبر toast، وخطأ محلي `role="alert"`.
+- `src/features/profile/AcademicRecords.jsx`: جلب العلامات وحالته المحلية (`role="status"` + هياكل تحميل)، خطأ تحميل مع زر «إعادة المحاولة»، حالة فارغة، نموذج إضافة بتحقق 0–100 وحماية من `NaN` في السنة، وقائمة حذف بتأكيد. لم يعد الحفظ/الإضافة يستبدل الصفحة كلها بهيكل تحميل.
+- `src/features/profile/ProfileSettings.jsx`: بطاقات مستقلة للصوت والحركة، الخصوصية والإشعارات (`PushToggle`)، الأمان (نموذج كلمة المرور داخل `<form id="profile-password-form">` مع `aria-expanded`/`aria-controls`، `aria-pressed` لزر الإظهار، وتلميح الحد الأدنى 6 أحرف)، والتطبيق (تثبيت/مثبّت/iOS).
+- `src/features/profile/ProfileData.jsx`: المزامنة (عدّاد الطابور عبر أحداث المتصفح + إرسال الآن)، حزم المحتوى دون اتصال، تنزيل/استعادة النسخة الاحتياطية JSON، وإعادة ضبط التقدّم المحلي بتأكيد.
+- `src/components/ui/SegmentedTabs.jsx`: دعم اختياري لـ`ariaLabel` و`it.panelId` → `aria-controls` دون كسر استخدام `LearnPath` الحالي (لا يُصدر `aria-controls` إن لم يُمرَّر `panelId`).
+
+**الاختبارات واللقطات**
+- `tests/profileUi.test.js` جديد (5 اختبارات) يثبّت التبويبات و`tabpanel`، نموذج الهوية، التحقق من العلامات، صلاحيات كلمة المرور، وأدوات البيانات. تحديث `tests/errorCopy.test.js` و`tests/a11y.test.js` لتغطية الملفات المفصولة، وتحديث `tests/qualityGates.test.js` إلى 11 لقطة.
+- `scripts/visual-snapshots.mjs`: 3 لقطات جديدة (`profile-mobile-light`، `profile-settings-mobile-light`، `profile-desktop-light`).
+- **التحقق:** 408/408 اختباراً · بناء أخضر · الميزانية 121.0 / 11.2 / 125.5 / 644.4 KB gzip (51 حزمة) · 11/11 لقطة مرجعية · Lighthouse محلياً بلا أخطاء إلزامية.
+
 ## 2026-12-19 — الموجة 4: تخطيط سطح المكتب + التهيئة الأولى الموسّعة
 
 **سطح المكتب — شريط جانبي دائم وشبكة رئيسية**
