@@ -28,6 +28,7 @@ test('الشاشات الفارغة تستخدم EmptyState موحّداً بد�
     'src/features/learn/StageScreen.jsx',
     'src/features/learn/MistakesBank.jsx',
     'src/features/challenge/SubjectChallenges.jsx',
+    'src/features/chat/ChatSidebar.jsx',
     'src/components/MyConversations.jsx',
     'src/features/admin/FilesLibrary.jsx',
   ];

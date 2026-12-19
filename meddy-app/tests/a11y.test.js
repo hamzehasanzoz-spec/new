@@ -181,7 +181,7 @@ test('حامل الشرائح يقبل الأسهم وHome/End ويُظهر ال
 });
 
 test('حقول الطالب لها أسماء برمجية لا مجرد placeholder', () => {
-  const chat = safeRead(join(root, 'src/components/ChatCoach.jsx'));
+  const chat = safeRead(join(root, 'src/features/chat/ChatComposer.jsx'));
   assert.match(chat, /aria-label="اكتب سؤالك للمدرّب"/);
 
   const conv = safeRead(join(root, 'src/components/MyConversations.jsx'));
@@ -261,7 +261,7 @@ test('كل مراحل الامتحان تحمل h1', () => {
 });
 
 test('شاشة المدرّب لها h1، ومجموعات المحادثات h2 لا h3', () => {
-  const chat = safeRead(join(root, 'src/components/ChatCoach.jsx'));
+  const chat = safeRead(join(root, 'src/features/chat/ChatHeader.jsx'));
   assert.match(chat, /<h1[^>]*>MEDDY BUDDY<\/h1>/, 'عنوان الصفحة الرئيسي في رأس المدرّب');
 
   const conv = safeRead(join(root, 'src/components/MyConversations.jsx'));
@@ -292,7 +292,7 @@ test('حوارات التطبيق تستخدم الفخ الموحّد الذي 
   for (const rel of [
     'src/components/Onboarding.jsx',
     'src/features/learn/MistakesBank.jsx',
-    'src/components/ChatCoach.jsx',
+    'src/features/chat/ChatSidebar.jsx',
     'src/components/ui/GlobalToastHost.jsx',
     'src/features/admin/AdminModals.jsx',
     'src/components/MyConversations.jsx',

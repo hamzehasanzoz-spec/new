@@ -92,12 +92,14 @@ test('friendlyAction بلا اسم عملية يعود إلى friendlyMessage', 
 
 /* ── التكامل مع الشاشات ──────────────────────────────────────────────────── */
 test('الدردشة لا تكتب التفاصيل التقنية في المحادثة وتعطي إعادة محاولة حقيقية', () => {
-  const chat = read('src/components/ChatCoach.jsx');
+  const chat = read('src/features/chat/useChatCoach.js');
   assert.match(chat, /friendlyError\(err\)/);
   assert.equal(chat.includes('عذراً، حدث خطأ: '), false, 'لم تعد تكتب الخطأ داخل الفقاعة');
   assert.match(chat, /const retryLast = \(\) => \{/, 'إعادة المحاولة تعيد الطلب نفسه');
-  assert.match(chat, /onRetry=\{chatError\.retryable && pending \? retryLast : undefined\}/);
   assert.match(chat, /setPending\(null\)/, 'تنجح المحاولة فتُفرَّغ الرسالة المعلّقة');
+
+  const messages = read('src/features/chat/ChatMessages.jsx');
+  assert.match(messages, /onRetry=\{chatError\.retryable && pending \? retryLast : undefined\}/);
 });
 
 test('الامتحان يعرض خطأ مفهوماً ويشرح الدفعات الناقصة', () => {

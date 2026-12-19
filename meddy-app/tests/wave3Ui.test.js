@@ -76,7 +76,7 @@ test('الاعتماديات الميتة لا تعود', () => {
   assert.equal(Boolean(deps.lenis), false, 'lenis غير مستخدم');
   assert.equal(/ReactLenis|from 'lenis/.test(read('src/App.jsx')), false);
   assert.equal(/vendor-lenis/.test(read('vite.config.js')), false);
-  for (const rel of ['src/components/ChatCoach.jsx', 'src/components/ui/Navigation.jsx', 'src/components/ui/SubjectSelect.jsx']) {
+  for (const rel of ['src/components/ChatCoach.jsx', 'src/features/chat/ChatSidebar.jsx', 'src/features/chat/ChatComposer.jsx', 'src/components/ui/Navigation.jsx', 'src/components/ui/SubjectSelect.jsx']) {
     assert.equal(/data-lenis-prevent/.test(read(rel)), false, `${rel} بلا مخلفات lenis`);
   }
 });

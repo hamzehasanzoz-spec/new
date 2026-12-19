@@ -118,7 +118,7 @@ test('scrollBehavior يتحمّل غياب matchMedia أو خطأها', () => {
 test('كل تمرير برمجي يتبع scrollBehavior بدل smooth الثابت', () => {
   for (const file of [
     'src/App.jsx',
-    'src/components/ChatCoach.jsx',
+    'src/features/chat/ChatMessages.jsx',
     'src/components/ui/SwipeDeck.jsx',
   ]) {
     const source = read(file);

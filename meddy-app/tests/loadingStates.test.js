@@ -54,7 +54,7 @@ test('لوحة الإدارة وشاشة الأسئلة تعلنان حالات 
   assert.match(exam, /جارٍ تحميل السؤال\.\.\./);
   assert.match(exam, /<p role="status"[^>]*>جارٍ تحميل المزيد من الأسئلة\.\.\.<\/p>/);
 
-  const chat = read('src/components/ChatCoach.jsx');
+  const chat = read('src/features/chat/ChatHeader.jsx');
   assert.match(chat, /role="status" aria-live="polite"/);
   assert.match(chat, /جارٍ التفكير\.\.\./);
 });

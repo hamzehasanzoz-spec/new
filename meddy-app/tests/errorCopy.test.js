@@ -39,7 +39,7 @@ test('كل شاشة تشرح الإخفاق باسم العملية عبر frien
   const screens = [
     'src/features/admin/useAdminData.js',
     'src/components/Avatar.jsx',
-    'src/components/ChatCoach.jsx',
+    'src/features/chat/useChatCoach.js',
     'src/components/MyConversations.jsx',
     'src/features/profile/ProfileIdentity.jsx',
     'src/features/profile/AcademicRecords.jsx',
@@ -64,7 +64,7 @@ test('أخطاء Supabase التي تُعاد في error لا تُبتلع بص�
     ['src/features/admin/useAdminData.js', /from\('subjects'\)\.update[\s\S]{0,120}if \(error\) throw error/],
     ['src/features/admin/useAdminData.js', /from\('subjects'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
     ['src/features/admin/useAdminData.js', /from\('professors'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
-    ['src/components/ChatCoach.jsx', /from\('conversations'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
+    ['src/features/chat/useChatCoach.js', /from\('conversations'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
   ];
   for (const [rel, pattern] of checks) {
     assert.match(read(rel), pattern, rel);
@@ -99,7 +99,7 @@ test('شاشة الامتحان لا تخلط بين الخطأ النصي وا�
 });
 
 test('الدردشة تعرض خطأ التحميل عبر friendlyError بلا عبارة قديمة', () => {
-  const chat = read('src/components/ChatCoach.jsx');
+  const chat = read('src/features/chat/useChatCoach.js');
   assert.equal(chat.includes('فشل تحميل المحادثة'), false);
   assert.match(chat, /setChatError\(friendlyError\(err\)\)/);
 });
