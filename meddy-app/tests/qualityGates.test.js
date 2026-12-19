@@ -16,13 +16,14 @@ test('أوامر اللقطات المرجعية وLighthouse CI موثّقة و
   assert.ok(pkg.devDependencies.pixelmatch && pkg.devDependencies.pngjs, 'أدوات مقارنة الصور');
 });
 
-test('لقطات مرجعية محفوظة: 8 شاشات أساسية', () => {
+test('لقطات مرجعية محفوظة: 11 شاشة أساسية', () => {
   const baseline = join(root, 'tests', 'visual', 'baseline');
   const files = readdirSync(baseline).filter((f) => f.endsWith('.png'));
   const expected = [
     'landing-mobile-light', 'dashboard-mobile-light', 'dashboard-mobile-dark',
     'dashboard-desktop-light', 'learn-mobile-light', 'practice-mobile-light',
     'question-mobile-light', 'question-feedback-mobile-light',
+    'profile-mobile-light', 'profile-settings-mobile-light', 'profile-desktop-light',
   ];
   for (const name of expected) assert.ok(files.includes(`${name}.png`), `خط الأساس: ${name}`);
   assert.equal(files.length, expected.length, 'لا لقطات يتيمة');

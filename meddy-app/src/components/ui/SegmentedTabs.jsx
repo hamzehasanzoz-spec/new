@@ -20,6 +20,7 @@ export default function SegmentedTabs({
   size = 'md',
   className = '',
   idBase = 'seg',
+  ariaLabel,
 }) {
   const pad = size === 'sm' ? 'px-3 py-1.5 text-[11px]' : 'px-3.5 py-2 text-xs';
   const tabRefs = useRef([]);
@@ -57,6 +58,7 @@ export default function SegmentedTabs({
   return (
     <div
       role="tablist"
+      aria-label={ariaLabel}
       onKeyDown={onKeyDown}
       className={`inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-border bg-surface-card p-1 ${className}`}
     >
@@ -70,6 +72,7 @@ export default function SegmentedTabs({
             type="button"
             role="tab"
             aria-selected={active}
+            aria-controls={it.panelId || undefined}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(it.id)}
             className={`relative shrink-0 rounded-lg font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${pad} ${

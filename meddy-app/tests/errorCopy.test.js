@@ -41,7 +41,8 @@ test('كل شاشة تشرح الإخفاق باسم العملية عبر frien
     'src/components/Avatar.jsx',
     'src/components/ChatCoach.jsx',
     'src/components/MyConversations.jsx',
-    'src/components/Profile.jsx',
+    'src/features/profile/ProfileIdentity.jsx',
+    'src/features/profile/AcademicRecords.jsx',
     'src/components/Questionnaire.jsx',
     'src/components/QuizBank.jsx',
     'src/components/Waitlist.jsx',
@@ -55,8 +56,9 @@ test('كل شاشة تشرح الإخفاق باسم العملية عبر frien
 test('أخطاء Supabase التي تُعاد في error لا تُبتلع بصمت', () => {
   // supabase لا يرمي استثناءً بل يعيد { error }؛ تجاهله يعني نجاحاً وهمياً.
   const checks = [
-    ['src/components/Profile.jsx', /from\('profiles'\)\.update[\s\S]{0,80}if \(error\) throw error/],
-    ['src/components/Profile.jsx', /from\('student_grades'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
+    ['src/features/profile/ProfileIdentity.jsx', /from\('profiles'\)[\s\S]{0,80}\.update\(clean\)[\s\S]{0,120}if \(saveError\) throw saveError/],
+    ['src/features/profile/AcademicRecords.jsx', /from\('student_grades'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
+    ['src/features/profile/AcademicRecords.jsx', /from\('student_grades'\)\.insert[\s\S]{0,420}if \(error\) throw error/],
     ['src/components/ChatCoach.jsx', /from\('conversations'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
   ];
   for (const [rel, pattern] of checks) {
@@ -65,7 +67,13 @@ test('أخطاء Supabase التي تُعاد في error لا تُبتلع بص�
 });
 
 test('رسائل الخطأ المضمّنة تُعلَن لقارئ الشاشة', () => {
-  for (const rel of ['src/components/Profile.jsx', 'src/components/Waitlist.jsx', 'src/components/Avatar.jsx']) {
+  for (const rel of [
+    'src/features/profile/ProfileIdentity.jsx',
+    'src/features/profile/AcademicRecords.jsx',
+    'src/features/profile/ProfileSettings.jsx',
+    'src/components/Waitlist.jsx',
+    'src/components/Avatar.jsx',
+  ]) {
     assert.match(read(rel), /role="alert"/, `${rel} يعلن الخطأ`);
   }
 });

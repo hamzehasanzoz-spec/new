@@ -222,6 +222,10 @@ test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشا�
     'src/components/AdminDashboard.jsx',
     'src/features/admin/FilesLibrary.jsx',
     'src/features/admin/CoverageDashboard.jsx',
+    'src/features/profile/ProfileIdentity.jsx',
+    'src/features/profile/AcademicRecords.jsx',
+    'src/features/profile/ProfileSettings.jsx',
+    'src/features/profile/ProfileData.jsx',
   ]) {
     assert.equal(/<h3\b/.test(safeRead(join(root, file))), false, `${file} بلا h3 تحت h1`);
   }

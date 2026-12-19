@@ -445,7 +445,20 @@ try {
     results.push({ name: 'question-mobile-light', ok: false, note: 'زر «ابدأ التحدي» غير موجود' });
   }
 
-  // 7) الرئيسية — داكن
+  // 7) حسابي — جوال (السجل الأكاديمي ثم الإعدادات)
+  await loggedIn('profile', 'light');
+  await waitFor(`document.body.innerText.includes('لا توجد علامات مضافة')`, 'السجل الأكاديمي في حسابي');
+  await settle(250);
+  await snap('profile-mobile-light');
+  if (await clickByText('الإعدادات')) {
+    await waitFor(`document.body.innerText.includes('الأصوات')`, 'تبويب الإعدادات');
+    await settle(250);
+    await snap('profile-settings-mobile-light');
+  } else {
+    results.push({ name: 'profile-settings-mobile-light', ok: false, note: 'زر تبويب الإعدادات غير موجود' });
+  }
+
+  // 8) الرئيسية — داكن
   await loggedIn('dashboard', 'dark');
   await snap('dashboard-mobile-dark');
 
@@ -453,6 +466,12 @@ try {
   await setViewport(1280, 900, false);
   await loggedIn('dashboard', 'light');
   await snap('dashboard-desktop-light');
+
+  // 9) حسابي — سطح المكتب
+  await loggedIn('profile', 'light');
+  await waitFor(`document.body.innerText.includes('لا توجد علامات مضافة')`, 'السجل الأكاديمي على سطح المكتب');
+  await settle(250);
+  await snap('profile-desktop-light');
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} لقطة مطابقة${UPDATE ? ' (تحديث)' : ` (التسامح ${(TOLERANCE * 100).toFixed(1)}% · الدقة 1x)`}`);
