@@ -3,6 +3,19 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-19 — الموجة 7: تقسيم `Exam.jsx` + إصلاح تسليم المحاكاة والمؤقت
+
+**تقسيم شاشة الامتحان إلى hook ووحدات مراحل**
+- `561acdb`: `src/components/Exam.jsx` (878 سطراً) صار منسّقاً رفيعاً (52 سطراً). المنطق في `src/features/exam/useExam.js`، والمساعدات النقية في `examUtils.js` (`EXAM_PRESETS`، `buildBatchPlan`، `formatExamDate`، `buildSubjectReport`، `scoreExam`، `buildRetryQuestions`)، والمراحل في `ExamSetup` و`ExamReadiness` و`ExamHistory` و`ExamRunning` و`ExamPaused` و`ExamLoading`. أُزيلت حالات ودوال ميتة (`isCustomSubject`/`customSubject` و`goTo` و`loadingBatch`).
+- وصولية: `progressbar` للأسئلة مع `aria-valuenow`، و`aria-pressed` للخيارات والتحديد وأزرار الحجم والدكتور داخل `role="group"` معنونة، و`role="alert"` لتحذير الدفعات الناقصة.
+
+**إصلاحات محاكاة الامتحان**
+- `760958d`: زر «إنهاء الامتحان» في آخر سؤال يستدعي `handleSubmit` فعلياً بعد أن كان يستدعي `next` فلا يحدث شيء (كان التسليم ممكناً فقط بانتهاء المؤقت). تظهر شاشة «تحضير الامتحان...» أثناء مرحلة التوليد بدل شاشة فارغة. المؤقت صار مؤثراً منفصلاً يستدعي أحدث نسخة من التسليم عبر ref، فتُحتسب كل الإجابات عند انتهاء الوقت بدل إجابات الدفعة الأولى، وبلا استدعاء للتسليم داخل مُحدِّث الحالة.
+
+**الاختبارات والتحقق**
+- `tests/examUi.test.js` جديد (5 اختبارات: المنسّق، والـhook، والمساعدات النقية، وإعلانات الوصولية، وتسليم آخر سؤال والمؤقت) مع تحديث `tests/examCenter.test.js` و`tests/a11y.test.js` و`tests/loadingStates.test.js` و`tests/friendlyError.test.js` و`tests/errorCopy.test.js` و`tests/funnel.test.js`.
+- `npm test`: 433/433 · `npm run build`: ناجح · `npm run size`: 121.0 / 11.2 / 125.5 / 647.8 KB gzip (51 حزمة) · `npm run snapshots`: 11/11.
+
 ## 2026-12-19 — الموجة 6: تقسيم الملفات الأربعة الكبيرة (`AdminDashboard` · `ChallengeHub` · `ChatCoach` · `App`)
 
 **تقسيم بلا تغيير سلوكي مع تحسينات وصولية صغيرة**
