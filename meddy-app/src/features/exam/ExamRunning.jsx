@@ -184,7 +184,7 @@ export default function ExamRunning({ exam }) {
             key={idx}
             className={`px-3 py-2 rounded-lg text-xs font-medium text-center transition-all duration-300 ${
               batch.status === 'ready'
-                ? 'bg-emerald-50/50 text-emerald-600 border border-emerald-100'
+                ? 'bg-surface-card text-success border border-success/25'
                 : batch.status === 'loading'
                   ? 'bg-brand/10 text-brand border border-brand/20 animate-pulse'
                   : batch.status === 'error'

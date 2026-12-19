@@ -18,16 +18,8 @@ const FloatingCoachPro = lazyWithRetry(() => import('../../components/FloatingCo
 function ActiveWorkBanner({ activeWork }) {
   if (!activeWork) return null;
   return (
-    <div style={{
-      background: 'rgba(245, 158, 11, 0.1)',
-      borderBottom: '1px solid rgba(245, 158, 11, 0.2)',
-      padding: '8px 16px',
-      fontSize: '0.82em',
-      color: '#D97706',
-      textAlign: 'center',
-      fontWeight: 600,
-    }}>
-      <span className="inline-flex items-center gap-1.5"><Pause size={14} /> {activeWork.type} قيد التنفيذ — لا تغادر الصفحة</span>
+    <div className="border-b border-warn/20 bg-warn/10 px-4 py-2 text-center text-[0.82em] font-semibold text-warn">
+      <span className="inline-flex items-center gap-1.5"><Pause size={14} aria-hidden="true" /> {activeWork.type} قيد التنفيذ — لا تغادر الصفحة</span>
     </div>
   );
 }

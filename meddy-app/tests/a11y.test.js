@@ -313,3 +313,17 @@ test('صف المحادثة يُفتح بلوحة المفاتيح لا بالن
   assert.match(list, /focus-visible:outline-none focus-visible:ring-2/, 'العنوان يظهر التركيز');
   assert.equal(/prompt\(/.test(list), false, 'لا نافذة prompt أصلية');
 });
+
+test('شريط العمل الجاري وشارات دفعات الامتحان تستخدم رموز التباين الدلالية', () => {
+  const layout = safeRead(join(root, 'src/features/app/AppLayout.jsx'));
+  const banner = layout.slice(layout.indexOf('function ActiveWorkBanner'), layout.indexOf('function MainContent'));
+  assert.equal(/#d97706/i.test(banner), false, 'لا لون كهرماني ثابت على خلفية شفافة');
+  assert.match(banner, /bg-warn\/10/, 'خلفية تحذيرية شفافة');
+  assert.match(banner, /text-warn\b/, 'نص التحذير يستخدم حبر الوضعين');
+
+  const exam = safeRead(join(root, 'src/features/exam/ExamRunning.jsx'));
+  assert.equal(/emerald-600|emerald-50/.test(exam), false, 'لا أخضر Tailwind ثابت منخفض التباين');
+  const ready = exam.slice(exam.indexOf("batch.status === 'ready'"), exam.indexOf("batch.status === 'loading'"));
+  assert.match(ready, /text-success/, 'الدفعة الجاهزة تستخدم رمز النجاح');
+  assert.match(ready, /border-success\//, 'إطار ناجح دلالي');
+});
