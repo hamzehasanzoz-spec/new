@@ -14,3 +14,4 @@ __pycache__/
 .lighthouseci/
 lhci-reports/
 tests/visual/diff/
+a11y-report.json

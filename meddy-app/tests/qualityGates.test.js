@@ -12,8 +12,23 @@ test('أوامر اللقطات المرجعية وLighthouse CI موثّقة و
   assert.equal(pkg.scripts.snapshots, 'node scripts/visual-snapshots.mjs');
   assert.equal(pkg.scripts['snapshots:update'], 'node scripts/visual-snapshots.mjs --update');
   assert.equal(pkg.scripts['audit:lighthouse'], 'lhci autorun');
+  assert.equal(pkg.scripts['audit:a11y'], 'node scripts/a11y-audit.mjs');
   assert.ok(pkg.devDependencies['@lhci/cli'], '@lhci/cli ضمن devDependencies');
+  assert.ok(pkg.devDependencies['axe-core'], 'axe-core ضمن devDependencies');
   assert.ok(pkg.devDependencies.pixelmatch && pkg.devDependencies.pngjs, 'أدوات مقارنة الصور');
+});
+
+test('سكربت فحص الوصولية حتمي: axe WCAG 2.2، اعتراض الشبكة، وتاريخ ثابت', () => {
+  const src = safeRead(join(root, 'scripts', 'a11y-audit.mjs'));
+  assert.match(src, /require\.resolve\('axe-core\/axe\.min\.js'\)/, 'يحمّل axe-core المحلي');
+  for (const tag of ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']) {
+    assert.ok(src.includes(`'${tag}'`), `معيار ${tag}`);
+  }
+  assert.match(src, /Date\.UTC\(2026, 2, 1, 10, 0, 0\)/, 'تاريخ ثابت');
+  assert.match(src, /urlPattern: '\*supabase\.co\*'/, 'اعتراض Supabase');
+  assert.match(src, /urlPattern: '\*api\/generate-quiz\*'/, 'اعتراض توليد الأسئلة');
+  assert.match(src, /getAnimations\(\{ subtree: true \}\)/, 'انتظار انتهاء حركات Framer قبل القياس');
+  assert.match(src, /a11y-report\.json/, 'تقرير مفصّل');
 });
 
 test('لقطات مرجعية محفوظة: 11 شاشة أساسية', () => {
@@ -68,6 +83,7 @@ test('خط CI يشغّل Lighthouse ويساري اللقطات على Windows �
   assert.match(ci, /runs-on: windows-latest/, 'لقطات متسقة مع خط الأساس');
   assert.match(ci, /uses: browser-actions\/setup-chrome@v1/, 'تثبيت نسخة Chrome');
   assert.match(ci, /run: npm run snapshots/, 'تشغيل اللقطات');
+  assert.match(ci, /run: npm run audit:a11y/, 'تشغيل فحص axe-core التفاعلي');
   assert.match(ci, /SNAPSHOT_TOLERANCE: '0\.02'/, 'تسامح CI');
   // كل وظيفة تبني dist يجب أن تمرّر قيم Supabase الوهمية وإلا سقطت الجلسة التجريبية إلى صفحة الزائر.
   const placeholderCount = (ci.match(/VITE_SUPABASE_URL: https:\/\/placeholder\.supabase\.co/g) || []).length;
@@ -77,7 +93,7 @@ test('خط CI يشغّل Lighthouse ويساري اللقطات على Windows �
 
 test('تقارير Lighthouse واللقطات الفاشلة لا تُرفع إلى Git', () => {
   const ignore = readFileSync(join(root, '.gitignore'), 'utf8');
-  for (const entry of ['.lighthouseci/', 'lhci-reports/', 'tests/visual/diff/']) {
+  for (const entry of ['.lighthouseci/', 'lhci-reports/', 'tests/visual/diff/', 'a11y-report.json']) {
     assert.ok(ignore.includes(entry), `.gitignore يتضمن ${entry}`);
   }
 });

@@ -96,6 +96,18 @@ jobs:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
           SNAPSHOT_TOLERANCE: '0.02'
         run: npm run snapshots
+      # فحص axe-core التفاعلي (WCAG 2.2 A/AA) على 22 شاشة/حالة فاتحة وداكنة.
+      - name: Accessibility audit (axe-core, WCAG 2.2 A/AA)
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: npm run audit:a11y
+      - name: Upload accessibility report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: meddy-app/a11y-report.json
+          if-no-files-found: ignore
       - name: Upload visual diffs
         if: failure()
         uses: actions/upload-artifact@v4

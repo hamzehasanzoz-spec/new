@@ -23,6 +23,7 @@
     "snapshots": "node scripts/visual-snapshots.mjs",
     "snapshots:update": "node scripts/visual-snapshots.mjs --update",
     "audit:lighthouse": "lhci autorun",
+    "audit:a11y": "node scripts/a11y-audit.mjs",
     "build:cap": "npm run build && cap sync"
   },
   "dependencies": {
@@ -48,6 +49,7 @@
     "@types/react-dom": "^18.2.22",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.6.1",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.4",
     "globals": "^17.15.0",
     "pixelmatch": "^8.0.0",
