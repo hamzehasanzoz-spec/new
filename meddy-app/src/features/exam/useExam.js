@@ -46,6 +46,8 @@ export function useExam({ profile, setActiveWork }) {
   const [targetCount, setTargetCount] = useState(0);
   const [batches, setBatches] = useState([]);
   const timerRef = useRef(null);
+  const autoSubmittingRef = useRef(false);
+  const handleAutoSubmitRef = useRef(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   // سجل المحاكاة والجاهزية يُعاد حسابها عند كل محاكاة جديدة (examTick).
@@ -226,6 +228,9 @@ export function useExam({ profile, setActiveWork }) {
     toast.warning('انتهى الوقت! سيتم تسليم الامتحان تلقائيًا.');
     await finishExam();
   };
+  // المؤقت يعمل عبر مؤثرات لا داخل مُحدِّث الحالة، ويستدعي أحدث نسخة من التسليم
+  // حتى تُحتسب كل الإجابات التي أضافها الطالب بعد بدء العدّ.
+  handleAutoSubmitRef.current = handleAutoSubmit;
 
   const finishExam = async () => {
     clearInterval(timerRef.current);
@@ -296,20 +301,23 @@ export function useExam({ profile, setActiveWork }) {
   };
 
   useEffect(() => {
-    if (stage === 'running' && timeLeft > 0) {
-      timerRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current);
-            handleAutoSubmit();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
+    if (stage !== 'running' || timeLeft <= 0) return undefined;
+    timerRef.current = setInterval(() => {
+      setTimeLeft(prev => Math.max(0, prev - 1));
+    }, 1000);
     return () => clearInterval(timerRef.current);
   }, [stage, timeLeft > 0]);
+
+  useEffect(() => {
+    if (stage !== 'running') {
+      autoSubmittingRef.current = false;
+      return;
+    }
+    if (timeLeft === 0 && !autoSubmittingRef.current) {
+      autoSubmittingRef.current = true;
+      handleAutoSubmitRef.current?.();
+    }
+  }, [stage, timeLeft]);
 
   const handleReset = () => {
     clearInterval(timerRef.current);

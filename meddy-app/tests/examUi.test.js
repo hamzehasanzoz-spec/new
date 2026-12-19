@@ -69,6 +69,21 @@ test('مساعدات الامتحان النقية: الخطة والتقرير 
   );
 });
 
+test('آخر سؤال يسلّم الامتحان والمؤقت يستخدم أحدث الإجابات', () => {
+  const running = read('src/features/exam/ExamRunning.jsx');
+  assert.match(running, /const handleNext = \(\) => \{[\s\S]{0,80}handleSubmit\(\)/);
+  assert.match(running, /onClick=\{handleNext\}/);
+
+  const hook = read('src/features/exam/useExam.js');
+  assert.match(hook, /handleAutoSubmitRef\.current = handleAutoSubmit/);
+  assert.match(hook, /handleAutoSubmitRef\.current\?\.\(\)/);
+  assert.match(hook, /setTimeLeft\(prev => Math\.max\(0, prev - 1\)\)/);
+  assert.equal(/setInterval\(\(\) => \{[\s\S]*?handleAutoSubmit\(\)/.test(hook), false, 'لا استدعاء للتسليم داخل مُحدِّث الحالة');
+
+  const coordinator = read('src/components/Exam.jsx');
+  assert.match(coordinator, /exam\.loading \|\| exam\.stage === 'loading'/);
+});
+
 test('شاشة الحل تعلن التقدّم وحالة الخيارات والتحديد', () => {
   const running = read('src/features/exam/ExamRunning.jsx');
   assert.match(running, /role="progressbar"/);

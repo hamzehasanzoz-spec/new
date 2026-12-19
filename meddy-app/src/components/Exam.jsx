@@ -13,7 +13,7 @@ import ExamRunning from '../features/exam/ExamRunning';
 export default function Exam({ profile, session, setActiveWork, switchTab }) {
   const exam = useExam({ profile, setActiveWork });
 
-  if (exam.loading) {
+  if (exam.loading || exam.stage === 'loading') {
     return <ExamLoading />;
   }
 

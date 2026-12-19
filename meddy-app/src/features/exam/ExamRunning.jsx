@@ -23,6 +23,7 @@ export default function ExamRunning({ exam }) {
     toggleFlag,
     prev,
     next,
+    handleSubmit,
   } = exam;
 
   const q = questions[currentQ];
@@ -38,6 +39,10 @@ export default function ExamRunning({ exam }) {
   const questionProgress = questions.length
     ? Math.round(((currentQ + 1) / questions.length) * 100)
     : 0;
+  const handleNext = () => {
+    if (isLastQuestion) handleSubmit();
+    else next();
+  };
 
   return (
     <Page width="wide">
@@ -156,7 +161,7 @@ export default function ExamRunning({ exam }) {
           </Button>
           <Button
             variant="primary"
-            onClick={next}
+            onClick={handleNext}
             disabled={answers[currentQ] === -1 || waitingForMore}
             className="px-8"
           >
