@@ -47,7 +47,7 @@ test('نصوص الانتظار موحّدة بصيغة «جارٍ» في كل �
 });
 
 test('لوحة الإدارة وشاشة الأسئلة تعلنان حالات الانتظار الحيّة', () => {
-  const admin = read('src/components/AdminDashboard.jsx');
+  const admin = read('src/features/admin/AdminModals.jsx');
   assert.match(admin, /<span role="status">جارٍ تحميل المعاينة\.\.\.<\/span>/);
 
   const exam = read('src/components/Exam.jsx');

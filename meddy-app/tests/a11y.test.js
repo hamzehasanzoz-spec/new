@@ -203,13 +203,14 @@ test('حقول الطالب لها أسماء برمجية لا مجرد placeho
   assert.match(q, /role="group"/);
   assert.match(q, /role="alert"/);
 
-  const admin = safeRead(join(root, 'src/components/AdminDashboard.jsx'));
+  const admin = safeRead(join(root, 'src/features/admin/AdminProfessors.jsx'));
   for (const label of ['اسم الدكتور', 'الكلية', 'المادة', 'الدكتور', 'طريقة الشرح', 'نمط الأسئلة', 'نقاط التركيز']) {
     assert.ok(admin.includes(`aria-label="${label}"`), `حقل الإدارة: ${label}`);
   }
+  const adminModals = safeRead(join(root, 'src/features/admin/AdminModals.jsx'));
   for (const id of ['role', 'year', 'subject-name', 'subject-year', 'prof-name', 'prof-subject']) {
-    assert.ok(admin.includes(`htmlFor="admin-edit-${id}"`), `ملصق admin-edit-${id}`);
-    assert.ok(admin.includes(`id="admin-edit-${id}"`), `حقل admin-edit-${id}`);
+    assert.ok(adminModals.includes(`htmlFor="admin-edit-${id}"`), `ملصق admin-edit-${id}`);
+    assert.ok(adminModals.includes(`id="admin-edit-${id}"`), `حقل admin-edit-${id}`);
   }
   const files = safeRead(join(root, 'src/features/admin/FilesLibrary.jsx'));
   assert.match(files, /aria-label="ملف المكتبة"/);
@@ -219,6 +220,13 @@ test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشا�
   for (const file of [
     'src/components/Dashboard.jsx',
     'src/features/learn/Gamification.jsx',
+    'src/features/admin/AdminOverview.jsx',
+    'src/features/admin/AdminStudents.jsx',
+    'src/features/admin/AdminSubjects.jsx',
+    'src/features/admin/AdminFiles.jsx',
+    'src/features/admin/AdminProfessors.jsx',
+    'src/features/admin/AdminReview.jsx',
+    'src/features/admin/AdminModals.jsx',
     'src/components/AdminDashboard.jsx',
     'src/features/admin/FilesLibrary.jsx',
     'src/features/admin/CoverageDashboard.jsx',
@@ -286,7 +294,7 @@ test('حوارات التطبيق تستخدم الفخ الموحّد الذي 
     'src/features/learn/MistakesBank.jsx',
     'src/components/ChatCoach.jsx',
     'src/components/ui/GlobalToastHost.jsx',
-    'src/components/AdminDashboard.jsx',
+    'src/features/admin/AdminModals.jsx',
     'src/components/MyConversations.jsx',
     'src/components/ui/ShareCard.jsx',
   ]) {

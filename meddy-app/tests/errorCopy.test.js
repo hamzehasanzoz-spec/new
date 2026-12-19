@@ -37,7 +37,7 @@ test('لا حوارات متصفح متزامنة (alert/confirm) في الوا�
 
 test('كل شاشة تشرح الإخفاق باسم العملية عبر friendlyAction', () => {
   const screens = [
-    'src/components/AdminDashboard.jsx',
+    'src/features/admin/useAdminData.js',
     'src/components/Avatar.jsx',
     'src/components/ChatCoach.jsx',
     'src/components/MyConversations.jsx',
@@ -59,6 +59,11 @@ test('أخطاء Supabase التي تُعاد في error لا تُبتلع بص�
     ['src/features/profile/ProfileIdentity.jsx', /from\('profiles'\)[\s\S]{0,80}\.update\(clean\)[\s\S]{0,120}if \(saveError\) throw saveError/],
     ['src/features/profile/AcademicRecords.jsx', /from\('student_grades'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
     ['src/features/profile/AcademicRecords.jsx', /from\('student_grades'\)\.insert[\s\S]{0,420}if \(error\) throw error/],
+    ['src/features/admin/useAdminData.js', /from\('profiles'\)\.update[\s\S]{0,120}if \(error\) throw error/],
+    ['src/features/admin/useAdminData.js', /from\('profiles'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
+    ['src/features/admin/useAdminData.js', /from\('subjects'\)\.update[\s\S]{0,120}if \(error\) throw error/],
+    ['src/features/admin/useAdminData.js', /from\('subjects'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
+    ['src/features/admin/useAdminData.js', /from\('professors'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
     ['src/components/ChatCoach.jsx', /from\('conversations'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
   ];
   for (const [rel, pattern] of checks) {
