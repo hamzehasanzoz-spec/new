@@ -47,14 +47,20 @@ test('الرئيسية تعرض روابط سريعة لرؤى التعلّم و
 });
 
 test('المراجعة الذكية: شرح الطابور والاستحقاق والنضج وتوقّع 7 أيام', () => {
-  const src = read('src/features/challenge/ChallengeHub.jsx');
-  assert.match(src, /buildReviewQueue\(getReviewCards\(\)\)/, 'طابور المراجعة من بطاقات SRS');
-  assert.match(src, /meddy-srs-change/, 'يتحدّث عند تغيّر بطاقات المراجعة');
-  assert.match(src, /لماذا هذه الأسئلة؟/, 'شرح سبب ظهور الأسئلة');
-  assert.match(src, /مستحق الآن/, 'عدّاد المستحق');
-  assert.match(src, /متأخر/, 'عدّاد المتأخر');
+  const challenge = read('src/features/challenge/ChallengeHub.jsx');
+  const hook = read('src/features/challenge/useChallengeHub.js');
+  const review = read('src/features/challenge/ReviewTodayPanel.jsx');
+  assert.match(hook, /buildReviewQueue\(getReviewCards\(\)\)/, 'طابور المراجعة من بطاقات SRS');
+  assert.match(hook, /meddy-srs-change/, 'يتحدّث عند تغيّر بطاقات المراجعة');
+  assert.match(challenge, /<ReviewTodayPanel/);
+  assert.match(challenge, /<SubjectChallenges/);
+  assert.match(challenge, /<DailyChallengePanel/);
+  assert.match(challenge, /<PracticePanel/);
+  assert.match(review, /لماذا هذه الأسئلة؟/, 'شرح سبب ظهور الأسئلة');
+  assert.match(review, /مستحق الآن/, 'عدّاد المستحق');
+  assert.match(review, /متأخر/, 'عدّاد المتأخر');
   for (const label of ['جديدة', 'قيد التعلّم', 'راسخة']) {
-    assert.ok(src.includes(label), `نضج البطاقات: ${label}`);
+    assert.ok(review.includes(label), `نضج البطاقات: ${label}`);
   }
-  assert.match(src, /aria-label="الأسئلة المستحقة خلال الأيام السبعة القادمة"/, 'توقّع 7 أيام مُعلن');
+  assert.match(review, /aria-label="الأسئلة المستحقة خلال الأيام السبعة القادمة"/, 'توقّع 7 أيام مُعلن');
 });
