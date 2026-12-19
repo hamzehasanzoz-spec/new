@@ -19,18 +19,21 @@ test('شاشة الانتظار المشتركة تُعلن نفسها لقار�
 
 test('الإقلاع والاستعادة والتبويبات تستخدم حالة انتظار واحدة لا نسخاً مكررة', () => {
   const app = read('src/App.jsx');
+  const layout = read('src/features/app/AppLayout.jsx');
   assert.match(app, /import LoadingState from '\.\/components\/ui\/LoadingState'/);
   assert.match(app, /if \(loading\) \{\s*return <LoadingState full \/>;/);
   assert.match(app, /fallback=\{<LoadingState full label=/);
-  assert.equal((app.match(/<ScreenFallback \/>/g) || []).length >= 3, true, 'كل Suspense يستخدم الهيكل الموحّد');
+  const fallbackCount = (app.match(/<ScreenFallback \/>/g) || []).length
+    + (layout.match(/<ScreenFallback \/>/g) || []).length;
+  assert.equal(fallbackCount >= 3, true, 'كل Suspense يستخدم الهيكل الموحّد');
   assert.equal(app.includes('border-t-brand rounded-full animate-spin'), false, 'لا دوّار مكرر داخل App');
-  assert.match(app, /label = 'جارٍ تحميل الصفحة\.\.\.'/, 'النص يُمرَّر مرة واحدة من ScreenFallback');
+  assert.match(read('src/features/app/ScreenFallback.jsx'), /label = 'جارٍ تحميل الصفحة\.\.\.'/, 'النص يُمرَّر مرة واحدة من ScreenFallback');
 });
 
 test('هيكل التحميل المؤجّل يعلن الانتظار ويخفي الزينة', () => {
-  const app = read('src/App.jsx');
+  const app = read('src/features/app/ScreenFallback.jsx');
   const start = app.indexOf('function ScreenFallback');
-  const block = app.slice(start, app.indexOf('\n}', start));
+  const block = app.slice(start, start + 600);
   assert.match(block, /role="status"/);
   assert.match(block, /aria-live="polite"/);
   assert.match(block, /className="sr-only">\{label\}/);

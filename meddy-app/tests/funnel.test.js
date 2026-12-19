@@ -22,9 +22,10 @@ test('سياسة الخصوصية تفصّل ما يُقاس وما لا يُق�
 
 test('حدث القمع الأساسي يُسجَّل حيث يحدث فعلاً', () => {
   const app = read('src/App.jsx');
+  const auth = read('src/features/app/useAppAuth.js');
   assert.match(app, /track\('landing_view'/);
-  assert.match(app, /track\('auth_signup'/);
-  assert.match(app, /track\('auth_login'/);
+  assert.match(auth, /track\('auth_signup'/);
+  assert.match(auth, /track\('auth_login'/);
 
   const exam = read('src/components/Exam.jsx');
   assert.match(exam, /track\('exam_start'/);

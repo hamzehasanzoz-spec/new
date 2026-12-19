@@ -141,11 +141,12 @@ test('شريط التقدّم يحمل علامتَي المسار والتعب�
 
 test('شاشة الدخول فيها عنوان وزر عودة للرئيسية (خصوصاً على الجوال)', () => {
   const app = safeRead(join(root, 'src/App.jsx'));
-  const login = app.slice(app.indexOf("// ═══ Login Page ═══"));
-  assert.match(login, /setShowLanding\(true\)/, 'زر العودة يرجع إلى صفحة الترحيب');
+  assert.match(app, /setShowLanding\(true\)/, 'زر العودة يرجع إلى صفحة الترحيب');
+  const login = safeRead(join(root, 'src/features/app/AuthScreen.jsx'));
+  assert.match(login, /onBackToLanding/, 'زر العودة مربوط بمعالج الرئيسية');
   assert.match(login, /<ArrowRight size=\{15\}/, 'سهم الرجوع بصري');
   assert.match(login, /العودة|الرئيسية/, 'نص الزر واضح');
-  const mobile = login.slice(0, login.indexOf('lg:hidden') + 1200);
+  const mobile = login.slice(login.indexOf('lg:hidden'), login.indexOf('lg:hidden') + 1200);
   assert.match(mobile, /isSignUp \? 'إنشاء حساب' : 'تسجيل الدخول'/, 'عنوان الشاشة ظاهر على الجوال');
 });
 
