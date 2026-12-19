@@ -866,6 +866,7 @@ export default function Exam({ profile, session, setActiveWork, switchTab }) {
       <ExamResults
         result={result}
         subject={subject}
+        userId={session?.user?.id}
         onRetryWrong={startRetryWrong}
         onReset={handleReset}
         onDashboard={() => (switchTab ? switchTab('dashboard') : setActiveWork(null))}

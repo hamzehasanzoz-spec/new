@@ -341,6 +341,7 @@ export default function SessionPlayer({
         onActivity={onActivity}
         answers={answers}
         onSaveToBank={saveToBank}
+        userId={userId}
       />
     );
   }

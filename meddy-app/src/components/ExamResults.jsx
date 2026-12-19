@@ -4,13 +4,14 @@ import { Page, Panel } from './ui/Page';
 import Button from './ui/Button';
 import Disclosure from './ui/Disclosure';
 import ShareCard from './ui/ShareCard';
+import ReminderPrompt from './ReminderPrompt';
 import { formatClock } from '../lib/formatClock';
 
 /**
  * ExamResults — شاشة نتيجة المحاكاة: الدرجة والتقدير، أخطاء قابلة للمراجعة،
  * إعادة المحاولة على الأخطاء فقط، وبطاقة مشاركة هادئة.
  */
-export default function ExamResults({ result, subject = '', onRetryWrong, onReset, onDashboard }) {
+export default function ExamResults({ result, subject = '', onRetryWrong, onReset, onDashboard, userId }) {
   const [shareOpen, setShareOpen] = useState(false);
 
   const percentage = result.percentage;
@@ -88,6 +89,8 @@ export default function ExamResults({ result, subject = '', onRetryWrong, onRese
           { label: 'الأداء', value: performance },
         ]}
       />
+
+      {percentage >= 60 && <ReminderPrompt userId={userId} />}
 
       {result.wrong?.length > 0 && (
         <Disclosure

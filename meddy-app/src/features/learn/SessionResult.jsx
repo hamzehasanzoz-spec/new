@@ -8,6 +8,7 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Celebration from '../../components/ui/Celebration';
 import ShareCard from '../../components/ui/ShareCard';
+import ReminderPrompt from '../../components/ReminderPrompt';
 import { answerLabel, correctLabel } from './sessionCopy';
 
 /**
@@ -35,6 +36,7 @@ export default function SessionResult({
   onActivity,
   answers = [],
   onSaveToBank,
+  userId,
 }) {
   const [selectedBank, setSelectedBank] = useState(() => {
     const init = {};
@@ -130,6 +132,8 @@ export default function SessionResult({
           </div>
         </Card>
       </m.div>
+
+      {passed && <ReminderPrompt userId={userId} />}
 
       {result.wrong.length > 0 ? (
         <details className="group rounded-xl border border-border bg-surface-card">

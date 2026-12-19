@@ -4,9 +4,13 @@
 // غياب مفاتيح VAPID لا يكسر شيئاً. الاشتراك يُخزَّن في Supabase كي يستطيع
 // مجدول (cron) إرسال تذكير واحد يومياً.
 import { dayKey } from './dateKey.js';
+import { DEFAULT_REMINDER_HOUR, getReminderHour } from './setupPrefs.js';
 
 export const PUSH_TABLE = 'push_subscriptions';
-export const DEFAULT_REMINDER_HOUR = 20; // 8 مساءً بالتوقيت المحلي
+export { DEFAULT_REMINDER_HOUR } from './setupPrefs.js';
+
+// مفتاح «سُئل مرة واحدة» — لا نطلب إذن الإشعارات أكثر من مرة بعد أول إنجاز.
+export const PUSH_ASK_KEY = 'meddy_push_ask_v1';
 
 const VAPID_PUBLIC = import.meta.env?.VITE_VAPID_PUBLIC_KEY || '';
 
@@ -41,6 +45,41 @@ export function isPushSupported(scope = globalThis) {
 /** هل ضُبط مفتاح VAPID العام وقت البناء؟ */
 export function isPushConfigured(key = VAPID_PUBLIC) {
   return typeof key === 'string' && key.length >= 40;
+}
+
+/**
+ * هل نحن على iOS خارج تطبيق مثبّت؟ إشعارات الويب لا تعمل هناك إلا بعد
+ * «إضافة إلى الشاشة الرئيسية»، فنؤجّل الطلب بدل إظهار مفتاح لا يعمل.
+ */
+export function isIOSNotInstalled(scope = globalThis) {
+  const nav = scope?.navigator;
+  const win = scope?.window || scope;
+  if (!nav) return false;
+  const ios = /iPad|iPhone|iPod/.test(nav.userAgent || '')
+    || (nav.platform === 'MacIntel' && (nav.maxTouchPoints || 0) > 1);
+  if (!ios) return false;
+  const standalone = win?.navigator?.standalone === true
+    || (typeof win?.matchMedia === 'function' && win.matchMedia('(display-mode: standalone)').matches);
+  return !standalone;
+}
+
+/** هل سُئل الطالب عن التذكير بعد أول إنجاز سابقاً؟ */
+export function hasAskedPush(store = globalThis.localStorage) {
+  try {
+    return !!store?.getItem(PUSH_ASK_KEY);
+  } catch {
+    return false;
+  }
+}
+
+export function markPushAsked(store = globalThis.localStorage) {
+  if (!store || typeof store.setItem !== 'function') return false;
+  try {
+    store.setItem(PUSH_ASK_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -149,15 +188,19 @@ export async function removeSubscription(endpoint, { client } = {}) {
 
 /**
  * يشغّل التذكير اليومي: إذن → اشتراك بالمتصفح → حفظ في السحابة.
+ * الساعة الافتراضية هي ما اختاره الطالب في التهيئة/الإعدادات.
  * @returns {Promise<'enabled'|'denied'|'unsupported'|'unconfigured'|'error'>}
  */
 export async function enableDailyPush(userId, {
-  hour = DEFAULT_REMINDER_HOUR, scope = globalThis, client, now = Date.now(),
-  vapidKey = VAPID_PUBLIC,
+  hour, scope = globalThis, client, now = Date.now(), vapidKey = VAPID_PUBLIC,
 } = {}) {
   if (!userId) return 'error';
   if (!isPushSupported(scope)) return 'unsupported';
   if (!isPushConfigured(vapidKey)) return 'unconfigured';
+
+  const reminderHour = Number.isFinite(Number(hour))
+    ? Math.max(0, Math.min(23, Math.round(Number(hour))))
+    : getReminderHour(scope?.localStorage);
 
   let permission = scope.Notification.permission;
   if (permission === 'default') {
@@ -179,7 +222,7 @@ export async function enableDailyPush(userId, {
       });
     }
     const saved = await saveSubscription(userId, sub, {
-      hour, timezone: timezoneLabel(), client, now,
+      hour: reminderHour, timezone: timezoneLabel(), client, now,
     });
     if (!saved) {
       // لا نُبقي اشتراكاً لا يعرفه الخادم
