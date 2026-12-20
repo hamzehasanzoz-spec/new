@@ -25,7 +25,7 @@ test('variant=compact يرسم بطاقة صغيرة بدل كتلة كبيرة'
 test('الشاشات الفارغة تستخدم EmptyState موحّداً بدل نسخ يدوية', () => {
   const screens = [
     'src/features/learn/UnitPath.jsx',
-    'src/features/learn/StageScreen.jsx',
+    'src/features/learn/StageSessions.jsx',
     'src/features/learn/MistakesBank.jsx',
     'src/features/challenge/SubjectChallenges.jsx',
     'src/features/chat/ChatSidebar.jsx',
@@ -42,8 +42,8 @@ test('الشاشات الفارغة تستخدم EmptyState موحّداً بد�
     'مكتبة الملفات لم تعد ترسم حالتها الفارغة بنفسها');
 });
 
-test('بانتظار المحتوى ليس حالة فارغة: StageScreen يفصل التحميل عن الفراغ', () => {
-  const stage = read('src/features/learn/StageScreen.jsx');
+test('بانتظار المحتوى ليس حالة فارغة: StageSessions يفصل التحميل عن الفراغ', () => {
+  const stage = read('src/features/learn/StageSessions.jsx');
   assert.match(stage, /import LoadingState from '.*LoadingState'/);
   assert.match(stage, /content\.status === 'loading' \?[\s\S]{0,160}<LoadingState/);
   assert.match(stage, /hint="لحظات فقط/);
