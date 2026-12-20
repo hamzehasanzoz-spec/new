@@ -46,7 +46,7 @@ test('كل شاشة تشرح الإخفاق باسم العملية عبر frien
     'src/components/Questionnaire.jsx',
     'src/components/QuizBank.jsx',
     'src/components/Waitlist.jsx',
-    'src/components/WeeklyCheckin.jsx',
+    'src/features/checkin/useWeeklyCheckin.js',
   ];
   for (const rel of screens) {
     assert.match(read(rel), /friendlyAction/, `${rel} يستخدم friendlyAction`);
