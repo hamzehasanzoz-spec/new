@@ -9,20 +9,22 @@ import { shouldPrefetch, runWhenIdle, warmModules } from './lib/prefetch';
 import Landing from './components/Landing';
 import OfflineBanner from './components/ui/OfflineBanner';
 import LoadingState from './components/ui/LoadingState';
-import { shouldShowOnboarding } from './components/Onboarding';
+import { shouldShowOnboarding } from './lib/onboardingState';
 import { Button } from './components/ui';
 import useAppAuth from './features/app/useAppAuth';
-import AuthScreen from './features/app/AuthScreen';
-import AppLayout from './features/app/AppLayout';
 import ScreenFallback from './features/app/ScreenFallback';
 
 // التحميل الكسول للصفحات الثقيلة لتقليل حجم الحزمة الأولية
+const importAppLayout = () => import('./features/app/AppLayout');
+const importAuthScreen = () => import('./features/app/AuthScreen');
 const importDashboard = () => import('./components/Dashboard');
 const importProfile = () => import('./components/Profile');
 const importLearn = () => import('./features/learn/LearnPath');
 const importPractice = () => import('./features/challenge/ChallengeHub');
 const importChat = () => import('./components/ChatCoach');
 
+const AppLayout = lazyWithRetry(importAppLayout);
+const AuthScreen = lazyWithRetry(importAuthScreen);
 const Dashboard = lazyWithRetry(importDashboard);
 const Profile = lazyWithRetry(importProfile);
 const QuizBank = lazyWithRetry(() => import('./components/QuizBank'));
@@ -66,6 +68,11 @@ export default function App() {
   useEffect(() => {
     if (session && profile && shouldShowOnboarding()) setShowOnboarding(true);
   }, [session, profile]);
+
+  // ابدأ تنزيل هيكل التطبيق فور معرفة الجلسة بالتوازي مع جلب الملف الشخصي
+  useEffect(() => {
+    if (session) importAppLayout().catch(() => {});
+  }, [session]);
 
   // الواجهة عربية بالكامل حالياً؛ نثبّت الاتجاه حتى يكتمل i18n
   useEffect(() => {
@@ -254,18 +261,20 @@ export default function App() {
   // ═══ Login Page ═══
   if (!session) {
     return (
-      <AuthScreen
-        auth={auth}
-        onBackToLanding={() => {
-          setShowLanding(true);
-          auth.setIsSignUp(false);
-          auth.setAuthError('');
-        }}
-        onWaitlist={() => {
-          setWaitlistStatus('in_progress');
-          setShowLanding(false);
-        }}
-      />
+      <Suspense fallback={<LoadingState full label="جارٍ فتح شاشة الدخول..." />}>
+        <AuthScreen
+          auth={auth}
+          onBackToLanding={() => {
+            setShowLanding(true);
+            auth.setIsSignUp(false);
+            auth.setAuthError('');
+          }}
+          onWaitlist={() => {
+            setWaitlistStatus('in_progress');
+            setShowLanding(false);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -283,20 +292,22 @@ export default function App() {
 
   // ═══ Main Application Layout ═══
   return (
-    <AppLayout
-      session={session}
-      profile={profile}
-      activeTab={activeTab}
-      switchTab={switchTab}
-      onSignOut={auth.handleSignOut}
-      activeWork={activeWork}
-      showOnboarding={showOnboarding}
-      onOnboardingDone={(opts) => {
-        setShowOnboarding(false);
-        if (opts?.start) switchTab('learn');
-      }}
-    >
-      {renderContent()}
-    </AppLayout>
+    <Suspense fallback={<LoadingState full label="جارٍ تجهيز مساحتك..." />}>
+      <AppLayout
+        session={session}
+        profile={profile}
+        activeTab={activeTab}
+        switchTab={switchTab}
+        onSignOut={auth.handleSignOut}
+        activeWork={activeWork}
+        showOnboarding={showOnboarding}
+        onOnboardingDone={(opts) => {
+          setShowOnboarding(false);
+          if (opts?.start) switchTab('learn');
+        }}
+      >
+        {renderContent()}
+      </AppLayout>
+    </Suspense>
   );
 }

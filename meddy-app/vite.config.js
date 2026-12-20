@@ -6,6 +6,8 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 export default defineConfig({
   plugins: [react()],
+  // نصوص التراخيص محفوظة في public/third-party-notices.txt بدل تكرارها في كل حزمة.
+  esbuild: { legalComments: 'none' },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version || '1.0.0'),
   },
@@ -31,8 +33,9 @@ export default defineConfig({
             || id.includes('node_modules/object-assign/')
           ) return 'vendor-react';
           if (id.includes('@supabase')) return 'vendor-supabase';
-          if (id.includes('framer-motion')) return 'vendor-framer';
-          if (id.includes('lucide-react')) return 'vendor-icons';
+          if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) return 'vendor-framer';
+          // لا نجمع أيقونات Lucide في حزمة واحدة: التجميع يفرض تحميل كل أيقونات
+          // الشاشات الكسولة مع الصفحة الأولى. اتركها لـRollup ليقسّمها مع كل شاشة.
           return undefined;
         },
       },

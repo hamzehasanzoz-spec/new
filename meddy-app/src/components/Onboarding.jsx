@@ -13,9 +13,10 @@ import {
   setReminderHour, todayISO, xpForMinutes,
 } from '../lib/setupPrefs';
 import { track } from '../lib/analytics';
+import { markOnboarded } from '../lib/onboardingState';
 import useDialogA11y from '../hooks/useDialogA11y';
 
-const KEY = 'meddy_onboarded_v1';
+export { shouldShowOnboarding, markOnboarded } from '../lib/onboardingState';
 
 const STEPS = [
   {
@@ -48,20 +49,6 @@ const TONES = {
   accent: 'border-accent/20 bg-accent/10 text-accent-ink',
   warn: 'border-warn/20 bg-warn/10 text-warn-ink',
 };
-
-export function shouldShowOnboarding() {
-  try {
-    return !localStorage.getItem(KEY);
-  } catch {
-    return false;
-  }
-}
-
-export function markOnboarded() {
-  try {
-    localStorage.setItem(KEY, '1');
-  } catch {}
-}
 
 export default function Onboarding({ onDone }) {
   const [i, setI] = useState(0);

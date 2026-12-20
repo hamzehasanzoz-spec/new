@@ -7,12 +7,12 @@ import Navigation from '../../components/ui/Navigation';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import GlobalToastHost from '../../components/ui/GlobalToastHost';
 import OfflineBanner from '../../components/ui/OfflineBanner';
-import Onboarding from '../../components/Onboarding';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import { useIsMobile, useMediaQuery } from '../../hooks/useMediaQuery';
 import ScreenFallback from './ScreenFallback';
 
 const FloatingCoachPro = lazyWithRetry(() => import('../../components/FloatingCoachPro'));
+const Onboarding = lazyWithRetry(() => import('../../components/Onboarding'));
 
 /** شريط العمل الجاري — تحذير ثابت أعلى المحتوى أثناء جلسة/امتحان. */
 function ActiveWorkBanner({ activeWork }) {
@@ -157,11 +157,13 @@ export default function AppLayout({
         <FloatingCoachPro />
       </Suspense>
       {showOnboarding && session && (
-        <Onboarding
-          onDone={(opts) => {
-            onOnboardingDone?.(opts);
-          }}
-        />
+        <Suspense fallback={null}>
+          <Onboarding
+            onDone={(opts) => {
+              onOnboardingDone?.(opts);
+            }}
+          />
+        </Suspense>
       )}
     </>
   );
