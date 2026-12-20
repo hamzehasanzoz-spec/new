@@ -38,7 +38,7 @@ test('answerLabel وcorrectLabel يعرضان نص الإجابة لكل نوع'
 });
 
 test('شاشة السؤال: شارات خيارات واختصارات وتقدّم مقسّم وh1', () => {
-  const src = safeRead(join(root, 'src/features/learn/SessionPlayer.jsx'));
+  const src = safeRead(join(root, 'src/features/learn/SessionQuestionView.jsx'));
   assert.match(src, /optionLetter\(i\)/, 'شارة حرف لكل خيار');
   assert.match(src, /aria-keyshortcuts=\{String\(i \+ 1\)\}/, 'اختصار رقمي معلن لكل خيار');
   assert.match(src, /<kbd[^>]*>1<\/kbd>[\s\S]{0,400}<kbd[^>]*>Enter<\/kbd>/, 'تلميح 1–4 وEnter');
@@ -51,11 +51,12 @@ test('شاشة السؤال: شارات خيارات واختصارات وتقد
 });
 
 test('شاشة السؤال: «لا أعرف» بلا خسارة قلب والشرح يظهر للصحيح والخطأ', () => {
-  const src = safeRead(join(root, 'src/features/learn/SessionPlayer.jsx'));
-  assert.match(src, /لا أعرف — اعرض الإجابة/);
-  assert.match(src, /submit\(false, null, \{ skipped: true \}\)/, '«لا أعرف» يسجّل خطأً صريحاً');
-  assert.match(src, /!skipped && !noHearts && !heartLostRef\.current/, 'التخطي لا يستهلك قلباً');
-  assert.match(src, /\{feedback && \(\s*<m\.div/, 'صندوق الشرح يظهر لكل إجابة');
-  assert.match(src, /إجابة صحيحة — لماذا؟/, 'تأكيد الشرح عند الإجابة الصحيحة');
-  assert.match(src, /الإجابة الصحيحة: \{correctLabel\(question\)\}/, 'إظهار الإجابة الصحيحة نصاً');
+  const view = safeRead(join(root, 'src/features/learn/SessionQuestionView.jsx'));
+  const engine = safeRead(join(root, 'src/features/learn/useSessionPlayer.js'));
+  assert.match(view, /لا أعرف — اعرض الإجابة/);
+  assert.match(view, /onSubmit\(false, null, \{ skipped: true \}\)/, '«لا أعرف» يسجّل خطأً صريحاً');
+  assert.match(engine, /!skipped && !noHearts && !heartLostRef\.current/, 'التخطي لا يستهلك قلباً');
+  assert.match(view, /\{feedback && \(\s*<m\.div/, 'صندوق الشرح يظهر لكل إجابة');
+  assert.match(view, /إجابة صحيحة — لماذا؟/, 'تأكيد الشرح عند الإجابة الصحيحة');
+  assert.match(view, /الإجابة الصحيحة: \{correctLabel\(question\)\}/, 'إظهار الإجابة الصحيحة نصاً');
 });

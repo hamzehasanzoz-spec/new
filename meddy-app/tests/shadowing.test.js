@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => safeRead(join(root, rel));
 
 test('SessionPlayer: feedback الكتّال لا يُحجب بالstate feedback', () => {
-  const src = read('src/features/learn/SessionPlayer.jsx');
+  const src = read('src/features/learn/useSessionPlayer.js');
   // الـ import مسمّى بـ tactileFeedback حتى لا يتجاور مع state feedback.
   assert.match(src, /import \{ feedback as tactileFeedback \} from '\.\.\/\.\.\/lib\/feedback';/);
   assert.match(src, /tactileFeedback\.success\(\)/);
