@@ -3,6 +3,16 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-20 — الموجة 11: تقسيم الملفات المتوسطة المتبقية
+
+**تقسيمات بلا تغيير سلوكي**
+- `2f2428c`: `src/components/MyConversations.jsx` (406 أسطر) صار 157 سطراً. المنطق في `src/features/chat/useMyConversations.js` (التحميل، البحث، التجميع الزمني، التحديد والحذف الجماعي، إعادة التسمية)، والمجموعات وصفوف المحادثات في `ConversationGroup.jsx`، وحوار إعادة التسمية بنموذجه وفخ تركيزه في `RenameConversationDialog.jsx`. تحديث `tests/a11y.test.js` و`tests/errorCopy.test.js` وإضافة `tests/conversationsUi.test.js`.
+- `551c403`: `src/components/WeeklyCheckin.jsx` (394 سطراً) صار 92 سطراً. المنطق في `src/features/checkin/useWeeklyCheckin.js` (التحميل، نموذج الأسبوع، الحفظ والحذف، اتجاه الدقة)، والنموذج في `WeeklyCheckinForm.jsx`، وبطاقة كل أسبوع في `WeeklyReportCard.jsx`، والمزاج والنموذج الفارغ في `checkinMeta.js`. تحديث `tests/errorCopy.test.js` وإضافة `tests/checkinUi.test.js`.
+- `8190d2e`: `src/features/exam/useExam.js` (399 سطراً) صار 302 أسطر. إعداد المواد والأساتذة وتوليد الدفعات في `useExamSetup.js`، والمؤقت والتسليم التلقائي في `useExamTimer.js`، وطلب التوليد في `examApi.js`، ومساعدات الدفعات والأخطاء والنتيجة في `examRunHelpers.js`. تحديث `tests/examUi.test.js` و`tests/errorCopy.test.js` وإضافة `tests/examSplit.test.js`.
+- `16b3a56`: `src/features/learn/StageScreen.jsx` (368 سطراً) صار 81 سطراً. الحالة والحزمة بلا إنترنت والبيانات في `useStageScreen.js`، والرأس والتقدم في `StageHeader.jsx`، والتهيئة في `StagePrimer.jsx`، وحالات التحميل والفراغ والجلسات في `StageSessions.jsx`، والتدريب الحر والتحدي والأنشطة في `StageExtras.jsx`. تحديث `tests/emptyStates.test.js` وإضافة `tests/stageScreenUi.test.js`.
+
+**التحقق:** `npm test` 461/461 · `npm run build` ناجح · الميزانية 120.3 / 11.2 / 125.5 / 649.9 KB gzip (51 حزمة) · `npm run audit:a11y` 22/22 · `npm run snapshots` 11/11 (أعلى فرق 0.36% في `landing-mobile-light`) · CI أخضر عند `16b3a56` (`verify` + `visual` + `lighthouse`).
+
 ## 2026-12-20 — الموجة 10: تقسيم الملفات الكبيرة المتبقية (الدفعة الثانية) وقياس الأداء
 
 **تقسيمات بلا تغيير سلوكي**
