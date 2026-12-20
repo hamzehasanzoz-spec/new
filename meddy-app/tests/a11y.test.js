@@ -187,7 +187,9 @@ test('حقول الطالب لها أسماء برمجية لا مجرد placeho
 
   const conv = safeRead(join(root, 'src/components/MyConversations.jsx'));
   assert.match(conv, /aria-label="ابحث في المحادثات"/);
-  assert.match(conv, /aria-label=\{`تحديد المحادثة: \$\{conv\.title\}`\}/);
+
+  const group = safeRead(join(root, 'src/features/chat/ConversationGroup.jsx'));
+  assert.match(group, /aria-label=\{`تحديد المحادثة: \$\{conv\.title\}`\}/);
 
   const subject = safeRead(join(root, 'src/components/ui/SubjectSelect.jsx'));
   assert.match(subject, /aria-label="اسم المادة"/);
@@ -224,6 +226,9 @@ test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشا�
     'src/components/DashboardPulse.jsx',
     'src/components/DashboardSidebar.jsx',
     'src/components/DashboardDetails.jsx',
+    'src/components/MyConversations.jsx',
+    'src/features/chat/ConversationGroup.jsx',
+    'src/features/chat/RenameConversationDialog.jsx',
     'src/features/learn/Gamification.jsx',
     'src/features/admin/AdminOverview.jsx',
     'src/features/admin/AdminStudents.jsx',
@@ -277,7 +282,7 @@ test('شاشة المدرّب لها h1، ومجموعات المحادثات h2
   const chat = safeRead(join(root, 'src/features/chat/ChatHeader.jsx'));
   assert.match(chat, /<h1[^>]*>MEDDY BUDDY<\/h1>/, 'عنوان الصفحة الرئيسي في رأس المدرّب');
 
-  const conv = safeRead(join(root, 'src/components/MyConversations.jsx'));
+  const conv = safeRead(join(root, 'src/features/chat/ConversationGroup.jsx'));
   assert.match(conv, /<h2 className="mb-2 flex items-center gap-2 px-1/, 'مجموعات اليوم/الأمس عنوانها h2');
   assert.equal(/<h3\b/.test(conv), false, 'لا قفز من h1 إلى h3');
 });
@@ -308,7 +313,7 @@ test('حوارات التطبيق تستخدم الفخ الموحّد الذي 
     'src/features/chat/ChatSidebar.jsx',
     'src/components/ui/GlobalToastHost.jsx',
     'src/features/admin/AdminModals.jsx',
-    'src/components/MyConversations.jsx',
+    'src/features/chat/RenameConversationDialog.jsx',
     'src/components/ui/ShareCard.jsx',
   ]) {
     assert.match(safeRead(join(root, rel)), /useDialogA11y/, `${rel} يستخدم الفخ الموحّد`);
@@ -316,7 +321,7 @@ test('حوارات التطبيق تستخدم الفخ الموحّد الذي 
 });
 
 test('صف المحادثة يُفتح بلوحة المفاتيح لا بالنقر وحده', () => {
-  const list = safeRead(join(root, 'src/components/MyConversations.jsx'));
+  const list = safeRead(join(root, 'src/features/chat/ConversationGroup.jsx'));
   assert.match(list, /onClick=\{\(e\) => \{ e\.stopPropagation\(\); onOpen\(conv\.id\); \}\}/);
   assert.match(list, /focus-visible:outline-none focus-visible:ring-2/, 'العنوان يظهر التركيز');
   assert.equal(/prompt\(/.test(list), false, 'لا نافذة prompt أصلية');

@@ -40,7 +40,7 @@ test('كل شاشة تشرح الإخفاق باسم العملية عبر frien
     'src/features/admin/useAdminData.js',
     'src/components/Avatar.jsx',
     'src/features/chat/useChatCoach.js',
-    'src/components/MyConversations.jsx',
+    'src/features/chat/useMyConversations.js',
     'src/features/profile/ProfileIdentity.jsx',
     'src/features/profile/AcademicRecords.jsx',
     'src/components/Questionnaire.jsx',
