@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Heart, Bookmark, RotateCcw, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
 import {
   Page, PageHeader,
 } from '../../components/ui/Page';
@@ -10,27 +10,26 @@ import {
 } from '../../content/curriculum';
 import { facultySlugToKey } from '../../content';
 import {
-  buildFreeSession, buildRapidActivity, buildMatchActivity, buildSessions, activeUnitFor,
+  buildFreeSession, buildRapidActivity, buildMatchActivity, activeUnitFor,
 } from './sessions';
 import {
   getProgress, getMaxHearts, getLevel,
 } from './progress';
 import { fetchCloudProgress, mergeCloudIntoLocal, flushLessonQueue } from './sync';
 import { syncReviewCards } from './srsCloud';
-import { buildReviewSession, getReviewSummary, consumeReviewIntent, consumeContinueIntent, consumeStartFirstIntent } from './srs';
-import { loadSubject } from '../../content/library';
+import { getReviewSummary } from './srs';
 import { requestAskCoach } from '../../lib/askCoach';
-import { consumeResumeIntent, clearResume } from './sessionResume';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
 import UnitSwitcher from './UnitSwitcher';
 import UnitPath from './UnitPath';
 import StageScreen from './StageScreen';
-import StreakCard from '../../components/StreakCard';
 import { t } from '../../lib/i18n';
 import { toast } from '../../lib/toast';
 import { track } from '../../lib/analytics';
+import { useLearnPathIntents } from './useLearnPathIntents';
+import LearnPathStatusActions from './LearnPathStatusActions';
 
 /**
  * LearnPath — موجّه مستويات المسار (المسار أولاً):
@@ -148,125 +147,7 @@ export default function LearnPath({ profile, session, switchTab }) {
     setActivity({ subject: subj, data });
   };
 
-  const startReview = () => {
-    const s = buildReviewSession({ limit: 12 });
-    if (!s) {
-      toast.info('لا توجد أسئلة مستحقة للمراجعة الآن');
-      return;
-    }
-    setActive({ subject: null, session: s, mode: 'review' });
-  };
-
-  useEffect(() => {
-    if (!consumeReviewIntent()) return;
-    const s = buildReviewSession({ limit: 12 });
-    if (s) setActive({ subject: null, session: s, mode: 'review' });
-    else toast.info('لا توجد أسئلة مستحقة للمراجعة الآن');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /* ── نيّة المتابعة من الرئيسية: افتح الجلسة التالية مباشرة ─────────────── */
-  useEffect(() => {
-    let alive = true;
-    const intent = consumeContinueIntent();
-    if (!intent?.subjectId) return undefined;
-
-    (async () => {
-      const subj = findSubject(faculty, intent.subjectId);
-      if (!subj) {
-        toast.info('هذه المادة ليست ضمن مسارك الحالي');
-        return;
-      }
-      let sessions = buildSessions(subj);
-      if (!sessions.length) {
-        await loadSubject(subj.id);
-        sessions = buildSessions(subj);
-      }
-      if (!alive) return;
-      if (!sessions.length) {
-        toast.info('أسئلة هذه المادة تُفتح قريباً');
-        return;
-      }
-      const done = getProgress().completed || {};
-      const target = sessions.find((s) => s.id === intent.sessionId)
-        || sessions.find((s) => !done[s.id])
-        || sessions[0];
-      setActive({ subject: subj, session: target, mode: 'normal' });
-    })();
-
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /* ── نيّة بدء أول جلسة بعد التعريف بالمنصة ───────────────────────────── */
-  useEffect(() => {
-    if (!consumeStartFirstIntent()) return undefined;
-    let alive = true;
-
-    (async () => {
-      const done = getProgress().completed || {};
-      const allUnits = getFacultyTracks(faculty).flatMap((tr) => tr.units);
-      for (const u of allUnits) {
-        for (const subj of u.subjects || []) {
-          let sessions = buildSessions(subj);
-          if (!sessions.length) {
-            await loadSubject(subj.id);
-            sessions = buildSessions(subj);
-          }
-          if (!alive) return;
-          if (sessions.length) {
-            const target = sessions.find((s) => !done[s.id]) || sessions[0];
-            setActive({ subject: subj, session: target, mode: 'normal' });
-            return;
-          }
-        }
-      }
-    })();
-
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /* ── نيّة استئناف جلسة قُطعت ──────────────────────────────────────────── */
-  useEffect(() => {
-    const r = consumeResumeIntent();
-    if (!r) return undefined;
-    let alive = true;
-
-    (async () => {
-      const allUnits = getFacultyTracks(faculty).flatMap((tr) => tr.units);
-      const subject = allUnits.flatMap((u) => u.subjects || []).find((s) => s.id === r.subjectId);
-      if (!subject) {
-        clearResume();
-        return;
-      }
-
-      let sessions = buildSessions(subject);
-      if (!sessions.length) {
-        await loadSubject(subject.id);
-        sessions = buildSessions(subject);
-      }
-      if (!alive) return;
-
-      const target = sessions.find((s) => s.id === r.sessionId);
-      // لا نترك النقر بلا نتيجة: إن تغيّرت الجلسات نفتح شاشة المادة.
-      if (!target) {
-        setSubjectId(subject.id);
-        return;
-      }
-
-      setActive({
-        subject,
-        session: target,
-        mode: 'normal',
-        resumeIndex: Math.min(r.nextIndex || 0, target.questions.length - 1),
-        resumeAnswers: Array.isArray(r.answers) ? r.answers : [],
-      });
-    })();
-
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { startReview } = useLearnPathIntents({ faculty, setActive, setSubjectId });
 
   /* ── المستويات الأعمق ───────────────────────────────────────────────── */
   if (activity) {
@@ -333,33 +214,15 @@ export default function LearnPath({ profile, session, switchTab }) {
 
   /* ── المسار: الوحدة الحالية مباشرة ───────────────────────────────────── */
   const statusActions = (
-    <div className="flex flex-wrap items-center gap-2">
-      <StreakCard userId={session?.user?.id} />
-      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs">
-        <Heart size={13} className="text-danger" />
-        <span className="nums font-semibold text-content">{progress.hearts}/{maxHearts}</span>
-      </span>
-      {reviewDue > 0 && (
-        <button
-          type="button"
-          onClick={startReview}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand/15"
-        >
-          <RotateCcw size={13} /> مراجعة
-          <span className="nums rounded bg-brand/15 px-1.5 text-[10px]">{reviewDue}</span>
-        </button>
-      )}
-      <button
-        type="button"
-        onClick={() => setShowMistakes(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs font-semibold text-content-muted transition-colors hover:border-brand/40 hover:text-brand"
-      >
-        <Bookmark size={13} /> الأخطاء
-        {mistakesCount > 0 && (
-          <span className="nums rounded bg-brand/10 px-1.5 text-[10px] text-brand">{mistakesCount}</span>
-        )}
-      </button>
-    </div>
+    <LearnPathStatusActions
+      userId={session?.user?.id}
+      hearts={progress.hearts}
+      maxHearts={maxHearts}
+      reviewDue={reviewDue}
+      mistakesCount={mistakesCount}
+      onReview={startReview}
+      onMistakes={() => setShowMistakes(true)}
+    />
   );
 
   const openUnit = (u) => {

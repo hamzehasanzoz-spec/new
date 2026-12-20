@@ -55,6 +55,30 @@ test('تبويب تعلّم يفتح على المسار مباشرة بلا ش�
   assert.match(learn, /onOpenStage=\{\(subj\) => setSubjectId\(subj\.id\)\}/, 'عقدة المرحلة تفتح شاشة المادة');
 });
 
+test('LearnPath: النوايا في hook مستقل وشريط الحالة في مكوّن مستقل', () => {
+  const learn = safeRead(join(root, 'src/features/learn/LearnPath.jsx'));
+  assert.match(learn, /import \{ useLearnPathIntents \} from '\.\/useLearnPathIntents'/);
+  assert.match(learn, /import LearnPathStatusActions from '\.\/LearnPathStatusActions'/);
+  assert.match(learn, /useLearnPathIntents\(\{ faculty, setActive, setSubjectId \}\)/);
+  assert.match(learn, /<LearnPathStatusActions/);
+  assert.equal(/consumeResumeIntent|consumeReviewIntent|consumeContinueIntent|consumeStartFirstIntent/.test(learn), false,
+    'نوايا الدخول ليست في الشاشة');
+  assert.equal(/buildReviewSession/.test(learn), false, 'بناء جلسة المراجعة في الـhook');
+
+  const intents = safeRead(join(root, 'src/features/learn/useLearnPathIntents.js'));
+  for (const name of ['consumeReviewIntent', 'consumeContinueIntent', 'consumeStartFirstIntent', 'consumeResumeIntent']) {
+    assert.ok(intents.includes(name), `النية ${name} في الـhook`);
+  }
+  assert.match(intents, /export function useLearnPathIntents\(\{ faculty, setActive, setSubjectId \}\)/);
+
+  const actions = safeRead(join(root, 'src/features/learn/LearnPathStatusActions.jsx'));
+  assert.match(actions, /<StreakCard userId=\{userId\} \/>/);
+  assert.match(actions, /reviewDue > 0/);
+  assert.match(actions, /mistakesCount > 0/);
+  assert.match(actions, /onClick=\{onReview\}/);
+  assert.match(actions, /onClick=\{onMistakes\}/);
+});
+
 test('UnitPath يمكن تضمينه في الصفحة بلا زر رجوع', () => {
   const path = safeRead(join(root, 'src/features/learn/UnitPath.jsx'));
   assert.match(path, /typeof onBack === 'function' \?/, 'زر «كل الوحدات» اختياري');
