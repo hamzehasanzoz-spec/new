@@ -8,18 +8,10 @@ import {
 import Button from '../../components/ui/Button';
 import { FACULTIES } from '../../content/curriculum';
 import { buildCoverage, REQUIRED_PER_SUBJECT } from './coverage';
-import {
-  addQuestion, getQuestions, setQuestionStatus, CONTENT_EVENT,
-  QUESTION_TYPES, STATUS_LABELS, LICENSES,
-} from './contentStore';
+import { addQuestion, getQuestions, CONTENT_EVENT } from './contentStore';
 import { toast } from '../../lib/toast';
-
-const EMPTY_FORM = {
-  subjectId: '', topic: '', type: 'mcq', stem: '', options: ['', '', '', ''], answer: 0,
-  explanation: '', source: '', license: 'مصدر داخلي',
-};
-
-const TYPE_ORDER = ['mcq', 'tf', 'term', 'matching', 'case'];
+import CoverageForm, { EMPTY_FORM } from './CoverageForm';
+import SubjectDetails from './CoverageSubjectDetails';
 
 export default function CoverageDashboard() {
   const [faculty, setFaculty] = useState('medicine');
@@ -114,86 +106,12 @@ export default function CoverageDashboard() {
 
       {/* نموذج الإضافة */}
       {showForm && (
-        <Panel className="p-5">
-          <h2 className="text-sm font-bold text-content">سؤال جديد</h2>
-          <p className="mt-0.5 text-xs text-content-muted">يُحفظ كمسودة، ثم يُرسل للمراجعة، ثم يُنشر.</p>
-          <form onSubmit={submit} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="المادة">
-              <select value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })} className="form-control">
-                <option value="">اختر المادة…</option>
-                {subjectOptions.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-              </select>
-            </Field>
-            <Field label="المحور / الموضوع">
-              <input value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="مثال: Stroke" className="form-control" />
-            </Field>
-            <Field label="النوع">
-              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="form-control">
-                {Object.entries(QUESTION_TYPES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select>
-            </Field>
-            <Field label="الترخيص">
-              <select value={form.license} onChange={(e) => setForm({ ...form, license: e.target.value })} className="form-control">
-                {LICENSES.map((l) => <option key={l} value={l}>{l}</option>)}
-              </select>
-            </Field>
-
-            <div className="md:col-span-2">
-              <Field label="نص السؤال">
-                <textarea rows="2" value={form.stem} onChange={(e) => setForm({ ...form, stem: e.target.value })} className="form-control" />
-              </Field>
-            </div>
-
-            {form.type === 'tf' ? (
-              <Field label="الإجابة الصحيحة">
-                <select value={form.answer} onChange={(e) => setForm({ ...form, answer: Number(e.target.value) })} className="form-control">
-                  <option value={0}>صح</option>
-                  <option value={1}>خطأ</option>
-                </select>
-              </Field>
-            ) : (
-              <div className="md:col-span-2">
-                <span className="mb-1 block text-xs font-semibold text-content-muted">الخيارات — اختر الصحيح</span>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {form.options.map((opt, i) => (
-                    <label key={i} className="flex items-center gap-2 rounded-lg border border-border bg-surface-soft px-2.5 py-1.5">
-                      <input
-                        type="radio"
-                        name="correct"
-                        checked={form.answer === i}
-                        onChange={() => setForm({ ...form, answer: i })}
-                        className="accent-brand"
-                        aria-label={`الخيار ${i + 1} صحيح`}
-                      />
-                      <input
-                        value={opt}
-                        onChange={(e) => {
-                          const options = form.options.slice();
-                          options[i] = e.target.value;
-                          setForm({ ...form, options });
-                        }}
-                        placeholder={`الخيار ${i + 1}`}
-                        aria-label={`نص الخيار ${i + 1}`}
-                        className="w-full rounded bg-transparent text-sm text-content outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                      />
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <Field label="الشرح">
-              <input value={form.explanation} onChange={(e) => setForm({ ...form, explanation: e.target.value })} className="form-control" />
-            </Field>
-            <Field label="المصدر">
-              <input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="كتاب/مرجع + صفحة" className="form-control" />
-            </Field>
-
-            <div className="flex justify-end md:col-span-2">
-              <Button variant="primary" size="sm" type="submit"><Plus size={15} /> حفظ كمسودة</Button>
-            </div>
-          </form>
-        </Panel>
+        <CoverageForm
+          form={form}
+          setForm={setForm}
+          subjectOptions={subjectOptions}
+          submit={submit}
+        />
       )}
 
       {/* اختيار الوحدة */}
@@ -349,56 +267,6 @@ export default function CoverageDashboard() {
   );
 }
 
-function SubjectDetails({ subject }) {
-  const types = TYPE_ORDER
-    .map((t) => [t, subject.types[t] || 0])
-    .filter(([, c]) => c > 0);
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-1.5">
-        {types.length === 0
-          ? <span className="text-[11px] text-content-subtle">لا أسئلة بعد</span>
-          : types.map(([type, count]) => (
-            <span key={type} className="rounded-md border border-border bg-surface-card px-2 py-0.5 text-[11px] text-content-muted">
-              {QUESTION_TYPES[type] || type} <b className="nums text-content">{count}</b>
-            </span>
-          ))}
-      </div>
-
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface-card">
-        <table className="w-full text-right text-[11px]">
-          <thead className="bg-surface-soft/60 text-content-muted">
-            <tr>
-              <th className="px-3 py-2 font-semibold">المحور</th>
-              <th className="px-3 py-2 font-semibold">مطلوب</th>
-              <th className="px-3 py-2 font-semibold">مؤلف</th>
-              <th className="px-3 py-2 font-semibold">منشور</th>
-              <th className="w-40 px-3 py-2 font-semibold">التغطية</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {subject.topics.map((t) => (
-              <tr key={t.topic}>
-                <td className="px-3 py-2 text-content">{t.topic}</td>
-                <td className="nums px-3 py-2 text-content-muted">{t.required}</td>
-                <td className="nums px-3 py-2 text-content-muted">{t.authored}</td>
-                <td className="nums px-3 py-2 text-accent">{t.published}</td>
-                <td className="px-3 py-2">
-                  <div className="flex items-center gap-2">
-                    <ProgressBar value={t.pct} className="flex-1" />
-                    <span className="nums w-8 text-left text-content-subtle">{t.pct}%</span>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 function Metric({ label, value, icon: Icon, tone = 'text-content' }) {
   return (
     <Panel className="p-4">
@@ -408,14 +276,5 @@ function Metric({ label, value, icon: Icon, tone = 'text-content' }) {
       </div>
       <div className={`nums mt-1 text-2xl font-bold ${tone}`}>{value}</div>
     </Panel>
-  );
-}
-
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-content-muted">{label}</span>
-      {children}
-    </label>
   );
 }

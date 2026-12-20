@@ -87,3 +87,30 @@ test('أقسام الإدارة تعرض حالات فارغة واضحة', () =
   assert.match(read('src/features/admin/AdminProfessors.jsx'), /لا يوجد دكاترة مضافون بعد/);
   assert.match(read('src/features/admin/AdminReview.jsx'), /لا توجد ملفات للتدقيق/);
 });
+
+test('لوحة التغطية والمكتبة مقسّمتان إلى مكوّنات عرض مستقلة', () => {
+  const coverage = read('src/features/admin/CoverageDashboard.jsx');
+  assert.match(coverage, /import CoverageForm, \{ EMPTY_FORM \} from '\.\/CoverageForm'/);
+  assert.match(coverage, /<CoverageForm/);
+  assert.match(coverage, /import SubjectDetails from '\.\/CoverageSubjectDetails'/);
+  assert.equal(/<form\b/.test(coverage), false, 'نموذج السؤال في ملفه المستقل');
+  assert.equal(/function SubjectDetails/.test(coverage), false, 'تفاصيل المحاور في ملفها المستقل');
+  const form = read('src/features/admin/CoverageForm.jsx');
+  assert.match(form, /export const EMPTY_FORM = \{/);
+  assert.match(form, /aria-label=\{`الخيار \$\{i \+ 1\} صحيح`\}/);
+  assert.match(form, /aria-label=\{`نص الخيار \$\{i \+ 1\}`\}/);
+
+  const library = read('src/features/admin/FilesLibrary.jsx');
+  assert.match(library, /import FilesForm from '\.\/FilesForm'/);
+  assert.match(library, /<FilesForm/);
+  assert.match(library, /import FilesFilters from '\.\/FilesFilters'/);
+  assert.match(library, /<FilesFilters/);
+  assert.equal(/<form\b/.test(library), false, 'نموذج الرفع في ملفه المستقل');
+  const filesForm = read('src/features/admin/FilesForm.jsx');
+  assert.match(filesForm, /aria-label="ملف المكتبة"/);
+  assert.match(filesForm, /الحد الأقصى 4MB للملفات المحلية/);
+  const filters = read('src/features/admin/FilesFilters.jsx');
+  assert.match(filters, /aria-label="ابحث في المكتبة"/);
+  assert.match(filters, /aria-label="تصفية حسب المادة"/);
+  assert.match(filters, /aria-label="تصفية حسب النوع"/);
+});

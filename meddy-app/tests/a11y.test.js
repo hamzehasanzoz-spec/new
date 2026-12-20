@@ -213,7 +213,7 @@ test('حقول الطالب لها أسماء برمجية لا مجرد placeho
     assert.ok(adminModals.includes(`htmlFor="admin-edit-${id}"`), `ملصق admin-edit-${id}`);
     assert.ok(adminModals.includes(`id="admin-edit-${id}"`), `حقل admin-edit-${id}`);
   }
-  const files = safeRead(join(root, 'src/features/admin/FilesLibrary.jsx'));
+  const files = safeRead(join(root, 'src/features/admin/FilesForm.jsx'));
   assert.match(files, /aria-label="ملف المكتبة"/);
 });
 
@@ -234,7 +234,11 @@ test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشا�
     'src/features/admin/AdminModals.jsx',
     'src/components/AdminDashboard.jsx',
     'src/features/admin/FilesLibrary.jsx',
+    'src/features/admin/FilesForm.jsx',
+    'src/features/admin/FilesFilters.jsx',
     'src/features/admin/CoverageDashboard.jsx',
+    'src/features/admin/CoverageForm.jsx',
+    'src/features/admin/CoverageSubjectDetails.jsx',
     'src/features/profile/ProfileIdentity.jsx',
     'src/features/profile/AcademicRecords.jsx',
     'src/features/profile/ProfileSettings.jsx',

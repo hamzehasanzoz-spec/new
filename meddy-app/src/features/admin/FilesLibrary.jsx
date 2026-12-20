@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Upload, FileText, Download, Search, Link2, Image as ImageIcon, Trash2,
-  WifiOff, CheckCircle2, Clock, Plus, X, FolderOpen, ExternalLink, ChevronDown,
+  Upload, FileText, Download, Link2, Image as ImageIcon, Trash2,
+  WifiOff, CheckCircle2, Clock, X, FolderOpen, ExternalLink,
 } from 'lucide-react';
 import {
   Page, PageHeader, Panel, Badge,
@@ -13,9 +13,12 @@ import { getFacultyTracks, FACULTIES } from '../../content/curriculum';
 import { facultySlugToKey } from '../../content';
 import {
   getFiles, addFile, deleteFile, updateFile, CONTENT_EVENT,
-  FILE_KINDS, LICENSES, STATUS_LABELS,
+  FILE_KINDS, STATUS_LABELS,
 } from './contentStore';
 import { toast, confirmDialog } from '../../lib/toast';
+import { formatSize } from './adminFormat';
+import FilesForm from './FilesForm';
+import FilesFilters from './FilesFilters';
 
 const KIND_ICON = { pdf: FileText, image: ImageIcon, link: Link2, doc: FileText };
 
@@ -28,13 +31,6 @@ function flattenSubjects(faculty) {
     out.push({ ...s, unitLabel: u.year ? `السنة ${u.year}` : u.title });
   })));
   return out;
-}
-
-function formatSize(bytes) {
-  if (!bytes) return '—';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export default function FilesLibrary({ session, profile, adminMode = false }) {
@@ -109,27 +105,6 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
   const resetForm = () => setForm({
     title: '', subjectId: '', kind: 'pdf', url: '', license: 'مصدر داخلي', offline: false, dataUrl: '', size: 0,
   });
-
-  const pickFile = (file) => {
-    if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error('الحد الأقصى 4MB للملفات المحلية');
-      return;
-    }
-    const kind = file.type.startsWith('image/') ? 'image' : file.type.includes('pdf') ? 'pdf' : 'doc';
-    const reader = new FileReader();
-    reader.onload = () => {
-      setForm((f) => ({
-        ...f,
-        title: f.title || file.name,
-        kind,
-        dataUrl: String(reader.result || ''),
-        size: file.size,
-        offline: true,
-      }));
-    };
-    reader.readAsDataURL(file);
-  };
 
   const submit = (e) => {
     e.preventDefault();
@@ -215,121 +190,25 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
       )}
 
       {showForm && (
-        <Panel className="p-5">
-          <h2 className="text-sm font-bold text-content">إضافة إلى المكتبة</h2>
-          <p className="mt-0.5 text-xs text-content-muted">
-            {isAdmin ? 'يُنشر مباشرة بعد الإضافة.' : 'يُرسل للمراجعة قبل الظهور للطلاب.'}
-          </p>
-          <form onSubmit={submit} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="md:col-span-2">
-              <Field label="العنوان">
-                <input
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="مثال: ملزمة القلب والأوعية"
-                  className="form-control"
-                />
-              </Field>
-            </div>
-            <Field label="المادة">
-              <select value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })} className="form-control">
-                <option value="">اختر المادة…</option>
-                {subjects.map((s) => <option key={s.id} value={s.id}>{s.ar} · {s.unitLabel}</option>)}
-              </select>
-            </Field>
-            <Field label="النوع">
-              <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className="form-control">
-                {Object.entries(FILE_KINDS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select>
-            </Field>
-            <Field label="الترخيص">
-              <select value={form.license} onChange={(e) => setForm({ ...form, license: e.target.value })} className="form-control">
-                {LICENSES.map((l) => <option key={l} value={l}>{l}</option>)}
-              </select>
-            </Field>
-            <Field label="رابط خارجي (اختياري)">
-              <input
-                value={form.url}
-                onChange={(e) => setForm({ ...form, url: e.target.value })}
-                placeholder="https://…"
-                dir="ltr"
-                className="form-control"
-              />
-            </Field>
-
-            <div className="md:col-span-2">
-              <span className="mb-1 block text-xs font-semibold text-content-muted">أو اختر ملفاً (PDF / صورة / مستند — حتى 4MB)</span>
-              <input
-                type="file"
-                accept=".pdf,image/*,.doc,.docx,.txt"
-                onChange={(e) => pickFile(e.target.files?.[0])}
-                aria-label="ملف المكتبة"
-                className="block w-full text-xs text-content-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-2 file:text-white"
-              />
-              {form.dataUrl && (
-                <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-accent">
-                  <CheckCircle2 size={12} /> تم تجهيز الملف · {formatSize(form.size)}
-                </span>
-              )}
-            </div>
-
-            <label className="flex items-center gap-2 text-xs text-content-muted">
-              <input
-                type="checkbox"
-                checked={form.offline}
-                onChange={(e) => setForm({ ...form, offline: e.target.checked })}
-                className="accent-brand"
-              />
-              حفظ للاستخدام دون اتصال
-            </label>
-
-            <div className="flex justify-end md:col-span-2">
-              <Button variant="primary" size="sm" type="submit" disabled={busy}>
-                <Plus size={15} /> {isAdmin ? 'إضافة للمكتبة' : 'إرسال للمراجعة'}
-              </Button>
-            </div>
-          </form>
-        </Panel>
+        <FilesForm
+          form={form}
+          setForm={setForm}
+          subjects={subjects}
+          isAdmin={isAdmin}
+          busy={busy}
+          submit={submit}
+        />
       )}
 
-      <Panel className="p-3">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_180px_150px]">
-          <div className="relative">
-            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-content-subtle" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="ابحث في المكتبة…"
-              aria-label="ابحث في المكتبة"
-              className="w-full rounded-lg border border-border bg-surface-soft py-2 pl-3 pr-9 text-sm text-content"
-            />
-          </div>
-          <div className="relative">
-            <select
-              value={subjectFilter}
-              onChange={(e) => setSubjectFilter(e.target.value)}
-              aria-label="تصفية حسب المادة"
-              className="w-full appearance-none rounded-lg border border-border bg-surface-soft px-3 py-2 pl-8 text-sm text-content"
-            >
-              <option value="">كل المواد</option>
-              {subjects.map((s) => <option key={s.id} value={s.id}>{s.ar}</option>)}
-            </select>
-            <ChevronDown size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-content-subtle" />
-          </div>
-          <div className="relative">
-            <select
-              value={kindFilter}
-              onChange={(e) => setKindFilter(e.target.value)}
-              aria-label="تصفية حسب النوع"
-              className="w-full appearance-none rounded-lg border border-border bg-surface-soft px-3 py-2 pl-8 text-sm text-content"
-            >
-              <option value="">كل الأنواع</option>
-              {Object.entries(FILE_KINDS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
-            <ChevronDown size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-content-subtle" />
-          </div>
-        </div>
-      </Panel>
+      <FilesFilters
+        search={search}
+        setSearch={setSearch}
+        subjectFilter={subjectFilter}
+        setSubjectFilter={setSubjectFilter}
+        kindFilter={kindFilter}
+        setKindFilter={setKindFilter}
+        subjects={subjects}
+      />
 
       {visible.length === 0 ? (
         <EmptyState
@@ -407,14 +286,5 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
         </>
       )}
     </Page>
-  );
-}
-
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-content-muted">{label}</span>
-      {children}
-    </label>
   );
 }
