@@ -3,6 +3,20 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-20 — الموجة 10: تقسيم الملفات الكبيرة المتبقية (الدفعة الثانية) وقياس الأداء
+
+**تقسيمات بلا تغيير سلوكي**
+- `2c4dd3b`: `src/features/learn/SessionPlayer.jsx` (615 سطراً) صار منسّقاً رفيعاً (103 أسطر). المنطق في `useSessionPlayer.js` (الحالة، اختصارات 1–4 وEnter، الإرسال، الإنهاء/الإعادة، الحفظ في البنك)، وشاشة السؤال في `SessionQuestionView.jsx`، وودجة المطابقة في `MatchingBody.jsx`. تحديث `tests/sessionQuestion.test.js` و`tests/shadowing.test.js`.
+- `a1e3d64`: `src/components/Dashboard.jsx` (486 سطراً) صار 241 سطراً يحتفظ بجلب البيانات والاشتقاقات وشبكة التخطيط؛ الكتل العرضية في `DashboardHero.jsx` و`DashboardPulse.jsx` و`DashboardSidebar.jsx` و`DashboardDetails.jsx`. تحديث `tests/dashboardFocus.test.js` و`tests/insightsUi.test.js` و`tests/a11y.test.js`.
+- `936dcba`: `src/features/learn/progress.js` (547 سطراً) صار واجهة عامة (242 سطراً) تعيد تصدير `progressStore.js` (القيم الافتراضية والترحيل والتخزين) و`progressMistakes.js` (بنك الأخطاء) و`progressQuests.js` (الدوريات والتحديات وتجميد السلسلة)، بلا تغيير في التصديرات أو السلوك.
+- `3150c13`: `src/features/admin/CoverageDashboard.jsx` (421 سطراً) و`FilesLibrary.jsx` (420 سطراً) قُسّما إلى `CoverageForm.jsx` و`CoverageSubjectDetails.jsx` و`FilesForm.jsx` و`FilesFilters.jsx` مع `formatSize` المشتركة في `adminFormat.js`. اختبار جديد في `tests/adminUi.test.js` وتحديث `tests/a11y.test.js`.
+- `a6275b7`: `src/features/learn/LearnPath.jsx` (432 سطراً) صار 272 سطراً؛ نوايا الدخول الأربع (المراجعة/المتابعة/أول جلسة/الاستئناف) و`startReview` في `useLearnPathIntents.js`، وشريط السلسلة والقلوب والمراجعة والأخطاء في `LearnPathStatusActions.jsx`. تحديث `tests/learningPath.test.js`.
+
+**قياس الأداء**
+- بعد التقسيمات: Lighthouse محلياً أداء 100 (LCP 1.2s · FCP 1.2s · TBT 70ms · CLS 0.004) ووصولية 100 وأفضل الممارسات 100 وSEO 100؛ التحذير الوحيد `unused-javascript` (164 KiB تقديرية في حزم entry وReact وFramer) ولم يُضف تغيير أداء لأن لا تحسيناً آمناً قابلاً للقياس ظهر.
+
+**التحقق:** `npm test` 441/441 · `npm run build` ناجح · الميزانية 120.3 / 11.2 / 125.5 / 648.9 KB gzip (51 حزمة) · `npm run audit:a11y` 22/22 · `npm run snapshots` 11/11 (أعلى فرق 0.40% في `landing-mobile-light`) · CI أخضر عند `a6275b7` (`verify` + `visual` + `lighthouse`).
+
 ## 2026-12-19 — الموجة 9: إصلاحات أخطاء تكرار أسماء حقيقية كشفها فحص شامل
 
 **أخطاء runtime بسبب تسمية محلية تحجب import**
