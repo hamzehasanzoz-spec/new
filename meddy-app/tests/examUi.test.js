@@ -29,11 +29,13 @@ test('شاشة الامتحان منسّق رفيع والمنطق في useExam'
 
 test('hook الامتحان يحتفظ بتوليد الدفعات والحفظ المحلي وإعادة المحاولة', () => {
   const hook = read('src/features/exam/useExam.js');
+  const api = read('src/features/exam/examApi.js');
+  const run = read('src/features/exam/examRunHelpers.js');
   assert.match(hook, /buildBatchPlan\(total\)/);
-  assert.match(hook, /fetch\('\/api\/generate-quiz'/);
+  assert.match(api, /fetch\('\/api\/generate-quiz'/);
+  assert.match(run, /scoreExam\(questions, answers\)/);
   assert.match(hook, /saveManyWrongAnswers\(freshSession\.user\.id, wrongList, subject, 'محاكاة امتحان'\)/);
   assert.match(hook, /saveExamResult\(\{/);
-  assert.match(hook, /scoreExam\(questions, answers\)/);
   assert.match(hook, /buildRetryQuestions\(result\?\.wrong\)/);
   assert.match(hook, /confirmDialog\(/);
   assert.match(hook, /logActivity\(s\.user\.id, 'exam'\)/);
@@ -75,10 +77,12 @@ test('آخر سؤال يسلّم الامتحان والمؤقت يستخدم أ
   assert.match(running, /onClick=\{handleNext\}/);
 
   const hook = read('src/features/exam/useExam.js');
-  assert.match(hook, /handleAutoSubmitRef\.current = handleAutoSubmit/);
-  assert.match(hook, /handleAutoSubmitRef\.current\?\.\(\)/);
-  assert.match(hook, /setTimeLeft\(prev => Math\.max\(0, prev - 1\)\)/);
-  assert.equal(/setInterval\(\(\) => \{[\s\S]*?handleAutoSubmit\(\)/.test(hook), false, 'لا استدعاء للتسليم داخل مُحدِّث الحالة');
+  const timer = read('src/features/exam/useExamTimer.js');
+  assert.match(timer, /handleAutoSubmitRef\.current = handleAutoSubmit/);
+  assert.match(timer, /handleAutoSubmitRef\.current\?\.\(\)/);
+  assert.match(timer, /setTimeLeft\(prev => Math\.max\(0, prev - 1\)\)/);
+  assert.equal(/setInterval\(\(\) => \{[\s\S]*?handleAutoSubmit\(\)/.test(timer), false, 'لا استدعاء للتسليم داخل مُحدِّث الحالة');
+  assert.match(hook, /useExamTimer\(\{/);
 
   const coordinator = read('src/components/Exam.jsx');
   assert.match(coordinator, /exam\.loading \|\| exam\.stage === 'loading'/);
