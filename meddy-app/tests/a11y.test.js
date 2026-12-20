@@ -220,6 +220,10 @@ test('حقول الطالب لها أسماء برمجية لا مجرد placeho
 test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشاشات الرئيسية', () => {
   for (const file of [
     'src/components/Dashboard.jsx',
+    'src/components/DashboardHero.jsx',
+    'src/components/DashboardPulse.jsx',
+    'src/components/DashboardSidebar.jsx',
+    'src/components/DashboardDetails.jsx',
     'src/features/learn/Gamification.jsx',
     'src/features/admin/AdminOverview.jsx',
     'src/features/admin/AdminStudents.jsx',

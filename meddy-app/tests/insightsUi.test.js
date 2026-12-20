@@ -39,7 +39,7 @@ test('رؤى التعلّم: خريطة نشاط واتجاه وتوقّع مر�
 });
 
 test('الرئيسية تعرض روابط سريعة لرؤى التعلّم ومركز الامتحان وبنك الأخطاء', () => {
-  const src = read('src/components/Dashboard.jsx');
+  const src = read('src/components/DashboardSidebar.jsx');
   assert.match(src, /\{ id: 'insights', label: 'رؤى التعلّم', icon: Activity \}/);
   assert.match(src, /\{ id: 'exam', label: 'محاكاة الامتحان', icon: Clock \}/);
   assert.match(src, /switchTab\?\.\(id\)/, 'الروابط تستخدم switchTab');

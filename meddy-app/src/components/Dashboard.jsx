@@ -1,24 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Flame, Heart, Sparkles, Trophy, BookOpen, ArrowLeft, Play,
-  FolderOpen, MessageSquare, AlertCircle, Gem, TrendingUp, Library,
-  RotateCcw, Target, Check, Pencil, X, Activity, Clock,
+  Sparkles, RotateCcw, Play, X,
 } from 'lucide-react';
-import { Page, PageHeader, Panel, ProgressBar, Badge } from './ui/Page';
+import { Page, PageHeader, Panel, Badge } from './ui/Page';
 import Button from './ui/Button';
 import { toast } from '../lib/toast';
-import EmptyState from './ui/EmptyState';
-import ProgressRing from './ui/ProgressRing';
 import ReminderBanner from './ReminderBanner';
-import ExamCountdown from './ExamCountdown';
-import WeeklyPlan from './WeeklyPlan';
-import Disclosure from './ui/Disclosure';
-import { getDashboardStats } from '../lib/dashboardStats';
 import StreakCard from './StreakCard';
+import { getDashboardStats } from '../lib/dashboardStats';
 import { facultySlugToKey } from '../content';
-import {
-  getFaculty, getFacultyTracks,
-} from '../content/curriculum';
+import { getFaculty, getFacultyTracks } from '../content/curriculum';
 import { subjectProgress, sessionState, buildDailyChallenge } from '../features/learn/sessions';
 import {
   getProgress, levelInfo, nextHeartIn, getDailyChallengeResult,
@@ -26,8 +17,11 @@ import {
 } from '../features/learn/progress';
 import { getReviewSummary, requestReviewIntent, requestContinueIntent, isReviewDoneToday } from '../features/learn/srs';
 import { getResume, clearResume, requestResumeIntent } from '../features/learn/sessionResume';
-import { LeagueCard, DailyQuests, HeartsShop, StreakFreezeShop } from '../features/learn/Gamification';
 import { track } from '../lib/analytics';
+import DashboardHero from './DashboardHero';
+import DashboardPulse from './DashboardPulse';
+import DashboardSidebar from './DashboardSidebar';
+import DashboardDetails from './DashboardDetails';
 
 /**
  * لوحة الرئيسية — تركّز على سؤال واحد: «ما الخطوة التالية؟».
@@ -212,275 +206,57 @@ export default function Dashboard({ profile, session, switchTab }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           {/* ── البطاقة المسيطرة: التالي في مسارك ─────────────────────────────── */}
-      <Panel className="relative overflow-hidden p-5 sm:p-6">
-        <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
-              <BookOpen size={13} /> التالي في مسارك
-            </div>
-            {nextUp ? (
-              <>
-                <h2 className="mt-2 text-2xl font-bold text-content sm:text-3xl">{nextUp.subject.ar}</h2>
-                <p className="mt-1 text-sm text-content-muted">
-                  {nextUp.label} · {nextUp.session?.title || 'الجلسة الأولى'}
-                </p>
-                <div className="mt-4 flex max-w-md items-center gap-3">
-                  <ProgressBar value={nextUp.st.pct} className="flex-1" />
-                  <span className="nums shrink-0 text-xs font-semibold text-content-muted">
-                    {nextUp.st.passed}/{nextUp.st.total} جلسة
-                  </span>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 className="mt-2 text-2xl font-bold text-content sm:text-3xl">ابدأ مسارك الدراسي</h2>
-                <p className="mt-1 text-sm text-content-muted">اختر مادتك الأولى وابدأ جلستك الأولى.</p>
-              </>
-            )}
-          </div>
-          <div className="shrink-0">
-            <Button
-              variant="primary"
-              onClick={() => {
-                track('home_cta_click', { cta: 'hero_continue' });
-                openNext();
-              }}
-            >
-              {nextUp ? <Play size={15} /> : <ArrowLeft size={15} />}
-              {nextUp ? 'متابعة التعلّم' : 'فتح مسار التعلّم'}
-            </Button>
-          </div>
-        </div>
-      </Panel>
+          <DashboardHero
+            nextUp={nextUp}
+            onContinue={() => {
+              track('home_cta_click', { cta: 'hero_continue' });
+              openNext();
+            }}
+          />
 
-      {/* ── نبض اليوم: هدف XP + مراجعة + تحدي —— شريط واحد مضغوط ─────────── */}
-      <Panel className="space-y-3 p-3">
-        <div className="grid gap-2 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => setGoalOpen((v) => !v)}
-            aria-expanded={goalOpen}
-            className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
-          >
-            <ProgressRing value={daily.pct} size={48} stroke={6} label={`هدف اليوم ${daily.pct}%`}>
-              <span className="nums text-[11px] font-bold text-content">{daily.pct}%</span>
-            </ProgressRing>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-content-muted">
-                <Target size={12} className="text-brand" aria-hidden="true" /> هدف اليوم
-                {daily.done && <Check size={12} className="text-accent-ink" aria-hidden="true" />}
-              </span>
-              <span className="mt-0.5 flex items-baseline gap-1">
-                <span className="nums text-base font-bold text-content">{daily.xp}</span>
-                <span className="text-[11px] text-content-muted">/ {daily.goal} XP</span>
-              </span>
-            </span>
-            <Pencil size={12} className="shrink-0 text-content-subtle" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            disabled={reviewDue === 0}
-            onClick={startReview}
-            className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:cursor-default disabled:opacity-75 disabled:hover:border-border/60"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
-              <RotateCcw size={16} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold text-content-muted">مراجعة اليوم</span>
-              <span className="mt-0.5 block text-sm font-bold text-content">
-                {reviewDue > 0 ? `${reviewDue} سؤالاً مستحقاً` : (reviewDoneToday ? 'تمت مراجعة اليوم' : 'لا مستحق الآن')}
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
+          {/* ── نبض اليوم: هدف XP + مراجعة + تحدي —— شريط واحد مضغوط ─────────── */}
+          <DashboardPulse
+            daily={daily}
+            reviewDue={reviewDue}
+            reviewDoneToday={reviewDoneToday}
+            dailyDone={dailyDone}
+            dailySession={dailySession}
+            goalOpen={goalOpen}
+            onToggleGoal={() => setGoalOpen((v) => !v)}
+            onChooseGoal={chooseGoal}
+            onReview={startReview}
+            onOpenChallenge={() => {
               track('home_cta_click', { cta: 'plan_consolidate' });
               switchTab?.('practice');
             }}
-            className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warn/10 text-warn">
-              <Trophy size={16} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold text-content-muted">التحدي اليومي</span>
-              <span className="mt-0.5 block text-sm font-bold text-content">
-                {dailyDone ? `أُنجز اليوم · ${dailyDone.score}%` : (dailySession ? 'متاح الآن · 10 أسئلة' : 'يُفتح قريباً')}
-              </span>
-            </span>
-          </button>
-        </div>
-
-        {goalOpen && (
-          <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1">
-            <span className="text-[11px] text-content-subtle">هدف يومي:</span>
-            {[20, 30, 50, 100].map((xp) => (
-              <button
-                key={xp}
-                type="button"
-                aria-pressed={daily.goal === xp}
-                onClick={() => chooseGoal(xp)}
-                className={`nums rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
-                  daily.goal === xp
-                    ? 'border-brand/30 bg-brand/10 text-brand-ink'
-                    : 'border-border bg-surface-card text-content-muted hover:border-brand/30'
-                }`}
-              >
-                {xp}
-              </button>
-            ))}
-          </div>
-        )}
-      </Panel>
-
+          />
         </div>
 
         <aside
           aria-label="لمحة سريعة"
           className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
-          <div className="space-y-4 lg:sticky lg:top-6">
-            <ExamCountdown />
-            <WeeklyPlan />
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">
-              <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
-              <StatusItem
-                icon={Heart}
-                tone="text-danger"
-                value={`${progress.hearts}/${maxHearts}`}
-                label="قلوب"
-                hint={heartTimer != null ? `بعد ${Math.ceil(heartTimer / 60)} د` : null}
-              />
-              <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
-              <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {[
-                { id: 'insights', label: 'رؤى التعلّم', icon: Activity },
-                { id: 'exam', label: 'محاكاة الامتحان', icon: Clock },
-                { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle },
-              ].map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => switchTab?.(id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-card px-3 py-1.5 text-xs font-semibold text-content-muted transition-colors hover:border-brand/30 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
-                >
-                  <Icon size={14} aria-hidden="true" /> {label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <DashboardSidebar
+            progress={progress}
+            maxHearts={maxHearts}
+            heartTimer={heartTimer}
+            switchTab={switchTab}
+          />
         </aside>
 
         <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
-
-      {/* ── تفاصيل اختيارية ──────────────────────────────────────────────── */}
-      <Disclosure
-        icon={Trophy}
-        title="الإنجازات والمكافآت"
-        description="الدوري والمهام اليومية والمتجر"
-      >
-        <div className="grid gap-3 md:grid-cols-2">
-          <LeagueCard />
-          <DailyQuests />
-          <HeartsShop />
-          <StreakFreezeShop />
-        </div>
-      </Disclosure>
-
-      <Disclosure
-        icon={TrendingUp}
-        title="نشاطك وتفاصيلك"
-        description="ملفاتك ومحادثاتك وموادك"
-      >
-        <div className="space-y-5">
-          {cloud && (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <MiniStat icon={FolderOpen} label="ملف" value={cloud.documentsCount || 0} tone="text-brand" />
-              <MiniStat icon={MessageSquare} label="محادثة" value={cloud.conversationsCount || 0} tone="text-accent" />
-              <MiniStat icon={AlertCircle} label="للمراجعة" value={cloud.wrongAnswersCount || 0} tone="text-danger" />
-              <MiniStat icon={BookOpen} label="رسالة" value={cloud.messagesCount || 0} tone="text-info" />
-            </div>
-          )}
-
-          {cloudError && (
-            <p className="text-xs text-content-subtle">
-              تعذّر تحميل النشاط السحابي الآن — بيانات التعلّم محفوظة على جهازك.
-            </p>
-          )}
-
-          <div className="grid grid-cols-3 gap-3">
-            <MiniStat icon={Sparkles} label="مواد ممتازة" value={Object.values(academic).filter((l) => l === 'ممتاز').length} tone="text-accent" />
-            <MiniStat icon={AlertCircle} label="تحتاج مراجعة" value={Object.values(academic).filter((l) => l === 'ضعيف').length} tone="text-danger" />
-            <MiniStat icon={Library} label="مواد مسجلة" value={profile?.target_subjects?.length || 0} tone="text-brand" />
-          </div>
-
-          <div>
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-content">
-              <TrendingUp size={16} className="text-brand" /> أكثر المواد التي تحتاج مراجعة
-            </h2>
-            {topSubjects.length === 0 ? (
-              <EmptyState
-                icon={Library}
-                title="لا توجد أخطاء محفوظة بعد"
-                description="ستظهر هنا بعد أول جلسة."
-                actionLabel="ابدأ جلسة"
-                onAction={() => switchTab?.('learn')}
-                className="mx-auto max-w-md"
-                imageSize={48}
-              />
-            ) : (
-              <div className="space-y-3">
-                {topSubjects.map(([subject, count]) => (
-                  <div key={subject}>
-                    <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="truncate text-content">{subject}</span>
-                      <span className="nums shrink-0 font-semibold text-danger">{count}</span>
-                    </div>
-                    <ProgressBar
-                      value={(count / maxCount) * 100}
-                      tone="bg-gradient-to-r from-red-500 to-orange-400"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </Disclosure>
+          {/* ── تفاصيل اختيارية ──────────────────────────────────────────────── */}
+          <DashboardDetails
+            cloud={cloud}
+            cloudError={cloudError}
+            academic={academic}
+            profile={profile}
+            topSubjects={topSubjects}
+            maxCount={maxCount}
+            onStartSession={() => switchTab?.('learn')}
+          />
         </div>
       </div>
     </Page>
-  );
-}
-
-function StatusItem({ icon: Icon, label, value, hint, tone = 'text-content' }) {
-  return (
-    <div className="flex items-center gap-2">
-      <Icon size={15} className={tone} />
-      <span className="nums text-sm font-bold text-content">{value}</span>
-      <span className="text-[11px] text-content-muted">{label}</span>
-      {hint && <span className="nums text-[10px] text-content-subtle">· {hint}</span>}
-    </div>
-  );
-}
-
-function MiniStat({ icon: Icon, label, value, tone = 'text-content' }) {
-  return (
-    <div className="rounded-lg border border-border bg-surface-soft px-3 py-2.5">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-content-muted">
-        <Icon size={14} className={tone} />
-        <span className="truncate">{label}</span>
-      </div>
-      <div className="mt-1 text-xl font-bold text-content nums">{value}</div>
-    </div>
   );
 }
