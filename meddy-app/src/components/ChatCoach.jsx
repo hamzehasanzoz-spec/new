@@ -51,7 +51,6 @@ export default function ChatCoach({ session, addToast }) {
         <ChatHeader
           loading={chat.loading}
           isUserTyping={chat.isUserTyping}
-          lastStatus={chat.lastStatus}
           showSidebar={showSidebar}
           onToggleSidebar={() => setShowSidebar((v) => !v)}
           onNewChat={newChat}

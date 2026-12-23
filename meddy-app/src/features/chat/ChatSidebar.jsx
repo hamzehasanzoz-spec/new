@@ -45,7 +45,6 @@ export default function ChatSidebar({
             </div>
             <div className="flex flex-col">
               <h2 id="coach-conversations-title" className="text-sm font-bold tracking-tight text-content">محادثاتي</h2>
-              <span className="text-xs text-content-muted">MEDDY BUDDY</span>
             </div>
           </div>
           <div className="flex gap-1">
@@ -79,7 +78,7 @@ export default function ChatSidebar({
               variant="compact"
               icon={MessageCircle}
               title={showSearch ? 'لا توجد نتائج بحث' : 'لا توجد محادثات بعد'}
-              description={showSearch ? 'جرب مصطلح بحث آخر' : 'ابدأ محادثة جديدة بطرح أي سؤال طبي على MEDDY BUDDY.'}
+              description={showSearch ? 'جرب مصطلح بحث آخر' : 'ابدأ محادثة جديدة بطرح أي سؤال طبي.'}
               actionLabel="محادثة جديدة"
               onAction={onNewChat}
               className="mx-4 mt-4"

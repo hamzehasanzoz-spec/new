@@ -1,18 +1,17 @@
 import React from 'react';
-import { Check, Menu, RefreshCcw } from 'lucide-react';
+import { Menu, RefreshCcw } from 'lucide-react';
 import Button from '../../components/ui/Button';
 
 /** ChatHeader — رأس الدردشة: حالة المدرّب وفتح السجل وبدء محادثة جديدة. */
 export default function ChatHeader({
   loading,
   isUserTyping,
-  lastStatus,
   showSidebar,
   onToggleSidebar,
   onNewChat,
 }) {
   return (
-    <div className="sticky top-0 z-20 flex h-16 shrink-0 items-center border-b border-border bg-surface-card/80 px-4 backdrop-blur-md md:px-5">
+    <div className="sticky top-0 z-20 flex h-14 shrink-0 items-center border-b border-border bg-surface-card/80 px-4 backdrop-blur-md md:px-5">
       <div className="flex w-full items-center gap-3">
         <button
           type="button"
@@ -30,7 +29,7 @@ export default function ChatHeader({
             <div className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
           </div>
           <div className="flex items-center gap-1 text-xs font-medium text-brand" role="status" aria-live="polite">
-            {loading ? 'جارٍ التفكير...' : isUserTyping ? 'يستمع إليك...' : lastStatus === 'success' ? <span className="inline-flex items-center gap-1">رد بنجاح <Check size={13} /></span> : 'متصل وجاهز'}
+            {loading ? 'جارٍ التفكير...' : isUserTyping ? 'يستمع إليك...' : 'متصل وجاهز'}
           </div>
         </div>
 

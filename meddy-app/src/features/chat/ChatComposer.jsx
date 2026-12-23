@@ -128,7 +128,7 @@ export default function ChatComposer({
               </div>
             )}
           </div>
-          <span className="text-[11px] text-content-subtle">Enter للإرسال · Shift+Enter لسطر جديد</span>
+          <span className="hidden text-[11px] text-content-subtle sm:inline">Enter للإرسال · Shift+Enter لسطر جديد</span>
         </div>
       </div>
     </div>

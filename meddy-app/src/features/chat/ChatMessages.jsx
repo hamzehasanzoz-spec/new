@@ -16,8 +16,8 @@ export default function ChatMessages({ messages, loading, chatError, pending, re
   }, [messages, loading]);
 
   return (
-    <div ref={messagesRef} className="flex-1 overflow-y-auto p-4 md:p-6">
-      <div className="mx-auto max-w-3xl space-y-6">
+    <div ref={messagesRef} className="flex-1 overflow-y-auto p-3 md:p-5">
+      <div className="mx-auto max-w-3xl space-y-4">
         {chatError && (
           <div className="flex justify-center">
             <ErrorState

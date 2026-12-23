@@ -43,6 +43,7 @@ test('سجل المحادثات درج حوار على الجوال وقائمة
   assert.match(src, /aria-current=\{active \? 'true' : undefined\}/);
   assert.match(src, /<EmptyState/);
   assert.match(src, /aria-label="بحث في المحادثات"/);
+  assert.equal(/MEDDY BUDDY/.test(src), false, 'لا تكرار للاسم التجاري داخل السجل');
 });
 
 test('مكوّن الإدخال يعلن الحقل وعمق الإجابة وسياق سؤال الجلسة', () => {
@@ -54,6 +55,14 @@ test('مكوّن الإدخال يعلن الحقل وعمق الإجابة وس
   assert.match(src, /onClearAskContext/);
   assert.match(src, /aria-label="إلغاء سؤال الجلسة"/);
   assert.match(src, /disabled=\{loading \|\| !input\.trim\(\)\}/);
+  assert.match(src, /hidden[^"]*sm:inline">Enter للإرسال/, 'تلميح لوحة المفاتيح لسطح المكتب فقط');
+});
+
+test('رأس الدردشة هادئ: لا رسالة نجاح عابرة ولا تكرار للحالة', () => {
+  const src = read('src/features/chat/ChatHeader.jsx');
+  assert.equal(/رد بنجاح/.test(src), false, 'لا شارة نجاح عابرة');
+  assert.equal(/lastStatus/.test(src), false, 'الرأس لا يحتاج حالة إضافية');
+  assert.match(src, /h-14/, 'رأس أقصر يترك مساحة للرسائل');
 });
 
 test('نافذة الرسائل تمرّر نفسها فقط وتعرض الخطأ والتحميل بحالات واضحة', () => {
