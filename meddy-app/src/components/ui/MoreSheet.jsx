@@ -4,7 +4,7 @@ import { t } from '../../lib/i18n';
 import useDialogA11y from '../../hooks/useDialogA11y';
 
 /**
- * MoreSheet — درج «المزيد» على الجوال: كل أدوات الدراسة خارج التبويبات الأربعة،
+ * MoreSheet — درج «المزيد» على الجوال: كل أدوات الدراسة خارج التبويبات الخمسة،
  * مع تسجيل الخروج. حوار حقيقي بفخ تركيز وإغلاق بـEscape عبر useDialogA11y.
  */
 export default function MoreSheet({

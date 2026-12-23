@@ -1,12 +1,14 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { Pause } from 'lucide-react';
+import { LayoutGrid, Pause } from 'lucide-react';
 import Logo from '../../components/Logo';
 import ThemeToggle from '../../components/ui/ThemeToggle';
-import Navigation from '../../components/ui/Navigation';
+import Navigation, { getStudyTabs } from '../../components/ui/Navigation';
+import MoreSheet from '../../components/ui/MoreSheet';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import GlobalToastHost from '../../components/ui/GlobalToastHost';
 import OfflineBanner from '../../components/ui/OfflineBanner';
+import { t } from '../../lib/i18n';
 import { lazyWithRetry } from '../../lib/lazyWithRetry';
 import { useIsMobile, useMediaQuery } from '../../hooks/useMediaQuery';
 import ScreenFallback from './ScreenFallback';
@@ -63,8 +65,14 @@ export default function AppLayout({
   const isMobile = useIsMobile();
   const isWide = useMediaQuery('(min-width: 1280px)');
   const [collapsedDesktop, setCollapsedDesktop] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const railCollapsed = !isWide || collapsedDesktop;
   const railWidth = railCollapsed ? 76 : 248;
+  const studyTabs = getStudyTabs(profile?.role === 'admin');
+  const isMoreActive = studyTabs.some((tab) => tab.id === activeTab);
+
+  useEffect(() => { setMoreOpen(false); }, [activeTab]);
+  useEffect(() => { if (!isMobile) setMoreOpen(false); }, [isMobile]);
 
   return (
     <>
@@ -124,6 +132,23 @@ export default function AppLayout({
                     <Logo size={32} />
                   </div>
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMoreOpen(true)}
+                      aria-haspopup="dialog"
+                      aria-expanded={moreOpen}
+                      aria-controls={moreOpen ? 'more-sheet' : undefined}
+                      aria-label={t('nav.more')}
+                      title={t('nav.more')}
+                      className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold shadow-sm transition-all duration-200 active:scale-95 ${
+                        moreOpen || isMoreActive
+                          ? 'border-brand/30 bg-brand/10 text-brand'
+                          : 'border-border bg-surface-card text-content hover:border-brand/40 hover:bg-surface-soft hover:text-brand'
+                      }`}
+                    >
+                      <LayoutGrid size={17} aria-hidden="true" />
+                      <span>{t('nav.more')}</span>
+                    </button>
                     <ThemeToggle variant="icon" />
                   </div>
                 </div>
@@ -145,6 +170,21 @@ export default function AppLayout({
               isMobile={true}
               isAdmin={profile?.role === 'admin'}
               onSignOut={onSignOut}
+            />
+
+            <MoreSheet
+              open={moreOpen}
+              tabs={studyTabs}
+              activeTab={activeTab}
+              onClose={() => setMoreOpen(false)}
+              onSelect={(id) => {
+                setMoreOpen(false);
+                switchTab(id);
+              }}
+              onSignOut={onSignOut ? () => {
+                setMoreOpen(false);
+                onSignOut();
+              } : undefined}
             />
           </div>
         )}

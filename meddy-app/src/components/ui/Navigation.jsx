@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { t } from '../../lib/i18n';
 import Logo from '../Logo';
-import MoreSheet from './MoreSheet';
 import {
   Activity,
   Home,
@@ -15,22 +14,21 @@ import {
   ShieldAlert,
   LogOut,
   BookOpen,
-  LayoutGrid,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 
+// التبويبات الرئيسية الخمسة على الجوال (وتظهر كلها في الشريط الجانبي أيضاً).
 const MAIN_TABS = [
   { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#2563EB' },
   { id: 'learn', label: 'تعلّم', icon: BookOpen, color: '#2563EB' },
+  { id: 'chat', label: 'المدرّب', icon: MessageSquare, color: '#2563EB' },
   { id: 'practice', label: 'تدرّب', icon: Target, color: '#B45309' },
   { id: 'profile', label: 'حسابي', icon: User, color: '#2563EB' },
 ];
 
-const MORE_TAB = { id: 'more', label: 'المزيد', icon: LayoutGrid, color: '#2563EB' };
-
+// أدوات الدراسة التي تُفتح من درج «المزيد» على الجوال.
 const STUDY_TABS = [
-  { id: 'chat', label: 'المدرّب', icon: MessageSquare, color: '#2563EB' },
   { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#2563EB' },
   { id: 'files', label: 'ملفاتي', icon: FolderOpen, color: '#2563EB' },
   { id: 'exam', label: 'محاكاة امتحان', icon: Clock, color: '#2563EB' },
@@ -39,23 +37,27 @@ const STUDY_TABS = [
   { id: 'insights', label: 'رؤى التعلّم', icon: Activity, color: '#0F766E' },
 ];
 
+/** أدوات الدراسة بحسب صلاحية المستخدم — يستخدمها الشريط الجانبي ودرج «المزيد». */
+export function getStudyTabs(isAdmin = false) {
+  return isAdmin
+    ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#2563EB' }]
+    : STUDY_TABS;
+}
+
 function iconColor(tab, isActive) {
   if (!isActive) return 'var(--content-muted)';
   return tab.color;
 }
 
 /** عنصر التنقل السفلي على الجوال. */
-function NavItem({ tab, isActive, onClick, isMore = false, expanded = false }) {
+function NavItem({ tab, isActive, onClick }) {
   const Icon = tab.icon;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-current={!isMore && isActive ? 'page' : undefined}
-      aria-haspopup={isMore ? 'dialog' : undefined}
-      aria-expanded={isMore ? expanded : undefined}
-      aria-controls={isMore && expanded ? 'more-sheet' : undefined}
-      className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl transition-colors duration-200"
+      aria-current={isActive ? 'page' : undefined}
+      className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-0.5 py-2 rounded-xl transition-colors duration-200"
     >
       <span
         className={`w-9 h-9 flex items-center justify-center rounded-full border transition-all duration-200 ${
@@ -136,60 +138,30 @@ export default function Navigation({
   activeTab, switchTab, isMobile, isAdmin = false, onSignOut,
   collapsed, onCollapseChange, canCollapse = false, utilities,
 }) {
-  const studyTabs = isAdmin
-    ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#2563EB' }]
-    : STUDY_TABS;
-  const [moreOpen, setMoreOpen] = useState(false);
-  const isMoreActive = studyTabs.some((tab) => tab.id === activeTab);
-
-  useEffect(() => { setMoreOpen(false); }, [activeTab]);
-  useEffect(() => { if (!isMobile) setMoreOpen(false); }, [isMobile]);
+  const studyTabs = getStudyTabs(isAdmin);
 
   return (
     <>
-      {/* شريط التنقل السفلي للجوال */}
+      {/* شريط التنقل السفلي للجوال — خمسة تبويبات رئيسية */}
       {isMobile && (
-        <>
-          <nav
-            aria-label="التنقل السفلي"
-            className="fixed bottom-0 left-0 right-0 z-[100] pointer-events-auto"
-            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-          >
-            <div className="bg-surface-card/95 backdrop-blur-md border border-border rounded-3xl p-2.5 mx-3 mb-4 shadow-xl">
-              <div className="flex items-stretch justify-between gap-0.5 w-full">
-                {MAIN_TABS.map((tab) => (
-                  <NavItem
-                    key={tab.id}
-                    tab={tab}
-                    isActive={activeTab === tab.id}
-                    onClick={() => switchTab(tab.id)}
-                  />
-                ))}
+        <nav
+          aria-label="التنقل السفلي"
+          className="fixed bottom-0 left-0 right-0 z-[100] pointer-events-auto"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          <div className="bg-surface-card/95 backdrop-blur-md border border-border rounded-3xl p-2.5 mx-3 mb-4 shadow-xl">
+            <div className="flex items-stretch justify-between gap-0.5 w-full">
+              {MAIN_TABS.map((tab) => (
                 <NavItem
-                  tab={MORE_TAB}
-                  isActive={moreOpen || isMoreActive}
-                  expanded={moreOpen}
-                  isMore
-                  onClick={() => setMoreOpen(true)}
+                  key={tab.id}
+                  tab={tab}
+                  isActive={activeTab === tab.id}
+                  onClick={() => switchTab(tab.id)}
                 />
-              </div>
+              ))}
             </div>
-          </nav>
-          <MoreSheet
-            open={moreOpen}
-            tabs={studyTabs}
-            activeTab={activeTab}
-            onClose={() => setMoreOpen(false)}
-            onSelect={(id) => {
-              setMoreOpen(false);
-              switchTab(id);
-            }}
-            onSignOut={onSignOut ? () => {
-              setMoreOpen(false);
-              onSignOut();
-            } : undefined}
-          />
-        </>
+          </div>
+        </nav>
       )}
 
       {/* الشريط الجانبي الدائم لسطح المكتب */}
