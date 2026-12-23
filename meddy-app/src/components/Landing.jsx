@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { m } from 'framer-motion';
 import {
-  Route, BookOpen, Zap, Clock, AlertCircle, FolderOpen, MessageSquare,
-  BarChart3, Shield, CheckCircle2, ArrowLeft, ChevronDown,
+  Route, Zap, Clock, AlertCircle,
+  CheckCircle2, ArrowLeft, ChevronDown,
 } from 'lucide-react';
+import {
+  ChatIcon, HeartbeatIcon, MedicalBookIcon, ShieldPlusIcon,
+} from './icons/BrandIcons';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import Button from './ui/Button';
@@ -19,12 +22,12 @@ export default function Landing({ onEnter }) {
       desc: 'وحدات حسب السنة، مراحل حسب المادة، وجلسات قصيرة من 8–12 سؤالاً.',
     },
     {
-      icon: BookOpen,
+      icon: ShieldPlusIcon,
       title: 'محتوى خاص بكل كلية',
       desc: 'الطب البشري، طب الأسنان، والصيدلة — كل طالب يرى محتوى كليته فقط.',
     },
     {
-      icon: Zap,
+      icon: HeartbeatIcon,
       title: 'تحديات يومية ومرحلية',
       desc: 'تحدي يومي قصير وتحدٍّ لكل مادة بعد إكمال جلساتها، بمكافآت أول تمرير.',
     },
@@ -39,7 +42,7 @@ export default function Landing({ onEnter }) {
       desc: 'كل سؤال خاطئ يُحفظ تلقائياً لتراجعه وتثبّت المفهوم.',
     },
     {
-      icon: FolderOpen,
+      icon: MedicalBookIcon,
       title: 'مكتبة ملفات موحّدة',
       desc: 'محاضرات وملخصات وروابط مرتبطة بالمواد، مع بحث وتحميل للاستخدام دون اتصال.',
     },
@@ -141,9 +144,9 @@ export default function Landing({ onEnter }) {
             className="mx-auto mt-14 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-card px-6 py-4 text-xs font-medium text-content-muted"
           >
             <span className="inline-flex items-center gap-1.5"><Zap size={14} className="text-brand" /> استجابة فورية</span>
-            <span className="inline-flex items-center gap-1.5"><Shield size={14} className="text-brand" /> بيانات محمية</span>
+            <span className="inline-flex items-center gap-1.5"><ShieldPlusIcon size={14} className="text-brand" /> بيانات محمية</span>
             <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={14} className="text-brand" /> محتوى موثّق</span>
-            <span className="inline-flex items-center gap-1.5"><MessageSquare size={14} className="text-brand" /> مصادر عند الطلب</span>
+            <span className="inline-flex items-center gap-1.5"><ChatIcon size={14} className="text-brand" /> مصادر عند الطلب</span>
           </m.div>
         </div>
       </section>
@@ -169,7 +172,7 @@ export default function Landing({ onEnter }) {
                 >
                   <Panel className="h-full p-5 transition-colors hover:border-brand/30">
                     <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
-                      <Icon size={17} />
+                      <Icon size={19} />
                     </div>
                     <h3 className="text-sm font-bold text-content">{f.title}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-content-muted">{f.desc}</p>

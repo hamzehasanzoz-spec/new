@@ -7,7 +7,7 @@ import {
 
 export const SYSTEMS = {
   cardio: { id: 'cardio', label: 'القلب والأوعية', en: 'Cardiovascular', icon: HeartPulse, color: '#DC2626' },
-  neuro: { id: 'neuro', label: 'الأعصاب', en: 'Neurology', icon: Brain, color: '#7C3AED' },
+  neuro: { id: 'neuro', label: 'الأعصاب', en: 'Neurology', icon: Brain, color: '#2563EB' },
   resp: { id: 'resp', label: 'الجهاز التنفسي', en: 'Respiratory', icon: Wind, color: '#2563EB' },
   gi: { id: 'gi', label: 'الجهاز الهضمي', en: 'Gastrointestinal', icon: Activity, color: '#B45309' },
   renal: { id: 'renal', label: 'الكلى والمسالك', en: 'Renal', icon: Droplets, color: '#0E7490' },

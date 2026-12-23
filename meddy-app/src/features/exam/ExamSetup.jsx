@@ -74,9 +74,9 @@ export default function ExamSetup({ exam, switchTab }) {
                   >
                     <div className="text-center sm:text-right">
                       <div className="font-semibold text-sm">{p.label}</div>
-                      <div className={`mt-0.5 text-[11px] sm:text-xs ${active ? 'text-white/90' : 'text-content-muted'}`}>{p.sub}</div>
+                      <div className={`mt-0.5 text-[11px] sm:text-xs ${active ? 'text-white' : 'text-content-muted'}`}>{p.sub}</div>
                     </div>
-                    <div className={`hidden text-xs sm:block ${active ? 'text-white/90' : 'text-content-subtle'}`}>
+                    <div className={`hidden text-xs sm:block ${active ? 'text-white' : 'text-content-subtle'}`}>
                       {Math.ceil(p.numQuestions / BATCH_SIZE)} دفعات
                     </div>
                   </Button>

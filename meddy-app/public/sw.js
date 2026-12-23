@@ -4,7 +4,8 @@
 //  - الأصول الثابتة (JS/CSS/خطوط/صور): الكاش أولاً مع تحديث في الخلفية
 //  - لا نعترض طلبات الـ API
 // v5: Rive WASM وملف .riv يُخزَّنان عند الطلب فقط، ولا يدخلان PRECACHE.
-const VERSION = 'v5';
+// v6: هوية MEDDY BUDDY الجديدة (أيقونات السحابة الطبية) تستبدل الكاش القديم.
+const VERSION = 'v6';
 const CACHE = `meddy-${VERSION}`;
 
 const PRECACHE = [

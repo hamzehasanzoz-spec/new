@@ -64,7 +64,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
     <div className="min-h-screen bg-surface" dir="rtl">
       <div className="mx-auto grid min-h-screen w-full max-w-6xl lg:grid-cols-2">
         {/* اللوحة التعريفية */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-10 text-white lg:flex">
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient-deep p-10 text-white lg:flex">
           <div className="flex items-center gap-3">
             <Logo size={44} showText={false} />
             <span className="text-lg font-bold tracking-tight">MEDDY BUDDY</span>
@@ -76,10 +76,10 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
               <br />
               في النسخة التجريبية.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/80">
+            <p className="mt-3 text-sm leading-relaxed text-white">
               أول 1000 طالب فقط. أكمل بياناتك للانضمام إلينا والبدء بمسارك الدراسي.
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-white/90">
+            <ul className="mt-6 space-y-2.5 text-sm text-white">
               {[
                 'محتوى مخصص لكل كلية وسنة',
                 'جلسات وتحديات قصيرة',

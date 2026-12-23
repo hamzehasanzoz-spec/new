@@ -1,7 +1,7 @@
 import React from 'react';
 import { m } from 'framer-motion';
 
-const COLORS = ['#7C3AED', '#6366F1', '#0F766E', '#F5B301', '#DC2626', '#6D28D9'];
+const COLORS = ['#5BA4FF', '#2563EB', '#FFC0D6', '#0F1F3D', '#F5B301', '#0F766E'];
 
 // احتفال خفيف (confetti) بدون اعتماديات — قطع تتطاير لأسفل
 export default function Confetti({ count = 24 }) {

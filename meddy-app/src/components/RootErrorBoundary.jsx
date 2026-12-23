@@ -81,7 +81,7 @@ export default class RootErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              style={{ ...buttonStyle, background: '#7C3AED', borderColor: '#7C3AED' }}
+              style={{ ...buttonStyle, background: '#2563EB', borderColor: '#2563EB' }}
             >
               إعادة المحاولة
             </button>

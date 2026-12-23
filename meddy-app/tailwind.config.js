@@ -10,11 +10,13 @@ export default {
       colors: {
         // ثوابت العلامة (ثابتة في الوضعين)
         brand: {
-          DEFAULT: '#7C3AED',
-          hover: '#6D28D9',
-          light: '#EDE9FE',
-          dark: '#5B21B6',
-          '2': '#6366F1',
+          DEFAULT: '#2563EB',
+          hover: '#1D4ED8',
+          light: '#EAF3FF',
+          dark: '#0F1F3D',
+          '2': '#5BA4FF',
+          sky: '#5BA4FF',
+          pink: '#FFC0D6',
           ink: 'var(--brand-ink)',
         },
         primary: 'rgb(var(--brand-rgb) / <alpha-value>)',
@@ -85,12 +87,13 @@ export default {
         'md': '0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.08)',
         'lg': '0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.08)',
         'xl': '0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.08)',
-        'brand': '0 8px 24px -4px rgba(124, 58, 237, 0.28)',
+        'brand': '0 8px 24px -4px rgba(37, 99, 235, 0.28)',
         'elevated': '0 12px 28px -10px rgb(0 0 0 / 0.18), 0 4px 10px -6px rgb(0 0 0 / 0.10)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #7C3AED 0%, #6366F1 100%)',
-        'brand-gradient-soft': 'linear-gradient(135deg, rgba(124,58,237,0.12) 0%, rgba(99,102,241,0.12) 100%)',
+        'brand-gradient': 'linear-gradient(135deg, #5BA4FF 0%, #2563EB 100%)',
+        'brand-gradient-soft': 'linear-gradient(135deg, rgba(91,164,255,0.14) 0%, rgba(37,99,235,0.12) 100%)',
+        'brand-gradient-deep': 'linear-gradient(135deg, #2563EB 0%, #0F1F3D 100%)',
       },
       spacing: {
         'xs': '4px',

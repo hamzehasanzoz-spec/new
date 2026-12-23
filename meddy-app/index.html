@@ -28,12 +28,12 @@
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href="https://site-url.invalid/" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#7C3AED" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#08090D" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#2563EB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A1426" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -69,14 +69,14 @@
         align-items: center;
         justify-content: center;
         gap: 18px;
-        background: #F5F6FA;
-        color: #171A26;
+        background: #F4F8FF;
+        color: #0F1F3D;
         font-family: Tajawal, system-ui, -apple-system, 'Segoe UI', sans-serif;
         z-index: 9999;
       }
       [data-theme='dark'] #meddy-boot {
-        background: #08090D;
-        color: #EEF0F6;
+        background: #0A1426;
+        color: #EAF3FF;
       }
       #meddy-boot .boot-mark {
         width: 62px;
@@ -84,8 +84,14 @@
         border-radius: 18px;
         display: grid;
         place-items: center;
-        background: #7C3AED;
-        box-shadow: 0 12px 30px rgba(124, 58, 237, 0.28);
+        background: #FFFFFF;
+        border: 1px solid #D6E3F7;
+        box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18);
+      }
+      #meddy-boot .boot-mark svg {
+        display: block;
+        width: 46px;
+        height: 46px;
       }
       #meddy-boot .boot-name {
         font-size: 15px;
@@ -97,13 +103,13 @@
         height: 3px;
         border-radius: 999px;
         overflow: hidden;
-        background: rgba(124, 58, 237, 0.18);
+        background: rgba(37, 99, 235, 0.18);
       }
       #meddy-boot .boot-bar {
         width: 40%;
         height: 100%;
         border-radius: 999px;
-        background: #7C3AED;
+        background: #2563EB;
         animation: meddy-boot 1.2s ease-in-out infinite;
       }
       #meddy-boot .boot-sr {
@@ -131,8 +137,12 @@
       <div id="meddy-boot" role="status" aria-live="polite">
         <span class="boot-sr">جارٍ فتح MEDDY BUDDY...</span>
         <div class="boot-mark" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 13h4l2-5 3 9 2.5-6 1.5 2h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <path d="M23 67 C12 67 9 54 17 46 C21 41 27 40 33 41 C36 27 47 21 58 25 C68 28 72 36 73 43 C84 45 89 55 82 63 C79 67 74 67 68 67 Z" fill="#FFFFFF" stroke="#5BA4FF" stroke-width="5" stroke-linejoin="round" />
+            <circle cx="39" cy="52" r="3.5" fill="#0F1F3D" />
+            <circle cx="60" cy="52" r="3.5" fill="#0F1F3D" />
+            <path d="M45 60 Q50 66 55 60" fill="none" stroke="#0F1F3D" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M79 13 V33 M69 23 H89" stroke="#5BA4FF" stroke-width="6" stroke-linecap="round" />
           </svg>
         </div>
         <div class="boot-name">MEDDY BUDDY</div>

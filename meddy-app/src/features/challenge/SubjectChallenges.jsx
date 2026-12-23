@@ -77,7 +77,7 @@ export default function SubjectChallenges({
                 <div key={subj.id} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-soft/50">
                   <div
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white"
-                    style={{ background: `linear-gradient(135deg, ${sys.color}, #6366F1)` }}
+                    style={{ background: `linear-gradient(135deg, ${sys.color}, #5BA4FF)` }}
                   >
                     <Icon size={18} />
                   </div>

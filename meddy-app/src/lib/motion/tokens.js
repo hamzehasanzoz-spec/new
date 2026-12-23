@@ -51,7 +51,7 @@ export const press = {
 
 /** ظلال الأزرار المجسّمة (تُستخدم مع whileTap) */
 export const btnShadow = {
-  primary: { rest: '0 4px 0 0 #5B21B6', press: '0 1px 0 0 #5B21B6' },
+  primary: { rest: '0 4px 0 0 #1D4ED8', press: '0 1px 0 0 #1D4ED8' },
   accent: { rest: '0 4px 0 0 #115E59', press: '0 1px 0 0 #115E59' },
   danger: { rest: '0 4px 0 0 #B91C1C', press: '0 1px 0 0 #B91C1C' },
   gold: { rest: '0 4px 0 0 #D99A00', press: '0 1px 0 0 #D99A00' },

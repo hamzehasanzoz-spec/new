@@ -18,7 +18,7 @@ export default function AuthScreen({ auth, onBackToLanding, onWaitlist }) {
       <OfflineBanner />
       <main className="mx-auto grid min-h-screen w-full max-w-6xl lg:grid-cols-2">
         {/* اللوحة التعريفية */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient p-10 text-white lg:flex">
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-gradient-deep p-10 text-white lg:flex">
           <div className="flex items-center gap-3">
             <Logo size={44} showText={false} />
             <span className="text-lg font-bold tracking-tight">MEDDY BUDDY</span>
@@ -30,10 +30,10 @@ export default function AuthScreen({ auth, onBackToLanding, onWaitlist }) {
               <br />
               منظمة في مسار واحد.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/80">
+            <p className="mt-3 text-sm leading-relaxed text-white">
               مسار تعلّم مبني على منهاج كليتك، مع أسئلة وتحديات ومكتبة ملفات في مكان واحد.
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-white/90">
+            <ul className="mt-6 space-y-2.5 text-sm text-white">
               {[
                 'مسار تعلّم حسب الكلية والسنة الدراسية',
                 'جلسات قصيرة وأسئلة بنمط الامتحان',

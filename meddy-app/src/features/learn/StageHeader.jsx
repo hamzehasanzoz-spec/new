@@ -41,7 +41,7 @@ export default function StageHeader({
         <div className="relative flex items-start gap-3">
           <div
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white"
-            style={{ background: `linear-gradient(135deg, ${sys.color}, #6366F1)` }}
+            style={{ background: `linear-gradient(135deg, ${sys.color}, #5BA4FF)` }}
           >
             <Icon size={24} />
           </div>

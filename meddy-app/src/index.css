@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 /* ═══ تباين نصوص الألوان (WCAG AA) ══════════════════════════════════════════
-   اللون الصلب #7C3AED يبلغ 3.3:1 فقط على الأسطح الداكنة، و#0F766E نحو 3.4:1،
-   لذلك كل نص ملوّن يستخدم متغيّر «الحبر» المناسب للوضع (فاتح/ليلي).
-   التعبئات والتدرّجات والأيقونات الكبيرة تبقى على اللون الصلب. */
+   اللون الصلب #2563EB هو أزرق الهوية التفاعلي ويحقق 4.5:1 مع النص الأبيض،
+   و#0F766E نحو 3.4:1، لذلك كل نص ملوّن يستخدم متغيّر «الحبر» المناسب للوضع
+   (فاتح/ليلي). التعبئات والتدرّجات والأيقونات الكبيرة تبقى على اللون الصلب. */
 .text-brand { color: var(--brand-ink); }
 .hover\:text-brand:hover { color: var(--brand-ink); }
 .group:hover .group-hover\:text-brand { color: var(--brand-ink); }
@@ -23,21 +23,26 @@
 }
 
 :root {
-  /* ═══ هوية MEDDY BUDDY — بنفسج طبي راقٍ (v2) ═══ */
-  /* #7C3AED بدل #8B5CF6: يحقق تباين 4.5:1 مع النص الأبيض (WCAG AA) */
-  --brand: #7C3AED;
-  --brand-hover: #6D28D9;
-  --brand-light: #EDE9FE;
-  --brand-dark: #5B21B6;
-  --brand-rgb: 124 58 237;
+  /* ═══ هوية MEDDY BUDDY — أزرق السماء والكحلي الدافئ (v3) ═══ */
+  /* لوحة الهوية: كحلي #0F1F3D · سماء #5BA4FF · جليد #EAF3FF · وردي #FFC0D6.
+     #2563EB هو الأزرق التفاعلي: يحقق تباين 5.2:1 مع النص الأبيض (WCAG AA). */
+  --brand: #2563EB;
+  --brand-hover: #1D4ED8;
+  --brand-light: #EAF3FF;
+  --brand-dark: #0F1F3D;
+  --brand-rgb: 37 99 235;
+  --brand-sky: #5BA4FF;
+  --brand-pink: #FFC0D6;
 
-  /* لون ثانوي (نيلي) للتدرّجات */
-  --brand-2: #6366F1;
-  --brand-2-rgb: 99 102 241;
+  /* لون ثانوي (سماء) للتدرّجات */
+  --brand-2: #5BA4FF;
+  --brand-2-rgb: 91 164 255;
 
   /* التدرّج اللوني المميز للهوية */
-  --brand-gradient: linear-gradient(135deg, #7C3AED 0%, #6366F1 100%);
-  --brand-gradient-soft: linear-gradient(135deg, rgba(124,58,237,0.12) 0%, rgba(99,102,241,0.12) 100%);
+  --brand-gradient: linear-gradient(135deg, #5BA4FF 0%, #2563EB 100%);
+  --brand-gradient-soft: linear-gradient(135deg, rgba(91,164,255,0.14) 0%, rgba(37,99,235,0.12) 100%);
+  /* تدرّج غامق للأسطح التي تحمل نصاً أبيض (يحقق 5.2:1 على الأقل) */
+  --brand-gradient-deep: linear-gradient(135deg, #2563EB 0%, #0F1F3D 100%);
 
   /* أخضر طبي (teal) — للصحة والتقدم */
   --accent: #0F766E;
@@ -52,7 +57,7 @@
 
   /* ألوان «حبر» للنص فقط — تضمن تباين 4.5:1 على خلفية البطاقة في الوضعين.
      الألوان الأساسية أعلاه تبقى للتعبئة والأيقونات الكبيرة. */
-  --brand-ink: #6D28D9;
+  --brand-ink: #1D4ED8;
   --accent-ink: #0F766E;
   --warn-ink: #92400E;
   --danger-ink: #B91C1C;
@@ -69,24 +74,24 @@
   --info-hover: #2563EB;
   --info-light: #EFF6FF;
 
-  /* الوضع الفاتح - مجموعة متكاملة ومتسقة */
-  --surface-default: #F5F6FA;
+  /* الوضع الفاتح - أزرق جليدي هادئ */
+  --surface-default: #F4F8FF;
   --surface-card: #FFFFFF;
-  --surface-soft: #EEF0F6;
-  --surface-border: #DDE1EC;
+  --surface-soft: #EAF2FD;
+  --surface-border: #D6E3F7;
 
-  --content-default: #171A26;
-  --content-muted: #596079;
-  --content-subtle: #646B7F;
+  --content-default: #0F1F3D;
+  --content-muted: #4A5A76;
+  --content-subtle: #5B6B87;
   --content-inverse: #FFFFFF;
 
-  --surface-default-rgb: 245 246 250;
+  --surface-default-rgb: 244 248 255;
   --surface-card-rgb: 255 255 255;
-  --surface-soft-rgb: 238 240 246;
-  --border-rgb: 221 225 236;
-  --content-default-rgb: 23 26 38;
-  --content-muted-rgb: 89 96 121;
-  --content-subtle-rgb: 100 107 127;
+  --surface-soft-rgb: 234 242 253;
+  --border-rgb: 214 227 247;
+  --content-default-rgb: 15 31 61;
+  --content-muted-rgb: 74 90 118;
+  --content-subtle-rgb: 91 107 135;
   --content-inverse-rgb: 255 255 255;
 
   /* أسماء توافقية للكود القديم */
@@ -123,29 +128,29 @@
   --transition-slow: all 0.5s ease-out;
 }
 
-/* الوضع الليلي - نفس البنية بألوان داكنة */
+/* الوضع الليلي - كحلي الهوية الدافئ */
 [data-theme="dark"] {
-  --surface-default: #08090D;
-  --surface-card: #101219;
-  --surface-soft: #161925;
-  --surface-border: #242838;
+  --surface-default: #0A1426;
+  --surface-card: #0F1F3D;
+  --surface-soft: #162A4D;
+  --surface-border: #263F69;
 
-  --content-default: #EEF0F6;
-  --content-muted: #9AA0B5;
-  --content-subtle: #7C849E;
-  --content-inverse: #08090D;
+  --content-default: #EAF3FF;
+  --content-muted: #A9BBD9;
+  --content-subtle: #8FA3C4;
+  --content-inverse: #0A1426;
 
-  --surface-default-rgb: 8 9 13;
-  --surface-card-rgb: 16 18 25;
-  --surface-soft-rgb: 22 25 37;
-  --border-rgb: 36 40 56;
-  --content-default-rgb: 238 240 246;
-  --content-muted-rgb: 154 160 181;
-  --content-subtle-rgb: 124 132 158;
-  --content-inverse-rgb: 8 9 13;
+  --surface-default-rgb: 10 20 38;
+  --surface-card-rgb: 15 31 61;
+  --surface-soft-rgb: 22 42 77;
+  --border-rgb: 38 63 105;
+  --content-default-rgb: 234 243 255;
+  --content-muted-rgb: 169 187 217;
+  --content-subtle-rgb: 143 163 196;
+  --content-inverse-rgb: 10 20 38;
 
   /* حبر أفتح لأن الأسطح داكنة: نفس الهوية بتباين 4.5:1+ */
-  --brand-ink: #B9A5FF;
+  --brand-ink: #9CC8FF;
   --accent-ink: #5EEAD4;
   --warn-ink: #FBBF24;
   --danger-ink: #FCA5A5;
@@ -321,7 +326,7 @@ html[data-reduce-motion] *::after {
 }
 .input:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+  box-shadow: 0 0 0 2px rgb(var(--brand-rgb) / 0.2);
 }
 
 .input::placeholder {
@@ -482,7 +487,7 @@ html[data-reduce-motion] *::after {
   color: #fff;
   font-weight: 600;
   font-size: 14px;
-  box-shadow: 0 8px 24px -4px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.4);
   transition: transform 0.18s ease;
 }
 

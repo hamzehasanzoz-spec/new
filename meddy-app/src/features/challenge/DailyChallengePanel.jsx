@@ -10,7 +10,7 @@ export default function DailyChallengePanel({ dailySession, dailyDone, onStartDa
       <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gradient-deep text-white">
             <CalendarDays size={21} />
           </div>
           <div>

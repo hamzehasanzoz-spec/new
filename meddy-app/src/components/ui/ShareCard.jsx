@@ -127,7 +127,7 @@ export default function ShareCard({
           ref={cardRef}
           className="overflow-hidden rounded-2xl p-5 text-white"
           style={{
-            background: 'linear-gradient(135deg, #4C1D95 0%, #7C3AED 55%, #0F766E 130%)',
+            background: 'linear-gradient(135deg, #0F1F3D 0%, #1D4ED8 62%, #1D4ED8 100%)',
           }}
         >
           <div className="flex items-center justify-between gap-3">
@@ -140,20 +140,20 @@ export default function ShareCard({
           </div>
 
           <p className="mt-5 text-2xl font-black leading-snug">{title}</p>
-          {subtitle && <p className="mt-1 text-sm text-white/80">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-sm text-white/90">{subtitle}</p>}
 
           {stats.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {stats.map((s) => (
                 <div key={s.label} className="rounded-xl bg-white/12 px-3 py-2">
                   <div className="nums text-lg font-black leading-none">{s.value}</div>
-                  <div className="mt-1 text-[10px] text-white/70">{s.label}</div>
+                  <div className="mt-1 text-[10px] text-white">{s.label}</div>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-3 text-[10px] text-white/60">
+          <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-3 text-[10px] text-white/80">
             <span>{date}</span>
             <span>تعلّم بمسار واحد</span>
           </div>

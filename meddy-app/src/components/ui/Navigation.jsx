@@ -21,19 +21,19 @@ import {
 } from 'lucide-react';
 
 const MAIN_TABS = [
-  { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#7C3AED' },
-  { id: 'learn', label: 'تعلّم', icon: BookOpen, color: '#7C3AED' },
+  { id: 'dashboard', label: 'الرئيسية', icon: Home, color: '#2563EB' },
+  { id: 'learn', label: 'تعلّم', icon: BookOpen, color: '#2563EB' },
   { id: 'practice', label: 'تدرّب', icon: Target, color: '#B45309' },
-  { id: 'profile', label: 'حسابي', icon: User, color: '#7C3AED' },
+  { id: 'profile', label: 'حسابي', icon: User, color: '#2563EB' },
 ];
 
-const MORE_TAB = { id: 'more', label: 'المزيد', icon: LayoutGrid, color: '#7C3AED' };
+const MORE_TAB = { id: 'more', label: 'المزيد', icon: LayoutGrid, color: '#2563EB' };
 
 const STUDY_TABS = [
-  { id: 'chat', label: 'المدرّب', icon: MessageSquare, color: '#7C3AED' },
+  { id: 'chat', label: 'المدرّب', icon: MessageSquare, color: '#2563EB' },
   { id: 'my-chats', label: 'محادثاتي', icon: FolderOpen, color: '#2563EB' },
   { id: 'files', label: 'ملفاتي', icon: FolderOpen, color: '#2563EB' },
-  { id: 'exam', label: 'محاكاة امتحان', icon: Clock, color: '#7C3AED' },
+  { id: 'exam', label: 'محاكاة امتحان', icon: Clock, color: '#2563EB' },
   { id: 'bank', label: 'بنك الأخطاء', icon: AlertCircle, color: '#DC2626' },
   { id: 'weekly', label: 'التقرير الأسبوعي', icon: BarChart2, color: '#0F766E' },
   { id: 'insights', label: 'رؤى التعلّم', icon: Activity, color: '#0F766E' },
@@ -137,7 +137,7 @@ export default function Navigation({
   collapsed, onCollapseChange, canCollapse = false, utilities,
 }) {
   const studyTabs = isAdmin
-    ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#7C3AED' }]
+    ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#2563EB' }]
     : STUDY_TABS;
   const [moreOpen, setMoreOpen] = useState(false);
   const isMoreActive = studyTabs.some((tab) => tab.id === activeTab);
