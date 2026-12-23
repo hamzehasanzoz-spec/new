@@ -1,189 +1,219 @@
-import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { MASCOT_STATES } from './CoachMascotPro';
-import { getRiveMascotSrc } from '../lib/riveConfig';
+import MeddyCharacter from './MeddyCharacter';
+import {
+  isValidMeddyPose,
+  resolveMeddyPose,
+} from '../lib/rive/meddyContract';
+import { getRiveMascotSrc, isRiveEnabled } from '../lib/riveConfig';
+import { MASCOT_EVENTS, MASCOT_STATES, coachMascotAPI } from '../lib/mascotApi';
+import { readMascotVisible, writeMascotVisible } from '../lib/rive/mascotPrefs';
+import { runWhenIdle } from '../lib/prefetch';
+import { useMotionReduced } from '../hooks/useMotionReduced';
+import {
+  getNavigatorConnection,
+  shouldLoadRive,
+} from '../lib/rive/riveVisibility';
 
-// Rive runtime ثقيل (~400KB) — لا يُحمَّل إلا عند وجود ملف .riv فعلي.
-const RiveMascotPro = lazy(() => import('./RiveMascotPro'));
+const VALID_STATES = new Set(Object.values(MASCOT_STATES));
+const POKE_HAPPY_MS = 1800;
 
 /**
- * FloatingCoachPro - ماسوك طافي يرافق الطالب في كل صفحة
- * يمكن التحكم في حالته من أي مكون عبر الدالة setMascotState
- * يدعم إظهار/إخفاء عبر زر عائم
+ * FloatingCoachPro — ماسكوت ميدي الطافي، يُركَّب مرة واحدة في AppLayout.
  *
- * العرض:
- * - إذا وُجد ملف Rive (VITE_RIVE_MASCOT_URL أو prop src) → RiveMascotPro
- * - وإلا → CoachMascotPro (fallback من الصور)
+ * - الشخصية المعتمدة (Rive) فقط: لا صور ثابتة ولا ماسكوت قديم.
+ * - يُحمَّل Rive كسولاً بعد أول رسم وفي وقت الخمول.
+ * - إن لم يتوفر Rive (تقليل الحركة، شبكة بطيئة/توفير بيانات، أوفلاين،
+ *   تعطيل VITE_RIVE_ENABLED، أو أي خطأ تحميل) يُخفى الماسكوت كلياً.
+ * - يستمع لأحداث coachMascotAPI (حالة/سيناريو/إخفاء/إظهار) من أي شاشة.
+ * - يوقف الرسم عند الإخفاء ويحفظ تفضيل الإظهار/الإخفاء محلياً.
  */
-
 export default function FloatingCoachPro({
   size = 90,
-  initialPosition = { x: 24, y: 24 },
   visible = true,
-  autoMove = true,
-  autoStateChange = true,
+  floating = true,
+  aura = true,
+  interactive = true,
   zIndex = 200,
   src,
 }) {
-  const [isVisible, setIsVisible] = useState(visible);
-  const [currentState, setCurrentState] = useState(MASCOT_STATES.IDLE);
   const resolvedSrc = src || getRiveMascotSrc();
+  const reducedMotion = useMotionReduced();
 
-  // الاستماع لأحداث التطبيق (الدردشة، الاختبارات، الامتحان) من أي مكون
+  const [isVisible, setIsVisible] = useState(() => visible && readMascotVisible());
+  useEffect(() => {
+    if (!visible) setIsVisible(false);
+  }, [visible]);
+  const [currentState, setCurrentState] = useState(MASCOT_STATES.IDLE);
+  const [scenarioPose, setScenarioPose] = useState(null);
+  const [riveAllowed, setRiveAllowed] = useState(false);
+  const [riveFailed, setRiveFailed] = useState(false);
+
+  const previousStateRef = useRef(MASCOT_STATES.IDLE);
+  const scenarioTimerRef = useRef(null);
+  const pokeTimerRef = useRef(null);
+  const pokeRestoreRef = useRef(MASCOT_STATES.IDLE);
+
+  const clearScenarioTimer = useCallback(() => {
+    if (scenarioTimerRef.current) {
+      clearTimeout(scenarioTimerRef.current);
+      scenarioTimerRef.current = null;
+    }
+  }, []);
+
+  const clearPokeTimer = useCallback(() => {
+    if (pokeTimerRef.current) {
+      clearTimeout(pokeTimerRef.current);
+      pokeTimerRef.current = null;
+    }
+  }, []);
+
+  // أحداث التطبيق: حالة جديدة، سيناريو/عرض طبي، إخفاء/إظهار.
   useEffect(() => {
     const handleState = (event) => {
-      const next = event.detail?.state;
-      if (next) setCurrentState(next);
+      const next = event?.detail?.state;
+      if (!VALID_STATES.has(next)) return;
+      clearScenarioTimer();
+      setScenarioPose(null);
+      clearPokeTimer();
+      previousStateRef.current = next;
+      setCurrentState(next);
     };
-    const handleHide = () => setIsVisible(false);
-    const handleShow = () => setIsVisible(true);
 
-    window.addEventListener('coach-mascot-state', handleState);
-    window.addEventListener('coach-mascot-hide', handleHide);
-    window.addEventListener('coach-mascot-show', handleShow);
+    const handleScenario = (event) => {
+      const def = event?.detail;
+      if (!def || !isValidMeddyPose(def)) return;
+      clearScenarioTimer();
+      if (pokeTimerRef.current) {
+        clearPokeTimer();
+        setCurrentState(pokeRestoreRef.current || MASCOT_STATES.IDLE);
+      }
+      setScenarioPose({ mood: def.mood, mouth: def.mouth, hand: def.hand });
+      const raw = Number(def.duration);
+      const duration = Number.isFinite(raw) && raw > 0 ? raw : 3000;
+      scenarioTimerRef.current = setTimeout(() => {
+        scenarioTimerRef.current = null;
+        setScenarioPose(null);
+      }, duration);
+    };
 
+    const handleHide = () => {
+      setIsVisible(false);
+      writeMascotVisible(false);
+    };
+
+    const handleShow = () => {
+      setIsVisible(true);
+      writeMascotVisible(true);
+    };
+
+    window.addEventListener(MASCOT_EVENTS.STATE, handleState);
+    window.addEventListener(MASCOT_EVENTS.SCENARIO, handleScenario);
+    window.addEventListener(MASCOT_EVENTS.HIDE, handleHide);
+    window.addEventListener(MASCOT_EVENTS.SHOW, handleShow);
     return () => {
-      window.removeEventListener('coach-mascot-state', handleState);
-      window.removeEventListener('coach-mascot-hide', handleHide);
-      window.removeEventListener('coach-mascot-show', handleShow);
+      window.removeEventListener(MASCOT_EVENTS.STATE, handleState);
+      window.removeEventListener(MASCOT_EVENTS.SCENARIO, handleScenario);
+      window.removeEventListener(MASCOT_EVENTS.HIDE, handleHide);
+      window.removeEventListener(MASCOT_EVENTS.SHOW, handleShow);
     };
+  }, [clearPokeTimer, clearScenarioTimer]);
+
+  useEffect(() => () => {
+    clearScenarioTimer();
+    clearPokeTimer();
+  }, [clearPokeTimer, clearScenarioTimer]);
+
+  // قرار تحميل Rive: بعد أول رسم + وقت الخمول، وليس عند تقليل الحركة/شبكة بطيئة/أوفلاين.
+  useEffect(() => {
+    if (!resolvedSrc || riveFailed || !isRiveEnabled()) {
+      setRiveAllowed(false);
+      return undefined;
+    }
+    const allowed = shouldLoadRive({
+      enabled: true,
+      reducedMotion,
+      connection: getNavigatorConnection(),
+      online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
+    });
+    if (!allowed) {
+      setRiveAllowed(false);
+      return undefined;
+    }
+    let cancelled = false;
+    const cancelIdle = runWhenIdle(() => {
+      if (!cancelled) setRiveAllowed(true);
+    }, { timeout: 2000 });
+    return () => {
+      cancelled = true;
+      cancelIdle?.();
+    };
+  }, [resolvedSrc, reducedMotion, riveFailed]);
+
+  const riveActive = riveAllowed && !reducedMotion && !riveFailed;
+
+  const handleRiveError = useCallback(() => {
+    setRiveAllowed(false);
+    setRiveFailed(true);
   }, []);
 
-  // دوال عامة يمكن استدعاؤها من أي مكان في التطبيق
-  const setMascotState = useCallback((state) => {
-    setCurrentState(state);
-  }, []);
+  const handlePoke = useCallback(() => {
+    if (scenarioPose) return;
+    clearPokeTimer();
+    pokeRestoreRef.current = currentState === MASCOT_STATES.HAPPY
+      ? previousStateRef.current
+      : currentState;
+    setCurrentState(MASCOT_STATES.HAPPY);
+    pokeTimerRef.current = setTimeout(() => {
+      pokeTimerRef.current = null;
+      setCurrentState(pokeRestoreRef.current || MASCOT_STATES.IDLE);
+    }, POKE_HAPPY_MS);
+  }, [clearPokeTimer, currentState, scenarioPose]);
 
   const toggleVisibility = useCallback(() => {
-    setIsVisible((prev) => !prev);
-  }, []);
+    const next = !isVisible;
+    setIsVisible(next);
+    writeMascotVisible(next);
+  }, [isVisible]);
 
-  const hideMascot = useCallback(() => {
-    setIsVisible(false);
-  }, []);
+  const activePose = scenarioPose || resolveMeddyPose(currentState);
+  const talk = activePose?.mood === 'speaking' ? 1 : 0;
 
-  const showMascot = useCallback(() => {
-    setIsVisible(true);
-  }, []);
-
-  // لا ماسوك ولا أزرار تحكّم عندما لا يوجد ملف Rive — نتجنّب عنصراً غامضاً بلا وظيفة.
-  if (!resolvedSrc) return null;
+  // لا fallback بصري: إن لم يكن Rive مسموحاً أو فشل تحميله نخفي الماسكوت كلياً.
+  if (!riveActive) return null;
 
   return (
-    <>
-      {/* الماسوك نفسه — يظهر فقط عندما يكون ملف Rive جاهزاً (VITE_RIVE_MASCOT_URL) */}
-      {isVisible && resolvedSrc && (
-        <Suspense fallback={null}>
-          <RiveMascotPro
-            src={resolvedSrc}
-            state={currentState}
-            size={size}
-            zIndex={zIndex}
-            position={typeof initialPosition === 'string' ? initialPosition : 'bottom-left'}
-            visible={isVisible}
-            floating={autoMove}
-            aura
-            interactive
-            onMascotClick={() => {
-              // عند الضغط على الماسوك، يفرح قليلاً
-              setCurrentState(MASCOT_STATES.HAPPY);
-              setTimeout(() => setCurrentState(MASCOT_STATES.IDLE), 2000);
-            }}
-            onStateChange={(state) => {
-              setCurrentState(state);
-            }}
-          />
-        </Suspense>
-      )}
-
-      {/* زر إظهار/إخفاء العائم (يظهر في الزاوية اليمنى السفلية) */}
-      {isVisible && (
+    <div className="meddy-mascot-dock" style={{ zIndex }} data-mascot-state={currentState}>
+      <div className="relative" style={{ width: size, height: size }}>
+        <MeddyCharacter
+          state={currentState}
+          pose={activePose}
+          talk={talk}
+          size={size}
+          riveActive={riveActive}
+          hidden={!isVisible}
+          src={resolvedSrc}
+          floating={floating}
+          aura={aura}
+          interactive={interactive}
+          onPoke={handlePoke}
+          onRiveError={handleRiveError}
+        />
         <button
-          onClick={hideMascot}
-          className="fixed bottom-4 left-4 z-[9999] p-2 rounded-full bg-surface-card border border-border text-content-muted hover:text-brand hover:bg-surface-soft shadow-lg transition-all duration-200 flex items-center justify-center"
-          title="إخفاء المساعد"
-          aria-label="إخفاء المساعد"
-          style={{
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-          }}
+          type="button"
+          onClick={toggleVisibility}
+          aria-label={isVisible ? 'إخفاء المساعد' : 'إظهار المساعد'}
+          title={isVisible ? 'إخفاء المساعد' : 'إظهار المساعد'}
+          className="meddy-mascot-toggle absolute -top-3 -right-3"
         >
-          <EyeOff size={18} />
+          {isVisible
+            ? <EyeOff size={16} aria-hidden="true" />
+            : <Eye size={16} aria-hidden="true" />}
         </button>
-      )}
-
-      {/* زر إظهار الماسوك إذا كان مخفياً */}
-      {!isVisible && (
-        <button
-          onClick={showMascot}
-          className="fixed bottom-4 left-4 z-[9999] p-2 rounded-full bg-brand/10 text-brand border border-brand/20 hover:bg-brand/20 shadow-lg transition-all duration-200 flex items-center justify-center"
-          title="إظهار المساعد"
-          aria-label="إظهار المساعد"
-          style={{
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-          }}
-        >
-          <Eye size={18} />
-        </button>
-      )}
-    </>
+      </div>
+    </div>
   );
 }
 
-// ============================================================
-// API عالمي يمكن استدعاؤه من أي مكون في التطبيق
-// ============================================================
-export const coachMascotAPI = {
-  setState: (state) => {
-    window.dispatchEvent(
-      new CustomEvent('coach-mascot-state', { detail: { state } })
-    );
-  },
-
-  happy: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.HAPPY } }));
-  },
-
-  sad: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.SAD } }));
-  },
-
-  thinking: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.THINKING } }));
-  },
-
-  talking: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.TALKING } }));
-  },
-
-  success: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.SUCCESS } }));
-  },
-
-  error: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.ERROR } }));
-  },
-
-  welcome: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.WELCOME } }));
-  },
-
-  idle: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.IDLE } }));
-  },
-
-  celebrate: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-state', { detail: { state: MASCOT_STATES.CELEBRATE } }));
-  },
-
-  hide: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-hide'));
-  },
-
-  show: () => {
-    window.dispatchEvent(new CustomEvent('coach-mascot-show'));
-  },
-};
-
-export { MASCOT_STATES };
+// إعادة التصدير للتوافق مع أي مستورد قديم؛ المصدر الآن وحدة نقية بلا React.
+export { coachMascotAPI, MASCOT_STATES };

@@ -400,6 +400,58 @@ html[data-reduce-motion] *::after {
   98% { opacity: 1; }
 }
 
+/* ماسكوت ميدي الطافي — فوق شريط التنقل السفلي على الجوال */
+.meddy-mascot-dock {
+  position: fixed;
+  left: 16px;
+  bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  z-index: 200;
+}
+
+@media (min-width: 768px) {
+  .meddy-mascot-dock {
+    left: 24px;
+    bottom: 24px;
+  }
+}
+
+.meddy-mascot-float {
+  animation: meddyMascotFloat 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes meddyMascotFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.meddy-mascot-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-card);
+  color: var(--content-muted);
+  box-shadow: var(--shadow-md);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.meddy-mascot-toggle:hover {
+  color: var(--brand);
+  background: var(--surface-soft);
+  border-color: var(--brand);
+}
+
+@media (max-width: 767px) {
+  .meddy-mascot-toggle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* أنماط دعم اللغة العربية */
 .arabic-text {
   font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;

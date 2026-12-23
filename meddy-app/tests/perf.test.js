@@ -51,14 +51,13 @@ test('warmModules لا يرمي عند فشل أحد الوحدات', () => {
   ]));
 });
 
-test('صور الشخصية بصيغة webp خفيفة ولا ملفات قديمة ثقيلة', () => {
-  const src = readFileSync(join(root, 'src/components/CoachMascotPro.jsx'), 'utf8');
-  assert.ok(!/\.png|\.jfif/.test(src.split('const STATE_IMAGES')[1].split('};')[0]), 'mascot map must only use .webp');
-  const files = readdirSync(join(root, 'public/assets'));
-  for (const f of ['neutral.webp', 'sad.webp', 'happy.webp', 'thinking.webp', 'curious.webp', 'welcome.webp']) {
-    assert.ok(files.includes(f), `missing ${f}`);
-  }
-  assert.ok(!files.some((f) => /\.(png|jfif|jpg)$/i.test(f)), 'legacy mascot images still present');
+test('أصول ومكوّنات الماسكوت القديم محذوفة بالكامل', () => {
+  assert.equal(existsSync(join(root, 'public/assets')), false, 'public/assets القديم ما زال موجوداً');
+  assert.equal(existsSync(join(root, 'src/components/CoachMascotPro.jsx')), false, 'CoachMascotPro القديم ما زال موجوداً');
+  assert.equal(existsSync(join(root, 'src/components/RiveMascotPro.jsx')), false, 'RiveMascotPro القديم ما زال موجوداً');
+  assert.equal(existsSync(join(root, 'src/lib/rive/meddyPoster.js')), false, 'ملصقات WebP القديمة ما زالت موجودة');
+  const src = readFileSync(join(root, 'src/components/FloatingCoachPro.jsx'), 'utf8');
+  assert.ok(!/\.webp/.test(src), 'غلاف الماسكوت لا يستخدم صور WebP قديمة');
 });
 
 test('بيان PWA يعرض لقطتين حقيقيتين للهاتف وسطح المكتب', () => {

@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { logActivity } from '../../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../../lib/chatStorage';
 import { toast, confirmDialog } from '../../lib/toast';
-import { coachMascotAPI } from '../../components/FloatingCoachPro';
+import { coachMascotAPI } from '../../lib/mascotApi';
 import { consumeAskCoach } from '../../lib/askCoach';
 import { friendlyError, friendlyAction } from '../../lib/friendlyError';
 

@@ -3,7 +3,7 @@ import { m } from 'framer-motion';
 import { ArrowLeft, Clock, CheckCircle2, XCircle, RotateCcw, Sparkles, Puzzle } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import { coachMascotAPI } from '../../components/FloatingCoachPro';
+import { coachMascotAPI } from '../../lib/mascotApi';
 
 function shuffleById(id, arr) {
   let seed = 0;

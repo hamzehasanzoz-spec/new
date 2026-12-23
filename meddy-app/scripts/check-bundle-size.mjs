@@ -24,7 +24,7 @@ const BUDGET = {
 };
 
 // مكتبات ثقيلة يجب ألا تظهر في التحميل الأول أبداً.
-const LAZY_ONLY = ['jspdf', 'html2canvas', 'vendor-supabase', 'RiveMascotPro'];
+const LAZY_ONLY = ['jspdf', 'html2canvas', 'vendor-supabase', 'RiveStage'];
 
 function fail(message) {
   console.error(`✖ ${message}`);

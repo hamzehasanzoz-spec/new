@@ -8,7 +8,7 @@ import { syncLesson } from './sync';
 import { recordReview, markReviewDone, getReviewCards } from './srs';
 import { pushReviewCards } from './srsCloud';
 import { saveResume, clearResume } from './sessionResume';
-import { coachMascotAPI } from '../../components/FloatingCoachPro';
+import { coachMascotAPI } from '../../lib/mascotApi';
 import { toast, confirmDialog } from '../../lib/toast';
 import { feedback as tactileFeedback } from '../../lib/feedback';
 import { track } from '../../lib/analytics';
