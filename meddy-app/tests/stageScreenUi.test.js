@@ -22,6 +22,10 @@ test('StageScreen منسّق رفيع: hook ورأس وتهيئة وجلسات �
     assert.equal(screen.includes(name), false, `${name} خارج المنسّق`);
   }
   assert.match(screen, /st\.total > 0 && \(/);
+  assert.ok(
+    screen.indexOf('<StageSessions') < screen.indexOf('<StagePrimer'),
+    'قائمة الجلسات قبل تهيئة المادة',
+  );
 });
 
 test('useStageScreen يدير التهيئة والحزمة بلا إنترنت وبيانات المرحلة', () => {
@@ -82,6 +86,8 @@ test('StageSessions يحفظ حالات التحميل والفراغ والجل
   assert.match(sessions, /disabled=\{locked\}/);
   assert.match(sessions, /onClick=\{\(\) => !locked && onStartSession\(subject, sess\)\}/);
   assert.match(sessions, /\{current \? 'ابدأ' : 'مراجعة'\}/);
+  assert.equal(/description=\{`\$\{st\.total\}/.test(sessions), false, 'لا تكرار لعدد الجلسات تحت العنوان');
+  assert.equal(/النجاح 60%/.test(sessions), false, 'نسبة النجاح مذكورة مرة واحدة في الرأس');
 });
 
 test('StageExtras يحفظ التدريب الحر والتحدي والأنشطة السريعة والمطابقة', () => {
@@ -90,6 +96,7 @@ test('StageExtras يحفظ التدريب الحر والتحدي والأنشط
   assert.match(extras, /import Disclosure from '.*Disclosure'/);
   assert.match(extras, /import \{ Badge \} from '.*ui\/Page'/);
   assert.match(extras, /title="تدرّب أكثر"/);
+  assert.equal(/description=/.test(extras), false, 'لا وصف تحت عنوان التدريب الإضافي');
   assert.match(extras, /onClick=\{\(\) => onStartFree\(subject\)\}/);
   assert.match(extras, /onClick=\{\(\) => onStartSession\(subject, chal, 'challenge'\)\}/);
   assert.match(extras, /onClick=\{\(\) => onStartActivity\(subject, 'rapid'\)\}/);

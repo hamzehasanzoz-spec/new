@@ -10,11 +10,7 @@ export default function StageExtras({
   onStartFree, onStartSession, onStartActivity, subject,
 }) {
   return (
-    <Disclosure
-      icon={Zap}
-      title="تدرّب أكثر"
-      description="تدريب حر، تحدي المادة، وأنشطة سريعة"
-    >
+    <Disclosure icon={Zap} title="تدرّب أكثر">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3">
           <div>

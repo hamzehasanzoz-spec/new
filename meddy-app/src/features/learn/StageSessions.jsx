@@ -34,10 +34,7 @@ export default function StageSessions({
 
   return (
     <section className="space-y-2">
-      <SectionHeader
-        title="الجلسات"
-        description={`${st.total} جلسة · ${st.questions} سؤال`}
-      />
+      <SectionHeader title="الجلسات" />
       <Panel className="overflow-hidden">
         {st.sessions.map((sess, idx) => {
           const state = sessionState(st.sessions, progress.completed, idx);
@@ -87,7 +84,7 @@ export default function StageSessions({
                 </div>
                 <div className="text-[11px] text-content-muted">
                   <span className="nums">{sess.questions.length}</span> أسئلة
-                  {done ? ' · مكتملة' : locked ? ' · أكمل الجلسة السابقة' : ' · النجاح 60%'}
+                  {locked && ' · أكمل السابقة'}
                 </div>
               </div>
 

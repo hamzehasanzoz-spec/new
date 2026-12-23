@@ -51,8 +51,6 @@ export default function StageScreen({
         mistakesCount={mistakesCount}
       />
 
-      <StagePrimer primer={primer} open={primerOpen} onToggle={togglePrimer} />
-
       <StageSessions
         subject={subject}
         st={st}
@@ -61,6 +59,8 @@ export default function StageScreen({
         onBack={onBack}
         onStartSession={onStartSession}
       />
+
+      <StagePrimer primer={primer} open={primerOpen} onToggle={togglePrimer} />
 
       {st.total > 0 && (
         <StageExtras

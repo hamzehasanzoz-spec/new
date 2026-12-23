@@ -82,6 +82,7 @@ test('LearnPath: النوايا في hook مستقل وشريط الحالة ف�
 test('UnitPath يمكن تضمينه في الصفحة بلا زر رجوع', () => {
   const path = safeRead(join(root, 'src/features/learn/UnitPath.jsx'));
   assert.match(path, /typeof onBack === 'function' \?/, 'زر «كل الوحدات» اختياري');
+  assert.equal(/<Badge\b/.test(path), false, 'لا شارة نسبة مكرّرة فوق بطاقة الوحدة');
 });
 
 test('UnitSwitcher أزرار مضغوطة بحالة محددة وتركيز مرئي', () => {

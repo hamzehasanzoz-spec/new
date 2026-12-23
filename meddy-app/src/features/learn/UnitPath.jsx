@@ -6,7 +6,7 @@ import PathTrail from '../../components/ui/PathTrail';
 import ShowMore from '../../components/ui/ShowMore';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
-import { Badge, ProgressBar } from '../../components/ui/Page';
+import { ProgressBar } from '../../components/ui/Page';
 import {
   buildPathLayout, pathD, pathHeight, pathProgress, currentNode, withStates,
 } from './pathLayout';
@@ -75,8 +75,8 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
   return (
     <div className="space-y-4">
       {/* رأس الوحدة */}
-      <div className="flex items-center justify-between gap-2">
-        {typeof onBack === 'function' ? (
+      {typeof onBack === 'function' ? (
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={onBack}
@@ -84,9 +84,8 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
           >
             <ArrowRight size={14} /> كل الوحدات
           </button>
-        ) : <span />}
-        <Badge tone="brand">{pct}% مكتمل</Badge>
-      </div>
+        </div>
+      ) : null}
 
       <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-card p-5">
         <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-brand/10 blur-3xl" />
@@ -96,7 +95,7 @@ export default function UnitPath({ unit, completed = {}, onBack, onOpenStage }) 
           <div className="mt-4 flex items-center gap-2">
             <ProgressBar value={pct} className="flex-1" />
             <span className="nums text-[11px] font-semibold text-content-muted">
-              {passedSessions}/{totalSessions} جلسة
+              {pct}% · {passedSessions}/{totalSessions} جلسة
             </span>
           </div>
           {cur && (
