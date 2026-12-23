@@ -411,7 +411,7 @@ try {
   await setViewport(390, 844, true);
   await open();
   await waitFor('!!document.querySelector("main")', 'تحميل الصفحة الأولى');
-  await evaluate('localStorage.clear()');
+  await evaluate('localStorage.clear(); localStorage.setItem("meddy_reduce_motion_v1", "1");');
   await open();
   await waitFor(LANDING_READY, 'شاشة الترحيب');
   await settle(300);
