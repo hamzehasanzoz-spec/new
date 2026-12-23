@@ -65,6 +65,7 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
   '.riv': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 
 const server = createServer(async (req, res) => {

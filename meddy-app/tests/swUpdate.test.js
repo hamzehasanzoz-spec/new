@@ -126,7 +126,7 @@ test('sw.js نفسه ينتظر الأمر بدل skipWaiting التلقائي',
   const installBlock = sw.slice(sw.indexOf("addEventListener('install'"), sw.indexOf("addEventListener('activate'"));
   assert.doesNotMatch(installBlock, /self\.skipWaiting\(\)/, 'لا تفعيل تلقائي أثناء install');
   assert.match(sw, /e\.data === 'SKIP_WAITING'[\s\S]*skipWaiting/);
-  assert.match(sw, /const VERSION = 'v4'/);
+  assert.match(sw, /const VERSION = 'v5'/);
 });
 
 test('التطبيق يعلن التحديث عبر شريط قابل للوصول بدل تفعيله بصمت', () => {

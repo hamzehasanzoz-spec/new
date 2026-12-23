@@ -3,7 +3,8 @@
 //  - التنقل (HTML): الشبكة أولاً ثم الكاش ثم app shell
 //  - الأصول الثابتة (JS/CSS/خطوط/صور): الكاش أولاً مع تحديث في الخلفية
 //  - لا نعترض طلبات الـ API
-const VERSION = 'v4';
+// v5: Rive WASM وملف .riv يُخزَّنان عند الطلب فقط، ولا يدخلان PRECACHE.
+const VERSION = 'v5';
 const CACHE = `meddy-${VERSION}`;
 
 const PRECACHE = [
