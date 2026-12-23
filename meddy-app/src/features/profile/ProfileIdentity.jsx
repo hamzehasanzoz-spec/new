@@ -65,13 +65,13 @@ export default function ProfileIdentity({
 
   return (
     <>
-      <Panel className="relative overflow-hidden p-5 sm:p-6">
+      <Panel className="relative overflow-hidden p-4 sm:p-5">
         <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-brand/10 blur-3xl" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex justify-center sm:justify-start">
+        <div className="relative flex items-center gap-4">
+          <div className="shrink-0">
             <Avatar
               profile={profile}
-              size={88}
+              size={64}
               editable
               onUpload={async (file) => {
                 await uploadAvatar(session.user.id, file);
@@ -84,9 +84,9 @@ export default function ProfileIdentity({
             />
           </div>
 
-          <div className="min-w-0 flex-1 text-center sm:text-right">
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <h2 className="truncate text-xl font-bold text-content">{profile?.full_name || 'طالب جديد'}</h2>
+          <div className="min-w-0 flex-1 text-right">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="truncate text-lg font-bold text-content sm:text-xl">{profile?.full_name || 'طالب جديد'}</h2>
               {profile?.status === 'active' && (
                 <Badge tone="success"><ShieldCheck size={12} /> نشط</Badge>
               )}

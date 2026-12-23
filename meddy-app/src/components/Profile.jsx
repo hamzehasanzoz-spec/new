@@ -27,10 +27,9 @@ export default function Profile({ profile, session, onUpdate }) {
     <Page>
       <PageHeader
         title="حسابي"
-        description="بياناتك وسجلك الأكاديمي وإعداداتك في مكان واحد."
         actions={(
           <Button
-            variant={editing ? 'outline' : 'primary'}
+            variant="outline"
             size="sm"
             onClick={() => setEditing((v) => !v)}
           >

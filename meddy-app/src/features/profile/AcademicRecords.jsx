@@ -6,7 +6,6 @@ import { supabase } from '../../lib/supabase';
 import { Panel, ProgressBar } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import EmptyState from '../../components/ui/EmptyState';
 import { toast, confirmDialog } from '../../lib/toast';
 import { friendlyAction } from '../../lib/friendlyError';
 
@@ -121,13 +120,11 @@ export default function AcademicRecords({ session, defaultYear }) {
           <h2 className="flex items-center gap-2 text-base font-bold text-content">
             <GraduationCap size={17} className="text-brand" /> سجلك الأكاديمي
           </h2>
-          <p className="mt-0.5 text-xs text-content-muted">
-            {loading
-              ? 'جارٍ تحميل علاماتك...'
-              : hasGrades
-                ? `${grades.length} مادة · المعدل ${average}%`
-                : 'لم تسجّل علامات بعد'}
-          </p>
+          {(loading || hasGrades) && (
+            <p className="mt-0.5 text-xs text-content-muted">
+              {loading ? 'جارٍ تحميل علاماتك...' : `${grades.length} مادة · المعدل ${average}%`}
+            </p>
+          )}
         </div>
         <Button
           size="sm"
@@ -215,16 +212,9 @@ export default function AcademicRecords({ session, defaultYear }) {
         </div>
       ) : !hasGrades ? (
         !showAdd && (
-          <div className="mt-4">
-            <EmptyState
-              icon={BarChart3}
-              title="لا توجد علامات مضافة"
-              description="أضف علامات موادك لمتابعة معدلك."
-              actionLabel="إضافة مادة"
-              onAction={() => setShowAdd(true)}
-              className="mx-auto max-w-md"
-              imageSize={48}
-            />
+          <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-surface-soft px-3 py-2.5 text-xs text-content-muted">
+            <BarChart3 size={15} className="shrink-0 text-content-subtle" aria-hidden="true" />
+            لا توجد علامات مضافة بعد.
           </div>
         )
       ) : (

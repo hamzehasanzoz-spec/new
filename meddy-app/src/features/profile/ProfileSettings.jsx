@@ -146,12 +146,7 @@ export default function ProfileSettings({ session }) {
             aria-controls="profile-password-form"
             className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft px-4 py-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
           >
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-content">تغيير كلمة المرور</span>
-              <span className="mt-0.5 block text-xs text-content-subtle">
-                {MIN_PASSWORD} أحرف على الأقل
-              </span>
-            </span>
+            <span className="block text-sm font-semibold text-content">تغيير كلمة المرور</span>
             <ChevronDown size={17} aria-hidden="true" className="shrink-0 text-content-subtle" />
           </button>
         ) : (

@@ -123,18 +123,19 @@ export default function Avatar({
           <label
             htmlFor={`avatar-input-${profile?.id || 'default'}`}
             style={{
-              background: 'var(--primary)',
-              color: '#fff',
-              padding: '6px 12px',
+              background: 'var(--surface-soft)',
+              color: 'var(--content-muted)',
+              border: '1px solid var(--border)',
+              padding: '3px 9px',
               borderRadius: 8,
               cursor: uploading ? 'not-allowed' : 'pointer',
-              fontSize: '0.8em',
+              fontSize: '0.72em',
               fontWeight: 600,
               fontFamily: 'inherit',
               opacity: uploading ? 0.6 : 1,
             }}
           >
-            {uploading ? '...' : <span className="inline-flex items-center gap-1"><Camera size={14} /> رفع صورة</span>}
+            {uploading ? '...' : <span className="inline-flex items-center gap-1"><Camera size={12} /> رفع صورة</span>}
           </label>
 
           {avatarUrl && (
@@ -145,15 +146,15 @@ export default function Avatar({
                 background: 'transparent',
                 border: '1px solid #DC2626',
                 color: '#DC2626',
-                padding: '6px 12px',
+                padding: '3px 9px',
                 borderRadius: 8,
                 cursor: uploading ? 'not-allowed' : 'pointer',
-                fontSize: '0.8em',
+                fontSize: '0.72em',
                 fontWeight: 600,
                 fontFamily: 'inherit',
               }}
             >
-              <span className="inline-flex items-center gap-1"><Trash2 size={14} /> حذف</span>
+              <span className="inline-flex items-center gap-1"><Trash2 size={12} /> حذف</span>
             </button>
           )}
         </div>

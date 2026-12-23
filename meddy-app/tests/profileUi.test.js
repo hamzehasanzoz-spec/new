@@ -22,6 +22,9 @@ test('حسابي ثلاثة تبويبات حقيقية بصلات tabpanel صح
   assert.match(src, /<ProfileSettings/);
   assert.match(src, /<ProfileData/);
   assert.equal(src.includes('Disclosure'), false, 'الإعدادات لم تعد مخفية خلف عنصر واحد');
+  assert.equal(/description=/.test(src), false, 'لا وصف تحت عنوان حسابي');
+  assert.match(src, /variant="outline"[\s\S]{0,320}تعديل البيانات/, 'تعديل البيانات إجراء ثانوي لا أساسي');
+  assert.equal(/variant=\{editing/.test(src), false, 'لا زر أساسي في الرأس');
 
   const tabs = read('src/components/ui/SegmentedTabs.jsx');
   assert.match(tabs, /aria-controls=\{it\.panelId \|\| undefined\}/, 'التبويب يشير إلى لوحته');
@@ -37,6 +40,11 @@ test('بطاقة الهوية تعدّل عبر نموذج حقيقي وتعلن
   assert.match(src, /role="alert"/);
   assert.match(src, /from\('profiles'\)/);
   assert.match(src, /\.eq\('id', session\.user\.id\)/);
+  assert.match(src, /size=\{64\}/, 'صورة أصغر تُبقي التبويبات فوق الطية');
+  assert.match(src, /flex items-center gap-4/, 'بطاقة الهوية صف واحد حتى على الجوال');
+
+  const avatar = read('src/components/Avatar.jsx');
+  assert.equal(/background: 'var\(--primary\)'/.test(avatar), false, 'زر رفع الصورة هادئ لا ينافس الإجراء الأساسي');
 });
 
 test('السجل الأكاديمي يحمّل محلياً ويتحقق من العلامات بلا إخفاء الصفحة', () => {
@@ -48,6 +56,8 @@ test('السجل الأكاديمي يحمّل محلياً ويتحقق من ا
   assert.match(src, /max="100"/);
   assert.match(src, /aria-expanded=\{showAdd\}/);
   assert.match(src, /aria-controls="academic-grade-form"/);
+  assert.equal(/import EmptyState/.test(src), false, 'الحالة الفارغة سطر رفيع بلا بطاقة كبيرة');
+  assert.match(src, /لا توجد علامات مضافة بعد\./);
   const profile = read('src/components/Profile.jsx');
   assert.equal(/loading && grades\.length === 0/.test(profile), false, 'لا استبدال للصفحة كلها أثناء الحفظ');
 });
@@ -69,4 +79,6 @@ test('بياناتي تجمع المزامنة والنسخة الاحتياطي
   assert.match(src, /resetLocalProgress/);
   assert.match(src, /confirmDialog/);
   assert.match(src, /role="status"/);
+  assert.equal(src.includes('صدّر نسخة أولاً'), false, 'نصوص إعادة الضبط مختصرة');
+  assert.match(src, /تنزيل نسخة احتياطية/);
 });
