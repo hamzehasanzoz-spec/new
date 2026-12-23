@@ -4,6 +4,7 @@ import { Page, PageHeader, StatStrip } from '../../components/ui/Page';
 import SessionPlayer from '../learn/SessionPlayer';
 import ActivityPlayer from '../learn/ActivityPlayer';
 import useChallengeHub from './useChallengeHub';
+import { coachMascotAPI } from '../../lib/mascotApi';
 import ReviewTodayPanel from './ReviewTodayPanel';
 import WeakSubjectsPanel from './WeakSubjectsPanel';
 import DailyChallengePanel from './DailyChallengePanel';
@@ -34,7 +35,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
         session={active.session}
         mode={active.mode}
         userId={session?.user?.id}
-        onBack={() => setActive(null)}
+        onBack={() => { setActive(null); coachMascotAPI.idle(); }}
         onReviewWrong={retryWrong}
         onActivity={active.subject ? (type) => startActivity(active.subject, type) : undefined}
         onAsk={switchTab ? (q) => hub.askCoach(q, switchTab) : undefined}
@@ -47,7 +48,7 @@ export default function ChallengeHub({ profile, session, switchTab }) {
       <ActivityPlayer
         activity={activity.data}
         subject={activity.subject}
-        onBack={() => setActivity(null)}
+        onBack={() => { setActivity(null); coachMascotAPI.idle(); }}
       />
     );
   }

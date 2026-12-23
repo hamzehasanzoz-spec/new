@@ -5,6 +5,7 @@ import {
 import { Page, PageHeader, Panel } from './ui/Page';
 import Button from './ui/Button';
 import { toast } from '../lib/toast';
+import { coachMascotAPI } from '../lib/mascotApi';
 import ReminderBanner from './ReminderBanner';
 import StreakCard from './StreakCard';
 import { getDashboardStats } from '../lib/dashboardStats';
@@ -38,6 +39,11 @@ export default function Dashboard({ profile, session, switchTab }) {
   const [reviewDue, setReviewDue] = useState(() => getReviewSummary().due);
   const [goalOpen, setGoalOpen] = useState(false);
   const [resume, setResume] = useState(() => getResume());
+
+  // الرئيسية شاشة هادئة: أعِد الماسكوت إلى حالته المحايدة عند العودة إليها.
+  useEffect(() => {
+    coachMascotAPI.idle();
+  }, []);
 
   useEffect(() => {
     const onChange = () => setProgress(getProgress());

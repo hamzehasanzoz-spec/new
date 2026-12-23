@@ -18,6 +18,7 @@ import {
 } from './examUtils';
 import useExamSetup from './useExamSetup';
 import useExamTimer from './useExamTimer';
+import useExamRun from './useExamRun';
 import { buildInitialBatches, buildWrongList, computeExamMetrics } from './examRunHelpers';
 
 /**
@@ -33,6 +34,8 @@ export function useExam({ profile, setActiveWork }) {
 
   const [stage, setStage] = useState('setup');
   const [error, setError] = useState(null);
+  // جيل المحاكاة الحالي: يمنع اكتمال توليد قديم من مسح حالة الماسكوت بعد التسليم/الإعادة.
+  const { beginRun, isCurrentRun, invalidateRun } = useExamRun();
 
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
@@ -73,7 +76,9 @@ export function useExam({ profile, setActiveWork }) {
       setSubjectError('اختر مادة أو اكتب اسمها أولاً.');
       return;
     }
+    const runId = beginRun();
     setStage('loading');
+    coachMascotAPI.thinking();
     const preset = EXAM_PRESETS[presetIndex];
     const total = preset.numQuestions;
     const plan = buildBatchPlan(total);
@@ -115,9 +120,11 @@ export function useExam({ profile, setActiveWork }) {
           setBatches(prev => prev.map((b, idx) => idx === i ? { ...b, status: 'error' } : b));
         }
       }
+      if (isCurrentRun(runId)) coachMascotAPI.idle();
     } catch (err) {
       setError(friendlyError(err));
       setStage('setup');
+      if (isCurrentRun(runId)) coachMascotAPI.error();
     }
   };
 
@@ -165,6 +172,7 @@ export function useExam({ profile, setActiveWork }) {
 
   const finishExam = async () => {
     clearInterval(timerRef.current);
+    invalidateRun();
 
     const {
       score, total, percentage, timeUsed, answered: answeredCount,
@@ -211,7 +219,9 @@ export function useExam({ profile, setActiveWork }) {
 
     setResult({ score, total, percentage, timeUsed, answered: answeredCount, wrong: wrongList });
     setStage('results');
-    coachMascotAPI.success();
+    if (percentage >= 80) coachMascotAPI.celebrate();
+    else if (percentage >= 60) coachMascotAPI.success();
+    else coachMascotAPI.sad();
     if (setActiveWork) setActiveWork(null);
 
     try {
@@ -224,6 +234,7 @@ export function useExam({ profile, setActiveWork }) {
 
   const handleReset = () => {
     clearInterval(timerRef.current);
+    invalidateRun();
     if (setActiveWork) setActiveWork(null);
     setStage('setup');
     setQuestions([]);
@@ -234,6 +245,7 @@ export function useExam({ profile, setActiveWork }) {
     setError(null);
     setBatches([]);
     setTargetCount(0);
+    coachMascotAPI.idle();
   };
 
   /** إعادة المحاولة على أسئلة الامتحان التي أُخطئ فيها فقط، بمؤقت جديد. */
@@ -243,6 +255,7 @@ export function useExam({ profile, setActiveWork }) {
     const count = retryQuestions.length;
     const seconds = Math.max(5, count) * 60;
     clearInterval(timerRef.current);
+    invalidateRun();
     setQuestions(retryQuestions);
     setAnswers(new Array(count).fill(-1));
     setFlagged(new Array(count).fill(false));
@@ -254,6 +267,7 @@ export function useExam({ profile, setActiveWork }) {
     setResult(null);
     setError(null);
     setStage('running');
+    coachMascotAPI.idle();
     track('exam_retry_start', { count });
     if (setActiveWork) setActiveWork({ type: 'مراجعة أخطاء الامتحان' });
   };

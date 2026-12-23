@@ -19,6 +19,7 @@ import { fetchCloudProgress, mergeCloudIntoLocal, flushLessonQueue } from './syn
 import { syncReviewCards } from './srsCloud';
 import { getReviewSummary } from './srs';
 import { requestAskCoach } from '../../lib/askCoach';
+import { coachMascotAPI } from '../../lib/mascotApi';
 import SessionPlayer from './SessionPlayer';
 import ActivityPlayer from './ActivityPlayer';
 import MistakesBank from './MistakesBank';
@@ -150,12 +151,18 @@ export default function LearnPath({ profile, session, switchTab }) {
   const { startReview } = useLearnPathIntents({ faculty, setActive, setSubjectId });
 
   /* ── المستويات الأعمق ───────────────────────────────────────────────── */
+  const leavePlayer = (kind) => {
+    coachMascotAPI.idle();
+    if (kind === 'activity') setActivity(null);
+    else setActive(null);
+  };
+
   if (activity) {
     return (
       <ActivityPlayer
         activity={activity.data}
         subject={activity.subject}
-        onBack={() => setActivity(null)}
+        onBack={() => leavePlayer('activity')}
       />
     );
   }
@@ -170,7 +177,7 @@ export default function LearnPath({ profile, session, switchTab }) {
         userId={session?.user?.id}
         initialIndex={active.resumeIndex || 0}
         initialAnswers={active.resumeAnswers || []}
-        onBack={() => setActive(null)}
+        onBack={() => leavePlayer('session')}
         onNext={(next) => setActive((cur) => ({ subject: cur.subject, session: next, mode: 'normal' }))}
         onReviewWrong={(wrong) => setActive((cur) => ({
           subject: cur.subject,

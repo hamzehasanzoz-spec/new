@@ -5,6 +5,7 @@ import { scrollBehavior } from './lib/motionPref';
 import { applyLang, t } from './lib/i18n';
 import { toast, confirmDialog } from './lib/toast';
 import { track } from './lib/analytics';
+import { coachMascotAPI } from './lib/mascotApi';
 import { shouldPrefetch, runWhenIdle, warmModules } from './lib/prefetch';
 import Landing from './components/Landing';
 import OfflineBanner from './components/ui/OfflineBanner';
@@ -90,6 +91,7 @@ export default function App() {
     const onHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '') || 'dashboard';
       const h = TAB_ALIASES[raw] || raw;
+      coachMascotAPI.idle();
       setActiveTab(TAB_KEYS.has(h) ? h : '__notfound__');
     };
     window.addEventListener('hashchange', onHash);
@@ -154,6 +156,7 @@ export default function App() {
       setActiveWork(null);
     }
 
+    coachMascotAPI.idle();
     setActiveTab(target);
     if (typeof window !== 'undefined') window.location.hash = '/' + target;
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
@@ -174,6 +177,7 @@ export default function App() {
         <MyConversations
           session={session}
           onOpenConversation={(id) => {
+            coachMascotAPI.idle();
             setActiveTab('chat');
             setTimeout(() => {
               window.dispatchEvent(
