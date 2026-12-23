@@ -105,6 +105,8 @@ test('لوحة التغطية والمكتبة مقسّمتان إلى مكوّ�
   assert.match(library, /<FilesForm/);
   assert.match(library, /import FilesFilters from '\.\/FilesFilters'/);
   assert.match(library, /<FilesFilters/);
+  assert.match(library, /const showFilters = merged\.length > 0 \|\| Boolean\(search \|\| subjectFilter \|\| kindFilter\)/);
+  assert.match(library, /\{showFilters && \(/, 'الفلاتر تُخفى عند غياب الملفات');
   assert.equal(/<form\b/.test(library), false, 'نموذج الرفع في ملفه المستقل');
   const filesForm = read('src/features/admin/FilesForm.jsx');
   assert.match(filesForm, /aria-label="ملف المكتبة"/);
@@ -113,4 +115,5 @@ test('لوحة التغطية والمكتبة مقسّمتان إلى مكوّ�
   assert.match(filters, /aria-label="ابحث في المكتبة"/);
   assert.match(filters, /aria-label="تصفية حسب المادة"/);
   assert.match(filters, /aria-label="تصفية حسب النوع"/);
+  assert.match(filters, /grid-cols-2 gap-2 md:grid-cols-\[1fr_180px_150px\]/, 'صفّا التصفية بجانب بعضهما على الجوال');
 });

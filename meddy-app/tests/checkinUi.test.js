@@ -15,6 +15,8 @@ test('التقرير الأسبوعي منسّق رفيع: hook ونموذج و�
   assert.match(screen, /useWeeklyCheckin\(\{ session \}\)/);
   assert.match(screen, /<WeeklyCheckinForm/);
   assert.match(screen, /<WeeklyReportCard/);
+  assert.match(screen, /reports\.length > 0 && \(currentWeekDone/, 'شريط الحالة يظهر فقط بعد وجود تقارير');
+  assert.match(screen, /variant="compact"[\s\S]{0,160}title="لا توجد تقارير بعد"/, 'حالة فارغة مصغّرة');
   for (const fn of ['saveWeeklyReport', 'deleteWeeklyReport', 'confirmDialog', 'useState', 'friendlyAction']) {
     assert.equal(screen.includes(fn), false, `${fn} ليس في الشاشة`);
   }

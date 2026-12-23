@@ -89,7 +89,7 @@ export default function QuizBank({ session }) {
       <PageHeader
         icon={AlertCircle}
         title="بنك الأخطاء"
-        description="كل سؤال خاطئ في جلساتك يُحفظ هنا لمراجعته لاحقاً."
+        description="أخطاؤك من الجلسات تُحفظ هنا لمراجعتها."
         actions={answers.length > 0 && (
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={exportPdf}>
@@ -129,35 +129,50 @@ export default function QuizBank({ session }) {
         </div>
       )}
 
-      <section className="space-y-3">
-        <SectionHeader
-          icon={BookOpen}
-          title={`الأسئلة (${answers.length})`}
-          description={filterSubject ? `مفلترة حسب: ${filterSubject}` : `الإجمالي المحفوظ: ${total}`}
-          actions={filterSubject && (
-            <button
-              type="button"
-              onClick={() => setFilterSubject('')}
-              className="text-xs font-semibold text-brand hover:underline"
-            >
-              إزالة الفلتر
-            </button>
-          )}
-        />
-
-        {loading ? (
-          <SkeletonList count={3} />
-        ) : answers.length === 0 ? (
-          <Panel className="p-10">
-            <EmptyState
-              icon={Target}
-              title="لا توجد أسئلة محفوظة بعد"
-              description="ابدأ جلسة وستُحفظ أسئلتك الخاطئة تلقائياً لتراجعها هنا."
-              className="mx-auto max-w-md"
-              imageSize={56}
+      {loading ? (
+        <SkeletonList count={3} />
+      ) : answers.length === 0 ? (
+        <>
+          {filterSubject && (
+            <SectionHeader
+              icon={BookOpen}
+              title="الأسئلة (0)"
+              actions={(
+                <button
+                  type="button"
+                  onClick={() => setFilterSubject('')}
+                  className="text-xs font-semibold text-brand hover:underline"
+                >
+                  إزالة الفلتر
+                </button>
+              )}
             />
-          </Panel>
-        ) : (
+          )}
+          <EmptyState
+            variant="compact"
+            icon={Target}
+            title="لا أسئلة محفوظة بعد"
+            description="أخطاؤك من الجلسات ستُجمع هنا تلقائياً."
+            className="mx-auto max-w-md"
+            imageSize={48}
+          />
+        </>
+      ) : (
+        <section className="space-y-3">
+          <SectionHeader
+            icon={BookOpen}
+            title={`الأسئلة (${answers.length})`}
+            description={filterSubject ? `مفلترة حسب: ${filterSubject}` : `الإجمالي المحفوظ: ${total}`}
+            actions={filterSubject && (
+              <button
+                type="button"
+                onClick={() => setFilterSubject('')}
+                className="text-xs font-semibold text-brand hover:underline"
+              >
+                إزالة الفلتر
+              </button>
+            )}
+          />
           <Panel className="divide-y divide-border overflow-hidden">
             {answers.map((item, idx) => {
               const isExpanded = expandedId === item.id;
@@ -236,8 +251,8 @@ export default function QuizBank({ session }) {
               );
             })}
           </Panel>
-        )}
-      </section>
+        </section>
+      )}
     </Page>
   );
 }

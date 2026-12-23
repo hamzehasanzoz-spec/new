@@ -36,6 +36,10 @@ test('رؤى التعلّم: خريطة نشاط واتجاه وتوقّع مر�
   assert.match(src, /aria-label="الأسئلة المستحقة خلال الأيام السبعة القادمة"/, 'أعمدة التوقّع مُعلنة');
   assert.match(src, /switchTab\?\.\('exam'\)/, 'رابط إلى مركز الامتحان');
   assert.match(src, /meddy-srs-change/, 'يتحدّث مع تغيّر المراجعة');
+  assert.match(src, /const hasInsightData = progress\.attempts\.length > 0 \|\| cards\.length > 0 \|\| exams\.length > 0/);
+  assert.match(src, /!hasInsightData \? \([\s\S]{0,300}<EmptyState/);
+  assert.match(src, /variant="compact"[\s\S]{0,160}title="لا توجد رؤى بعد"/, 'حالة فارغة هادئة قبل أول جلسة');
+  assert.match(src, /actionLabel="تدرّب الآن"[\s\S]{0,100}switchTab\?\.\('practice'\)/);
 });
 
 test('الرئيسية تعرض روابط سريعة لرؤى التعلّم ومركز الامتحان وبنك الأخطاء', () => {

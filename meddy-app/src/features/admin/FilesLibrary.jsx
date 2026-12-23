@@ -102,6 +102,8 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
       .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   }, [merged, isAdmin, subjectFilter, kindFilter, search, subjects]);
 
+  const showFilters = merged.length > 0 || Boolean(search || subjectFilter || kindFilter);
+
   const resetForm = () => setForm({
     title: '', subjectId: '', kind: 'pdf', url: '', license: 'مصدر داخلي', offline: false, dataUrl: '', size: 0,
   });
@@ -162,7 +164,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
       <PageHeader
         icon={FolderOpen}
         title="المكتبة"
-        description="ملفات وروابط مرتبطة بموادك — بحث، تنزيل، وحفظ للاستخدام دون اتصال."
+        description="ملفاتك وروابطك الدراسية."
         actions={(
           <Button variant={showForm ? 'outline' : 'primary'} size="sm" onClick={() => setShowForm((v) => !v)}>
             {showForm ? <X size={15} /> : <Upload size={15} />} {showForm ? 'إغلاق' : 'رفع ملف'}
@@ -200,15 +202,17 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
         />
       )}
 
-      <FilesFilters
-        search={search}
-        setSearch={setSearch}
-        subjectFilter={subjectFilter}
-        setSubjectFilter={setSubjectFilter}
-        kindFilter={kindFilter}
-        setKindFilter={setKindFilter}
-        subjects={subjects}
-      />
+      {showFilters && (
+        <FilesFilters
+          search={search}
+          setSearch={setSearch}
+          subjectFilter={subjectFilter}
+          setSubjectFilter={setSubjectFilter}
+          kindFilter={kindFilter}
+          setKindFilter={setKindFilter}
+          subjects={subjects}
+        />
+      )}
 
       {visible.length === 0 ? (
         <EmptyState

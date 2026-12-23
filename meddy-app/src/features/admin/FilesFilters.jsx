@@ -9,8 +9,8 @@ export default function FilesFilters({
 }) {
   return (
     <Panel className="p-3">
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_180px_150px]">
-        <div className="relative">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-[1fr_180px_150px]">
+        <div className="relative col-span-2 md:col-span-1">
           <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-content-subtle" />
           <input
             value={search}

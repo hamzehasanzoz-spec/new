@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Activity, ArrowRight, BarChart2, CalendarDays, Flame, Play, RotateCcw, Target, TrendingUp,
+  Activity, BarChart2, CalendarDays, Flame, Play, RotateCcw, Target, TrendingUp,
 } from 'lucide-react';
 import { Page, PageHeader, Panel, Badge, ProgressBar } from '../../components/ui/Page';
-import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import { getProgress } from '../learn/progress';
 import { getReviewCards } from '../learn/srs';
@@ -93,20 +92,29 @@ export default function Insights({ profile, switchTab }) {
 
   const maxDue = Math.max(1, ...queue.days.map((d) => d.due));
   const lastExam = exams.length ? exams[exams.length - 1] : null;
+  const hasInsightData = progress.attempts.length > 0 || cards.length > 0 || exams.length > 0;
 
   return (
     <Page>
       <PageHeader
         icon={Activity}
         title="رؤى التعلّم"
-        description="ما يقوله تقدّمك: أين تتحسّن، وماذا يحتاج مراجعة."
-        actions={(
-          <Button variant="outline" size="sm" onClick={() => switchTab?.('dashboard')}>
-            <ArrowRight size={15} /> الرئيسية
-          </Button>
-        )}
+        description="ملخص أدائك ومواعيد مراجعتك."
       />
 
+      {!hasInsightData ? (
+        <EmptyState
+          variant="compact"
+          icon={Activity}
+          title="لا توجد رؤى بعد"
+          description="أكمل أول جلسة لتظهر هنا اتجاهاتك وتوقعات مراجعتك."
+          actionLabel="تدرّب الآن"
+          onAction={() => switchTab?.('practice')}
+          className="mx-auto mt-2 w-full max-w-md"
+          imageSize={48}
+        />
+      ) : (
+        <>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="brand"><Flame size={12} /> {heatmap.activeDays} يوماً نشطاً</Badge>
         <Badge tone="neutral"><CalendarDays size={12} /> {heatmap.total} جلسة في 12 أسبوعاً</Badge>
@@ -331,6 +339,8 @@ export default function Insights({ profile, switchTab }) {
             افتح مركز الامتحان
           </button>
         </p>
+      )}
+        </>
       )}
     </Page>
   );
