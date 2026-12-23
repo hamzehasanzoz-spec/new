@@ -1,51 +1,51 @@
 import React from 'react';
-import { Target, Check, Pencil, RotateCcw, Trophy } from 'lucide-react';
+import { Check, Pencil, RotateCcw, Trophy } from 'lucide-react';
 import { Panel } from './ui/Page';
 import ProgressRing from './ui/ProgressRing';
 
-/* ── نبض اليوم: هدف XP + مراجعة + تحدي —— شريط واحد مضغوط ──────────────────── */
+/* ── نبض اليوم: هدف XP + مراجعة + تحدي —— ثلاث خلايا مضغوطة ─────────────────── */
 export default function DashboardPulse({
   daily, reviewDue, reviewDoneToday, dailyDone, dailySession, goalOpen,
   onToggleGoal, onChooseGoal, onReview, onOpenChallenge,
 }) {
   return (
-    <Panel className="space-y-3 p-3">
-      <div className="grid gap-2 sm:grid-cols-3">
+    <Panel className="space-y-2.5 p-2.5">
+      <div className="grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={onToggleGoal}
           aria-expanded={goalOpen}
-          className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+          className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg border border-border/60 bg-surface-soft/60 p-2.5 text-center transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 sm:flex-row sm:gap-3 sm:p-3 sm:text-right"
         >
-          <ProgressRing value={daily.pct} size={48} stroke={6} label={`هدف اليوم ${daily.pct}%`}>
-            <span className="nums text-[11px] font-bold text-content">{daily.pct}%</span>
+          <ProgressRing value={daily.pct} size={40} stroke={5} label={`هدف اليوم ${daily.pct}%`}>
+            <span className="nums text-[10px] font-bold text-content">{daily.pct}%</span>
           </ProgressRing>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1 text-[11px] font-semibold text-content-muted">
-              <Target size={12} className="text-brand" aria-hidden="true" /> هدف اليوم
-              {daily.done && <Check size={12} className="text-accent-ink" aria-hidden="true" />}
+          <span className="min-w-0 sm:flex-1">
+            <span className="flex items-center justify-center gap-1 text-[11px] font-semibold text-content-muted sm:justify-start">
+              هدف اليوم
+              {daily.done
+                ? <Check size={11} className="text-accent-ink" aria-hidden="true" />
+                : <Pencil size={10} className="text-content-subtle" aria-hidden="true" />}
             </span>
-            <span className="mt-0.5 flex items-baseline gap-1">
-              <span className="nums text-base font-bold text-content">{daily.xp}</span>
-              <span className="text-[11px] text-content-muted">/ {daily.goal} XP</span>
+            <span className="mt-0.5 block nums text-xs font-bold text-content sm:text-sm">
+              {daily.xp} / {daily.goal} XP
             </span>
           </span>
-          <Pencil size={12} className="shrink-0 text-content-subtle" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           disabled={reviewDue === 0}
           onClick={onReview}
-          className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:cursor-default disabled:opacity-75 disabled:hover:border-border/60"
+          className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg border border-border/60 bg-surface-soft/60 p-2.5 text-center transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:cursor-default disabled:opacity-75 disabled:hover:border-border/60 sm:flex-row sm:gap-3 sm:p-3 sm:text-right"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
             <RotateCcw size={16} aria-hidden="true" />
           </span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 sm:flex-1">
             <span className="block text-[11px] font-semibold text-content-muted">مراجعة اليوم</span>
-            <span className="mt-0.5 block text-sm font-bold text-content">
-              {reviewDue > 0 ? `${reviewDue} سؤالاً مستحقاً` : (reviewDoneToday ? 'تمت مراجعة اليوم' : 'لا مستحق الآن')}
+            <span className="mt-0.5 block text-xs font-bold text-content sm:text-sm">
+              {reviewDue > 0 ? `${reviewDue} مستحقة` : (reviewDoneToday ? 'تمت اليوم' : 'لا مستحق')}
             </span>
           </span>
         </button>
@@ -53,22 +53,22 @@ export default function DashboardPulse({
         <button
           type="button"
           onClick={onOpenChallenge}
-          className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-soft/60 p-3 text-right transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+          className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg border border-border/60 bg-surface-soft/60 p-2.5 text-center transition-colors hover:border-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 sm:flex-row sm:gap-3 sm:p-3 sm:text-right"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warn/10 text-warn">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warn/10 text-warn">
             <Trophy size={16} aria-hidden="true" />
           </span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 sm:flex-1">
             <span className="block text-[11px] font-semibold text-content-muted">التحدي اليومي</span>
-            <span className="mt-0.5 block text-sm font-bold text-content">
-              {dailyDone ? `أُنجز اليوم · ${dailyDone.score}%` : (dailySession ? 'متاح الآن · 10 أسئلة' : 'يُفتح قريباً')}
+            <span className="mt-0.5 block text-xs font-bold text-content sm:text-sm">
+              {dailyDone ? `أُنجز · ${dailyDone.score}%` : (dailySession ? '10 أسئلة' : 'قريباً')}
             </span>
           </span>
         </button>
       </div>
 
       {goalOpen && (
-        <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 px-1 pb-0.5 sm:justify-start">
           <span className="text-[11px] text-content-subtle">هدف يومي:</span>
           {[20, 30, 50, 100].map((xp) => (
             <button

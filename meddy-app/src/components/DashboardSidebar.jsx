@@ -1,17 +1,15 @@
 import React from 'react';
-import { Flame, Heart, Sparkles, Activity, Clock, AlertCircle, Gem } from 'lucide-react';
-import ExamCountdown from './ExamCountdown';
-import WeeklyPlan from './WeeklyPlan';
+import { Heart, Sparkles, Zap, Activity, Clock, AlertCircle, Gem } from 'lucide-react';
 
-/* ── اللمحة الجانبية: عدّاد الامتحان + خطة الأسبوع + الأرقام + روابط سريعة ─── */
-export default function DashboardSidebar({ progress, maxHearts, heartTimer, switchTab }) {
+/* ── شريط الحالة: المستوى وXP والقلوب والجواهر + روابط سريعة ───────────────── */
+export default function DashboardSidebar({ progress, level, maxHearts, heartTimer, switchTab }) {
   return (
-    <div className="space-y-4 lg:sticky lg:top-6">
-      <ExamCountdown />
-      <WeeklyPlan />
-
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-border bg-surface-card px-4 py-3">
-        <StatusItem icon={Sparkles} tone="text-brand" value={progress.xp} label="XP" />
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-2 items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-surface-card px-4 py-2.5 sm:flex sm:flex-wrap sm:gap-x-5">
+        <span className="inline-flex items-center gap-1 rounded-md border border-brand/20 bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand-ink">
+          <Sparkles size={12} aria-hidden="true" /> المستوى {level}
+        </span>
+        <StatusItem icon={Zap} tone="text-brand" value={progress.xp} label="XP" />
         <StatusItem
           icon={Heart}
           tone="text-danger"
@@ -19,7 +17,6 @@ export default function DashboardSidebar({ progress, maxHearts, heartTimer, swit
           label="قلوب"
           hint={heartTimer != null ? `بعد ${Math.ceil(heartTimer / 60)} د` : null}
         />
-        <StatusItem icon={Flame} tone="text-warn" value={progress.streak?.current || 0} label="يوم متتالي" />
         <StatusItem icon={Gem} tone="text-accent" value={progress.gems || 0} label="جوهرة" />
       </div>
 
@@ -45,8 +42,8 @@ export default function DashboardSidebar({ progress, maxHearts, heartTimer, swit
 
 function StatusItem({ icon: Icon, label, value, hint, tone = 'text-content' }) {
   return (
-    <div className="flex items-center gap-2">
-      <Icon size={15} className={tone} />
+    <div className="flex items-center gap-1.5">
+      <Icon size={14} className={tone} aria-hidden="true" />
       <span className="nums text-sm font-bold text-content">{value}</span>
       <span className="text-[11px] text-content-muted">{label}</span>
       {hint && <span className="nums text-[10px] text-content-subtle">· {hint}</span>}

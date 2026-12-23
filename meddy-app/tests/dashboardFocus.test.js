@@ -6,7 +6,7 @@ import { safeRead } from './helpers/sourceScan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-test('الرئيسية تركّز على التالي ثم نبض اليوم ثم التفاصيل في شبكة سطح المكتب', () => {
+test('الرئيسية تركّز على التالي ثم نبض اليوم ثم الحالة والتفاصيل المطويّة', () => {
   const src = safeRead(join(root, 'src/components/Dashboard.jsx'));
   const sidebar = safeRead(join(root, 'src/components/DashboardSidebar.jsx'));
   const details = safeRead(join(root, 'src/components/DashboardDetails.jsx'));
@@ -15,26 +15,29 @@ test('الرئيسية تركّز على التالي ثم نبض اليوم ث�
 
   const hero = src.indexOf('البطاقة المسيطرة: التالي في مسارك');
   const pulse = src.indexOf('نبض اليوم: هدف XP + مراجعة + تحدي');
-  const grid = src.indexOf('lg:grid-cols-[minmax(0,1fr)_320px]');
-  const aside = src.indexOf('<aside');
-  const asideEnd = src.indexOf('</aside>');
+  const status = src.indexOf('<DashboardSidebar');
   const detailsIdx = src.indexOf('<DashboardDetails');
-  assert.ok(grid > 0, 'شبكة سطح المكتب بعمودين');
-  assert.ok(hero > grid && pulse > hero, 'نبض اليوم بعد البطاقة المسيطرة داخل العمود الرئيسي');
-  assert.ok(aside > pulse && asideEnd > aside, 'اللمحة الجانبية بعد المحتوى العلوي');
-  assert.match(src.slice(aside, asideEnd), /<DashboardSidebar/, 'المكوّن الجانبي داخلaside');
-  assert.match(sidebar, /<ExamCountdown \/>/, 'عدّاد الامتحان في اللمحة الجانبية');
-  assert.match(sidebar, /<WeeklyPlan \/>/, 'خطة الأسبوع في اللمحة الجانبية');
-  assert.ok(sidebar.indexOf('<ExamCountdown') < sidebar.indexOf('<WeeklyPlan'), 'ترتيب اللمحة');
-  assert.ok(detailsIdx > asideEnd, 'الإنجازات في العمود الرئيسي أسفل الشريط');
-  assert.match(details, /title="الإنجازات والمكافآت"/);
-  assert.match(src, /lg:col-start-2 lg:row-span-2 lg:row-start-1/, 'اللمحة تمتد بجانب العمودين');
-  assert.match(sidebar, /lg:sticky lg:top-6/, 'اللمحة تثبت أثناء التمرير');
+  assert.ok(hero > 0 && pulse > hero, 'نبض اليوم بعد البطاقة المسيطرة');
+  assert.ok(status > pulse, 'شريط الحالة بعد نبض اليوم');
+  assert.ok(detailsIdx > status, 'التفاصيل المطويّة في آخر الصفحة');
+
+  assert.equal(/<ExamCountdown/.test(sidebar), false, 'عدّاد الامتحان خرج من الشريط العلوي');
+  assert.equal(/<WeeklyPlan/.test(sidebar), false, 'خطة الأسبوع خرجت من الشريط العلوي');
+  assert.match(sidebar, /المستوى \{level\}/, 'شريط الحالة يعرض المستوى');
+  assert.match(sidebar, /switchTab\?\.\(id\)/, 'الروابط السريعة تستخدم switchTab');
+
+  assert.equal((details.match(/<Disclosure/g) || []).length, 1, 'قسم مطوي واحد فقط للتفاصيل');
+  assert.match(details, /<Disclosure[\s\S]*?title="المزيد عن دراستك"/, 'عنوان القسم المطوي');
+  assert.ok(details.indexOf('<ExamCountdown') > 0, 'عدّاد الامتحان داخل التفاصيل');
+  assert.ok(details.indexOf('<ExamCountdown') < details.indexOf('<WeeklyPlan'), 'ترتيب الامتحان ثم الأسبوع');
+  assert.match(details, /الإنجازات والمكافآت/);
+  assert.match(details, /نشاطك وتفاصيلك/);
 });
 
-test('نبض اليوم يجمع الهدف والمراجعة والتحدي في شريط واحد', () => {
+test('نبض اليوم ثلاث خلايا مضغوطة تجمع الهدف والمراجعة والتحدي', () => {
   const src = safeRead(join(root, 'src/components/Dashboard.jsx'));
   const pulse = safeRead(join(root, 'src/components/DashboardPulse.jsx'));
+  assert.match(pulse, /grid grid-cols-3/, 'الخلايا الثلاث في صف واحد حتى على الجوال');
   for (const label of ['هدف اليوم', 'مراجعة اليوم', 'التحدي اليومي']) {
     assert.ok(pulse.includes(label), `خلية ${label}`);
   }
@@ -42,4 +45,14 @@ test('نبض اليوم يجمع الهدف والمراجعة والتحدي ف
   assert.match(pulse, /aria-expanded=\{goalOpen\}/, 'زر الهدف يعلن حالة الفتح');
   assert.match(src, /setGoalOpen\(\(v\) => !v\)/, 'تعديل الهدف من نفس الخلية');
   assert.match(pulse, /\[20, 30, 50, 100\]\.map/, 'خيارات الهدف اليومي');
+});
+
+test('نصوص الرئيسية مختصرة بلا شروح زائدة', () => {
+  const exam = safeRead(join(root, 'src/components/ExamCountdown.jsx'));
+  const weekly = safeRead(join(root, 'src/components/WeeklyPlan.jsx'));
+  const details = safeRead(join(root, 'src/components/DashboardDetails.jsx'));
+  assert.equal(exam.includes('حدّده لنذكّرك'), false, 'لا شرح تحت موعد الامتحان');
+  assert.equal(weekly.includes('تُكمل أسبوعك'), false, 'جملة الأسبوع مختصرة');
+  assert.equal(/description=/.test(details), false, 'لا وصف تحت عنوان القسم المطوي');
+  assert.equal(/EmptyState/.test(details), false, 'الحالة الفارغة سطر واحد بدل كتلة كبيرة');
 });

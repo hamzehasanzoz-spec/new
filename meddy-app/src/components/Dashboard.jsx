@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Sparkles, RotateCcw, Play, X,
+  RotateCcw, Play, X,
 } from 'lucide-react';
-import { Page, PageHeader, Panel, Badge } from './ui/Page';
+import { Page, PageHeader, Panel } from './ui/Page';
 import Button from './ui/Button';
 import { toast } from '../lib/toast';
 import ReminderBanner from './ReminderBanner';
@@ -27,8 +27,9 @@ import DashboardDetails from './DashboardDetails';
  * لوحة الرئيسية — تركّز على سؤال واحد: «ما الخطوة التالية؟».
  *
  * 1) بطاقة واحدة مسيطرة: التالي في المسار.
- * 2) «نبض اليوم»: هدف XP + مراجعة اليوم + التحدي اليومي في شريط واحد.
- * 3) كل ما تبقّى (الخطة الأسبوعية، عدّاد الامتحان، الأرقام، الإنجازات) خلف أقسام قابلة للفتح.
+ * 2) «نبض اليوم»: هدف XP + مراجعة اليوم + التحدي اليومي في ثلاث خلايا مضغوطة.
+ * 3) شريط حالة صغير + روابط سريعة.
+ * 4) كل ما تبقّى (الامتحان، الأسبوع، الإنجازات، النشاط) خلف قسم واحد مطوي.
  */
 export default function Dashboard({ profile, session, switchTab }) {
   const [cloud, setCloud] = useState(null);
@@ -154,12 +155,7 @@ export default function Dashboard({ profile, session, switchTab }) {
       <PageHeader
         title={`أهلاً ${profile?.full_name?.split(' ')[0] || 'بك'}`}
         description={facultyDef.label}
-        actions={(
-          <div className="flex items-center gap-2">
-            <Badge tone="brand"><Sparkles size={12} /> المستوى {lvl.level}</Badge>
-            <StreakCard userId={session?.user?.id} />
-          </div>
-        )}
+        actions={<StreakCard userId={session?.user?.id} />}
       />
 
       {/* ── تذكير واحد بلطف عند تفويت يوم ─────────────────────────────────── */}
@@ -202,61 +198,51 @@ export default function Dashboard({ profile, session, switchTab }) {
         </Panel>
       )}
 
-      {/* ── شبكة سطح المكتب: المحتوى الأساسي + لمحة جانبية ─────────────────── */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
-          {/* ── البطاقة المسيطرة: التالي في مسارك ─────────────────────────────── */}
-          <DashboardHero
-            nextUp={nextUp}
-            onContinue={() => {
-              track('home_cta_click', { cta: 'hero_continue' });
-              openNext();
-            }}
-          />
+      {/* ── البطاقة المسيطرة: التالي في مسارك ─────────────────────────────── */}
+      <DashboardHero
+        nextUp={nextUp}
+        onContinue={() => {
+          track('home_cta_click', { cta: 'hero_continue' });
+          openNext();
+        }}
+      />
 
-          {/* ── نبض اليوم: هدف XP + مراجعة + تحدي —— شريط واحد مضغوط ─────────── */}
-          <DashboardPulse
-            daily={daily}
-            reviewDue={reviewDue}
-            reviewDoneToday={reviewDoneToday}
-            dailyDone={dailyDone}
-            dailySession={dailySession}
-            goalOpen={goalOpen}
-            onToggleGoal={() => setGoalOpen((v) => !v)}
-            onChooseGoal={chooseGoal}
-            onReview={startReview}
-            onOpenChallenge={() => {
-              track('home_cta_click', { cta: 'plan_consolidate' });
-              switchTab?.('practice');
-            }}
-          />
-        </div>
+      {/* ── نبض اليوم: هدف XP + مراجعة + تحدي —— شريط واحد مضغوط ─────────── */}
+      <DashboardPulse
+        daily={daily}
+        reviewDue={reviewDue}
+        reviewDoneToday={reviewDoneToday}
+        dailyDone={dailyDone}
+        dailySession={dailySession}
+        goalOpen={goalOpen}
+        onToggleGoal={() => setGoalOpen((v) => !v)}
+        onChooseGoal={chooseGoal}
+        onReview={startReview}
+        onOpenChallenge={() => {
+          track('home_cta_click', { cta: 'plan_consolidate' });
+          switchTab?.('practice');
+        }}
+      />
 
-        <aside
-          aria-label="لمحة سريعة"
-          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        >
-          <DashboardSidebar
-            progress={progress}
-            maxHearts={maxHearts}
-            heartTimer={heartTimer}
-            switchTab={switchTab}
-          />
-        </aside>
+      {/* ── شريط الحالة والروابط السريعة ───────────────────────────────────── */}
+      <DashboardSidebar
+        progress={progress}
+        level={lvl.level}
+        maxHearts={maxHearts}
+        heartTimer={heartTimer}
+        switchTab={switchTab}
+      />
 
-        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
-          {/* ── تفاصيل اختيارية ──────────────────────────────────────────────── */}
-          <DashboardDetails
-            cloud={cloud}
-            cloudError={cloudError}
-            academic={academic}
-            profile={profile}
-            topSubjects={topSubjects}
-            maxCount={maxCount}
-            onStartSession={() => switchTab?.('learn')}
-          />
-        </div>
-      </div>
+      {/* ── تفاصيل اختيارية خلف قسم واحد مطوي ─────────────────────────────── */}
+      <DashboardDetails
+        cloud={cloud}
+        cloudError={cloudError}
+        academic={academic}
+        profile={profile}
+        topSubjects={topSubjects}
+        maxCount={maxCount}
+        onStartSession={() => switchTab?.('learn')}
+      />
     </Page>
   );
 }

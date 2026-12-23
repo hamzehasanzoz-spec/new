@@ -42,10 +42,10 @@ export default function WeeklyPlan() {
 
       <p className="mt-2 text-xs text-content-muted">
         {done
-          ? 'أتممت هدف الأسبوع — أحسنت.'
+          ? 'أتممت هدف الأسبوع.'
           : plan.left === 1
-            ? 'جلسة واحدة تُكمل أسبوعك.'
-            : `${plan.left} جلسات تُكمل أسبوعك.`}
+            ? 'باقية جلسة واحدة.'
+            : `باقي ${plan.left} جلسات.`}
       </p>
     </Panel>
   );

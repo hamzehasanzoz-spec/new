@@ -26,7 +26,6 @@ export default function ExamCountdown() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-content">موعد امتحانك</p>
-          <p className="text-[11px] text-content-subtle">حدّده لنذكّرك بالوقت المتبقي.</p>
         </div>
         {editing ? (
           <input
