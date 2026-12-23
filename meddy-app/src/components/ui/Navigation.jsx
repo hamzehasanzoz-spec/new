@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { t } from '../../lib/i18n';
 import Logo from '../Logo';
+import MoreSheet from './MoreSheet';
 import {
   Activity,
   Home,
@@ -14,6 +15,7 @@ import {
   ShieldAlert,
   LogOut,
   BookOpen,
+  LayoutGrid,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -24,6 +26,8 @@ const MAIN_TABS = [
   { id: 'practice', label: 'تدرّب', icon: Target, color: '#B45309' },
   { id: 'profile', label: 'حسابي', icon: User, color: '#7C3AED' },
 ];
+
+const MORE_TAB = { id: 'more', label: 'المزيد', icon: LayoutGrid, color: '#7C3AED' };
 
 const STUDY_TABS = [
   { id: 'chat', label: 'المدرّب', icon: MessageSquare, color: '#7C3AED' },
@@ -41,13 +45,16 @@ function iconColor(tab, isActive) {
 }
 
 /** عنصر التنقل السفلي على الجوال. */
-function NavItem({ tab, isActive, onClick }) {
+function NavItem({ tab, isActive, onClick, isMore = false, expanded = false }) {
   const Icon = tab.icon;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-current={isActive ? 'page' : undefined}
+      aria-current={!isMore && isActive ? 'page' : undefined}
+      aria-haspopup={isMore ? 'dialog' : undefined}
+      aria-expanded={isMore ? expanded : undefined}
+      aria-controls={isMore && expanded ? 'more-sheet' : undefined}
       className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl transition-colors duration-200"
     >
       <span
@@ -132,29 +139,57 @@ export default function Navigation({
   const studyTabs = isAdmin
     ? [...STUDY_TABS, { id: 'admin', label: 'لوحة الإدارة', icon: ShieldAlert, color: '#7C3AED' }]
     : STUDY_TABS;
+  const [moreOpen, setMoreOpen] = useState(false);
+  const isMoreActive = studyTabs.some((tab) => tab.id === activeTab);
+
+  useEffect(() => { setMoreOpen(false); }, [activeTab]);
+  useEffect(() => { if (!isMobile) setMoreOpen(false); }, [isMobile]);
 
   return (
     <>
       {/* شريط التنقل السفلي للجوال */}
       {isMobile && (
-        <nav
-          aria-label="التنقل السفلي"
-          className="fixed bottom-0 left-0 right-0 z-[100] pointer-events-auto"
-          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-        >
-          <div className="bg-surface-card/95 backdrop-blur-md border border-border rounded-3xl p-2.5 mx-3 mb-4 shadow-xl">
-            <div className="flex items-stretch justify-between gap-0.5 w-full">
-              {MAIN_TABS.map((tab) => (
+        <>
+          <nav
+            aria-label="التنقل السفلي"
+            className="fixed bottom-0 left-0 right-0 z-[100] pointer-events-auto"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          >
+            <div className="bg-surface-card/95 backdrop-blur-md border border-border rounded-3xl p-2.5 mx-3 mb-4 shadow-xl">
+              <div className="flex items-stretch justify-between gap-0.5 w-full">
+                {MAIN_TABS.map((tab) => (
+                  <NavItem
+                    key={tab.id}
+                    tab={tab}
+                    isActive={activeTab === tab.id}
+                    onClick={() => switchTab(tab.id)}
+                  />
+                ))}
                 <NavItem
-                  key={tab.id}
-                  tab={tab}
-                  isActive={activeTab === tab.id}
-                  onClick={() => switchTab(tab.id)}
+                  tab={MORE_TAB}
+                  isActive={moreOpen || isMoreActive}
+                  expanded={moreOpen}
+                  isMore
+                  onClick={() => setMoreOpen(true)}
                 />
-              ))}
+              </div>
             </div>
-          </div>
-        </nav>
+          </nav>
+          <MoreSheet
+            open={moreOpen}
+            tabs={studyTabs}
+            activeTab={activeTab}
+            onClose={() => setMoreOpen(false)}
+            onSelect={(id) => {
+              setMoreOpen(false);
+              switchTab(id);
+            }}
+            onSignOut={onSignOut ? () => {
+              setMoreOpen(false);
+              onSignOut();
+            } : undefined}
+          />
+        </>
       )}
 
       {/* الشريط الجانبي الدائم لسطح المكتب */}
