@@ -25,6 +25,10 @@ test('مركز الامتحان: جاهزية وسجل محلي وتقرير م�
   assert.match(readiness, /جاهزيتك للامتحان/, 'بطاقة الجاهزية');
   assert.match(readiness, /reasons\.join\(' · '\)/, 'أسباب الجاهزية مختصرة');
   assert.match(readiness, /<Badge tone=\{readiness\.tone\}>\{readiness\.label\}<\/Badge>/);
+  assert.match(readiness, /size=\{52\}/, 'بطاقة الجاهزية مضغوطة');
+  const setup = read('src/features/exam/ExamSetup.jsx');
+  assert.equal(/description=/.test(setup), false, 'لا وصف تحت عنوان محاكاة الامتحان');
+  assert.match(setup, /title="محاكاة الامتحان"/);
   assert.match(hook, /saveExamResult\(\{/, 'حفظ النتيجة محلياً');
   assert.match(history, /title="سجل المحاكاة"/, 'قسم السجل');
   assert.match(history, /تقرير المواد والزمن/, 'تقرير المواد والزمن');
@@ -35,6 +39,9 @@ test('مركز الامتحان: جاهزية وسجل محلي وتقرير م�
   assert.match(results, /راجع أخطاءك \(\$\{result\.wrong\.length\}\)/, 'مراجعة الأخطاء بعد الامتحان');
   assert.match(results, /إجابتك:\{' '\}/, 'إظهار إجابة الطالب');
   assert.match(results, /الصحيح: \{w\.options\?\.\[w\.correctIndex\] \?\? '—'\}/, 'إظهار الإجابة الصحيحة');
+  assert.equal(/uppercase">الأداء/.test(results), false, 'لا تكرار للأداء بين البطاقات');
+  assert.equal(/description=/.test(results), false, 'لا شروح تحت عناوين النتيجة');
+  assert.equal(/لمتابعة تحسّنك/.test(history), false, 'نص السجل الفارغ سطر واحد');
   for (const [name, text] of [
     ['Exam.jsx', src],
     ['ExamSetup.jsx', read('src/features/exam/ExamSetup.jsx')],

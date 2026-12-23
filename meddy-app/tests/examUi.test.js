@@ -96,6 +96,7 @@ test('شاشة الحل تعلن التقدّم وحالة الخيارات وا
   assert.match(running, /aria-pressed=\{isSelected\}/);
   assert.match(running, /aria-pressed=\{Boolean\(flagged\[currentQ\]\)\}/);
   assert.match(running, /role="alert"/);
+  assert.match(running, /\{!allReady && \(/, 'شارات الدفعات تظهر أثناء التوليد فقط');
 
   const setup = read('src/features/exam/ExamSetup.jsx');
   assert.match(setup, /role="group" aria-labelledby="exam-size-label"/);

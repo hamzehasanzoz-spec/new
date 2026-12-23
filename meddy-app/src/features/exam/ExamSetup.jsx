@@ -36,8 +36,7 @@ export default function ExamSetup({ exam, switchTab }) {
   return (
     <Page>
       <PageHeader
-        title="محاكاة الامتحان الحقيقي"
-        description="امتحان كامل بمؤقت — تبدأ الأسئلة خلال ~15 ثانية."
+        title="محاكاة الامتحان"
         actions={switchTab ? (
           <Button variant="outline" size="sm" onClick={() => switchTab('dashboard')}>
             <ArrowRight size={16} /> الرئيسية
@@ -48,8 +47,8 @@ export default function ExamSetup({ exam, switchTab }) {
       {/* ── مركز الامتحان: الجاهزية قبل البدء ─────────────────────────────── */}
       <ExamReadiness readiness={readiness} />
 
-      <Panel className="p-5 sm:p-6">
-        <div className="space-y-6">
+      <Panel className="p-4 sm:p-5">
+        <div className="space-y-4">
           <div>
             <SubjectSelect
               subjectsList={subjectsList}
@@ -121,7 +120,7 @@ export default function ExamSetup({ exam, switchTab }) {
               className="w-4 h-4 accent-brand cursor-pointer"
             />
             <span className="text-sm text-content group-hover:text-brand transition-colors">
-              استخدم ملفاتي المرفوعة كمصدر أساسي
+              استخدم ملفاتي كمصدر أساسي
             </span>
           </label>
 

@@ -16,7 +16,7 @@ export default function ExamHistory({ history, summary, subjectReport }) {
     >
       {history.length === 0 ? (
         <p className="text-sm text-content-muted">
-          ابدأ محاكاة قصيرة أعلاه، وسنحفظ نتيجتك ووقتك هنا لمتابعة تحسّنك.
+          ابدأ محاكاة قصيرة أعلاه.
         </p>
       ) : (
         <div className="space-y-4">

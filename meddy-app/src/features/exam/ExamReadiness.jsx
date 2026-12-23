@@ -5,11 +5,11 @@ import { Panel, Badge } from '../../components/ui/Page';
 /** بطاقة جاهزية الامتحان في أعلى شاشة الإعداد. */
 export default function ExamReadiness({ readiness }) {
   return (
-    <Panel className="p-4 sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <Panel className="p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <ProgressRing value={readiness.score} size={64} stroke={7} label={`جاهزية الامتحان ${readiness.score}%`}>
-            <span className="nums text-sm font-bold text-content">{readiness.score}%</span>
+          <ProgressRing value={readiness.score} size={52} stroke={6} label={`جاهزية الامتحان ${readiness.score}%`}>
+            <span className="nums text-xs font-bold text-content">{readiness.score}%</span>
           </ProgressRing>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -19,7 +19,7 @@ export default function ExamReadiness({ readiness }) {
             <p className="mt-1 text-xs leading-relaxed text-content-muted">
               {readiness.hasData
                 ? readiness.reasons.join(' · ')
-                : 'أكمل جلسة تدريب أو محاكاة واحدة لتُحسب جاهزيتك.'}
+                : 'أكمل جلسة أو محاكاة لتُحسب جاهزيتك.'}
             </p>
           </div>
         </div>

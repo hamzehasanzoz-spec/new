@@ -81,10 +81,10 @@ export default function ExamRunning({ exam }) {
       </Panel>
 
       {/* Question Card */}
-      <Panel className="p-5 sm:p-6 min-h-[500px] flex flex-col">
+      <Panel className="p-4 sm:p-6 min-h-[340px] sm:min-h-[420px] flex flex-col">
         {/* Progress Bar */}
         <div
-          className="w-full h-1.5 bg-surface-soft rounded-full overflow-hidden mb-6"
+          className="w-full h-1.5 bg-surface-soft rounded-full overflow-hidden mb-4"
           role="progressbar"
           aria-label="التقدم في الأسئلة"
           aria-valuemin={0}
@@ -107,7 +107,7 @@ export default function ExamRunning({ exam }) {
           </span>
         </div>
 
-        <h2 className="text-xl font-bold text-content mb-6 leading-relaxed">
+        <h2 className="text-xl font-bold text-content mb-4 leading-relaxed">
           {q?.q || 'جارٍ تحميل السؤال...'}
         </h2>
 
@@ -177,9 +177,10 @@ export default function ExamRunning({ exam }) {
         )}
       </Panel>
 
-      {/* Batch Status */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        {batches.map((batch, idx) => (
+      {/* Batch Status — تظهر فقط أثناء توليد الدفعات */}
+      {!allReady && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {batches.map((batch, idx) => (
           <div
             key={idx}
             className={`px-3 py-2 rounded-lg text-xs font-medium text-center transition-all duration-300 ${
@@ -196,8 +197,9 @@ export default function ExamRunning({ exam }) {
             {batch.status === 'ready' && <CheckCircle2 size={12} className="ml-1" />}
             {batch.status === 'error' && <AlertCircle size={12} className="ml-1" />}
           </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {batches.some((batch) => batch.status === 'error') && (
         <p role="alert" className="text-xs text-danger text-center">

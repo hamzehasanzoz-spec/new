@@ -30,27 +30,23 @@ export default function ExamResults({ result, subject = '', onRetryWrong, onRese
 
           <h1 className="text-2xl font-bold text-content mb-2">انتهى الامتحان!</h1>
           <div className="text-6xl font-black text-brand mb-2 tabular-nums">{percentage}%</div>
-          <p className="text-lg text-content-muted mb-8">
-            {percentage >= 80 ? 'أداء متميز! لقد أتقنت هذه المادة'
-              : percentage >= 60 ? 'أداء جيد، يمكنك تحسينه أكثر' : 'يحتاج إلى مراجعة إضافية للمادة'}
+          <p className="text-base text-content-muted mb-6">
+            {percentage >= 80 ? 'أداء متميز'
+              : percentage >= 60 ? 'أداء جيد' : 'يحتاج مراجعة'}
           </p>
 
-          <div className="grid grid-cols-2 gap-4 mb-8 text-left">
-            <div className="p-4 rounded-xl bg-surface-soft border border-border">
-              <div className="text-xs text-content-muted uppercase">الصحيح</div>
-              <div className="text-2xl font-bold text-accent">{result.score}</div>
+          <div className="grid grid-cols-3 gap-3 mb-6">
+            <div className="p-3 rounded-xl bg-surface-soft border border-border">
+              <div className="text-xs text-content-muted">الصحيح</div>
+              <div className="text-xl font-bold text-accent nums">{result.score}</div>
             </div>
-            <div className="p-4 rounded-xl bg-surface-soft border border-border">
-              <div className="text-xs text-content-muted uppercase">الخطأ</div>
-              <div className="text-2xl font-bold text-danger">{result.total - result.score}</div>
+            <div className="p-3 rounded-xl bg-surface-soft border border-border">
+              <div className="text-xs text-content-muted">الخطأ</div>
+              <div className="text-xl font-bold text-danger nums">{result.total - result.score}</div>
             </div>
-            <div className="p-4 rounded-xl bg-surface-soft border border-border">
-              <div className="text-xs text-content-muted uppercase">الوقت المستغرق</div>
-              <div className="text-2xl font-bold text-content">{formatClock(result.timeUsed)}</div>
-            </div>
-            <div className="p-4 rounded-xl bg-surface-soft border border-border">
-              <div className="text-xs text-content-muted uppercase">الأداء</div>
-              <div className="text-2xl font-bold">{performance}</div>
+            <div className="p-3 rounded-xl bg-surface-soft border border-border">
+              <div className="text-xs text-content-muted">الوقت</div>
+              <div className="text-xl font-bold text-content nums">{formatClock(result.timeUsed)}</div>
             </div>
           </div>
 
@@ -96,7 +92,6 @@ export default function ExamResults({ result, subject = '', onRetryWrong, onRese
         <Disclosure
           icon={AlertCircle}
           title={`راجع أخطاءك (${result.wrong.length})`}
-          description="الإجابة الصحيحة والشرح لكل سؤال أخطأت فيه"
         >
           <ol className="space-y-4 text-right">
             {result.wrong.map((w, idx) => (
