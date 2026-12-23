@@ -1,0 +1,15 @@
+{
+  "asset": "meddy.riv",
+  "sha256": "b5498301782a710163de25d7c9abb6f28e2e746a6510e8967286ec0ecbd80ccd",
+  "bytes": 73096,
+  "source": "meddy-character/release/meddy-character.riv",
+  "artboard": "Meddy",
+  "stateMachine": "Meddy Machine",
+  "viewModel": "Meddy",
+  "runtime": {
+    "@rive-app/react-canvas": "4.42.0",
+    "@rive-app/canvas": "2.57.0"
+  },
+  "watermark": "rive-free-plan-splash",
+  "note": "Temporary: exported on the Rive Free plan, so the runtime plays the Rive splash. Replace with a splash-free export when available; keep this manifest in sync."
+}

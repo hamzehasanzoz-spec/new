@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ميدي — شخصية تفاعلية</title>
+<style>
+  :root{
+    --ink:#111827; --muted:#5b6b82; --line:#dbe6f5; --card:#ffffff;
+    --blue:#2f7fe0; --blue-soft:#eaf3ff; --pink:#f29dac; --bg:#f2f6fc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Tahoma,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  header{width:100%;max-width:980px;padding:22px 20px 8px;display:flex;align-items:center;gap:14px}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(160deg,#fff,#dcecff);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:24px;box-shadow:0 6px 18px rgba(47,127,224,.15)}
+  header h1{font-size:20px;margin:0;font-weight:700}
+  header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  main{width:100%;max-width:980px;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(280px,.9fr);gap:20px}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+
+  .stage-wrap{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px;
+    box-shadow:0 10px 30px rgba(23,58,102,.06);position:sticky;top:14px;align-self:start}
+  .stage{position:relative;width:100%;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:radial-gradient(120% 100% at 50% 20%,#ffffff 0%,#eef5ff 70%,#e3eefc 100%);
+    transition:background .25s}
+  .stage.dark{background:radial-gradient(120% 100% at 50% 20%,#1f2a3a 0%,#111827 70%,#0b1220 100%)}
+  .stage.checker{background:
+      conic-gradient(#e6edf6 25%, #ffffff 0 50%, #e6edf6 0 75%, #ffffff 0) 0 0/28px 28px}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+  .hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(17,24,39,.72);color:#fff;
+    font-size:12px;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:.85;white-space:nowrap}
+  .rec-badge{position:absolute;top:10px;right:10px;background:rgba(217,45,32,.92);color:#fff;font-size:12px;font-weight:700;
+    padding:4px 10px;border-radius:999px;display:none;align-items:center;gap:6px;pointer-events:none}
+  .rec-badge.on{display:flex}
+  .rec-badge i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .bgs{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .bgs button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}
+  .bgs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .share-row{display:flex;align-items:center;gap:8px;justify-content:center;font-size:11px;color:var(--muted);min-height:18px}
+  .share-row code{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 10px 30px rgba(23,58,102,.05)}
+  .card h2{font-size:14px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px;color:#243b5a}
+  .card h2 small{font-weight:400;color:var(--muted);font-size:11px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--blue);color:var(--blue)}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(47,127,224,.3)}
+  .chip.mouth{min-width:44px;padding:7px 10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .primary{border:0;background:var(--ink);color:#fff;border-radius:14px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .primary:hover{background:#1f2937}
+  .primary:disabled{opacity:.45;cursor:default}
+  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .ghost:hover{background:#f8fbff;border-color:var(--blue);color:var(--blue)}
+  .rec-on{background:#d92d20 !important}
+  .rec-on:hover{background:#b42318 !important}
+  .status{font-size:12px;color:var(--muted);margin-top:2px}
+  .scenario b{color:var(--ink)}
+  .presets .chip{background:var(--blue-soft);border-color:transparent;color:#1c4f96}
+  .presets .chip:hover{background:#dbeaff}
+  code{background:#f1f5fb;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:12px;direction:ltr;display:inline-block}
+  kbd{font:11px ui-monospace,Consolas,monospace;background:#f1f5fb;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
+    padding:0 5px;color:#334155;direction:ltr;display:inline-block;line-height:17px}
+  .primary kbd{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:inherit}
+  .ghost kbd{background:#f1f5fb;border-color:var(--line);color:#334155}
+  input.say{flex:1;min-width:170px;border:1px solid var(--line);background:#f8fbff;color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;outline:none}
+  input.say:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(47,127,224,.13)}
+  .err{color:#b42318;font-size:13px;margin-top:8px;display:none}
+
+  .shortcuts{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:12px;color:var(--muted);align-items:center}
+  .shortcuts .keys{display:flex;gap:4px;align-items:center;white-space:nowrap}
+  .diag{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}
+  .diag div{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:4px;min-width:0}
+  .diag span{color:var(--muted);white-space:nowrap}
+  .diag code{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:0;padding:0}
+  #diagCard.closed .diag{display:none}
+  #recVideo{width:100%;border-radius:14px;border:1px solid var(--line);display:block;background:#0b1220;margin-top:10px}
+  a.primary{text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">☁️</div>
+  <div>
+    <h1>ميدي <span style="font-weight:400;color:var(--muted);font-size:14px">Meddy</span></h1>
+    <p>شخصية تفاعلية — جرّب التعابير، أشكال الفم، واللمسة السحرية</p>
+  </div>
+</header>
+
+<main>
+  <section class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Meddy character"></canvas>
+      <div class="hint">👆 اضغط على ميدي</div>
+      <div class="rec-badge" id="recBadge"><i></i><span id="recBadgeT">REC 0.0s</span></div>
+    </div>
+    <div class="bgs">
+      <span>الخلفية:</span>
+      <button data-bg="light" class="on">فاتحة <kbd>B</kbd></button>
+      <button data-bg="checker">مربّعات (شفافية)</button>
+      <button data-bg="dark">داكنة</button>
+    </div>
+    <div class="share-row" id="shareRow" title="رابط الحالة الحالية">
+      <span>الحالة بالرابط:</span>
+      <code id="hashPreview">#mood=neutral…</code>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="card">
+      <h2>المزاج <small>mood · ← →</small></h2>
+      <div class="chips" id="moods"></div>
+    </div>
+
+    <div class="card">
+      <h2>أشكال الفم <small>mouth · M — جاهزة للـ lip-sync</small></h2>
+      <div class="chips" id="mouths"></div>
+    </div>
+
+    <div class="card">
+      <h2>أوضاع اليد <small>hand · ↑ ↓</small></h2>
+      <div class="chips" id="hands"></div>
+    </div>
+
+    <div class="card">
+      <h2>🩺 لوحة الأعراض <small>اضغط على العَرَض</small></h2>
+      <div class="chips" id="symptoms"></div>
+      <div class="status scenario" id="symptomText" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏥 سيناريوهات طبية جاهزة <small>أمر واحد للتطبيق</small></h2>
+      <div class="chips" id="medicalScenarios"></div>
+      <div class="status scenario" id="medicalText" style="margin-top:10px"></div>
+      <div class="status" style="margin-top:8px">للتطبيق: <code>Meddy.play('medReminder')</code> — يطبّق المزاج + الفم + اليد للمدة المحددة ثم يرجع للحالة السابقة. (<code>Meddy.scenarios</code> · <code>Meddy.symptoms</code> · <code>Meddy.stop()</code>)</div>
+    </div>
+
+    <div class="card">
+      <h2>جرّب الحكي <small>lip-sync من النص</small></h2>
+      <div class="row">
+        <input id="sayText" class="say" type="text" dir="auto" value="مرحبا! كيفك اليوم؟" placeholder="اكتب جملة…" aria-label="نص الكلام">
+        <button class="primary" id="say" style="background:var(--blue)">🗣️ خلّيه يحكي</button>
+      </div>
+      <div class="status" id="sayStatus">اكتب جملة عربية أو إنجليزية واضغط الزر (أو Enter) — ميدي بيحرّك فمه حسب الحروف.</div>
+    </div>
+
+    <div class="card">
+      <h2>تفاعل مباشر</h2>
+      <div class="row">
+        <button class="primary" id="poke">👋 لمزة (poke) <kbd>P</kbd></button>
+        <button class="primary" id="speak" style="background:var(--blue)">🔊 محاكاة الكلام <kbd>T</kbd></button>
+        <button class="primary ghost" id="share" title="ينسخ رابط فيه المزاج والفم واليد والخلفية">🔗 نسخ الرابط <kbd>C</kbd></button>
+      </div>
+      <div class="status" id="status">جاهز.</div>
+    </div>
+
+    <div class="card">
+      <h2>🎥 تسجيل فيديو <small>R — 720×720 مع الخلفية الحالية</small></h2>
+      <div class="row">
+        <button class="primary" id="recBtn">● ابدأ التسجيل <kbd>R</kbd></button>
+        <span class="status" id="recStatus" style="margin:0">سجّل تفاعل مع ميدي ونزّله كملف فيديو.</span>
+      </div>
+      <div id="recOut" style="display:none">
+        <video id="recVideo" controls playsinline></video>
+        <div class="row" style="margin-top:8px">
+          <a class="primary" id="recDL" style="background:var(--blue)" download>⬇️ نزّل الفيديو</a>
+          <span class="status" id="recInfo" style="margin:0"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⌨️ اختصارات الكيبورد</h2>
+      <div class="shortcuts">
+        <span class="keys"><kbd>←</kbd><kbd>→</kbd></span><span>المزاج السابق / التالي</span>
+        <span class="keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>وضع اليد السابق / التالي</span>
+        <span class="keys"><kbd>M</kbd><kbd>Shift+M</kbd></span><span>شكل الفم التالي / السابق</span>
+        <span class="keys"><kbd>P</kbd></span><span>لمزة</span>
+        <span class="keys"><kbd>T</kbd></span><span>محاكاة الكلام</span>
+        <span class="keys"><kbd>B</kbd></span><span>تبديل الخلفية</span>
+        <span class="keys"><kbd>R</kbd></span><span>بدء / إيقاف تسجيل الفيديو</span>
+        <span class="keys"><kbd>C</kbd></span><span>نسخ رابط الحالة</span>
+        <span class="keys"><kbd>D</kbd></span><span>إظهار / إخفاء لوحة التشخيص</span>
+        <span class="keys"><kbd>Esc</kbd></span><span>إيقاف التسجيل</span>
+      </div>
+    </div>
+
+    <div class="card" id="diagCard">
+      <h2>🩺 لوحة التشخيص <small>D للإظهار/الإخفاء</small></h2>
+      <div class="diag">
+        <div><span>VM</span><code id="dvm">—</code></div>
+        <div><span>mood (VM)</span><code id="dmood">—</code></div>
+        <div><span>mouth (VM)</span><code id="dmouth">—</code></div>
+        <div><span>hand (VM)</span><code id="dhand">—</code></div>
+        <div><span>lookX / lookY</span><code id="dlook">—</code></div>
+        <div><span>talk</span><code id="dtalk">—</code></div>
+        <div><span>hover / drag</span><code id="dflags">—</code></div>
+        <div><span>لمزات</span><code id="dpoke">0</code></div>
+        <div><span>FPS</span><code id="dfps">—</code></div>
+        <div><span>لوحة الرسم</span><code id="dsize">—</code></div>
+        <div><span>التسجيل</span><code id="drec">جاهز</code></div>
+        <div><span>أخطاء</span><code id="derr">0</code></div>
+      </div>
+    </div>
+
+    <div class="card presets">
+      <h2>🎭 سيناريوهات عامة</h2>
+      <div class="chips" id="presets"></div>
+      <div class="status scenario" id="scenarioText" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/rive.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MOODS = [
+    ['neutral', 'هادئ'], ['happy', 'مبسوط'], ['laugh', 'ضحكي'], ['playful', 'مشاغب'],
+    ['thinking', 'عم يفكّر'], ['listening', 'عم يسمع'], ['speaking', 'عم يحكي'], ['empathetic', 'متعاطف'],
+    ['sad', 'حزين'], ['angry', 'عصبي'], ['sleepy', 'نعسان'], ['surprised', 'مندهش'],
+    ['bored', 'زهقان'], ['shy', 'خجول'], ['verySleepy', 'نعسان جدًا'], ['hungry', 'جوعان / عطشان'],
+    ['agree', 'يوافق'], ['disagree', 'يرفض']
+  ];
+  // default mouth for each mood (per character-bible section 3) — lip-sync can override it any time
+  var MOOD_MOUTH = {
+    neutral: 'rest', happy: 'smileOpen', laugh: 'laugh', playful: 'tongueOut', thinking: 'smallO',
+    listening: 'rest', speaking: 'rest', empathetic: 'frown', sad: 'frown', angry: 'teethGrit',
+    sleepy: 'smallO', surprised: 'bigO', bored: 'flat', shy: 'shySmile',
+    verySleepy: 'smallO', hungry: 'w', agree: 'smileOpen', disagree: 'flat'
+  };
+  // default hand pose for each mood (playful waves by default)
+  var MOOD_HAND = { playful: 'wave' };
+  var MOUTHS = [
+    ['rest', 'سكون'], ['smileOpen', 'ابتسامة'], ['laugh', 'ضحكة'], ['aa', 'آ'], ['ee', 'إي'],
+    ['oo', 'أو'], ['f', 'ف'], ['v', 'ڤ'], ['l', 'ل'], ['ch', 'ش'], ['th', 'ث'], ['frown', 'حزن'], ['smallO', 'أو صغيرة'],
+    ['smileD', 'ابتسامة D'], ['tongueOut', 'لسان بارز'], ['tongueSide', 'لسان ع الجنب'], ['teethGrit', 'أسنان مشدودة'],
+    ['shySmile', 'ابتسامة خجولة'], ['flat', 'خط مسطّح'], ['wavy', 'خط متموّج'], ['bigO', 'O كبيرة'], ['w', 'فم w']
+  ];
+  var HANDS = [
+    ['rest', 'مرتاح'], ['open', 'كف مفتوح'], ['point', 'سبابة'], ['wave', 'تحية']
+  ];
+  var PRESETS = [
+    ['chat', '💬 محادثة'],
+    ['think', '🤔 وضع التفكير'],
+    ['quiz', '📝 اختبار / لعبة'],
+    ['welcome', '🌤️ ترحيب'],
+    ['sad', '💙 تعاطف']
+  ];
+  // Medical scenarios: one command for the app = mood + mouth + hand + duration (ms), then back to the previous state.
+  var SCENARIOS = [
+    { id: 'welcome', label: 'ترحيب بالمريض', mood: 'happy', mouth: 'smileOpen', hand: 'wave', duration: 3200,
+      text: 'ابتسامة كبيرة + إيد تلوّح: «أهلًا فيك! أنا ميدي، هون لساعدك.»' },
+    { id: 'medReminder', label: 'تذكير بالدوا', mood: 'speaking', mouth: 'oo', hand: 'open', duration: 3800,
+      text: 'كفّ مفتوح قدّام + فم «أو»: «صار وقت الدوا! خد جرعتك متل ما كتبلك طبيبك.»' },
+    { id: 'explainSteps', label: 'شرح خطوات', mood: 'thinking', mouth: 'smallO', hand: 'rest', duration: 4600,
+      text: 'إيد عالخد والسبابة تنقر + فم صغير: «خلّينا نمشي خطوة خطوة…»' },
+    { id: 'soothePain', label: 'تسكين ألم', mood: 'empathetic', mouth: 'frown', hand: 'rest', duration: 4200,
+      text: 'حواجب حزينة وعيون مائلة: «فهمان إنك موجوع… خد نفس عميق، وأنا معك.»' },
+    { id: 'goodbye', label: 'توديع', mood: 'happy', mouth: 'smileD', hand: 'wave', duration: 2800,
+      text: 'ابتسامة وداع + إيد تلوّح: «سلامتك! منشوفك ع خير.»' }
+  ];
+  // Simple symptoms panel: each symptom plays a short reaction (mood + mouth + hand + text).
+  var SYMPTOMS = [
+    { id: 'headache', label: '🤕 صداع', mood: 'empathetic', mouth: 'frown', hand: 'rest', duration: 3600,
+      text: '«فهمان عليك… خد نفس عميق، اشرب مي، وارتاح بمكان هادي وعتمة.»' },
+    { id: 'fever', label: '🌡️ حرارة', mood: 'sad', mouth: 'wavy', hand: 'open', duration: 3600,
+      text: '«حاسس فيك… خفّف اللبس، اشرب سوائل، وراقب حرارتك.»' },
+    { id: 'stomach', label: '🤢 وجع بطن', mood: 'empathetic', mouth: 'wavy', hand: 'rest', duration: 3600,
+      text: '«الله يعينك… حط إيدك ع بطنك وخذ وضعية مريحة.»' },
+    { id: 'nausea', label: '🥴 غثيان', mood: 'empathetic', mouth: 'smallO', hand: 'rest', duration: 3600,
+      text: '«تنفّس ببطء… اشرب رشفات مي صغيرة وارتاح.»' },
+    { id: 'tired', label: '😴 تعب / نعسان', mood: 'verySleepy', mouth: 'smallO', hand: 'rest', duration: 3600,
+      text: '«تعبت؟ خد قسط من الراحة… أنا معك.»' },
+    { id: 'hungry', label: '🍽️ جوع / عطشان', mood: 'hungry', mouth: 'w', hand: 'rest', duration: 3600,
+      text: '«جسمك بدو وقود… كل شي خفيف واشرب مي.»' },
+    { id: 'cough', label: '😷 كحة', mood: 'empathetic', mouth: 'th', hand: 'open', duration: 3600,
+      text: '«سلامتك… اشرب شي دافي وخذ نفس هادي.»' },
+    { id: 'pain', label: '💢 ألم', mood: 'empathetic', mouth: 'frown', hand: 'rest', duration: 3600,
+      text: '«أنا هون… خد نفس عميق، وخد الدوا حسب وصفة طبيبك.»' },
+    { id: 'better', label: '✅ بخير / موافق', mood: 'agree', mouth: 'smileOpen', hand: 'rest', duration: 2600,
+      text: '«ممتاز! فرحان إنك أحسن.»' },
+    { id: 'refuse', label: '❌ لأ / رافض', mood: 'disagree', mouth: 'flat', hand: 'rest', duration: 2600,
+      text: '«تمام… خلّينا نجرّب طريقة تانية.»' }
+  ];
+  var BGS = ['light', 'checker', 'dark'];
+  function has(list, val) { return list.some(function (x) { return x[0] === val; }); }
+
+  var canvas = document.getElementById('cv');
+  var stage = document.getElementById('stage');
+  var statusEl = document.getElementById('status');
+  var scenarioEl = document.getElementById('scenarioText');
+  var hashPreview = document.getElementById('hashPreview');
+  var riveInst = null;
+  var vm = null;
+  var currentMood = 'neutral';
+  var currentMouth = 'rest';
+  var currentHand = 'rest';
+  var currentBg = 'light';
+  var speakTimer = null;
+  var talkQueue = [];
+  var pokeCount = 0;
+  var errorCount = 0;
+  var lastError = '';
+  var fps = 0, frameCount = 0, fpsMark = 0;
+
+  function setStatus(t) { statusEl.textContent = t; }
+
+  // ---------- URL state (#mood=…&mouth=…&hand=…&bg=…) ----------
+  var syncTimer = null;
+  function writeHash() {
+    var h = '#mood=' + encodeURIComponent(currentMood) +
+            '&mouth=' + encodeURIComponent(currentMouth) +
+            '&hand=' + encodeURIComponent(currentHand) +
+            '&bg=' + encodeURIComponent(currentBg);
+    hashPreview.textContent = h;
+    if (location.hash !== h) {
+      try { history.replaceState(null, '', location.href.split('#')[0] + h); } catch (e) { location.hash = h; }
+    }
+  }
+  function syncURL(now) {
+    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+    if (now) writeHash(); else syncTimer = setTimeout(writeHash, 120);
+  }
+  function readHashState() {
+    var out = {};
+    var raw = (location.hash || '').replace(/^#/, '');
+    if (!raw) return out;
+    try {
+      var p = new URLSearchParams(raw);
+      if (has(MOODS, p.get('mood'))) out.mood = p.get('mood');
+      if (has(MOUTHS, p.get('mouth'))) out.mouth = p.get('mouth');
+      if (has(HANDS, p.get('hand'))) out.hand = p.get('hand');
+      if (BGS.indexOf(p.get('bg')) >= 0) out.bg = p.get('bg');
+    } catch (e) {}
+    return out;
+  }
+  function applyState(st) {
+    if (st.mood) setMood(st.mood, true, true);
+    if (st.mouth) setMouth(st.mouth);
+    if (st.hand) setHand(st.hand);
+    if (st.bg) setBg(st.bg, true);
+    syncURL(true);
+  }
+  function copyLink() {
+    writeHash();
+    var url = location.href;
+    function done() { setStatus('تم نسخ رابط الحالة ✅ — أي حد يفتحه بيشوف نفس المزاج والفم واليد والخلفية.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url); done(); });
+    } else { fallbackCopy(url); done(); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // ---------- UI builders ----------
+  function buildMoodButtons() {
+    var root = document.getElementById('moods');
+    MOODS.forEach(function (m) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (m[0] === currentMood ? ' on' : '');
+      b.textContent = m[1];
+      b.dataset.mood = m[0];
+      b.onclick = function () { setMood(m[0]); };
+      root.appendChild(b);
+    });
+  }
+  function buildMouthButtons() {
+    var root = document.getElementById('mouths');
+    MOUTHS.forEach(function (m) {
+      var b = document.createElement('button');
+      b.className = 'chip mouth' + (m[0] === currentMouth ? ' on' : '');
+      b.textContent = m[1];
+      b.dataset.mouth = m[0];
+      b.onclick = function () { setMouth(m[0]); };
+      root.appendChild(b);
+    });
+  }
+  function buildHandButtons() {
+    var root = document.getElementById('hands');
+    HANDS.forEach(function (h) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (h[0] === currentHand ? ' on' : '');
+      b.textContent = h[1];
+      b.dataset.hand = h[0];
+      b.onclick = function () { setHand(h[0]); };
+      root.appendChild(b);
+    });
+  }
+  function buildPresets() {
+    var root = document.getElementById('presets');
+    PRESETS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = p[1];
+      b.onclick = function () { playScenario(p[0]); };
+      root.appendChild(b);
+    });
+  }
+  function buildMedical() {
+    var root = document.getElementById('medicalScenarios');
+    SCENARIOS.forEach(function (s) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = s.label;
+      b.dataset.scenario = s.id;
+      b.onclick = function () { playMedical(s.id); };
+      root.appendChild(b);
+    });
+    var sroot = document.getElementById('symptoms');
+    SYMPTOMS.forEach(function (s) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = s.label;
+      b.dataset.symptom = s.id;
+      b.onclick = function () { playSymptom(s.id); };
+      sroot.appendChild(b);
+    });
+  }
+  function markOn(sel, attr, val) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      el.classList.toggle('on', el.dataset[attr] === val);
+    });
+  }
+
+  // ---------- View Model control ----------
+  function setMood(mood, keepMouth, keepHand) {
+    currentMood = mood;
+    markOn('#moods .chip', 'mood', mood);
+    if (vm) { var e = vm.enum('mood'); if (e) e.value = mood; }
+    if (!keepMouth && MOOD_MOUTH[mood]) setMouth(MOOD_MOUTH[mood]);
+    if (!keepHand) { if (MOOD_HAND[mood]) setHand(MOOD_HAND[mood]); else if (currentHand === 'wave' && mood !== 'playful') setHand('rest'); }
+    var label = (MOODS.filter(function (m) { return m[0] === mood; })[0] || [])[1] || mood;
+    setStatus('المزاج: ' + label);
+    syncURL();
+  }
+  function setMouth(mouth) {
+    currentMouth = mouth;
+    markOn('#mouths .chip', 'mouth', mouth);
+    if (vm) { var e = vm.enum('mouth'); if (e) e.value = mouth; }
+    var label = (MOUTHS.filter(function (m) { return m[0] === mouth; })[0] || [])[1] || mouth;
+    setStatus('الفم: ' + label);
+    syncURL();
+  }
+  function setHand(hand) {
+    currentHand = hand;
+    markOn('#hands .chip', 'hand', hand);
+    if (vm) { var e = vm.enum('hand'); if (e) e.value = hand; }
+    var label = (HANDS.filter(function (h) { return h[0] === hand; })[0] || [])[1] || hand;
+    setStatus('اليد: ' + label);
+    syncURL();
+  }
+  function setBg(bg, silent) {
+    if (BGS.indexOf(bg) < 0) bg = 'light';
+    currentBg = bg;
+    stage.className = 'stage' + (bg === 'light' ? '' : ' ' + bg);
+    document.querySelectorAll('.bgs button').forEach(function (x) { x.classList.toggle('on', x.dataset.bg === bg); });
+    if (!silent) setStatus('الخلفية: ' + (bg === 'light' ? 'فاتحة' : bg === 'checker' ? 'مربّعات' : 'داكنة'));
+    syncURL();
+  }
+  function poke() {
+    if (vm) { var t = vm.trigger('poke'); if (t) { t.trigger(); pokeCount++; setStatus('لمزة! 😄'); } }
+  }
+
+  // ---------- Keyboard shortcuts ----------
+  function stepIn(list, cur, dir) {
+    var i = 0;
+    for (var k = 0; k < list.length; k++) if (list[k][0] === cur) { i = k; break; }
+    return list[(i + dir + list.length) % list.length][0];
+  }
+  function toggledDiag() { document.getElementById('diagCard').classList.toggle('closed'); }
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.code) {
+      case 'ArrowLeft': setMood(stepIn(MOODS, currentMood, -1)); e.preventDefault(); break;
+      case 'ArrowRight': setMood(stepIn(MOODS, currentMood, 1)); e.preventDefault(); break;
+      case 'ArrowUp': setHand(stepIn(HANDS, currentHand, -1)); e.preventDefault(); break;
+      case 'ArrowDown': setHand(stepIn(HANDS, currentHand, 1)); e.preventDefault(); break;
+      case 'KeyM': setMouth(stepIn(MOUTHS, currentMouth, e.shiftKey ? -1 : 1)); e.preventDefault(); break;
+      case 'KeyP': poke(); e.preventDefault(); break;
+      case 'KeyT': simulateSpeech(); e.preventDefault(); break;
+      case 'KeyB': setBg(BGS[(BGS.indexOf(currentBg) + 1) % BGS.length]); e.preventDefault(); break;
+      case 'KeyR': toggleRecord(); e.preventDefault(); break;
+      case 'KeyC': copyLink(); e.preventDefault(); break;
+      case 'KeyD': toggledDiag(); e.preventDefault(); break;
+      case 'Escape': if (rec.active) { stopRecord(); e.preventDefault(); } break;
+    }
+  });
+
+  // ---------- Lip-sync from text ----------
+  // One mouth shape per letter (approximate, good enough to read as talking).
+  var AR_MOUTH = {
+    'ا': 'aa', 'أ': 'aa', 'إ': 'aa', 'آ': 'aa', 'ق': 'aa', 'ك': 'aa', 'خ': 'aa', 'غ': 'aa', 'ه': 'aa', 'ح': 'aa', 'ع': 'aa', 'ة': 'aa', 'ء': 'aa',
+    'و': 'oo', 'ؤ': 'oo', 'ي': 'ee', 'ى': 'ee', 'ئ': 'ee', 'س': 'ee', 'ص': 'ee', 'ز': 'ee',
+    'ش': 'ch', 'ج': 'ch', 'ت': 'l', 'ط': 'l', 'د': 'l', 'ض': 'l', 'ن': 'l', 'ل': 'l', 'ر': 'l',
+    'ث': 'th', 'ذ': 'th', 'ظ': 'th', 'ف': 'f', 'ڤ': 'v', 'ب': 'rest', 'م': 'rest'
+  };
+  var LAT_MOUTH = {
+    a: 'aa', q: 'aa', k: 'aa', h: 'aa', o: 'oo', u: 'oo', e: 'ee', i: 'ee', y: 'ee', s: 'ee', z: 'ee', c: 'ee', x: 'ee',
+    b: 'rest', p: 'rest', m: 'rest', f: 'f', v: 'v', w: 'oo', j: 'ch', g: 'ch',
+    t: 'l', d: 'l', n: 'l', l: 'l', r: 'l'
+  };
+  function charToMouth(ch) {
+    if (/\s/.test(ch)) return ['rest', 7];
+    if ('.,!?؟،؛…:'.indexOf(ch) >= 0) return ['rest', 15];
+    var m = AR_MOUTH[ch] || LAT_MOUTH[ch.toLowerCase()];
+    return [m || 'aa', 4];
+  }
+  function textToPlan(text) {
+    // drop harakat + tatweel
+    text = (text || '').replace(/[\u064B-\u0652\u0640]/g, '');
+    var plan = [];
+    for (var i = 0; i < text.length; i++) {
+      var t = charToMouth(text[i]);
+      // two letters in a row with the same shape -> hold it longer
+      if (plan.length && plan[plan.length - 1][0] === t[0]) plan[plan.length - 1][1] += t[1];
+      else plan.push(t);
+    }
+    return plan;
+  }
+  var SENTENCE = [
+    ['aa', 5], ['rest', 2], ['ee', 4], ['l', 4], ['ee', 5], ['rest', 3], ['aa', 5], ['ee', 6],
+    ['rest', 4], ['l', 4], ['aa', 5], ['oo', 4], ['ch', 5], ['ee', 5], ['rest', 3],
+    ['f', 4], ['ee', 4], ['f', 4], ['th', 5], ['aa', 4], ['ch', 5], ['th', 5], ['l', 4], ['aa', 4]
+  ];
+  function speakPlan(plan, doneText, statusId) {
+    if (!vm || !plan.length) return;
+    if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+    var prevMood = currentMood === 'speaking' ? 'happy' : currentMood;
+    setMood('speaking', false, true);
+    var tkOn = vm.number('talk'); if (tkOn) tkOn.value = 1;
+    setStatus('ميدي عم يحكي…');
+    if (statusId) document.getElementById(statusId).textContent = 'ميدي عم يحكي…';
+    talkQueue = plan.slice();
+    var b1 = document.getElementById('speak'), b2 = document.getElementById('say');
+    b1.disabled = true; b2.disabled = true;
+    function step() {
+      if (!talkQueue.length) {
+        var tkOff = vm.number('talk'); if (tkOff) tkOff.value = 0;
+        setMouth('rest');
+        setMood(prevMood, false, true);
+        b1.disabled = false; b2.disabled = false;
+        setStatus(doneText || 'خلص الكلام.');
+        if (statusId) document.getElementById(statusId).textContent = doneText || '';
+        return;
+      }
+      var next = talkQueue.shift();
+      var e = vm.enum('mouth'); if (e) e.value = next[0];
+      currentMouth = next[0];
+      markOn('#mouths .chip', 'mouth', next[0]);
+      syncURL();
+      speakTimer = setTimeout(step, Math.round(next[1] * (1000 / 60)));
+    }
+    step();
+  }
+  function simulateSpeech() { speakPlan(SENTENCE, 'خلص الكلام.'); }
+  function speakFromInput() {
+    var el = document.getElementById('sayText');
+    var plan = textToPlan(el.value);
+    if (!plan.length) { document.getElementById('sayStatus').textContent = 'اكتب شي أول.'; return; }
+    var total = plan.reduce(function (a, t) { return a + t[1]; }, 0);
+    document.getElementById('sayStatus').textContent = 'عم يحكي ' + plan.length + ' حركة فم (' + (total / 60).toFixed(1) + ' ثانية)…';
+    speakPlan(plan, 'خلصت الجملة.', 'sayStatus');
+  }
+
+  // ---------- Medical scenarios + symptoms: mood + mouth + hand + duration, then back to the previous state ----------
+  var timed = { timer: null, prev: null, activeId: null };
+  function findBy(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function clearTimed(revert) {
+    if (timed.timer) { clearTimeout(timed.timer); timed.timer = null; }
+    var p = timed.prev;
+    timed.prev = null; timed.activeId = null;
+    if (revert && p) {
+      setHand(p.hand); setMood(p.mood, true, true); setMouth(p.mouth);
+      setStatus('رجعت ميدي لحالتها السابقة.');
+    }
+  }
+  function applyTimed(def) {
+    if (!vm || !def) return false;
+    if (speakTimer) {
+      clearTimeout(speakTimer); speakTimer = null; talkQueue = [];
+      var tk = vm.number('talk'); if (tk) tk.value = 0;
+      document.getElementById('speak').disabled = false; document.getElementById('say').disabled = false;
+    }
+    if (!timed.prev) timed.prev = { mood: currentMood, mouth: currentMouth, hand: currentHand };
+    if (timed.timer) { clearTimeout(timed.timer); timed.timer = null; }
+    timed.activeId = def.id;
+    setHand(def.hand);
+    setMood(def.mood, true, true);
+    setMouth(def.mouth);
+    timed.timer = setTimeout(function () {
+      timed.timer = null;
+      var p = timed.prev; timed.prev = null; timed.activeId = null;
+      if (!p) return;
+      setHand(p.hand); setMood(p.mood, true, true); setMouth(p.mouth);
+      setStatus('رجعت ميدي لحالتها السابقة.');
+    }, def.duration);
+    return true;
+  }
+  // Meddy.play('welcome') from the app: sets the scenario and returns { id, mood, mouth, hand, duration }.
+  function playMedical(id) {
+    var def = findBy(SCENARIOS, id);
+    var out = document.getElementById('medicalText');
+    if (!def) { if (out) out.textContent = 'ما في سيناريو بهذا الاسم: ' + id; return null; }
+    if (!applyTimed(def)) { if (out) out.textContent = 'الشخصية لسا عم تحمّل…'; return null; }
+    if (out) out.innerHTML = '<b>' + def.label + ':</b> ' + def.text + ' <small>(' + (def.duration / 1000).toFixed(1) + ' ث)</small>';
+    return { id: def.id, mood: def.mood, mouth: def.mouth, hand: def.hand, duration: def.duration };
+  }
+  // Meddy.symptom('headache') from the app: same, with the symptom copy.
+  function playSymptom(id) {
+    var def = findBy(SYMPTOMS, id);
+    var out = document.getElementById('symptomText');
+    if (!def) { if (out) out.textContent = 'ما في عرض بهذا الاسم: ' + id; return null; }
+    if (!applyTimed(def)) { if (out) out.textContent = 'الشخصية لسا عم تحمّل…'; return null; }
+    if (out) out.innerHTML = '<b>' + def.label + ':</b> ' + def.text;
+    return { id: def.id, mood: def.mood, mouth: def.mouth, hand: def.hand, duration: def.duration };
+  }
+  // ---------- App scenarios ----------
+  function playScenario(name) {
+    if (!vm) return;
+    if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; document.getElementById('speak').disabled = false; }
+    if (name === 'chat') {
+      setMood('listening'); setMouth('rest');
+      scenarioEl.innerHTML = '<b>المحادثة:</b> ميدي يسمع المستخدم — عيون واسعة، حواجب مرتفعة، ابتسامة خفيفة. لما يجي دوره يحكي: <code>mood=speaking</code> + أشكال الفم.';
+    } else if (name === 'think') {
+      setHand('rest'); setMood('thinking'); setMouth('smallO');
+      scenarioEl.innerHTML = '<b>التفكير:</b> ميدي يفكّر — نظرة للأعلى لليمين، إيده على الذقن والسبابة تنقر مرّتين، فم صغير دائري.';
+    } else if (name === 'quiz') {
+      setMood('surprised'); setMouth('oo');
+      scenarioEl.innerHTML = '<b>اختبار / لعبة:</b> مفاجأة وتشجيع — جرب بعدها «مبسوط» مع «ضحكة» للإجابة الصحيحة، و«متعاطف» مع «حزن» للخطأ.';
+    } else if (name === 'welcome') {
+      setHand('wave'); setMood('happy'); setMouth('smileOpen');
+      scenarioEl.innerHTML = '<b>ترحيب:</b> ابتسامة كبيرة وإيد تلوّح (وضع اليد = تحية).';
+    } else if (name === 'sad') {
+      setMood('empathetic'); setMouth('frown');
+      scenarioEl.innerHTML = '<b>تعاطف:</b> حواجب حزينة وعيون مائلة للأسفل مع فم مقلوب.';
+    }
+  }
+
+  // one-call API for the host app (also used by the demo buttons above)
+  window.Meddy = {
+    scenarios: SCENARIOS,
+    symptoms: SYMPTOMS,
+    play: playMedical,
+    symptom: playSymptom,
+    stop: function () { clearTimed(true); },
+    get state() { return { mood: currentMood, mouth: currentMouth, hand: currentHand, active: timed.activeId }; }
+  };
+
+  // ---------- Video recording (composited 720x720 with the current background) ----------
+  var rec = {
+    active: false, mr: null, chunks: [], stream: null, comp: null, ctx: null,
+    raf: 0, t0: 0, timer: null, url: null, ext: 'webm', mime: '', lastInfo: ''
+  };
+  var recBtn = document.getElementById('recBtn');
+  var recStatus = document.getElementById('recStatus');
+  var recBadge = document.getElementById('recBadge');
+  var recBadgeT = document.getElementById('recBadgeT');
+  var recOut = document.getElementById('recOut');
+  var recVideo = document.getElementById('recVideo');
+  var recDL = document.getElementById('recDL');
+  var recInfo = document.getElementById('recInfo');
+  var REC_SIZE = 720;
+
+  function pickMime() {
+    if (!window.MediaRecorder) return '';
+    var types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    for (var i = 0; i < types.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch (e) {}
+    }
+    return '';
+  }
+  function paintBg(ctx, w, h, mode) {
+    if (mode === 'checker') {
+      var s = Math.round(w / 26);
+      for (var y = 0; y < h; y += s) {
+        for (var x = 0; x < w; x += s) {
+          ctx.fillStyle = (((x / s) + (y / s)) % 2 === 0) ? '#e6edf6' : '#ffffff';
+          ctx.fillRect(x, y, s, s);
+        }
+      }
+      return;
+    }
+    var g = ctx.createRadialGradient(w * 0.5, h * 0.2, 0, w * 0.5, h * 0.2, Math.max(w, h) * 1.05);
+    if (mode === 'dark') { g.addColorStop(0, '#1f2a3a'); g.addColorStop(0.7, '#111827'); g.addColorStop(1, '#0b1220'); }
+    else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, '#eef5ff'); g.addColorStop(1, '#e3eefc'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  function recLoop() {
+    if (!rec.active) return;
+    var w = rec.comp.width, h = rec.comp.height;
+    paintBg(rec.ctx, w, h, currentBg);
+    try { rec.ctx.drawImage(canvas, 0, 0, w, h); } catch (e) {}
+    rec.raf = requestAnimationFrame(recLoop);
+  }
+  function setRecUI(on) {
+    rec.active = on;
+    recBtn.classList.toggle('rec-on', on);
+    recBtn.innerHTML = on ? '■ إيقاف التسجيل <kbd>R</kbd>' : '● ابدأ التسجيل <kbd>R</kbd>';
+    recBadge.classList.toggle('on', on);
+  }
+  function startRecord() {
+    var mime = pickMime();
+    if (!mime || !canvas.captureStream) {
+      recStatus.textContent = 'المتصفح هذا ما بيدعم تسجيل الفيديو (MediaRecorder / captureStream).';
+      return;
+    }
+    try {
+      rec.comp = document.createElement('canvas');
+      rec.comp.width = rec.comp.height = REC_SIZE;
+      rec.ctx = rec.comp.getContext('2d');
+      rec.mime = mime;
+      rec.ext = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+      rec.chunks = [];
+      rec.stream = rec.comp.captureStream(60);
+      rec.mr = new MediaRecorder(rec.stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+      rec.mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
+      rec.mr.onstop = finishRecord;
+      rec.mr.onerror = function () { recStatus.textContent = 'صار خطأ بالتسجيل.'; errorCount++; lastError = 'MediaRecorder error'; };
+      rec.t0 = performance.now();
+      setRecUI(true);
+      rec.mr.start(250);
+      recLoop();
+      recStatus.textContent = 'عم يسجّل… حرّك ميدي وبدّل المزاج أثناء التسجيل.';
+      recTimerTick();
+      rec.timer = setInterval(recTimerTick, 100);
+    } catch (e) {
+      errorCount++; lastError = String(e && e.message || e);
+      recStatus.textContent = 'ما قدرنا نبلّش التسجيل: ' + lastError;
+      setRecUI(false);
+    }
+  }
+  function recTimerTick() {
+    if (!rec.active) return;
+    var s = ((performance.now() - rec.t0) / 1000).toFixed(1);
+    recBadgeT.textContent = 'REC ' + s + 's';
+    recStatus.textContent = 'عم يسجّل… ' + s + ' ثانية — اضغط R أو Esc للإيقاف.';
+  }
+  function stopRecord() {
+    if (!rec.active || !rec.mr) return;
+    try { rec.mr.stop(); } catch (e) {}
+    setRecUI(false);
+    if (rec.timer) { clearInterval(rec.timer); rec.timer = null; }
+  }
+  function finishRecord() {
+    if (rec.raf) { cancelAnimationFrame(rec.raf); rec.raf = 0; }
+    var secs = ((performance.now() - rec.t0) / 1000).toFixed(1);
+    var blob = new Blob(rec.chunks, { type: rec.mime || 'video/webm' });
+    if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch (e) {} }
+    rec.url = URL.createObjectURL(blob);
+    var size = blob.size > 1048576 ? (blob.size / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB';
+    var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var fname = 'meddy-' + currentMood + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '.' + rec.ext;
+    recVideo.src = rec.url;
+    recDL.href = rec.url;
+    recDL.setAttribute('download', fname);
+    recInfo.textContent = fname + ' · ' + secs + ' ثانية · ' + size;
+    recOut.style.display = 'block';
+    rec.lastInfo = size + ' / ' + secs + 's';
+    recStatus.textContent = 'خلص التسجيل ✅ — نزّل الفيديو أو شغّله من هون.';
+    if (rec.stream) { try { rec.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+  }
+  function toggleRecord() { if (rec.active) stopRecord(); else startRecord(); }
+
+  // ---------- Diagnostics ----------
+  function enumVal(e) {
+    if (!e) return '—';
+    var v = e.value;
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number') {
+      try { var vals = e.values; if (vals && typeof vals[v] === 'string') return vals[v]; } catch (err) {}
+      return String(v);
+    }
+    return String(v);
+  }
+  function numVal(name) { var n = vm && vm.number(name); return n ? n.value : null; }
+  function boolVal(name) { var b = vm && vm.boolean(name); return b ? !!b.value : null; }
+  var dEls = {
+    vm: document.getElementById('dvm'), mood: document.getElementById('dmood'), mouth: document.getElementById('dmouth'),
+    hand: document.getElementById('dhand'), look: document.getElementById('dlook'), talk: document.getElementById('dtalk'),
+    flags: document.getElementById('dflags'), poke: document.getElementById('dpoke'), fps: document.getElementById('dfps'),
+    size: document.getElementById('dsize'), rec: document.getElementById('drec'), err: document.getElementById('derr')
+  };
+  function updateDiag() {
+    if (!vm) {
+      dEls.vm.textContent = 'غير متصل';
+      dEls.mood.textContent = dEls.mouth.textContent = dEls.hand.textContent = '—';
+      dEls.look.textContent = dEls.talk.textContent = dEls.flags.textContent = '—';
+    } else {
+      dEls.vm.textContent = 'متصل ✓';
+      dEls.mood.textContent = enumVal(vm.enum('mood'));
+      dEls.mouth.textContent = enumVal(vm.enum('mouth'));
+      dEls.hand.textContent = enumVal(vm.enum('hand'));
+      var lx = numVal('lookX'), ly = numVal('lookY');
+      dEls.look.textContent = (lx == null ? '—' : lx.toFixed(2)) + ' / ' + (ly == null ? '—' : ly.toFixed(2));
+      var tk = numVal('talk');
+      dEls.talk.textContent = tk == null ? '—' : tk.toFixed(2);
+      dEls.flags.textContent = String(boolVal('hover')) + ' / ' + String(boolVal('drag'));
+    }
+    dEls.poke.textContent = String(pokeCount);
+    dEls.fps.textContent = fps ? String(fps) : '—';
+    dEls.size.textContent = canvas.width + '×' + canvas.height;
+    dEls.rec.textContent = rec.active ? ('● ' + ((performance.now() - rec.t0) / 1000).toFixed(1) + 's') : (rec.lastInfo || 'جاهز');
+    dEls.err.textContent = String(errorCount) + (lastError ? ' · ' + lastError.slice(0, 22) : '');
+  }
+  setInterval(updateDiag, 150);
+  window.addEventListener('error', function (e) { errorCount++; lastError = String(e.message || 'error'); });
+
+  // ---------- Rive boot ----------
+  document.querySelectorAll('.bgs button').forEach(function (b) {
+    b.onclick = function () { setBg(b.dataset.bg); };
+  });
+  document.getElementById('poke').onclick = poke;
+  document.getElementById('speak').onclick = simulateSpeech;
+  document.getElementById('say').onclick = speakFromInput;
+  document.getElementById('share').onclick = copyLink;
+  recBtn.onclick = toggleRecord;
+  document.getElementById('sayText').addEventListener('keydown', function (e) { if (e.key === 'Enter') speakFromInput(); });
+
+  // restore state from the URL (mood / mouth / hand / bg) before building the UI
+  var initial = readHashState();
+  if (initial.mood) currentMood = initial.mood;
+  if (initial.mouth) currentMouth = initial.mouth;
+  if (initial.hand) currentHand = initial.hand;
+  if (initial.bg) currentBg = initial.bg;
+
+  buildMoodButtons();
+  buildMouthButtons();
+  buildHandButtons();
+  buildPresets();
+  buildMedical();
+  setBg(currentBg, true);
+  hashPreview.textContent = location.hash || ('#mood=' + currentMood + '&mouth=' + currentMouth + '&hand=' + currentHand + '&bg=' + currentBg);
+  window.addEventListener('hashchange', function () {
+    var st = readHashState();
+    if (Object.keys(st).length) applyState(st);
+  });
+
+  // ---------- 3D depth + pointer look: stage tilts softly, Meddy's eyes and head follow the pointer ----------
+  var tilt = { cx: 0, cy: 0, tx: 0, ty: 0 };
+  var look = { cx: 0, cy: 0, tx: 0, ty: 0 };
+  stage.addEventListener('pointermove', function (e) {
+    var r = stage.getBoundingClientRect();
+    var nx = (e.clientX - r.left) / r.width - 0.5;
+    var ny = (e.clientY - r.top) / r.height - 0.5;
+    tilt.tx = ny * 5;
+    tilt.ty = nx * 6;
+    look.tx = Math.max(-1, Math.min(1, nx * 2.1));
+    look.ty = Math.max(-1, Math.min(1, ny * 2.1));
+  });
+  stage.addEventListener('pointerleave', function () { tilt.tx = 0; tilt.ty = 0; look.tx = 0; look.ty = 0; });
+  // ---------- Hover / drag: VM booleans (Rive listeners on CloudBase do this too; this keeps it working on any runtime) ----------
+  function setFlag(name, val) { if (vm) { var b = vm.boolean(name); if (b) b.value = val; } }
+  canvas.addEventListener('pointerenter', function () { setFlag('hover', true); });
+  canvas.addEventListener('pointerleave', function () { setFlag('hover', false); setFlag('drag', false); });
+  canvas.addEventListener('pointerdown', function () { setFlag('drag', true); });
+  canvas.addEventListener('click', function () { pokeCount++; });
+  window.addEventListener('pointerup', function () { setFlag('drag', false); });
+  window.addEventListener('pointercancel', function () { setFlag('drag', false); setFlag('hover', false); });
+  (function tiltLoop() {
+    tilt.cx += (tilt.tx - tilt.cx) * 0.09;
+    tilt.cy += (tilt.ty - tilt.cy) * 0.09;
+    look.cx += (look.tx - look.cx) * 0.14;
+    look.cy += (look.ty - look.cy) * 0.14;
+    if (vm) {
+      var lx = vm.number('lookX'); if (lx) lx.value = look.cx;
+      var ly = vm.number('lookY'); if (ly) ly.value = look.cy;
+    }
+    canvas.style.transform = 'perspective(900px) rotateX(' + tilt.cx.toFixed(2) + 'deg) rotateY(' + tilt.cy.toFixed(2) + 'deg) scale(1.06)';
+    frameCount++;
+    var now = performance.now();
+    if (!fpsMark) fpsMark = now;
+    if (now - fpsMark >= 1000) { fps = Math.round(frameCount * 1000 / (now - fpsMark)); frameCount = 0; fpsMark = now; }
+    requestAnimationFrame(tiltLoop);
+  })();
+
+  try {
+    rive.RuntimeLoader.setWasmUrl('vendor/rive.wasm');
+    riveInst = new rive.Rive({
+      src: 'meddy.riv',
+      canvas: canvas,
+      artboard: 'Meddy',
+      stateMachine: 'Meddy Machine',
+      autoplay: true,
+      autoBind: true,
+      layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+      onLoad: function () {
+        riveInst.resizeDrawingSurfaceToCanvas();
+        vm = riveInst.viewModelInstance;
+        if (vm) {
+          setMood(currentMood, true, true);
+          setMouth(currentMouth);
+          setHand(currentHand);
+          writeHash();
+          setStatus('تحميل تمام. جرّب الأزرار أو الاختصارات (P لمزة · R تسجيل · D تشخيص)!');
+        } else {
+          setStatus('ما لقيت الـ View Model — تأكد من meddy.riv');
+        }
+      },
+      onLoadError: function (e) {
+        errorCount++; lastError = 'load';
+        setStatus('خطأ بالتحميل: ' + (e && e.data ? e.data : 'تأكد إنك تشغّل الصفحة عبر سيرفر محلي'));
+      }
+    });
+    window.addEventListener('resize', function () { if (riveInst) riveInst.resizeDrawingSurfaceToCanvas(); });
+  } catch (e) {
+    errorCount++; lastError = String(e && e.message || e);
+    setStatus('خطأ: ' + e.message);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<Rive version="1" kind="fragment">
+    <DataEnumCustom name="Mood" id="0:220">
+        <DataEnumValue key="neutral" value="Neutral" id="0:221"/>
+        <DataEnumValue key="happy" value="Happy" id="0:222"/>
+        <DataEnumValue key="thinking" value="Thinking" id="0:223"/>
+        <DataEnumValue key="listening" value="Listening" id="0:224"/>
+        <DataEnumValue key="speaking" value="Speaking" id="0:225"/>
+        <DataEnumValue key="empathetic" value="Empathetic" id="0:226"/>
+        <DataEnumValue key="sleepy" value="Sleepy" id="0:227"/>
+        <DataEnumValue key="surprised" value="Surprised" id="0:228"/>
+        <DataEnumValue key="laugh" value="Laugh" id="0:229"/>
+        <DataEnumValue key="playful" value="Playful" id="0:230"/>
+        <DataEnumValue key="sad" value="Sad" id="0:231"/>
+        <DataEnumValue key="angry" value="Angry" id="0:232"/>
+        <DataEnumValue key="bored" value="Bored" id="0:233"/>
+        <DataEnumValue key="shy" value="Shy" id="0:234"/>
+        <DataEnumValue key="verySleepy" value="Very Sleepy" id="0:600"/>
+        <DataEnumValue key="hungry" value="Hungry" id="0:601"/>
+        <DataEnumValue key="agree" value="Agree" id="0:602"/>
+        <DataEnumValue key="disagree" value="Disagree" id="0:603"/>
+    </DataEnumCustom>
+
+    <DataEnumCustom name="Mouth" id="0:240">
+        <DataEnumValue key="rest" value="Rest" id="0:241"/>
+        <DataEnumValue key="smileOpen" value="Smile Open" id="0:242"/>
+        <DataEnumValue key="laugh" value="Laugh" id="0:243"/>
+        <DataEnumValue key="aa" value="AA" id="0:244"/>
+        <DataEnumValue key="ee" value="EE" id="0:245"/>
+        <DataEnumValue key="oo" value="OO" id="0:246"/>
+        <DataEnumValue key="f" value="F" id="0:247"/>
+        <DataEnumValue key="v" value="V" id="0:248"/>
+        <DataEnumValue key="l" value="L" id="0:249"/>
+        <DataEnumValue key="ch" value="CH" id="0:250"/>
+        <DataEnumValue key="th" value="TH" id="0:251"/>
+        <DataEnumValue key="frown" value="Frown" id="0:252"/>
+        <DataEnumValue key="smallO" value="Small O" id="0:253"/>
+        <DataEnumValue key="smileD" value="Smile D" id="0:254"/>
+        <DataEnumValue key="tongueOut" value="Tongue Out" id="0:255"/>
+        <DataEnumValue key="tongueSide" value="Tongue Side" id="0:256"/>
+        <DataEnumValue key="teethGrit" value="Teeth Grit" id="0:257"/>
+        <DataEnumValue key="shySmile" value="Shy Smile" id="0:258"/>
+        <DataEnumValue key="flat" value="Flat" id="0:259"/>
+        <DataEnumValue key="wavy" value="Wavy" id="0:260"/>
+        <DataEnumValue key="bigO" value="Big O" id="0:261"/>
+        <DataEnumValue key="w" value="W" id="0:262"/>
+    </DataEnumCustom>
+
+    <DataEnumCustom name="Hand" id="0:263">
+        <DataEnumValue key="rest" value="Rest" id="0:264"/>
+        <DataEnumValue key="open" value="Open" id="0:265"/>
+        <DataEnumValue key="point" value="Point" id="0:266"/>
+        <DataEnumValue key="wave" value="Wave" id="0:267"/>
+    </DataEnumCustom>
+
+    <ViewModel defaultInstanceId="0:201" name="Meddy" id="0:200">
+        <ViewModelPropertyEnumCustom enumId="0:220" name="mood" id="0:202"/>
+        <ViewModelPropertyEnumCustom enumId="0:240" name="mouth" id="0:203"/>
+        <ViewModelPropertyTrigger name="poke" id="0:204"/>
+        <ViewModelPropertyNumber name="lookX" id="0:235"/>
+        <ViewModelPropertyNumber name="lookY" id="0:236"/>
+        <ViewModelPropertyNumber name="talk" id="0:237"/>
+        <ViewModelPropertyBoolean name="hover" id="0:238"/>
+        <ViewModelPropertyBoolean name="drag" id="0:239"/>
+        <ViewModelPropertyEnumCustom enumId="0:263" name="hand" id="0:205"/>
+        <ViewModelInstance exports="true" name="Default" id="0:201">
+            <ViewModelInstanceEnum propertyValue="0:221" viewModelPropertyId="0:202"/>
+            <ViewModelInstanceEnum propertyValue="0:241" viewModelPropertyId="0:203"/>
+            <ViewModelInstanceTrigger propertyValue="0" viewModelPropertyId="0:204"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:235"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:236"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:237"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:238"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:239"/>
+            <ViewModelInstanceEnum propertyValue="0:264" viewModelPropertyId="0:205"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>
