@@ -15,11 +15,7 @@ export default function PracticePanel({
   if (!subjects.length || !practiceSubject) return null;
   return (
     <section className="space-y-3">
-      <SectionHeader
-        icon={Zap}
-        title="تدريب حر وأنشطة"
-        description="بدون قلوب — اختر مادة ثم ابدأ."
-      />
+      <SectionHeader icon={Zap} title="تدريب حر وأنشطة" />
       <Panel className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <label className="flex min-w-0 flex-1 items-center gap-2">

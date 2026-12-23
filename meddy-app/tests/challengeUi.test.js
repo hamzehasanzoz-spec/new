@@ -17,6 +17,8 @@ test('تدرّب منسّق رفيع يوزّع اللوحات على مكوّن
   assert.match(src, /<SessionPlayer/);
   assert.match(src, /<ActivityPlayer/);
   assert.ok(src.split('\n').length < 170, 'الشاشة بقيت قصيرة');
+  assert.match(src, /secondary=\{reviewDue > 0\}/, 'زر واحد أساسي: التحدي ثانوي عند وجود مراجعة مستحقة');
+  assert.ok(src.indexOf('<ReviewTodayPanel') < src.indexOf('<DailyChallengePanel'), 'المراجعة أولاً ثم التحدي');
 });
 
 test('hook تدرّب يجمع الجلسات والمراجعة وإعادة المحاولة على الأخطاء', () => {
@@ -43,6 +45,7 @@ test('لوحة مراجعة اليوم تحتفظ بشرح الطابور وتو
   assert.match(src, /reviewQueue\.maturity\.mature/);
   assert.match(src, /aria-label="الأسئلة المستحقة خلال الأيام السبعة القادمة"/);
   assert.match(src, /switchTab\('bank'\)/);
+  assert.equal(/كلما تذكّرته طال الفاصل/.test(src), false, 'شرح الطابور مختصر');
 });
 
 test('تحديات المواد والتدريب الحر يحافظان على الحالات الفارغة والقيود', () => {
@@ -51,14 +54,17 @@ test('تحديات المواد والتدريب الحر يحافظان على 
   assert.match(subjects, /تفتح بعد إكمال الجلسات/);
   assert.match(subjects, /onStartChallenge\(subj\)/);
   assert.match(subjects, /<ShowMore/);
+  assert.equal(/أكمل الجلسات/.test(subjects), false, 'لا تكرار لحالة القفل داخل كل صف');
 
   const practice = read('src/features/challenge/PracticePanel.jsx');
   assert.match(practice, /disabled=\{!buildRapidActivity\(practiceSubject\)\}/);
   assert.match(practice, /disabled=\{!buildMatchActivity\(practiceSubject\)\}/);
+  assert.equal(/description=/.test(practice), false, 'لا وصف تحت عنوان التدريب الحر');
 
   const daily = read('src/features/challenge/DailyChallengePanel.jsx');
   assert.match(daily, /مرة واحدة يومياً · بدون قلوب/);
   assert.match(daily, /dailyDone\.xp/);
+  assert.match(daily, /secondary \? 'outline' : 'primary'/, 'التحدي يصبح ثانوياً عند وجود مراجعة');
 
   const weak = read('src/features/challenge/WeakSubjectsPanel.jsx');
   assert.match(weak, /if \(!weakSubjects\.length\) return null;/);

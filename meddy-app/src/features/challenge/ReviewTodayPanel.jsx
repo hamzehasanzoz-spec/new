@@ -28,7 +28,7 @@ export default function ReviewTodayPanel({ reviewDue, reviewQueue, onStartReview
             <p className="mt-1 text-sm text-content-muted">
               {reviewDue > 0
                 ? 'أسئلة أخطأت فيها سابقاً · بلا قلوب · XP مرة يومياً'
-                : 'عد غداً — أو راجع بنك أخطائك الآن.'}
+                : 'عد غداً أو راجع بنك الأخطاء.'}
             </p>
           </div>
         </div>
@@ -68,7 +68,7 @@ export default function ReviewTodayPanel({ reviewDue, reviewQueue, onStartReview
           </div>
 
           <p className="mt-2 text-[11px] leading-relaxed text-content-subtle">
-            لماذا هذه الأسئلة؟ كل سؤال تخطئ فيه يعود بعد 10 دقائق ثم يوماً فـ 3 و7 و16 و35 و70 يوماً — كلما تذكّرته طال الفاصل.
+            لماذا هذه الأسئلة؟ كل خطأ يعود بعد 10 دقائق ثم 1 و3 و7 و16 و35 و70 يوماً.
             {reviewQueue.nextDue !== null && reviewQueue.dueNow === 0 && (
               <>
                 {' '}القادمة بعد{' '}

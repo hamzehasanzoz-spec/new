@@ -4,7 +4,7 @@ import { Panel, Badge } from '../../components/ui/Page';
 import Button from '../../components/ui/Button';
 
 /** DailyChallengePanel — التحدي اليومي المختلط (مرة يومياً، بلا قلوب). */
-export default function DailyChallengePanel({ dailySession, dailyDone, onStartDaily }) {
+export default function DailyChallengePanel({ dailySession, dailyDone, onStartDaily, secondary = false }) {
   return (
     <Panel className="relative overflow-hidden p-5">
       <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
@@ -33,7 +33,7 @@ export default function DailyChallengePanel({ dailySession, dailyDone, onStartDa
           </div>
         </div>
         {!dailyDone && (
-          <Button variant="primary" size="sm" onClick={onStartDaily} disabled={!dailySession}>
+          <Button variant={secondary ? 'outline' : 'primary'} size="sm" onClick={onStartDaily} disabled={!dailySession}>
             <Play size={15} /> ابدأ التحدي
           </Button>
         )}

@@ -76,9 +76,14 @@ export default function ChallengeHub({ profile, session, switchTab }) {
         switchTab={switchTab}
       />
 
-      <WeakSubjectsPanel weakSubjects={weakSubjects} onStartFree={startFree} />
+      <DailyChallengePanel
+        dailySession={dailySession}
+        dailyDone={dailyDone}
+        onStartDaily={startDaily}
+        secondary={reviewDue > 0}
+      />
 
-      <DailyChallengePanel dailySession={dailySession} dailyDone={dailyDone} onStartDaily={startDaily} />
+      <WeakSubjectsPanel weakSubjects={weakSubjects} onStartFree={startFree} />
 
       <SubjectChallenges
         selectableTracks={selectableTracks}

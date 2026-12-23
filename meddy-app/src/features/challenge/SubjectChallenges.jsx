@@ -89,7 +89,6 @@ export default function SubjectChallenges({
                     </div>
                     <div className="mt-0.5 text-xs text-content-muted">
                       {st.passed}/{st.total} جلسة · {st.questions} سؤال
-                      {!st.allPassed && <span className="text-content-subtle"> · أكمل الجلسات</span>}
                     </div>
                   </div>
 
