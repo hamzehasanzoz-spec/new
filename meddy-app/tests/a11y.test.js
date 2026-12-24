@@ -231,6 +231,7 @@ test('ترتيب العناوين لا يقفز من h1 إلى h3 في الشا�
     'src/features/chat/RenameConversationDialog.jsx',
     'src/features/learn/Gamification.jsx',
     'src/features/admin/AdminOverview.jsx',
+    'src/features/admin/AdminFunnel.jsx',
     'src/features/admin/AdminStudents.jsx',
     'src/features/admin/AdminSubjects.jsx',
     'src/features/admin/AdminFiles.jsx',

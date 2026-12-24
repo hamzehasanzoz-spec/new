@@ -7,6 +7,7 @@
 //   2) طالب: تدرّب → التحدي اليومي → الإجابة على كل الأسئلة → شاشة النتيجة.
 //   3) مكتبة: فهرسة ملف TXT للمدرّب → ظهور البطاقة → الحذف من الفهرس.
 //   4) مدرّب: إرسال سؤال → استقبال بثّ SSE → عرض الإجابة والمصادر → حفظ المحادثة.
+//   5) إدارة: مدير → تبويب القمع → مؤشرات ومراحل → تغيير الفترة → حالة الفراغ.
 //
 // الاستخدام:
 //   npm run e2e            # يتطلب dist مبنياً + CHROME_PATH عند الحاجة
@@ -150,6 +151,9 @@ const mock = {
   ingestCalls: [],
   coachCalls: [],
   reports: [],
+  role: 'student',
+  analytics: [],
+  analyticsCalls: [],
   seq: 0,
 };
 
@@ -160,9 +164,59 @@ function resetMock() {
   mock.ingestCalls = [];
   mock.coachCalls = [];
   mock.reports = [];
+  mock.role = 'student';
+  mock.analytics = [];
+  mock.analyticsCalls = [];
   mock.seq = 0;
 }
 resetMock();
+
+/* ── أحداث قمع تجريبية للوحة الإدارة (تاريخ ثابت 2026-03-01 09:00 UTC) ─────── */
+const ANALYTICS_BASE = Date.UTC(2026, 2, 1, 9, 0, 0);
+function analyticsEvent(name, seconds, props = {}) {
+  return { n: name, p: props, t: ANALYTICS_BASE + seconds * 1000 };
+}
+function analyticsRow(id, sessionId, events) {
+  return {
+    id,
+    session_id: sessionId,
+    created_at: new Date(ANALYTICS_BASE).toISOString(),
+    events,
+  };
+}
+function analyticsMockRows() {
+  return [
+    analyticsRow(1, 'e2e-a', [
+      analyticsEvent('landing_view', 0),
+      analyticsEvent('auth_signup', 20, { confirmed_now: true }),
+      analyticsEvent('session_start', 40, { kind: 'normal' }),
+      analyticsEvent('session_complete', 120, { passed: true, score: 80 }),
+      analyticsEvent('streak', 120, { current: 1 }),
+    ]),
+    analyticsRow(2, 'e2e-b', [
+      analyticsEvent('landing_view', 0),
+      analyticsEvent('guest_trial_start', 15),
+      analyticsEvent('waitlist_join', 20, { year: '5' }),
+    ]),
+    analyticsRow(3, 'e2e-c', [
+      analyticsEvent('landing_view', 0),
+      analyticsEvent('auth_signup', 10, { confirmed_now: true }),
+      analyticsEvent('session_start', 30, { kind: 'daily' }),
+      analyticsEvent('session_complete', 90, { passed: true, score: 90 }),
+      analyticsEvent('streak', 90, { current: 3 }),
+      analyticsEvent('exam_start', 100, { total: 10 }),
+      analyticsEvent('hearts_purchase', 110, { ok: true }),
+    ]),
+    analyticsRow(4, 'e2e-d', [
+      analyticsEvent('auth_login', 0),
+      analyticsEvent('session_start', 10, { kind: 'review' }),
+      analyticsEvent('session_complete', 80, { passed: true, score: 95 }),
+      analyticsEvent('streak', 80, { current: 7 }),
+      analyticsEvent('review_start', 90, { size: 5 }),
+      analyticsEvent('exam_complete', 95, { score: 80 }),
+    ]),
+  ];
+}
 
 function parseJson(raw) {
   if (typeof raw !== 'string' || !raw) return null;
@@ -317,8 +371,22 @@ function handlePaused({ requestId, request }) {
 
   /* Supabase REST */
   if (url.includes('/rest/v1/profiles')) {
-    if (method === 'GET') json(200, PROFILE);
-    else empty(204);
+    if (method === 'GET') {
+      const idParam = new URL(url).searchParams.get('id') || '';
+      const profile = { ...PROFILE, role: mock.role };
+      json(200, idParam.startsWith('eq.') ? profile : [profile]);
+    } else {
+      empty(204);
+    }
+    return;
+  }
+  if (url.includes('/rest/v1/analytics_events')) {
+    if (method === 'GET') {
+      mock.analyticsCalls.push(url);
+      json(200, mock.analytics);
+    } else {
+      empty(204);
+    }
     return;
   }
   if (url.includes('/rest/v1/documents')) {
@@ -743,6 +811,73 @@ async function journeyCoachChat() {
   assert(mock.conversations.length === 1, 'لا محادثة جديدة للمتابعة');
 }
 
+async function journeyAdminFunnel() {
+  resetMock();
+  mock.role = 'admin';
+  mock.analytics = analyticsMockRows();
+  await loggedIn('admin');
+  await waitFor(
+    `!!document.querySelector('[role="tablist"][aria-label="أقسام لوحة الإدارة"]')`,
+    'تبويبات لوحة الإدارة',
+  );
+
+  assert(await clickByText('القمع', { exact: true, root: '[role="tablist"]' }), 'فتح تبويب القمع');
+  await waitFor(
+    `document.body.innerText.includes('قمع المنتج') && document.body.innerText.includes('زمن أول سؤال (TTFQ)')`,
+    'لوحة قمع المنتج',
+  );
+  await waitFor(
+    `document.body.innerText.includes('30 ث') && document.body.innerText.includes('66.7%')`,
+    'أرقام القمع المحسوبة',
+  );
+
+  const state = await evaluate(`(() => {
+    const main = document.querySelector('main');
+    const text = main.innerText;
+    const pressed = [...main.querySelectorAll('[role="group"][aria-label="فترة القياس"] button')].map((b) => ({
+      text: (b.textContent || '').trim(),
+      pressed: b.getAttribute('aria-pressed'),
+    }));
+    return {
+      stages: ['زيارة', 'تسجيل', 'أول جلسة', 'أول نجاح', 'إشارات مساندة', 'تجربة الضيف', 'قائمة الانتظار']
+        .filter((label) => text.includes(label)),
+      goalsMet: (text.match(/يحقق الهدف/g) || []).length,
+      hasMethod: text.includes('المنهجية:') && text.includes('sessionStorage'),
+      pressed,
+    };
+  })()`);
+  assert(state.stages.length === 7, 'المراحل والإشارات المساندة ظاهرة');
+  assert(state.goalsMet === 3, 'الأهداف الثلاثة تتحقق من البيانات التجريبية');
+  assert(state.hasMethod, 'المنهجية موضحة');
+  const active = state.pressed.find((b) => b.pressed === 'true');
+  assert(active && active.text === 'آخر 30 يوماً', 'الفترة الافتراضية 30 يوماً');
+
+  assert(mock.analyticsCalls.length >= 1, 'طلب قراءة analytics_events');
+  const firstUrl = new URL(mock.analyticsCalls[0]);
+  assert(firstUrl.pathname.endsWith('/rest/v1/analytics_events'), 'القراءة من جدول analytics_events');
+  assert((firstUrl.searchParams.get('created_at') || '').startsWith('gte.'), 'تصفية الفترة على الخادم');
+
+  // تبديل الفترة إلى 7 أيام يعيد الجلب من الخادم.
+  const before = mock.analyticsCalls.length;
+  assert(await clickByText('آخر 7 أيام', { exact: true }), 'اختيار فترة 7 أيام');
+  for (let i = 0; i < 40 && mock.analyticsCalls.length === before; i += 1) await sleep(100);
+  assert(mock.analyticsCalls.length > before, 'إعادة الجلب عند تغيير الفترة');
+  await waitFor(
+    `document.querySelector('[role="group"][aria-label="فترة القياس"] button[aria-pressed="true"]')?.textContent.includes('آخر 7 أيام')`,
+    'تحديث الزر النشط للفترة',
+  );
+
+  // عند غياب الأحداث تظهر حالة فراغ واضحة بدل أرقام مضللة.
+  mock.analytics = [];
+  const beforeEmpty = mock.analyticsCalls.length;
+  assert(await clickByText('آخر 90 يوماً', { exact: true }), 'اختيار فترة 90 يوماً');
+  for (let i = 0; i < 40 && mock.analyticsCalls.length === beforeEmpty; i += 1) await sleep(100);
+  await waitFor(
+    `document.body.innerText.includes('لا توجد أحداث قياس في هذه الفترة بعد.')`,
+    'حالة الفراغ في قمع المنتج',
+  );
+}
+
 /* ── المشغّل والتقرير ─────────────────────────────────────────────────────── */
 const report = { generatedAt: new Date().toISOString(), journeys: [] };
 
@@ -770,6 +905,7 @@ try {
   await runJourney('daily-challenge', journeyDailyChallenge);
   await runJourney('library-indexing', journeyLibraryIndexing);
   await runJourney('coach-chat', journeyCoachChat);
+  await runJourney('admin-funnel', journeyAdminFunnel);
 
   const passed = report.journeys.filter((j) => j.ok).length;
   report.summary = { journeys: report.journeys.length, passed };

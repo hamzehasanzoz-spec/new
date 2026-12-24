@@ -10,7 +10,7 @@ const read = (rel) => safeRead(join(root, rel));
 test('لوحة الإدارة منسّق رفيع يوزّع التبويبات على وحدات مستقلة', () => {
   const src = read('src/components/AdminDashboard.jsx');
   assert.equal(src.includes("from '../lib/supabase'"), false, 'لا جلب مباشر داخل الشاشة');
-  for (const mod of ['AdminOverview', 'AdminStudents', 'AdminSubjects', 'AdminFiles', 'AdminProfessors', 'AdminReview']) {
+  for (const mod of ['AdminOverview', 'AdminFunnel', 'AdminStudents', 'AdminSubjects', 'AdminFiles', 'AdminProfessors', 'AdminReview']) {
     assert.match(src, new RegExp(`<${mod}\\b`), `يستخدم ${mod}`);
   }
   assert.match(src, /useAdminData/);

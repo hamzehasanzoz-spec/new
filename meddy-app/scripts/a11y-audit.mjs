@@ -120,6 +120,34 @@ async function cleanup() {
 }
 
 const report = { generatedAt: new Date().toISOString(), screens: [] };
+let auditRole = 'student';
+
+const ANALYTICS_BASE = Date.UTC(2026, 2, 1, 9, 0, 0);
+const auditEvent = (n, seconds, p = {}) => ({ n, p, t: ANALYTICS_BASE + seconds * 1000 });
+const ANALYTICS_MOCK = [
+  {
+    id: 1,
+    session_id: 'audit-a',
+    created_at: new Date(ANALYTICS_BASE).toISOString(),
+    events: [
+      auditEvent('landing_view', 0),
+      auditEvent('auth_signup', 20, { confirmed_now: true }),
+      auditEvent('session_start', 40, { kind: 'normal' }),
+      auditEvent('session_complete', 120, { passed: true, score: 80 }),
+      auditEvent('streak', 120, { current: 2 }),
+    ],
+  },
+  {
+    id: 2,
+    session_id: 'audit-b',
+    created_at: new Date(ANALYTICS_BASE).toISOString(),
+    events: [
+      auditEvent('landing_view', 0),
+      auditEvent('guest_trial_start', 15),
+      auditEvent('waitlist_join', 20, { year: '5' }),
+    ],
+  },
+];
 
 try {
   let targets = [];
@@ -159,15 +187,19 @@ try {
         })),
       };
     } else if (url.includes('/rest/v1/profiles')) {
-      body = {
+      const profile = {
         id: '00000000-0000-0000-0000-000000000001',
         full_name: 'طالب تجريبي',
         faculty_slug: 'medicine',
         year: '5',
         target_subjects: ['Cardiology', 'Anatomy'],
-        role: 'student',
+        role: auditRole,
         questionnaire_completed: true,
       };
+      const idParam = new URL(url).searchParams.get('id') || '';
+      body = idParam.startsWith('eq.') ? profile : [profile];
+    } else if (url.includes('/rest/v1/analytics_events')) {
+      body = ANALYTICS_MOCK;
     } else if (url.includes('/rest/v1/documents')) {
       body = [{
         id: '00000000-0000-0000-0000-0000000000d1',
@@ -489,6 +521,20 @@ try {
   await audit('dashboard-desktop-light');
   await loggedIn('dashboard', 'dark');
   await audit('dashboard-desktop-dark', { dark: true });
+
+  // 10) لوحة الإدارة — قمع المنتج (جوال، فاتح)
+  await setViewport(390, 844, true);
+  auditRole = 'admin';
+  await loggedIn('admin', 'light');
+  await waitFor(`!!document.querySelector('[role="tablist"][aria-label="أقسام لوحة الإدارة"]')`, 'تبويبات لوحة الإدارة');
+  if (await clickByText('القمع')) {
+    await waitFor(`document.body.innerText.includes('قمع المنتج') && document.body.innerText.includes('زمن أول سؤال (TTFQ)') && document.body.innerText.includes('يحقق الهدف') && document.body.innerText.includes('إشارات مساندة')`, 'قمع المنتج');
+    await settle(300);
+    await audit('admin-funnel-mobile-light');
+  } else {
+    console.log('skip admin-funnel-mobile-light — لم يُعثر على تبويب القمع');
+  }
+  auditRole = 'student';
 
   const totalViolations = report.screens.reduce((n, s) => n + s.violations.length, 0);
   const totalNodes = report.screens.reduce((n, s) => n + s.violations.reduce((m, v) => m + v.nodes.length, 0), 0);

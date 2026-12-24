@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   LayoutGrid, Users, BarChart3, BookOpen, FolderOpen, FileText,
-  GraduationCap, ShieldAlert, Inbox, RefreshCw,
+  GraduationCap, ShieldAlert, Inbox, RefreshCw, Filter,
 } from 'lucide-react';
 import { Page, PageHeader } from './ui/Page';
 import Button from './ui/Button';
@@ -10,6 +10,7 @@ import CoverageDashboard from '../features/admin/CoverageDashboard';
 import FilesLibrary from '../features/admin/FilesLibrary';
 import useAdminData from '../features/admin/useAdminData';
 import AdminOverview from '../features/admin/AdminOverview';
+import AdminFunnel from '../features/admin/AdminFunnel';
 import AdminStudents from '../features/admin/AdminStudents';
 import AdminSubjects from '../features/admin/AdminSubjects';
 import AdminFiles from '../features/admin/AdminFiles';
@@ -21,6 +22,7 @@ import {
 
 const TABS = [
   { id: 'overview', label: 'النظرة العامة', icon: LayoutGrid },
+  { id: 'funnel', label: 'القمع', icon: Filter },
   { id: 'coverage', label: 'التغطية', icon: BarChart3 },
   { id: 'students', label: 'الطلاب', icon: Users },
   { id: 'subjects', label: 'المواد', icon: BookOpen },
@@ -83,7 +85,7 @@ export default function AdminDashboard() {
         icon={ShieldAlert}
         eyebrow="الإدارة"
         title="لوحة الإدارة"
-        description="إدارة الطلاب والمواد والمكتبة وطلبات التدقيق."
+        description="إدارة الطلاب والمواد والمكتبة وقمع المنتج وطلبات التدقيق."
       />
 
       <span role="status" aria-live="polite" className="sr-only">
@@ -142,6 +144,8 @@ export default function AdminDashboard() {
         {activeTab === 'overview' && (
           <AdminOverview stats={admin.stats} waitlist={admin.waitlist} />
         )}
+
+        {activeTab === 'funnel' && <AdminFunnel />}
 
         {activeTab === 'coverage' && <CoverageDashboard />}
 

@@ -29,10 +29,11 @@ test('سكربت الرحلات حتمي: تاريخ ووقت ثابتان، Chr
   assert.match(script, /rmSync\(profileDir, \{ recursive: true, force: true \}\)/, 'تنظيف ملف التعريف');
 });
 
-test('الرحلات الحرجة الأربع مغطاة وتتحقق من التوكن والمخرجات', () => {
-  for (const name of ['guest-to-auth', 'daily-challenge', 'library-indexing', 'coach-chat']) {
+test('الرحلات الحرجة الخمس مغطاة وتتحقق من التوكن والمخرجات', () => {
+  for (const name of ['guest-to-auth', 'daily-challenge', 'library-indexing', 'coach-chat', 'admin-funnel']) {
     assert.ok(script.includes(`'${name}'`), `الرحلة ${name}`);
   }
+  assert.match(script, /analytics_events/, 'محاكاة قراءة جدول القياس للوحة الإدارة');
   assert.match(script, /Bearer \$\{FAKE_TOKEN\}/, 'إرسال توكن الجلسة');
   assert.match(script, /json\(401,/, 'رفض الطلبات بلا توكن صحيح');
   assert.match(script, /e2e-report\.json/, 'تقرير E2E');
