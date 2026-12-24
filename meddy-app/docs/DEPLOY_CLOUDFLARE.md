@@ -11,7 +11,7 @@ meddy-app/
   functions/api/*.js     ← دوال Pages: chat / langgraph / generate-quiz / analytics / health
   server/*.js            ← منطق مشترك يعمل على Workers وNode (بلا Buffer أو process.env)
   public/_routes.json    ← يحصر الدوال في /api/* فقط
-  public/_headers        ← سياسة الكاش
+  public/_headers        ← سياسة الكاش + رؤوس الأمان (CSP، HSTS، Permissions-Policy…)
   wrangler.toml          ← اسم المشروع ومجلد الإخراج
 ```
 
@@ -74,6 +74,12 @@ curl -s https://meddy-buddy.pages.dev/api/health
 - `supabase: false` ⇒ `VITE_SUPABASE_URL` غير موجودة.
 - `rateLimit: "memory"` ⇒ العدّاد لكل نسخة على حدة؛ انظر «حدود الطلبات» أدناه.
 - 404 على `/api/health` ⇒ الدوال لم تُنشر (تحقق من `functions/` و`_routes.json`).
+
+**ملاحظة CSP:** سياسة المحتوى في `public/_headers` تسمح بالاتصال بـ Supabase
+(`https://*.supabase.co` و`wss://*.supabase.co`) وبالموقع نفسه فقط. إذا أضفت نطاق
+Supabase مخصصاً أو غيّرت `VITE_ANALYTICS_ENDPOINT` إلى نطاق خارجي فأضف أصله إلى
+`connect-src`. بصمة `script-src` تطابق السكربت المضمّن في `index.html`، واختبار
+`tests/securityHeaders.test.js` يفشل تلقائياً إن تغيّر السكربت دون تحديث البصمة.
 
 ## حدود الطلبات (حماية التكلفة)
 

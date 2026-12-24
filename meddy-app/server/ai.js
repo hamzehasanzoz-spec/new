@@ -32,6 +32,7 @@ export function json(data, status = 200, headers = {}) {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
       ...headers,
     },
   });
@@ -85,6 +86,7 @@ function streamHeaders(provider, model, extra = {}) {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
     'X-Accel-Buffering': 'no',
+    'X-Content-Type-Options': 'nosniff',
     'X-Provider': provider,
     'X-Model': model,
     ...extra,

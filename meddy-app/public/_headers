@@ -2,6 +2,18 @@
 # الملفات ذات البصمة (hash) في اسم الملف لا تتغيّر أبداً، فتُخزَّن سنة كاملة.
 # sw.js وmanifest وindex.html تبقى قابلة للتحقق كي تصل التحديثات فوراً.
 
+/* رؤوس الأمان لكل المسارات (Cloudflare Pages تدمجها مع قواعد الكاش الأخص)
+   بصمة script-src هي sha256 للسكربت المضمّن في index.html (تهيئة السمة وتقليل الحركة).
+   أي تعديل على ذلك السكربت يتطلّب تحديث البصمة — اختبار securityHeaders يكتشف الفرق. */
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-k1EAmoWrPMaVvv/RMKzRTQCvua565Zoi+gXVVsx/2GU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
