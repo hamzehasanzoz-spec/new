@@ -58,6 +58,8 @@ export default function ChatCoach({ session, profile, addToast }) {
 
         <ChatMessages
           messages={chat.messages}
+          followUps={chat.followUps}
+          onSuggestion={chat.sendSuggestion}
           loading={chat.loading}
           chatError={chat.chatError}
           pending={chat.pending}

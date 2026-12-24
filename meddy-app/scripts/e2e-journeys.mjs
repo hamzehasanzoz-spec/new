@@ -685,6 +685,23 @@ async function journeyCoachChat() {
   for (let i = 0; i < 40 && !((await saved('user')) && (await saved('assistant'))); i += 1) await sleep(100);
   assert(mock.conversations.length >= 1, 'إنشاء المحادثة');
   assert(await saved('user') && await saved('assistant'), 'حفظ رسالتي المستخدم والمدرّب');
+
+  // اقتراح متابعة محلي يُرسل سؤالاً ثانياً في المحادثة نفسها بلا توليد إضافي.
+  await waitFor(
+    `!!document.querySelector('[role="group"][aria-label="أسئلة متابعة مقترحة"]')`,
+    'ظهور اقتراحات المتابعة بعد الإجابة',
+  );
+  assert(
+    await clickByText('لخّص لي أهم النقاط من الملف', { exact: true, root: '[role="group"][aria-label="أسئلة متابعة مقترحة"]' }),
+    'النقر على اقتراح المتابعة',
+  );
+  for (let i = 0; i < 50 && mock.coachCalls.length < 2; i += 1) await sleep(100);
+  const second = mock.coachCalls[1];
+  assert(second && second.body.query === 'لخّص لي أهم النقاط من الملف', 'إرسال نص الاقتراح كسؤال متابعة');
+  const savedFollowUp = async () => mock.messages.some((m) => m.role === 'user' && m.content === 'لخّص لي أهم النقاط من الملف');
+  for (let i = 0; i < 40 && !(await savedFollowUp()); i += 1) await sleep(100);
+  assert(await savedFollowUp(), 'حفظ سؤال المتابعة في المحادثة نفسها');
+  assert(mock.conversations.length === 1, 'لا محادثة جديدة للمتابعة');
 }
 
 /* ── المشغّل والتقرير ─────────────────────────────────────────────────────── */

@@ -7,6 +7,7 @@ import { coachMascotAPI } from '../../lib/mascotApi';
 import { consumeAskCoach } from '../../lib/askCoach';
 import { friendlyError, friendlyAction } from '../../lib/friendlyError';
 import { buildConversationHistory, buildStudentContext, consumeCoachStream } from '../../lib/coachStream';
+import { buildFollowUps } from './followUps';
 
 const GREETING = 'مرحباً بك. أنا مساعدك الطبي الذكي. كيف يمكنني مساعدتك اليوم؟';
 const NEW_CHAT_GREETING = 'محادثة جديدة. كيف يمكنني مساعدتك؟';
@@ -224,8 +225,8 @@ export default function useChatCoach({ session, profile, addToast }) {
     }
   };
 
-  const sendMessage = async () => {
-    const text = input.trim();
+  const sendText = async (raw) => {
+    const text = (raw || '').trim();
     if (!text || loading) return;
 
     setInput('');
@@ -260,6 +261,9 @@ export default function useChatCoach({ session, profile, addToast }) {
     await requestAnswer(text, currentConvId, history);
   };
 
+  const sendMessage = () => sendText(input);
+  const sendSuggestion = (text) => sendText(text);
+
   /** إعادة المحاولة تعيد الطلب الأخير فقط؛ الرسالة محفوظة مرة واحدة. */
   const retryLast = () => {
     if (!pending || loading) return;
@@ -289,8 +293,16 @@ export default function useChatCoach({ session, profile, addToast }) {
     setIsUserTyping(false);
   };
 
+  // اقتراحات المتابعة تظهر بعد اكتمال رد حقيقي (لا ترحيب) وبلا خطأ أو انتظار.
+  const lastMessage = messages[messages.length - 1];
+  const followUps = !loading && !chatError && lastMessage?.role === 'assistant'
+    && !GREETING_TEXTS.includes(lastMessage.content)
+    ? buildFollowUps(lastMessage)
+    : [];
+
   return {
     messages,
+    followUps,
     input,
     setInput,
     loading,
@@ -309,6 +321,7 @@ export default function useChatCoach({ session, profile, addToast }) {
     handleNewChat,
     handleSelectConversation,
     sendMessage,
+    sendSuggestion,
     retryLast,
     handleDeleteConversation,
   };

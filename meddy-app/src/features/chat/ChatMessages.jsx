@@ -52,7 +52,9 @@ function AnswerSources({ mode, sources }) {
 }
 
 /** ChatMessages — نافذة الرسائل: تمرير داخلي فقط، خطأ قابل لإعادة المحاولة، وحالة كتابة. */
-export default function ChatMessages({ messages, loading, chatError, pending, retryLast, isInitialLoading }) {
+export default function ChatMessages({
+  messages, loading, chatError, pending, retryLast, isInitialLoading, followUps = [], onSuggestion,
+}) {
   const messagesRef = useRef(null);
 
   // نمرّر نافذة الرسائل نفسها فقط؛ scrollIntoView كان يحرّك الصفحة كلها
@@ -122,6 +124,21 @@ export default function ChatMessages({ messages, loading, chatError, pending, re
             </div>
           );
         })}
+
+        {followUps.length > 0 && onSuggestion && (
+          <div role="group" aria-label="أسئلة متابعة مقترحة" className="ms-11 flex flex-wrap gap-2">
+            {followUps.map((text) => (
+              <button
+                key={text}
+                type="button"
+                onClick={() => onSuggestion(text)}
+                className="rounded-full border border-brand/20 bg-brand/5 px-3 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        )}
 
         {isInitialLoading && messages.length <= 1 && (
           <div className="flex h-full items-center justify-center">
