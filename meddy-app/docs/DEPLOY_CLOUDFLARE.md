@@ -8,7 +8,7 @@
 ```
 meddy-app/
   dist/                  ← ناتج Vite (يُرفع كما هو)
-  functions/api/*.js     ← دوال Pages: langgraph / generate-quiz / analytics / health
+  functions/api/*.js     ← دوال Pages: langgraph / generate-quiz / ingest-document / analytics / health
   server/*.js            ← منطق مشترك يعمل على Workers وNode (بلا Buffer أو process.env)
   public/_routes.json    ← يحصر الدوال في /api/* فقط
   public/_headers        ← سياسة الكاش + رؤوس الأمان (CSP، HSTS، Permissions-Policy…)
@@ -17,6 +17,25 @@ meddy-app/
 
 لماذا `_routes.json` مهم: بعد إضافة أي دالة، تُشغَّل الدالة على *كل* طلب ما لم تُستثنَ المسارات.
 `include: ["/api/*"]` يعني أن ملفات التطبيق الثابتة تُخدم مجاناً وبلا حدود، ولا تستهلك حصة الدوال.
+
+## قاعدة البيانات (Supabase)
+
+نفّذ ملفات SQL بالترتيب من SQL Editor:
+
+1. `supabase-learn.sql` — التقدّم والتحفيز.
+2. `supabase-phase-e.sql` — الأسئلة والملفات والتغطية.
+3. `supabase-chat-files.sql` — المحادثات والرسائل وجداول `documents`/`document_chunks`
+   مع pgvector (بعد `profiles`)، وسياسات RLS، ودالة `match_document_chunks`.
+4. `supabase-srs.sql` ثم `supabase-push.sql` ثم `supabase-analytics.sql` حسب الحاجة.
+
+**فهرسة ملفات الطلاب (RAG):** نقطة `POST /api/ingest-document` تستقبل
+`Authorization: Bearer <access_token>` وجسم JSON:
+`{ filename, title?, mimeType?, sizeBytes?, text }`. يُستخرج نص PDF في المتصفح
+عبر `src/lib/fileExtractor.js` ثم يُرسل النص (حد 80,000 حرف، 120 مقتطفاً كحد أقصى).
+الخادم يفكّك النص، يولّد تمثيلات `jina-embeddings-v3` بدفعات، ويحفظ المستند
+بحالة `pending` والمقتطفات بتوكن المستخدم نفسه (RLS) بلا service role. يتطلب
+`JINA_API_KEY` و`VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`، ويخضع للسقف اليومي
+المشترك وحدّ 10 عمليات فهرسة في الساعة لكل مستخدم.
 
 ## المتغيّرات المطلوبة
 
@@ -97,6 +116,7 @@ Supabase أو غياب إعداد التحقق يعيد **503** (فشل مغلق
 |---|---|---|---|
 | `/api/langgraph` | 20 | 10 دقائق | معرّف المستخدم |
 | `/api/generate-quiz` | 8 | 15 دقيقة | معرّف المستخدم |
+| `/api/ingest-document` | 10 | ساعة | معرّف المستخدم |
 
 عند التجاوز يعود **429** مع `Retry-After` ورسالة عربية، ولا يصل الطلب إلى المزوّد.
 عنوان IP لا يُخزَّن: يُحوَّل إلى بصمة SHA-256 قبل استخدامه مفتاحاً.
@@ -146,5 +166,5 @@ Pages → Deployments → اختر نشراً ناجحاً سابقاً → **Ro
 - **إرسال Web Push**: يحتاج مفاتيح VAPID وحزمة توقيع؛ سيعود كدالة مجدولة عند تفعيله.
   منطق التوقيت موجود ومُختبر في `server/pushTime.js`.
 - **Cron التذكير**: Cloudflare Workers Cron متاح، لكنه يحتاج حساباً مربوطاً بالدوال.
-- **التوليد من ملفات PDF**: مسار RAG يعمل عبر `JINA_API_KEY` + `match_document_chunks` في Supabase،
-  ويُختبر بعد ربط مشروع Supabase حقيقي.
+- **التوليد من ملفات PDF**: مسار RAG مكتمل برمجياً عبر `/api/ingest-document` و`match_document_chunks`
+  في Supabase، ويحتاج مشروع Supabase حقيقي ومفتاح `JINA_API_KEY` للتشغيل الفعلي.

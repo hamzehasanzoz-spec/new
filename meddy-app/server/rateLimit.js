@@ -13,6 +13,7 @@ import { json } from './ai.js';
 export const RATE_PRESETS = {
   coach: { limit: 20, windowSec: 600, label: 'المدرّب' },
   quiz: { limit: 8, windowSec: 900, label: 'توليد الأسئلة' },
+  ingest: { limit: 10, windowSec: 3600, label: 'فهرسة الملفات' },
 };
 
 /** سقف التكلفة اليومي المشترك لكل مسارات الذكاء الاصطناعي (نافذة UTC). */

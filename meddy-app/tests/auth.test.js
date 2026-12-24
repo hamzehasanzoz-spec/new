@@ -157,7 +157,7 @@ test('فك التوكن بلا تحقق أُزيل من الخادم والوا�
 });
 
 test('كل ملفات الخادم تخلو من Buffer وprocess.env (توافق Workers)', () => {
-  for (const rel of ['server/auth.js', 'server/ai.js', 'server/rateLimit.js']) {
+  for (const rel of ['server/auth.js', 'server/ai.js', 'server/rateLimit.js', 'server/ingest.js']) {
     const src = read(rel);
     assert.doesNotMatch(src, /\bBuffer\./, rel);
     assert.doesNotMatch(src, /process\.env/, rel);
