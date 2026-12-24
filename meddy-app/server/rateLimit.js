@@ -9,10 +9,9 @@
 //  - أي خطأ في KV لا يمنع الطالب (fail-open): الحد أمان تكلفة لا بوابة دخول.
 import { json } from './ai.js';
 
-/** حدود واقعية: التوليد أغلى من الدردشة، والمدرب متوسط. */
+/** حدود واقعية: التوليد أغلى من الدردشة، والمدرب متوسط. المسارات كلها موثّقة. */
 export const RATE_PRESETS = {
-  chat: { limit: 40, windowSec: 600, label: 'الدردشة' },
-  coach: { limit: 20, windowSec: 600, label: 'المدرب' },
+  coach: { limit: 20, windowSec: 600, label: 'المدرّب' },
   quiz: { limit: 8, windowSec: 900, label: 'توليد الأسئلة' },
 };
 
@@ -140,7 +139,7 @@ export function rateLimitedResponse(result, message = 'الطلبات كثيرة
  * preset اسم من RATE_PRESETS أو { limit, windowSec } مخصّص.
  */
 export async function enforceRateLimit({
-  request, env, userId, preset = 'chat', now = Date.now(),
+  request, env, userId, preset, now = Date.now(),
 }) {
   const config = typeof preset === 'string' ? RATE_PRESETS[preset] : preset;
   if (!config || !Number.isFinite(config.limit) || !Number.isFinite(config.windowSec)) return null;

@@ -11,7 +11,6 @@ import {
   resetRateLimits,
   RATE_PRESETS,
 } from '../server/rateLimit.js';
-import { onRequestPost as chatPost } from '../functions/api/chat.js';
 import { onRequestPost as coachPost } from '../functions/api/langgraph.js';
 import { onRequestPost as quizPost } from '../functions/api/generate-quiz.js';
 import { onRequestGet as healthGet } from '../functions/api/health.js';
@@ -128,8 +127,11 @@ test('الهوية تفضّل المستخدم على IP وتُخزّن بصمة
 test('عدّاد مجهول بلا IP يتشارك مفتاح anon', async () => {
   resetRateLimits();
   const request = new Request(BASE);
-  const first = await enforceRateLimit({ request, env: {}, preset: 'chat', now: NOW });
+  const preset = { limit: 1, windowSec: 60 };
+  const first = await enforceRateLimit({ request, env: {}, preset, now: NOW });
   assert.equal(first, null);
+  const second = await enforceRateLimit({ request, env: {}, preset, now: NOW });
+  assert.equal(second.status, 429);
 });
 
 /* ── البوابة ──────────────────────────────────────────────────────────────── */
@@ -156,35 +158,6 @@ test('البوابة تتجاهل إعداداً غير صالح بدل تعطي
 });
 
 /* ── التكامل مع الدوال ────────────────────────────────────────────────────── */
-test('الدردشة ترفض الطلب رقم 41 من نفس العنوان', async () => {
-  resetRateLimits();
-  const headers = { 'cf-connecting-ip': '198.51.100.77' };
-  let calls = 0;
-
-  await withFetch(
-    async () => {
-      calls += 1;
-      return new Response('data: ok\n\n', { status: 200 });
-    },
-    async () => {
-      for (let i = 0; i < RATE_PRESETS.chat.limit; i += 1) {
-        const response = await chatPost({
-          request: post('/api/chat', { messages: [{ role: 'user', content: 'س' }] }, headers),
-          env: { GROQ_API_KEYS: 'key' },
-        });
-        assert.equal(response.status, 200, `الطلب ${i + 1}`);
-      }
-
-      const blocked = await chatPost({
-        request: post('/api/chat', { messages: [{ role: 'user', content: 'س' }] }, headers),
-        env: { GROQ_API_KEYS: 'key' },
-      });
-      assert.equal(blocked.status, 429);
-      assert.equal(calls, RATE_PRESETS.chat.limit, 'الطلب المرفوض لم يصل إلى المزوّد');
-    },
-  );
-});
-
 test('توليد الأسئلة يرفض الطلب التاسع لنفس المستخدم', async () => {
   resetRateLimits();
   const token = fakeToken({ sub: 'user-quiz' });

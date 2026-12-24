@@ -69,9 +69,8 @@ test('لا حزم خادم ثقيلة عادت إلى الحزم (كانت تُ�
   }
 });
 
-test('دوال Pages الخمس موجودة وتصدّر معالجاً بالطريقة الصحيحة', () => {
+test('دوال Pages الأربع موجودة وتصدّر معالجاً بالطريقة الصحيحة', () => {
   const expected = {
-    chat: 'onRequestPost',
     langgraph: 'onRequestPost',
     'generate-quiz': 'onRequestPost',
     analytics: 'onRequestPost',
@@ -82,6 +81,14 @@ test('دوال Pages الخمس موجودة وتصدّر معالجاً بال�
     assert.ok(existsSync(path), `missing functions/api/${name}.js`);
     const source = readFileSync(path, 'utf8');
     assert.match(source, new RegExp(`export (async )?function ${handler}`), `${name} لا يصدّر ${handler}`);
+  }
+});
+
+test('لا مسار ذكاء اصطناعي عام بلا توثيق (chat القديم أُزيل)', () => {
+  assert.equal(existsSync(join(root, 'functions/api/chat.js')), false);
+  for (const name of ['langgraph', 'generate-quiz']) {
+    const source = readFileSync(join(root, 'functions/api', `${name}.js`), 'utf8');
+    assert.match(source, /verifyAccessToken/, `${name} يجب أن يتحقق من الجلسة`);
   }
 });
 

@@ -4,12 +4,6 @@
 // فلا حاجة إلى Buffer أو إلى أي حزمة خادم ثقيلة. المفاتيح تُقرأ من بيئة الصفحة (context.env)
 // ولا تصل إلى المتصفح أبداً.
 
-export const GROUNDING_INSTRUCTIONS = `
-تنبيه هام: أنت مساعد ذكاء اصطناعي طبي. يجب أن تعتمد فقط على المقتطفات السياقية المرفقة.
-إذا لم تجد الإجابة داخل المقتطفات، يجب أن تقول صراحةً: "أنا آسف، لا أعرف."
-لا تستخدم معرفتك العامة أو افتراضاتك الشخصية.
-`;
-
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const JINA_EMBEDDINGS_URL = 'https://api.jina.ai/v1/embeddings';

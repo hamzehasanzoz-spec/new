@@ -8,7 +8,7 @@
 ```
 meddy-app/
   dist/                  ← ناتج Vite (يُرفع كما هو)
-  functions/api/*.js     ← دوال Pages: chat / langgraph / generate-quiz / analytics / health
+  functions/api/*.js     ← دوال Pages: langgraph / generate-quiz / analytics / health
   server/*.js            ← منطق مشترك يعمل على Workers وNode (بلا Buffer أو process.env)
   public/_routes.json    ← يحصر الدوال في /api/* فقط
   public/_headers        ← سياسة الكاش + رؤوس الأمان (CSP، HSTS، Permissions-Policy…)
@@ -88,13 +88,13 @@ Supabase مخصصاً أو غيّرت `VITE_ANALYTICS_ENDPOINT` إلى نطاق 
 `Authorization: Bearer <access_token>` لدى Supabase Auth (`/auth/v1/user`) قبل أي
 استرجاع أو توليد. التوكن المزوّر أو المنتهي يعيد **401**، وتعذّر الوصول إلى
 Supabase أو غياب إعداد التحقق يعيد **503** (فشل مغلق — لا يُقبل توكن غير موثّق).
-لا يُقبل التوكن داخل جسم الطلب.
+لا يُقبل التوكن داخل جسم الطلب. لا يوجد مسار ذكاء اصطناعي عام بلا توثيق:
+`/api/chat` القديم أُزيل لأن الواجهة لا تستدعيه وكان يستهلك المفاتيح بلا حساب.
 
-كل مسار ذكاء اصطناعي يحمل حدّاً افتراضياً في `server/rateLimit.js`:
+كل مسار ذكاء اصطناعي موثّق يحمل حدّاً افتراضياً في `server/rateLimit.js`:
 
 | المسار | الحد | النافذة | المفتاح |
 |---|---|---|---|
-| `/api/chat` | 40 | 10 دقائق | بصمة IP (الزائر مسموح) |
 | `/api/langgraph` | 20 | 10 دقائق | معرّف المستخدم |
 | `/api/generate-quiz` | 8 | 15 دقيقة | معرّف المستخدم |
 

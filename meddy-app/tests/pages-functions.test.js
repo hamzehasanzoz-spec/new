@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { onRequest as chatFallback, onRequestPost as chatPost } from '../functions/api/chat.js';
 import { onRequestPost as analyticsPost, onRequest as analyticsFallback } from '../functions/api/analytics.js';
 import { onRequestPost as quizPost } from '../functions/api/generate-quiz.js';
 import { onRequestPost as coachPost } from '../functions/api/langgraph.js';
@@ -44,71 +43,6 @@ const jsonUpstream = (text) => new Response(
   JSON.stringify({ choices: [{ message: { content: text } }] }),
   { status: 200, headers: { 'Content-Type': 'application/json' } },
 );
-
-/* ── chat ─────────────────────────────────────────────────────────────────── */
-test('chat يرفض غير POST بـ 405 مع Allow', async () => {
-  const response = chatFallback();
-  assert.equal(response.status, 405);
-  assert.equal(response.headers.get('Allow'), 'POST');
-});
-
-test('chat يرفض JSON غير صالح بـ 400', async () => {
-  const response = await chatPost({ request: post('/api/chat', '{oops'), env: {} });
-  assert.equal(response.status, 400);
-});
-
-test('chat يرفض طلباً بلا رسائل بـ 400', async () => {
-  const response = await chatPost({ request: post('/api/chat', {}), env: {} });
-  assert.equal(response.status, 400);
-});
-
-test('chat يبثّ رد Groq كما هو ويعلن المزوّد', async () => {
-  await withFetch(
-    async () => new Response('data: {"delta":"مرحبا"}\n\n', { status: 200 }),
-    async () => {
-      const response = await chatPost({
-        request: post('/api/chat', { messages: [{ role: 'user', content: 'ما هو الضغط؟' }] }),
-        env: { GROQ_API_KEYS: 'key-1' },
-      });
-      assert.equal(response.status, 200);
-      assert.equal(response.headers.get('X-Provider'), 'groq');
-      assert.match(response.headers.get('Content-Type'), /text\/event-stream/);
-      assert.match(await response.text(), /مرحبا/);
-    },
-  );
-});
-
-test('chat يضيف تعليمات منع الهلوسة عند استخدام prompt', async () => {
-  await withFetch(
-    async () => new Response('data: ok\n\n', { status: 200 }),
-    async (calls) => {
-      await chatPost({
-        request: post('/api/chat', { prompt: 'اشرح قصور القلب' }),
-        env: { GROQ_API_KEYS: 'key-1' },
-      });
-      const payload = JSON.parse(calls[0].init.body);
-      assert.equal(payload.messages[0].role, 'system');
-      assert.match(payload.messages[0].content, /تنبيه هام/);
-      assert.equal(payload.stream, true);
-    },
-  );
-});
-
-test('chat يعيد 502 مع تفاصيل المحاولات عندما يفشل كل المزوّدين', async () => {
-  await withFetch(
-    async () => new Response('rate limited', { status: 429 }),
-    async () => {
-      const response = await chatPost({
-        request: post('/api/chat', { messages: [{ role: 'user', content: 'س' }] }),
-        env: { GROQ_API_KEYS: 'key-1,key-2', OPENROUTER_KEY: 'or-1' },
-      });
-      assert.equal(response.status, 502);
-      const body = await response.json();
-      assert.equal(body.error, 'تعذر الاتصال بجميع المزودين');
-      assert.ok(body.details.length >= 2);
-    },
-  );
-});
 
 /* ── health ───────────────────────────────────────────────────────────────── */
 test('health يعلن المزوّدين المضبوطين بلا كشف أي مفتاح', async () => {
