@@ -149,6 +149,7 @@ const mock = {
   messages: [],
   ingestCalls: [],
   coachCalls: [],
+  reports: [],
   seq: 0,
 };
 
@@ -158,6 +159,7 @@ function resetMock() {
   mock.messages = [];
   mock.ingestCalls = [];
   mock.coachCalls = [];
+  mock.reports = [];
   mock.seq = 0;
 }
 resetMock();
@@ -386,6 +388,20 @@ function handlePaused({ requestId, request }) {
     }
     if (method === 'GET') {
       json(200, mock.messages);
+      return;
+    }
+    empty(204);
+    return;
+  }
+  if (url.includes('/rest/v1/answer_reports')) {
+    if (method === 'POST') {
+      const body = parseJson(request.postData);
+      mock.reports.push(...(Array.isArray(body) ? body : [body]));
+      empty(201);
+      return;
+    }
+    if (method === 'GET') {
+      json(200, mock.reports);
       return;
     }
     empty(204);
@@ -685,6 +701,29 @@ async function journeyCoachChat() {
   for (let i = 0; i < 40 && !((await saved('user')) && (await saved('assistant'))); i += 1) await sleep(100);
   assert(mock.conversations.length >= 1, 'إنشاء المحادثة');
   assert(await saved('user') && await saved('assistant'), 'حفظ رسالتي المستخدم والمدرّب');
+
+  // الإبلاغ عن خطأ في الإجابة: حوار متاح، ملاحظة اختيارية، وحفظ البلاغ في جدول answer_reports.
+  await waitFor(
+    `[...document.querySelectorAll('main button')].some((b) => (b.textContent || '').trim() === 'الإبلاغ عن خطأ')`,
+    'ظهور زر الإبلاغ عن خطأ',
+  );
+  assert(await clickByText('الإبلاغ عن خطأ', { exact: true }), 'فتح حوار البلاغ');
+  await waitFor(
+    `!!document.querySelector('[role="dialog"][aria-modal="true"]') && document.body.innerText.includes('الإبلاغ عن خطأ في الإجابة')`,
+    'حوار الإبلاغ عن خطأ',
+  );
+  assert(await setField('#report-answer-note', 'الإجابة تحتاج توضيحاً'), 'كتابة ملاحظة البلاغ');
+  assert(await clickByText('إرسال البلاغ', { exact: true, root: '[role="dialog"]' }), 'إرسال البلاغ');
+  await waitFor(
+    `!document.querySelector('[role="dialog"]') && [...document.querySelectorAll('main button')].some((b) => (b.textContent || '').trim() === 'تم إرسال البلاغ')`,
+    'إغلاق الحوار وتأكيد إرسال البلاغ',
+  );
+  const report = mock.reports[0];
+  assert(report && report.user_id === USER_ID, 'ربط البلاغ بالمستخدم');
+  assert(report.conversation_id === mock.conversations[0].id, 'ربط البلاغ بالمحادثة');
+  assert(report.question_excerpt === 'ما سبب ألم الصدر؟', 'مقتطف السؤال في البلاغ');
+  assert(report.answer_excerpt.includes('إجابة تجريبية من المدرّب.'), 'مقتطف الإجابة في البلاغ');
+  assert(report.note === 'الإجابة تحتاج توضيحاً', 'ملاحظة الطالب محفوظة');
 
   // اقتراح متابعة محلي يُرسل سؤالاً ثانياً في المحادثة نفسها بلا توليد إضافي.
   await waitFor(

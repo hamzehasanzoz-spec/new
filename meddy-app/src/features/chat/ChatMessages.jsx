@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { FileText, Sparkles, User } from 'lucide-react';
+import { CheckCircle2, FileText, Flag, Sparkles, User } from 'lucide-react';
 import ErrorState from '../../components/ui/ErrorState';
 import MarkdownLite from '../../components/ui/MarkdownLite';
 import Skeleton from '../../components/ui/Skeleton';
 import { scrollBehavior } from '../../lib/motionPref';
+import ReportAnswerDialog from './ReportAnswerDialog';
 
 /** شارة المصادر تحت رد المدرّب: من ملفات الطالب أم إجابة عامة. */
 function AnswerSources({ mode, sources }) {
@@ -53,7 +54,9 @@ function AnswerSources({ mode, sources }) {
 
 /** ChatMessages — نافذة الرسائل: تمرير داخلي فقط، خطأ قابل لإعادة المحاولة، وحالة كتابة. */
 export default function ChatMessages({
-  messages, loading, chatError, pending, retryLast, isInitialLoading, followUps = [], onSuggestion,
+  messages, loading, chatError, pending, retryLast, isInitialLoading,
+  followUps = [], onSuggestion, reportedIndexes = [], onReport,
+  reportDraft, onCloseReport, onSubmitReport,
 }) {
   const messagesRef = useRef(null);
 
@@ -64,6 +67,7 @@ export default function ChatMessages({
   }, [messages, loading]);
 
   return (
+    <>
     <div ref={messagesRef} aria-busy={loading || undefined} className="flex-1 overflow-y-auto p-3 md:p-5">
       <div className="mx-auto max-w-3xl space-y-4">
         {chatError && (
@@ -80,6 +84,8 @@ export default function ChatMessages({
         {messages.map((msg, i) => {
           const isUser = msg.role === 'user';
           const isEmpty = !isUser && msg.content === '' && loading;
+          const canReport = !isUser && !isEmpty && !!msg.content && !msg.greeting;
+          const isReported = reportedIndexes.includes(i);
 
           return (
             <div key={`${msg.role}-${i}`} className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''} animate-fade-in`}>
@@ -118,7 +124,25 @@ export default function ChatMessages({
                   )}
                 </div>
                 {!isUser && !isEmpty && msg.content && (
-                  <AnswerSources mode={msg.mode} sources={msg.sources} />
+                  <>
+                    <AnswerSources mode={msg.mode} sources={msg.sources} />
+                    {canReport && (
+                      <button
+                        type="button"
+                        onClick={() => { if (!isReported) onReport(i); }}
+                        aria-disabled={isReported || undefined}
+                        aria-haspopup={isReported ? undefined : 'dialog'}
+                        className={`mt-1 inline-flex items-center gap-1 self-start rounded px-1 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
+                          isReported ? 'cursor-default text-content-muted' : 'cursor-pointer text-content-muted hover:text-content'
+                        }`}
+                      >
+                        {isReported
+                          ? <CheckCircle2 size={11} aria-hidden="true" />
+                          : <Flag size={11} aria-hidden="true" />}
+                        {isReported ? 'تم إرسال البلاغ' : 'الإبلاغ عن خطأ'}
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -147,5 +171,14 @@ export default function ChatMessages({
         )}
       </div>
     </div>
+    {reportDraft && (
+      <ReportAnswerDialog
+        question={reportDraft.question}
+        answer={reportDraft.answer}
+        onClose={onCloseReport}
+        onSubmit={onSubmitReport}
+      />
+    )}
+    </>
   );
 }

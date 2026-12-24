@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { buildReportRow } from './reportModel';
 
 // إنشاء محادثة جديدة
 export async function createConversation(userId, title = 'محادثة جديدة') {
@@ -49,6 +50,16 @@ export async function saveMessage(conversationId, role, content) {
     .eq('id', conversationId);
 
   return data;
+}
+
+// حفظ بلاغ الطالب عن إجابة المدرّب (RLS: الطالب ينشئ بلاغاته فقط)
+export async function saveAnswerReport(input) {
+  const row = buildReportRow(input);
+  const { error } = await supabase
+    .from('answer_reports')
+    .insert(row);
+  if (error) throw error;
+  return true;
 }
 
 // تحديث عنوان المحادثة

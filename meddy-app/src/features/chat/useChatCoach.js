@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { logActivity } from '../../lib/streak';
-import { createConversation, listConversations, loadMessages, saveMessage } from '../../lib/chatStorage';
+import { createConversation, listConversations, loadMessages, saveMessage, saveAnswerReport } from '../../lib/chatStorage';
 import { toast, confirmDialog } from '../../lib/toast';
 import { coachMascotAPI } from '../../lib/mascotApi';
 import { consumeAskCoach } from '../../lib/askCoach';
@@ -31,6 +31,8 @@ export default function useChatCoach({ session, profile, addToast }) {
   const [pending, setPending] = useState(null);
   const [depth, setDepth] = useState('simple');
   const [askContext, setAskContext] = useState(null);
+  const [reportedIndexes, setReportedIndexes] = useState([]);
+  const [reportIndex, setReportIndex] = useState(null);
   const userId = session?.user?.id;
   const profileRef = useRef(profile);
   const lastHistoryRef = useRef([]);
@@ -68,17 +70,19 @@ export default function useChatCoach({ session, profile, addToast }) {
   }, [lastStatus]);
 
   useEffect(() => {
-    setMessages((prev) => (prev.length === 0 ? [{ role: 'assistant', content: GREETING }] : prev));
+    setMessages((prev) => (prev.length === 0 ? [{ role: 'assistant', content: GREETING, greeting: true }] : prev));
   }, []);
 
   const handleNewChat = useCallback(() => {
     setConversationId(null);
-    setMessages([{ role: 'assistant', content: NEW_CHAT_GREETING }]);
+    setMessages([{ role: 'assistant', content: NEW_CHAT_GREETING, greeting: true }]);
     setLastStatus('idle');
     setChatError(null);
     setAskContext(null);
     setInput('');
     setIsUserTyping(false);
+    setReportedIndexes([]);
+    setReportIndex(null);
     lastHistoryRef.current = [];
   }, []);
 
@@ -91,6 +95,8 @@ export default function useChatCoach({ session, profile, addToast }) {
       const msgs = await loadMessages(id);
       setConversationId(id);
       setMessages(msgs.length > 0 ? msgs.map((m) => ({ role: m.role, content: m.content })) : []);
+      setReportedIndexes([]);
+      setReportIndex(null);
       lastHistoryRef.current = [];
       setLastStatus('idle');
       return true;
@@ -272,6 +278,42 @@ export default function useChatCoach({ session, profile, addToast }) {
     requestAnswer(pending, conversationId, lastHistoryRef.current);
   };
 
+  /** فتح بلاغ عن إجابة مساعد مكتملة (لا ترحيب) مع مقتطف السؤال السابق لها. */
+  const openReport = (index) => {
+    const message = messages[index];
+    if (!message || message.role !== 'assistant' || message.greeting || !message.content.trim()) return;
+    setReportIndex(index);
+  };
+  const closeReport = () => setReportIndex(null);
+
+  const reportMessage = reportIndex == null ? null : messages[reportIndex];
+  const reportDraft = reportMessage && reportMessage.role === 'assistant' && !reportMessage.greeting
+    ? {
+        question: [...messages.slice(0, reportIndex)].reverse().find((m) => m.role === 'user')?.content || '',
+        answer: reportMessage.content,
+      }
+    : null;
+
+  const submitReport = async (note) => {
+    if (!reportDraft) return 'تعذّر إرسال البلاغ — أعد المحاولة بعد لحظات.';
+    try {
+      await saveAnswerReport({
+        userId,
+        conversationId,
+        question: reportDraft.question,
+        answer: reportDraft.answer,
+        note,
+      });
+      setReportedIndexes((prev) => (prev.includes(reportIndex) ? prev : [...prev, reportIndex]));
+      addToast?.('success', 'شكراً لك. أُرسل البلاغ لمراجعة المحتوى.');
+      return true;
+    } catch (err) {
+      const message = friendlyAction('إرسال البلاغ', err);
+      addToast?.('error', message);
+      return message;
+    }
+  };
+
   const handleDeleteConversation = async (id) => {
     if (!(await confirmDialog('هل أنت متأكد من حذف هذه المحادثة؟'))) return false;
     try {
@@ -323,6 +365,11 @@ export default function useChatCoach({ session, profile, addToast }) {
     sendMessage,
     sendSuggestion,
     retryLast,
+    reportedIndexes,
+    reportDraft,
+    openReport,
+    closeReport,
+    submitReport,
     handleDeleteConversation,
   };
 }
