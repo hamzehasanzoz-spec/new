@@ -340,3 +340,9 @@ test('شريط العمل الجاري وشارات دفعات الامتحان 
   assert.match(ready, /text-success/, 'الدفعة الجاهزة تستخدم رمز النجاح');
   assert.match(ready, /border-success\//, 'إطار ناجح دلالي');
 });
+
+test('حقل Input ينقل سمة required الأصلية إلى العنصر مع إعلان aria-required', () => {
+  const input = safeRead(join(root, 'src/components/ui/Input.jsx'));
+  assert.match(input, /required=\{required \|\| undefined\}/, 'التحقق الأصلي للمتصفح مفعّل');
+  assert.match(input, /aria-required=\{required \|\| undefined\}/, 'القارئ يعرف أن الحقل إلزامي');
+});

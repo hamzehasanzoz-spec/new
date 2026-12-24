@@ -50,6 +50,7 @@ export default function Input({
           aria-label={ariaLabel || label || undefined}
           aria-invalid={hasError || undefined}
           aria-required={required || undefined}
+          required={required || undefined}
           {...props}
           id={inputId}
         />
