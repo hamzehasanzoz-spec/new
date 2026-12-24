@@ -4,12 +4,12 @@
 import {
   bearerToken,
   completeText,
-  decodeJwt,
   json,
   methodNotAllowed,
   readJson,
   retrieveChunks,
 } from '../../server/ai.js';
+import { verifyAccessToken } from '../../server/auth.js';
 import { enforceRateLimit } from '../../server/rateLimit.js';
 
 const MAX_QUESTIONS = 20;
@@ -64,9 +64,9 @@ export async function onRequestPost({ request, env }) {
 
   const token = bearerToken(request);
   if (!token) return json({ error: 'Authorization مفقود' }, 401);
-  const payload = decodeJwt(token);
-  if (!payload?.sub) return json({ error: 'توكن غير صالح' }, 401);
-  const userId = payload.sub;
+  const auth = await verifyAccessToken({ env, token });
+  if (!auth.ok) return json({ error: auth.error }, auth.status);
+  const userId = auth.user.id;
 
   // حدّ التكلفة قبل الاسترجاع والتوليد: هذا أغلى مسار في التطبيق.
   const limited = await enforceRateLimit({

@@ -22,8 +22,9 @@ meddy-app/
 
 | المتغيّر | أين يُستخدم | إلزامي |
 |---|---|---|
-| `VITE_SUPABASE_URL` | وقت البناء (العميل) | نعم عند ربط Supabase |
-| `VITE_SUPABASE_ANON_KEY` | وقت البناء (العميل) | نعم عند ربط Supabase |
+| `VITE_SUPABASE_URL` | وقت البناء (العميل) + التحقق على الخادم | نعم عند ربط Supabase |
+| `VITE_SUPABASE_ANON_KEY` | وقت البناء (العميل) + التحقق على الخادم | نعم عند ربط Supabase |
+| `SUPABASE_URL` + `SUPABASE_ANON_KEY` | الخادم (التحقق من الجلسات؛ بديل عن أسماء Vite) | اختياري |
 | `GROQ_API_KEYS` | الخادم (مفاتيح مفصولة بفواصل) | للدردشة والتوليد |
 | `OPENROUTER_KEY` | الخادم (احتياطي) | اختياري |
 | `JINA_API_KEY` | الخادم (RAG) | اختياري |
@@ -75,6 +76,12 @@ curl -s https://meddy-buddy.pages.dev/api/health
 - 404 على `/api/health` ⇒ الدوال لم تُنشر (تحقق من `functions/` و`_routes.json`).
 
 ## حدود الطلبات (حماية التكلفة)
+
+المسارات المدفوعة (`/api/langgraph` و`/api/generate-quiz`) تتحقق أولاً من توكن
+`Authorization: Bearer <access_token>` لدى Supabase Auth (`/auth/v1/user`) قبل أي
+استرجاع أو توليد. التوكن المزوّر أو المنتهي يعيد **401**، وتعذّر الوصول إلى
+Supabase أو غياب إعداد التحقق يعيد **503** (فشل مغلق — لا يُقبل توكن غير موثّق).
+لا يُقبل التوكن داخل جسم الطلب.
 
 كل مسار ذكاء اصطناعي يحمل حدّاً افتراضياً في `server/rateLimit.js`:
 

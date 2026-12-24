@@ -6,6 +6,9 @@ import { onRequestPost as analyticsPost, onRequest as analyticsFallback } from '
 import { onRequestPost as quizPost } from '../functions/api/generate-quiz.js';
 import { onRequestPost as coachPost } from '../functions/api/langgraph.js';
 import { onRequestGet as healthGet, onRequest as healthFallback } from '../functions/api/health.js';
+import {
+  AUTH_TEST_ENV, authErrorResponse, authUserResponse, isAuthRequest,
+} from './helpers/authMock.js';
 
 const BASE = 'https://meddy.test';
 
@@ -205,7 +208,7 @@ test('generate-quiz يولّد أسئلة صالحة ويتجاهل غير ال�
   };
 
   await withFetch(
-    async () => jsonUpstream(JSON.stringify(generated)),
+    async (url) => (isAuthRequest(url) ? authUserResponse() : jsonUpstream(JSON.stringify(generated))),
     async (calls) => {
       const response = await quizPost({
         request: post(
@@ -213,7 +216,7 @@ test('generate-quiz يولّد أسئلة صالحة ويتجاهل غير ال�
           { subject: 'تشريح', numQuestions: 50, useFiles: false },
           { Authorization: `Bearer ${fakeToken()}` },
         ),
-        env: { GROQ_API_KEYS: 'key' },
+        env: { GROQ_API_KEYS: 'key', ...AUTH_TEST_ENV },
       });
 
       assert.equal(response.status, 200);
@@ -223,15 +226,39 @@ test('generate-quiz يولّد أسئلة صالحة ويتجاهل غير ال�
       assert.equal(body.questions[0].correct, 0);
       assert.equal(body.sourcesUsed, 'general');
 
-      const prompt = JSON.parse(calls[0].init.body).messages[1].content;
+      const llmCall = calls.find((call) => call.url.includes('groq.com'));
+      assert.ok(llmCall, 'وصل الطلب إلى المزوّد');
+      const prompt = JSON.parse(llmCall.init.body).messages[1].content;
       assert.match(prompt, /20 سؤال/, 'numQuestions يُقصّ إلى الحد الأقصى 20');
     },
   );
 });
 
-test('generate-quiz يعيد 502 عندما لا يكون الرد JSON صالحاً', async () => {
+test('generate-quiz يرفض توكناً رفضه Supabase رغم صحته الشكلية', async () => {
   await withFetch(
-    async () => jsonUpstream('هذا ليس JSON'),
+    async (url) => {
+      assert.ok(isAuthRequest(url), 'التحقق يتم عبر Supabase Auth فقط');
+      return authErrorResponse(401);
+    },
+    async () => {
+      const response = await quizPost({
+        request: post(
+          '/api/generate-quiz',
+          { subject: 'تشريح', useFiles: false },
+          { Authorization: `Bearer ${fakeToken({ sub: 'user-forged' })}` },
+        ),
+        env: { GROQ_API_KEYS: 'key', ...AUTH_TEST_ENV },
+      });
+      assert.equal(response.status, 401);
+      const body = await response.json();
+      assert.equal(body.error, 'انتهت الجلسة. سجّل الدخول من جديد.');
+    },
+  );
+});
+
+test('generate-quiz يرفض 503 عند تعذّر الوصول إلى Supabase Auth', async () => {
+  await withFetch(
+    async () => new Response('down', { status: 500 }),
     async () => {
       const response = await quizPost({
         request: post(
@@ -239,7 +266,24 @@ test('generate-quiz يعيد 502 عندما لا يكون الرد JSON صالح
           { subject: 'تشريح', useFiles: false },
           { Authorization: `Bearer ${fakeToken()}` },
         ),
-        env: { GROQ_API_KEYS: 'key' },
+        env: { GROQ_API_KEYS: 'key', ...AUTH_TEST_ENV },
+      });
+      assert.equal(response.status, 503);
+    },
+  );
+});
+
+test('generate-quiz يعيد 502 عندما لا يكون الرد JSON صالحاً', async () => {
+  await withFetch(
+    async (url) => (isAuthRequest(url) ? authUserResponse() : jsonUpstream('هذا ليس JSON')),
+    async () => {
+      const response = await quizPost({
+        request: post(
+          '/api/generate-quiz',
+          { subject: 'تشريح', useFiles: false },
+          { Authorization: `Bearer ${fakeToken()}` },
+        ),
+        env: { GROQ_API_KEYS: 'key', ...AUTH_TEST_ENV },
       });
       assert.equal(response.status, 502);
       const body = await response.json();
@@ -261,15 +305,18 @@ test('المدرب يرفض طلباً بلا توكن', async () => {
 
 test('المدرب يعيد الإجابة ويحترم مستوى العمق', async () => {
   await withFetch(
-    async () => jsonUpstream('الضغط هو قوة الدم على جدار الوعاء.'),
+    async (url) => (isAuthRequest(url) ? authUserResponse() : jsonUpstream('الضغط هو قوة الدم على جدار الوعاء.')),
     async (calls) => {
       const response = await coachPost({
-        request: post('/api/langgraph', {
-          query: 'ما هو ضغط الدم؟',
-          accessToken: fakeToken(),
-          depth: 'deep',
-        }),
-        env: { GROQ_API_KEYS: 'key' },
+        request: post(
+          '/api/langgraph',
+          {
+            query: 'ما هو ضغط الدم؟',
+            depth: 'deep',
+          },
+          { Authorization: `Bearer ${fakeToken()}` },
+        ),
+        env: { GROQ_API_KEYS: 'key', ...AUTH_TEST_ENV },
       });
 
       assert.equal(response.status, 200);
@@ -279,7 +326,9 @@ test('المدرب يعيد الإجابة ويحترم مستوى العمق', 
       assert.equal(body.debugInfo.depth, 'deep');
       assert.equal(body.debugInfo.chunksFound, 0);
 
-      const payload = JSON.parse(calls[0].init.body);
+      const llmCall = calls.find((call) => call.url.includes('groq.com'));
+      assert.ok(llmCall, 'وصل الطلب إلى المزوّد');
+      const payload = JSON.parse(llmCall.init.body);
       assert.ok(payload.max_tokens >= 2000, 'العمق يرفع سقف الرموز');
       assert.match(payload.messages[0].content, /شرح كامل/);
     },
@@ -287,11 +336,20 @@ test('المدرب يعيد الإجابة ويحترم مستوى العمق', 
 });
 
 test('المدرب يعيد 500 برسالة واضحة عندما لا يوجد مفتاح', async () => {
-  const response = await coachPost({
-    request: post('/api/langgraph', { query: 'سؤال', accessToken: fakeToken() }),
-    env: {},
-  });
-  assert.equal(response.status, 500);
-  const body = await response.json();
-  assert.match(body.error, /GROQ_API_KEYS/);
+  await withFetch(
+    async (url) => authUserResponse(),
+    async () => {
+      const response = await coachPost({
+        request: post(
+          '/api/langgraph',
+          { query: 'سؤال' },
+          { Authorization: `Bearer ${fakeToken()}` },
+        ),
+        env: { ...AUTH_TEST_ENV },
+      });
+      assert.equal(response.status, 500);
+      const body = await response.json();
+      assert.match(body.error, /GROQ_API_KEYS/);
+    },
+  );
 });

@@ -57,21 +57,6 @@ export function parseKeys(value) {
     .filter(Boolean);
 }
 
-/** فك توكن Supabase محلياً بلا تحقق من التوقيع (التحقق الحقيقي في Supabase). */
-export function decodeJwt(token) {
-  try {
-    const parts = String(token || '').split('.');
-    if (parts.length !== 3) return null;
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    const binary = atob(padded);
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
-    return null;
-  }
-}
-
 export function bearerToken(request) {
   const header = request.headers.get('authorization') || '';
   return header.replace(/^Bearer\s+/i, '').trim();

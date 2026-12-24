@@ -39,6 +39,8 @@ test('hook الدردشة يرسل السياق والتاريخ ويتلقّى 
   assert.match(hook, /consumeAskCoach\(\)/);
   assert.match(hook, /coachMascotAPI\.talking\(\)/);
   assert.match(hook, /updateLastAssistant\(assistantText, result\.meta\)/);
+  assert.match(hook, /Authorization: `Bearer \$\{freshSession\.access_token\}`/, 'التوكن في ترويسة Authorization');
+  assert.equal(/accessToken:/.test(hook), false, 'لا يُرسل التوكن داخل جسم الطلب');
   assert.equal(hook.includes('err.message'), false, 'لا نص خطأ خام');
 });
 

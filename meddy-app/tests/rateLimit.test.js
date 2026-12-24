@@ -7,6 +7,7 @@ import {
 import { onRequestPost as chatPost } from '../functions/api/chat.js';
 import { onRequestPost as quizPost } from '../functions/api/generate-quiz.js';
 import { onRequestGet as healthGet } from '../functions/api/health.js';
+import { AUTH_TEST_ENV, authUserResponse, isAuthRequest } from './helpers/authMock.js';
 
 const BASE = 'https://meddy.test';
 const NOW = Date.UTC(2026, 11, 14, 10, 0, 0);
@@ -186,7 +187,8 @@ test('توليد الأسئلة يرفض الطلب التاسع لنفس الم
   let calls = 0;
 
   await withFetch(
-    async () => {
+    async (url) => {
+      if (isAuthRequest(url)) return authUserResponse('user-quiz');
       calls += 1;
       return new Response(JSON.stringify({ choices: [{ message: { content: reply } }] }), {
         status: 200,
@@ -197,14 +199,14 @@ test('توليد الأسئلة يرفض الطلب التاسع لنفس الم
       for (let i = 0; i < RATE_PRESETS.quiz.limit; i += 1) {
         const response = await quizPost({
           request: post('/api/generate-quiz', body, { Authorization: `Bearer ${token}` }),
-          env: { GROQ_API_KEYS: 'key' },
+          env: { GROQ_API_KEYS: 'key', ...AUTH_TEST_ENV },
         });
         assert.equal(response.status, 200, `الطلب ${i + 1}`);
       }
 
       const blocked = await quizPost({
         request: post('/api/generate-quiz', body, { Authorization: `Bearer ${token}` }),
-        env: { GROQ_API_KEYS: 'key' },
+        env: { GROQ_API_KEYS: 'key', ...AUTH_TEST_ENV },
       });
       assert.equal(blocked.status, 429);
       assert.equal(calls, RATE_PRESETS.quiz.limit);

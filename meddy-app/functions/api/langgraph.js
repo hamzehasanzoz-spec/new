@@ -5,7 +5,6 @@
 import {
   bearerToken,
   completeText,
-  decodeJwt,
   envValue,
   json,
   methodNotAllowed,
@@ -14,6 +13,7 @@ import {
   retrieveChunks,
   streamCompletion,
 } from '../../server/ai.js';
+import { verifyAccessToken } from '../../server/auth.js';
 import { enforceRateLimit } from '../../server/rateLimit.js';
 
 const GROQ_MODEL_NOTE = 'openai/gpt-oss-20b';
@@ -215,17 +215,14 @@ export async function onRequestPost({ request, env }) {
   const query = typeof body.query === 'string' ? body.query.trim() : '';
   if (!query) return json({ error: 'الرسالة فارغة' }, 400);
 
-  const token = typeof body.accessToken === 'string' && body.accessToken
-    ? body.accessToken
-    : bearerToken(request);
-  const payload = decodeJwt(token);
-  if (!payload?.sub) {
-    return json({ error: 'سجّل الدخول أولاً لإرسال الرسائل' }, 401);
-  }
+  const token = bearerToken(request);
+  const auth = await verifyAccessToken({ env, token });
+  if (!auth.ok) return json({ error: auth.error }, auth.status);
+  const userId = auth.user.id;
 
   // حدّ التكلفة قبل أي استرجاع أو توليد: المدرب أغلى من رد عادي.
   const limited = await enforceRateLimit({
-    request, env, userId: payload.sub, preset: 'coach',
+    request, env, userId, preset: 'coach',
   });
   if (limited) return limited;
 
@@ -237,7 +234,7 @@ export async function onRequestPost({ request, env }) {
   const { chunks, error: retrievalError } = await retrieveChunks({
     env,
     query,
-    userId: payload.sub,
+    userId,
     accessToken: token,
     limit: 5,
     threshold: 0,
@@ -301,7 +298,7 @@ export async function onRequestPost({ request, env }) {
       mode,
       sources,
       debugInfo: {
-        userId: payload.sub,
+        userId,
         chunksFound: chunks.length,
         dbError: retrievalError,
         model,

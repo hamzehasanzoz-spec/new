@@ -142,10 +142,12 @@ export default function useChatCoach({ session, profile, addToast }) {
       try {
         res = await fetch('/api/langgraph', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${freshSession.access_token}`,
+          },
           body: JSON.stringify({
             query: text,
-            accessToken: freshSession.access_token,
             depth,
             history,
             context: buildStudentContext(profileRef.current),
