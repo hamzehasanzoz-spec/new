@@ -71,7 +71,9 @@ test('بصمة السكربت المضمّن في index.html تطابق CSP', ()
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, 'سكربت مضمّن واحد فقط (تهيئة السمة وتقليل الحركة)');
-  const hash = `'sha256-${createHash('sha256').update(scripts[0][1], 'utf8').digest('base64')}'`;
+  // البناء والنشر يجريان على Linux (LF)؛ نطبّع نهايات الأسطر كي ينجح الفحص على Windows أيضاً.
+  const source = scripts[0][1].replace(/\r\n/g, '\n');
+  const hash = `'sha256-${createHash('sha256').update(source, 'utf8').digest('base64')}'`;
   const match = globalRule.match(/Content-Security-Policy: ([^\n]+)/);
   assert.ok(
     match[1].includes(hash),

@@ -1,0 +1,3 @@
+# بصمة CSP للسكربت المضمّن في index.html تعتمد على نهايات الأسطر.
+# نثبّت الملف على LF كي يتطابق البناء المحلي على Windows مع بناء Linux في CI والنشر.
+meddy-app/index.html text eol=lf
