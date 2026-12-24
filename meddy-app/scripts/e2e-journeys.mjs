@@ -565,7 +565,18 @@ async function journeyGuestToAuth() {
   await waitFor(LANDING_READY, 'شاشة الترحيب');
   assert(await evaluate(`document.querySelector('main').innerText.includes('احجز مقعدك مجاناً')`), 'زر الترحيب الأساسي ظاهر');
 
-  assert(await clickByText('احجز مقعدك مجاناً', { exact: true }), 'النقر على احجز مقعدك مجاناً');
+  assert(await clickByText('جرّب سؤالاً الآن', { exact: true }), 'فتح السؤال التجريبي للضيف');
+  await waitFor(
+    `(() => { const el = document.querySelector('#guest-trial'); return !!el && el.innerText.includes('ما هو المسار الطبيعي للجهد الكهربائي في القلب؟'); })()`,
+    'ظهور السؤال التجريبي',
+  );
+  assert(await evaluate(`document.querySelector('button[aria-controls="guest-trial-slot"]')?.getAttribute('aria-expanded') === 'true'`), 'الزر يعلن حالة الكشف');
+  assert(await clickByText('العقدة الجيبية → العقدة الأذينية البطينية → حزمة هيز', { exact: true }), 'اختيار الإجابة الصحيحة للسؤال التجريبي');
+  await waitFor(
+    `(() => { const el = document.querySelector('#guest-trial'); return !!el && el.innerText.includes('إجابة صحيحة.') && el.innerText.includes('يبدأ النبض من العقدة الجيبية'); })()`,
+    'الشرح الفوري للسؤال التجريبي',
+  );
+  assert(await clickByText('أنشئ حسابك المجاني', { exact: true }), 'التحويل من التجربة إلى إنشاء الحساب');
   await waitFor(`!!document.querySelector('#waitlist-name')`, 'نموذج قائمة الانتظار');
   assert(await evaluate(`document.querySelectorAll('#waitlist-faculty option').length >= 4`), 'خيارات الكليات ظاهرة');
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { m } from 'framer-motion';
 import {
   Route, Zap, Clock, AlertCircle,
-  CheckCircle2, ArrowLeft, ChevronDown,
+  CheckCircle2, ArrowLeft, ChevronDown, Sparkles,
 } from 'lucide-react';
 import {
   ChatIcon, HeartbeatIcon, MedicalBookIcon, ShieldPlusIcon,
@@ -11,9 +11,46 @@ import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import Button from './ui/Button';
 import { Panel } from './ui/Page';
+import GuestTrial from './GuestTrial';
+import { track } from '../lib/analytics';
+
+// أول درس تجريبي في بنك الدروس الاصطناعي؛ يُحمَّل كسولاً عند أول طلب فقط.
+const GUEST_TRIAL_LESSON_ID = 'med-cardio-1';
 
 export default function Landing({ onEnter }) {
   const [openFaq, setOpenFaq] = useState(null);
+  const [sample, setSample] = useState(null);
+  const [showTrial, setShowTrial] = useState(false);
+  const [trialLoading, setTrialLoading] = useState(false);
+  const [trialFailed, setTrialFailed] = useState(false);
+
+  const toggleTrial = async () => {
+    if (showTrial) {
+      setShowTrial(false);
+      return;
+    }
+    if (sample) {
+      setShowTrial(true);
+      return;
+    }
+    if (trialLoading) return;
+    setTrialLoading(true);
+    setTrialFailed(false);
+    try {
+      const { getLesson } = await import('../content/lessons');
+      const payload = getLesson(GUEST_TRIAL_LESSON_ID)?.payload;
+      if (!payload || !Array.isArray(payload.options) || typeof payload.answer !== 'number') {
+        throw new Error('guest-sample-missing');
+      }
+      setSample(payload);
+      setShowTrial(true);
+      track('guest_trial_start', {});
+    } catch {
+      setTrialFailed(true);
+    } finally {
+      setTrialLoading(false);
+    }
+  };
 
   const features = [
     {
@@ -134,6 +171,32 @@ export default function Landing({ onEnter }) {
               <Button variant="outline" size="lg" onClick={() => onEnter(false)}>
                 تسجيل الدخول
               </Button>
+            </div>
+
+            <div className="mt-4 flex flex-col items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleTrial}
+                aria-expanded={showTrial}
+                aria-controls="guest-trial-slot"
+                aria-busy={trialLoading || undefined}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              >
+                <Sparkles size={15} aria-hidden="true" />
+                جرّب سؤالاً الآن
+                <ChevronDown
+                  size={15}
+                  aria-hidden="true"
+                  className={`transition-transform ${showTrial ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {trialFailed && (
+                <p role="status" className="text-xs text-content-muted">تعذّر تحميل السؤال التجريبي.</p>
+              )}
+            </div>
+
+            <div id="guest-trial-slot" className={`mx-auto max-w-2xl text-right ${showTrial ? 'mt-6' : ''}`}>
+              {showTrial && sample && <GuestTrial payload={sample} onSignUp={() => onEnter(true)} />}
             </div>
           </m.div>
 

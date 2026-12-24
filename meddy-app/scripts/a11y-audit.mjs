@@ -402,6 +402,18 @@ try {
   await waitFor(LANDING_READY, 'شاشة الترحيب');
   await settle(300);
   await audit('landing-mobile-light');
+
+  // 1ب) السؤال التجريبي للضيف بعد الإجابة (حالة موسّعة)
+  if (await clickByText('جرّب سؤالاً الآن')) {
+    await waitFor('!!document.querySelector("#guest-trial")', 'ظهور السؤال التجريبي');
+    await clickByText('العقدة الجيبية → العقدة الأذينية البطينية → حزمة هيز');
+    await waitFor('!!document.querySelector("#guest-trial") && document.querySelector("#guest-trial").innerText.includes("إجابة صحيحة.")', 'كشف إجابة السؤال التجريبي');
+    await settle(250);
+    await audit('landing-trial-mobile-light');
+  } else {
+    console.log('skip landing-trial-mobile-light — لم يُعثر على زر التجربة');
+  }
+
   await evaluate(`localStorage.setItem('theme', 'dark')`);
   await open();
   await waitFor(LANDING_READY, 'شاشة الترحيب الداكنة');
