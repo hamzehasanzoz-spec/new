@@ -1,9 +1,55 @@
 import React, { useEffect, useRef } from 'react';
-import { User } from 'lucide-react';
+import { FileText, Sparkles, User } from 'lucide-react';
 import ErrorState from '../../components/ui/ErrorState';
 import MarkdownLite from '../../components/ui/MarkdownLite';
 import Skeleton from '../../components/ui/Skeleton';
 import { scrollBehavior } from '../../lib/motionPref';
+
+/** شارة المصادر تحت رد المدرّب: من ملفات الطالب أم إجابة عامة. */
+function AnswerSources({ mode, sources }) {
+  const list = Array.isArray(sources) ? sources : [];
+  if (list.length > 0) {
+    return (
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <span className="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-brand/5 px-2 py-0.5 text-[10px] font-bold text-brand-ink">
+          <FileText size={11} aria-hidden="true" />
+          من ملفاتك
+        </span>
+        {list.slice(0, 3).map((source, sourceIndex) => {
+          const score = typeof source.similarity === 'number'
+            ? ` · ${Math.round(source.similarity * 100)}%`
+            : '';
+          return (
+            <span
+              key={`${source.title}-${sourceIndex}`}
+              dir="auto"
+              title={source.title}
+              className="max-w-[180px] truncate rounded-full border border-border bg-surface-soft px-2 py-0.5 text-[10px] font-semibold text-content-muted"
+            >
+              {source.title}{score}
+            </span>
+          );
+        })}
+        {list.length > 3 && (
+          <span className="rounded-full border border-border bg-surface-soft px-2 py-0.5 text-[10px] font-semibold text-content-muted">
+            +{list.length - 3}
+          </span>
+        )}
+      </div>
+    );
+  }
+  if (mode === 'general') {
+    return (
+      <div className="mt-2 flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-soft px-2 py-0.5 text-[10px] font-semibold text-content-muted">
+          <Sparkles size={11} aria-hidden="true" />
+          إجابة عامة
+        </span>
+      </div>
+    );
+  }
+  return null;
+}
 
 /** ChatMessages — نافذة الرسائل: تمرير داخلي فقط، خطأ قابل لإعادة المحاولة، وحالة كتابة. */
 export default function ChatMessages({ messages, loading, chatError, pending, retryLast, isInitialLoading }) {
@@ -16,7 +62,7 @@ export default function ChatMessages({ messages, loading, chatError, pending, re
   }, [messages, loading]);
 
   return (
-    <div ref={messagesRef} className="flex-1 overflow-y-auto p-3 md:p-5">
+    <div ref={messagesRef} aria-busy={loading || undefined} className="flex-1 overflow-y-auto p-3 md:p-5">
       <div className="mx-auto max-w-3xl space-y-4">
         {chatError && (
           <div className="flex justify-center">
@@ -69,6 +115,9 @@ export default function ChatMessages({ messages, loading, chatError, pending, re
                     <MarkdownLite text={msg.content} />
                   )}
                 </div>
+                {!isUser && !isEmpty && msg.content && (
+                  <AnswerSources mode={msg.mode} sources={msg.sources} />
+                )}
               </div>
             </div>
           );

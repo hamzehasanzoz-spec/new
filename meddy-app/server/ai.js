@@ -110,7 +110,9 @@ function streamHeaders(provider, model, extra = {}) {
  * يجرّب Groq بكل المفاتيح والنماذج ثم OpenRouter، ويعيد بثّ الرد كما هو.
  * يعيد Response جاهزاً: إمّا stream من المزوّد أو 502 مع تفاصيل الأخطاء.
  */
-export async function streamCompletion({ env, request, messages }) {
+export async function streamCompletion({
+  env, request, messages, maxTokens = 4000, temperature = 0.4,
+}) {
   const groqKeys = parseKeys(envValue(env, 'GROQ_API_KEYS', 'VITE_GROQ_API_KEYS'));
   const openrouterKey = envValue(env, 'OPENROUTER_KEY', 'VITE_OPENROUTER_KEY');
   const errors = [];
@@ -127,8 +129,8 @@ export async function streamCompletion({ env, request, messages }) {
           body: JSON.stringify({
             model,
             messages,
-            temperature: 0.4,
-            max_completion_tokens: 4000,
+            temperature,
+            max_completion_tokens: maxTokens,
             stream: true,
           }),
         });
@@ -165,8 +167,8 @@ export async function streamCompletion({ env, request, messages }) {
           body: JSON.stringify({
             model,
             messages,
-            temperature: 0.4,
-            max_tokens: 4000,
+            temperature,
+            max_tokens: maxTokens,
             stream: true,
           }),
         });

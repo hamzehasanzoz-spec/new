@@ -11,25 +11,34 @@ test('المدرّب منسّق رفيع يوزّع الواجهة على مكو
   const src = read('src/components/ChatCoach.jsx');
   assert.equal(src.includes("from '../lib/supabase'"), false, 'لا جلب مباشر داخل الشاشة');
   assert.equal(src.includes('/api/langgraph'), false, 'الطلب في hook لا في الشاشة');
-  assert.match(src, /useChatCoach\(\{ session, addToast \}\)/);
+  assert.match(src, /useChatCoach\(\{ session, profile, addToast \}\)/);
   for (const mod of ['ChatSidebar', 'ChatHeader', 'ChatMessages', 'ChatComposer']) {
     assert.match(src, new RegExp(`<${mod}\\b`), `يستخدم ${mod}`);
   }
   assert.ok(src.split('\n').length < 110, 'الشاشة بقيت قصيرة');
 });
 
-test('hook الدردشة يحفظ الرسائل ويطلب الإجابة ويعيد المحاولة بلا تكرار الحفظ', () => {
+test('hook الدردشة يرسل السياق والتاريخ ويتلقّى البث ويحفظ الرسائل ويعيد المحاولة', () => {
   const hook = read('src/features/chat/useChatCoach.js');
+  assert.match(hook, /import \{ buildConversationHistory, buildStudentContext, consumeCoachStream \} from '\.\.\/\.\.\/lib\/coachStream'/);
   assert.match(hook, /createConversation\(userId, title\)/);
   assert.match(hook, /loadMessages\(id\)/);
   assert.match(hook, /saveMessage\(currentConvId, 'user', text\)/);
-  assert.match(hook, /saveMessage\(convId, 'assistant', data\.finalAnswer\)/);
+  assert.match(hook, /saveMessage\(convId, 'assistant', assistantText\)/);
+  assert.match(hook, /buildConversationHistory\(messages, \{ skip: GREETING_TEXTS \}\)/);
+  assert.match(hook, /lastHistoryRef\.current = history/);
+  assert.match(hook, /context: buildStudentContext\(profileRef\.current\)/);
+  assert.match(hook, /history,/);
+  assert.match(hook, /stream: true/);
+  assert.match(hook, /consumeCoachStream\(res, \{/);
   assert.match(hook, /fetch\('\/api\/langgraph'/);
   assert.match(hook, /const retryLast = \(\) => \{/);
+  assert.match(hook, /requestAnswer\(pending, conversationId, lastHistoryRef\.current\)/);
   assert.match(hook, /setPending\(text\)/);
   assert.match(hook, /setPending\(null\)/);
   assert.match(hook, /consumeAskCoach\(\)/);
   assert.match(hook, /coachMascotAPI\.talking\(\)/);
+  assert.match(hook, /updateLastAssistant\(assistantText, result\.meta\)/);
   assert.equal(hook.includes('err.message'), false, 'لا نص خطأ خام');
 });
 
@@ -73,4 +82,8 @@ test('نافذة الرسائل تمرّر نفسها فقط وتعرض الخط
   assert.match(src, /onRetry=\{chatError\.retryable && pending \? retryLast : undefined\}/);
   assert.match(src, /<Skeleton/);
   assert.match(src, /<MarkdownLite text=\{msg\.content\} \/>/);
+  assert.match(src, /<AnswerSources mode=\{msg\.mode\} sources=\{msg\.sources\} \/>/, 'شارة المصادر تحت رد المدرّب');
+  assert.match(src, /من ملفاتك/, 'وسم الإجابة المبنية على ملفات الطالب');
+  assert.match(src, /إجابة عامة/, 'وسم الإجابة من المعرفة العامة');
+  assert.match(src, /aria-busy=\{loading \|\| undefined\}/);
 });

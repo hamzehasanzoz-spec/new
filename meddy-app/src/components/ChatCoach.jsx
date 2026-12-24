@@ -10,9 +10,9 @@ import ChatComposer from '../features/chat/ChatComposer';
  * المدرّب — منسّق رفيع: المنطق في useChatCoach، والسجل والرأس والرسائل والإدخال
  * في وحدات مستقلة. يحافظ على تجربة الدردشة نفسها مع فصل المسؤوليات.
  */
-export default function ChatCoach({ session, addToast }) {
+export default function ChatCoach({ session, profile, addToast }) {
   const isMobile = useIsMobile();
-  const chat = useChatCoach({ session, addToast });
+  const chat = useChatCoach({ session, profile, addToast });
   // على الجوال تبدأ الدردشة مركّزة على المحادثة (السجل عبر زر القائمة)، وعلى الشاشات الكبيرة يظهر السجل مباشرة.
   const [showSidebar, setShowSidebar] = useState(!isMobile);
   const [searchQuery, setSearchQuery] = useState('');

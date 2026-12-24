@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { logActivity } from '../../lib/streak';
 import { createConversation, listConversations, loadMessages, saveMessage } from '../../lib/chatStorage';
@@ -6,15 +6,19 @@ import { toast, confirmDialog } from '../../lib/toast';
 import { coachMascotAPI } from '../../lib/mascotApi';
 import { consumeAskCoach } from '../../lib/askCoach';
 import { friendlyError, friendlyAction } from '../../lib/friendlyError';
+import { buildConversationHistory, buildStudentContext, consumeCoachStream } from '../../lib/coachStream';
 
 const GREETING = 'مرحباً بك. أنا مساعدك الطبي الذكي. كيف يمكنني مساعدتك اليوم؟';
 const NEW_CHAT_GREETING = 'محادثة جديدة. كيف يمكنني مساعدتك؟';
+const GREETING_TEXTS = [GREETING, NEW_CHAT_GREETING];
+const STREAM_IDLE_TIMEOUT_MS = 45000;
 
 /**
- * useChatCoach — منطق الدردشة وحده: الرسائل والمحادثات والطلب وإعادة المحاولة.
- * الواجهة تستقبل الحالة والأفعال فقط، ما يسهّل تقسيم العرض واختبار المنطق.
+ * useChatCoach — منطق الدردشة وحده: الرسائل والمحادثات والطلب المتدفّق وإعادة المحاولة.
+ * يرسل آخر الرسائل وسياق الطالب المختصر مع كل سؤال، ويستقبل الرد على شكل بثّ SSE
+ * مع بيانات المصادر (من ملفاتك / إجابة عامة). الواجهة تستقبل الحالة والأفعال فقط.
  */
-export default function useChatCoach({ session, addToast }) {
+export default function useChatCoach({ session, profile, addToast }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -27,6 +31,10 @@ export default function useChatCoach({ session, addToast }) {
   const [depth, setDepth] = useState('simple');
   const [askContext, setAskContext] = useState(null);
   const userId = session?.user?.id;
+  const profileRef = useRef(profile);
+  const lastHistoryRef = useRef([]);
+
+  useEffect(() => { profileRef.current = profile; }, [profile]);
 
   const refreshConversations = useCallback(async () => {
     try {
@@ -70,6 +78,7 @@ export default function useChatCoach({ session, addToast }) {
     setAskContext(null);
     setInput('');
     setIsUserTyping(false);
+    lastHistoryRef.current = [];
   }, []);
 
   const handleSelectConversation = async (id) => {
@@ -81,6 +90,7 @@ export default function useChatCoach({ session, addToast }) {
       const msgs = await loadMessages(id);
       setConversationId(id);
       setMessages(msgs.length > 0 ? msgs.map((m) => ({ role: m.role, content: m.content })) : []);
+      lastHistoryRef.current = [];
       setLastStatus('idle');
       return true;
     } catch (err) {
@@ -93,66 +103,112 @@ export default function useChatCoach({ session, addToast }) {
     }
   };
 
-  const updateLastAssistant = useCallback((content) => {
+  const updateLastAssistant = useCallback((content, meta) => {
     setMessages((prev) => {
       const copy = [...prev];
       const lastIdx = copy.length - 1;
-      if (copy[lastIdx]?.role === 'assistant') copy[lastIdx] = { ...copy[lastIdx], content };
+      if (copy[lastIdx]?.role === 'assistant') {
+        copy[lastIdx] = {
+          ...copy[lastIdx],
+          content,
+          ...(meta ? { mode: meta.mode, sources: meta.sources || [] } : {}),
+        };
+      }
       return copy;
     });
   }, []);
 
   /** الطلب نفسه فقط: يُستدعى للإرسال الأول ولإعادة المحاولة بلا تكرار حفظ الرسالة. */
-  const requestAnswer = async (text, convId) => {
+  const requestAnswer = async (text, convId, history = []) => {
     setLoading(true);
     setLastStatus('thinking');
     coachMascotAPI.talking();
     setChatError(null);
 
+    let assistantText = '';
+    let timeoutId = null;
+    const controller = new AbortController();
+    const armTimeout = () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => controller.abort(), STREAM_IDLE_TIMEOUT_MS);
+    };
+
     try {
+      armTimeout();
       const { data: { session: freshSession } } = await supabase.auth.getSession();
       if (!freshSession?.access_token) throw new Error('سجّل الدخول أولاً لإرسال الرسائل');
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 45000);
 
       let res;
       try {
         res = await fetch('/api/langgraph', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: text, accessToken: freshSession.access_token, depth }),
+          body: JSON.stringify({
+            query: text,
+            accessToken: freshSession.access_token,
+            depth,
+            history,
+            context: buildStudentContext(profileRef.current),
+            stream: true,
+          }),
           signal: controller.signal,
         });
       } catch (fetchErr) {
-        if (fetchErr.name === 'AbortError') {
+        if (fetchErr?.name === 'AbortError') {
           throw new Error('استغرقت الاستجابة وقتاً طويلاً. حاول مرة أخرى.');
         }
         throw fetchErr;
-      } finally {
-        clearTimeout(timeoutId);
       }
 
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
         throw new Error(errBody.error || `فشل الاتصال (${res.status})`);
       }
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'حدث خطأ');
+
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('text/event-stream')) {
+        let streamedMeta = null;
+        const result = await consumeCoachStream(res, {
+          onMeta: (meta) => {
+            streamedMeta = meta;
+            updateLastAssistant(assistantText, meta);
+          },
+          onDelta: (_delta, full) => {
+            armTimeout();
+            assistantText = full;
+            updateLastAssistant(full, streamedMeta || undefined);
+          },
+        });
+        assistantText = result.text;
+        updateLastAssistant(assistantText, result.meta);
+      } else {
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'حدث خطأ');
+        assistantText = data.finalAnswer;
+        updateLastAssistant(assistantText, {
+          mode: data.mode || 'general',
+          sources: Array.isArray(data.sources) ? data.sources : [],
+        });
+      }
 
       setLastStatus('success');
       coachMascotAPI.success();
       setTimeout(() => setLastStatus('idle'), 2000);
-      updateLastAssistant(data.finalAnswer);
       setPending(null);
-      await saveMessage(convId, 'assistant', data.finalAnswer);
+      await saveMessage(convId, 'assistant', assistantText);
     } catch (err) {
-      const friendly = friendlyError(err);
+      const friendly = err?.name === 'AbortError'
+        ? friendlyError('استغرقت الاستجابة وقتاً طويلاً. حاول مرة أخرى.')
+        : friendlyError(err);
       setLastStatus('error');
       coachMascotAPI.error();
       setTimeout(() => setLastStatus('idle'), 3000);
       setChatError(friendly);
       setPending(text);
+      // نحفظ ما وصل من نص قبل الانقطاع كي لا يخسر الطالب إجابة جزئية.
+      if (assistantText.trim() && convId) {
+        saveMessage(convId, 'assistant', assistantText).catch(() => {});
+      }
       // لا نكتب التفاصيل التقنية داخل المحادثة، ولا نترك فقاعة مساعد فارغة.
       setMessages((prev) => (
         prev.length && prev[prev.length - 1].role === 'assistant' && !prev[prev.length - 1].content
@@ -161,6 +217,7 @@ export default function useChatCoach({ session, addToast }) {
       ));
       addToast?.('error', `${friendly.title} — ${friendly.message}`);
     } finally {
+      if (timeoutId) clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -187,6 +244,8 @@ export default function useChatCoach({ session, addToast }) {
       }
     }
 
+    const history = buildConversationHistory(messages, { skip: GREETING_TEXTS });
+    lastHistoryRef.current = history;
     setMessages((prev) => [...prev, { role: 'user', content: text }, { role: 'assistant', content: '' }]);
 
     try {
@@ -196,7 +255,7 @@ export default function useChatCoach({ session, addToast }) {
       // الحفظ الخلفي لا يمنع الرد؛ نتابع حتى لا يخسر الطالب سؤاله.
     }
 
-    await requestAnswer(text, currentConvId);
+    await requestAnswer(text, currentConvId, history);
   };
 
   /** إعادة المحاولة تعيد الطلب الأخير فقط؛ الرسالة محفوظة مرة واحدة. */
@@ -204,7 +263,7 @@ export default function useChatCoach({ session, addToast }) {
     if (!pending || loading) return;
     setChatError(null);
     setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
-    requestAnswer(pending, conversationId);
+    requestAnswer(pending, conversationId, lastHistoryRef.current);
   };
 
   const handleDeleteConversation = async (id) => {
