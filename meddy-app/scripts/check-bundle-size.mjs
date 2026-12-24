@@ -16,15 +16,17 @@ const dist = process.argv[2] || join(root, 'dist');
 
 // الميزانيات بالكيلوبايت بعد gzip (مستوى 9).
 // initial = ما يُحمَّل قبل أول تفاعل: entry + modulepreload + CSS.
+// totalJs = 830 ليستوعب محرّك PDF الاختياري (pdf.min ≈ 140 KB) الذي لا يُحمَّل
+// إلا عند فهرسة ملف PDF؛ التحميل الأول يبقى دون تغيير. الـ worker بصيغة .mjs خارج العدّ.
 const BUDGET = {
   initialJs: 140,
   initialCss: 20,
   largestChunk: 150,
-  totalJs: 750,
+  totalJs: 830,
 };
 
 // مكتبات ثقيلة يجب ألا تظهر في التحميل الأول أبداً.
-const LAZY_ONLY = ['jspdf', 'html2canvas', 'vendor-supabase', 'RiveStage'];
+const LAZY_ONLY = ['jspdf', 'html2canvas', 'vendor-supabase', 'RiveStage', 'pdf.min'];
 
 function fail(message) {
   console.error(`✖ ${message}`);

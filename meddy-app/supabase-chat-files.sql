@@ -211,6 +211,7 @@ as $$
   from public.document_chunks dc
   join public.documents d on d.id = dc.document_id
   where d.user_id = auth.uid()
+    and d.status <> 'rejected'
     and (filter_user_id is null or d.user_id = filter_user_id)
     and (1 - (dc.embedding <=> query_embedding)) >= coalesce(match_threshold, 0)
   order by dc.embedding <=> query_embedding

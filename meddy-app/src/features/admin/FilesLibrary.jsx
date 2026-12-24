@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Upload, FileText, Download, Link2, Image as ImageIcon, Trash2,
-  WifiOff, CheckCircle2, Clock, X, FolderOpen, ExternalLink,
+  WifiOff, CheckCircle2, Clock, X, FolderOpen, ExternalLink, Sparkles,
 } from 'lucide-react';
 import {
   Page, PageHeader, Panel, Badge,
@@ -16,9 +16,11 @@ import {
   FILE_KINDS, STATUS_LABELS,
 } from './contentStore';
 import { toast, confirmDialog } from '../../lib/toast';
+import { friendlyAction } from '../../lib/friendlyError';
 import { formatSize } from './adminFormat';
 import FilesForm from './FilesForm';
 import FilesFilters from './FilesFilters';
+import IndexDocumentPanel from './IndexDocumentPanel';
 
 const KIND_ICON = { pdf: FileText, image: ImageIcon, link: Link2, doc: FileText };
 
@@ -39,10 +41,12 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
   const [faculty, setFaculty] = useState(lockedFaculty);
   const [files, setFiles] = useState(() => getFiles());
   const [docs, setDocs] = useState([]);
+  const [docsRefresh, setDocsRefresh] = useState(0);
   const [search, setSearch] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('');
   const [kindFilter, setKindFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [showIndexer, setShowIndexer] = useState(false);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     title: '', subjectId: '', kind: 'pdf', url: '', license: 'مصدر داخلي', offline: false, dataUrl: '', size: 0,
@@ -58,37 +62,46 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
     let alive = true;
     (async () => {
       try {
-        const { data } = await supabase
+        let query = supabase
           .from('documents')
-          .select('id, filename, file_type, file_size, status, created_at')
+          .select('id, user_id, title, filename, mime_type, size_bytes, status, chunk_count, created_at');
+        if (session?.user?.id) query = query.eq('user_id', session.user.id);
+        const { data, error } = await query
           .order('created_at', { ascending: false })
           .limit(100);
+        if (error) throw error;
         if (alive) setDocs(data || []);
       } catch {
         if (alive) setDocs([]);
       }
     })();
     return () => { alive = false; };
-  }, []);
+  }, [session?.user?.id, docsRefresh]);
 
   const subjects = useMemo(() => flattenSubjects(faculty), [faculty]);
   const subjectName = (id) => subjects.find((s) => s.id === id)?.ar || '';
 
   const merged = useMemo(() => {
     const local = files.map((f) => ({ ...f, source: 'library' }));
-    const cloud = docs.map((d) => ({
-      id: `doc_${d.id}`,
-      title: d.filename || 'ملف',
-      kind: d.file_type?.includes('image') ? 'image' : 'doc',
-      url: '',
-      size: d.file_size || 0,
-      subjectId: '',
-      license: 'مصدر داخلي',
-      offline: false,
-      status: d.status === 'approved' ? 'published' : 'review',
-      source: 'my-files',
-      createdAt: d.created_at,
-    }));
+    const cloud = docs.map((d) => {
+      const isPdf = d.mime_type === 'application/pdf' || /\.pdf$/i.test(d.filename || '');
+      return {
+        id: `doc_${d.id}`,
+        docId: d.id,
+        title: d.title || d.filename || 'ملف',
+        kind: isPdf ? 'pdf' : 'doc',
+        url: '',
+        size: d.size_bytes || 0,
+        subjectId: '',
+        license: 'فهرس المدرّب',
+        offline: false,
+        status: d.status === 'approved' ? 'published' : 'review',
+        reviewStatus: d.status,
+        source: 'my-files',
+        chunks: d.chunk_count || 0,
+        createdAt: d.created_at,
+      };
+    });
     return [...local, ...cloud];
   }, [files, docs]);
 
@@ -159,6 +172,18 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
     toast.success('حُذف الملف');
   };
 
+  const removeIndexed = async (file) => {
+    if (!(await confirmDialog(`حذف «${file.title}» من ملفاتك المفهرسة؟`))) return;
+    try {
+      const { error } = await supabase.from('documents').delete().eq('id', file.docId);
+      if (error) throw error;
+      setDocs((prev) => prev.filter((d) => d.id !== file.docId));
+      toast.success('حُذف الملف من الفهرس');
+    } catch (err) {
+      toast.error(friendlyAction('حذف الملف من الفهرس', err));
+    }
+  };
+
   return (
     <Page>
       <PageHeader
@@ -166,11 +191,37 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
         title="المكتبة"
         description="ملفاتك وروابطك الدراسية."
         actions={(
-          <Button variant={showForm ? 'outline' : 'primary'} size="sm" onClick={() => setShowForm((v) => !v)}>
-            {showForm ? <X size={15} /> : <Upload size={15} />} {showForm ? 'إغلاق' : 'رفع ملف'}
-          </Button>
+          <>
+            {!adminMode && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { setShowIndexer((v) => !v); setShowForm(false); }}
+                aria-expanded={showIndexer}
+                aria-controls="index-document-panel"
+              >
+                {showIndexer ? <X size={15} aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
+                {showIndexer ? 'إغلاق الفهرسة' : 'فهرسة للمدرّب'}
+              </Button>
+            )}
+            <Button
+              variant={showForm ? 'outline' : 'primary'}
+              size="sm"
+              onClick={() => { setShowForm((v) => !v); setShowIndexer(false); }}
+            >
+              {showForm ? <X size={15} aria-hidden="true" /> : <Upload size={15} aria-hidden="true" />}
+              {showForm ? 'إغلاق' : 'رفع ملف'}
+            </Button>
+          </>
         )}
       />
+
+      {showIndexer && (
+        <IndexDocumentPanel
+          onClose={() => setShowIndexer(false)}
+          onIndexed={() => setDocsRefresh((n) => n + 1)}
+        />
+      )}
 
       {isAdmin && (
         <div className="flex flex-wrap items-center gap-2">
@@ -222,7 +273,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
           description={
             search || subjectFilter || kindFilter
               ? 'جرّب كلمة أو مرشّحاً آخر.'
-              : 'ارفع أول ملف واربطه بمادة ليظهر هنا.'
+              : 'ارفع ملفاً أو أضف رابطاً، أو افهرس ملف PDF/TXT ليستعين به المدرّب.'
           }
         />
       ) : (
@@ -243,7 +294,7 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold text-content">{f.title}</div>
                       <div className="mt-0.5 truncate text-xs text-content-muted">
-                        {subjectName(f.subjectId) || (isMine ? 'ملفاتي المرفوعة' : 'غير مرتبط بمادة')}
+                        {subjectName(f.subjectId) || (isMine ? 'ملف مفهرس من ملفاتي' : 'غير مرتبط بمادة')}
                         {f.size ? ` · ${formatSize(f.size)}` : ''}
                       </div>
                     </div>
@@ -251,23 +302,46 @@ export default function FilesLibrary({ session, profile, adminMode = false }) {
 
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     <Badge>{FILE_KINDS[f.kind] || 'ملف'}</Badge>
-                    {f.license && <Badge>{f.license}</Badge>}
-                    {f.status !== 'published' && (
-                      <Badge tone="warn"><Clock size={10} /> {STATUS_LABELS[f.status] || f.status}</Badge>
+                    {isMine ? (
+                      <>
+                        <Badge tone="brand">
+                          <Sparkles size={10} aria-hidden="true" /> مفهرس للمدرّب
+                          {f.chunks ? ` · ${f.chunks}` : ''}
+                        </Badge>
+                        {f.reviewStatus && f.reviewStatus !== 'approved' && (
+                          <Badge tone={f.reviewStatus === 'rejected' ? 'danger' : 'warn'}>
+                            <Clock size={10} aria-hidden="true" />
+                            {f.reviewStatus === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}
+                          </Badge>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {f.license && <Badge>{f.license}</Badge>}
+                        {f.status !== 'published' && (
+                          <Badge tone="warn"><Clock size={10} /> {STATUS_LABELS[f.status] || f.status}</Badge>
+                        )}
+                      </>
                     )}
                     {f.offline && <Badge tone="success"><WifiOff size={10} /> دون اتصال</Badge>}
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
-                    <Button variant="outline" size="sm" onClick={() => download(f)} disabled={!f.dataUrl && !f.url}>
-                      <Download size={14} /> {f.kind === 'link' ? 'فتح' : 'تنزيل'}
-                    </Button>
+                    {isMine ? (
+                      <Button variant="ghost" size="sm" onClick={() => removeIndexed(f)}>
+                        <Trash2 size={14} aria-hidden="true" /> حذف من الفهرس
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" onClick={() => download(f)} disabled={!f.dataUrl && !f.url}>
+                        <Download size={14} /> {f.kind === 'link' ? 'فتح' : 'تنزيل'}
+                      </Button>
+                    )}
                     {f.offline && (
                       <Button variant="ghost" size="sm" onClick={() => cacheOffline(f)}>
                         <WifiOff size={14} /> حفظ
                       </Button>
                     )}
-                    {isAdmin && f.status === 'review' && (
+                    {isAdmin && !isMine && f.status === 'review' && (
                       <Button variant="primary" size="sm" onClick={() => { updateFile(f.id, { status: 'published' }); toast.success('نُشر الملف'); }}>
                         <CheckCircle2 size={14} /> نشر
                       </Button>

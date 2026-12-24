@@ -168,6 +168,18 @@ try {
         role: 'student',
         questionnaire_completed: true,
       };
+    } else if (url.includes('/rest/v1/documents')) {
+      body = [{
+        id: '00000000-0000-0000-0000-0000000000d1',
+        user_id: '00000000-0000-0000-0000-000000000001',
+        title: 'محاضرة الفيزيولوجيا',
+        filename: 'محاضرة الفيزيولوجيا.pdf',
+        mime_type: 'application/pdf',
+        size_bytes: 245760,
+        status: 'pending',
+        chunk_count: 12,
+        created_at: '2026-02-28T09:00:00.000Z',
+      }];
     } else if (url.includes('/auth/v1/user')) {
       body = { id: '00000000-0000-0000-0000-000000000001', email: 'qa@example.test', aud: 'authenticated' };
     } else {
@@ -440,6 +452,18 @@ try {
   // 7) الامتحان — الإعداد ثم أثناء الحل (فاتح وداكن)
   await auditExam('light');
   await auditExam('dark');
+
+  // 7.5) المكتبة + لوحة فهرسة الملفات
+  await loggedIn('files', 'light');
+  await waitFor(`document.body.innerText.includes('المكتبة')`, 'شاشة المكتبة');
+  await waitFor(`document.body.innerText.includes('محاضرة الفيزيولوجيا')`, 'بطاقة الملف المفهرس');
+  await settle(250);
+  await audit('files-mobile-light');
+  if (await clickByText('فهرسة للمدرّب')) {
+    await waitFor(`!!document.querySelector('#index-document-file')`, 'لوحة فهرسة الملفات');
+    await settle(200);
+    await audit('files-index-mobile-light');
+  }
 
   // 8) المدرّب
   await loggedIn('chat', 'light');

@@ -54,6 +54,7 @@ test('دالة البحث الدلالي آمنة ومتوافقة مع عقد r
     assert.ok(sql.includes(field), `الحقل ${field} مفقود من نتيجة الدالة`);
   }
   assert.match(sql, /where d\.user_id = auth\.uid\(\)/);
+  assert.match(sql, /and d\.status <> 'rejected'/);
   assert.match(sql, /filter_user_id is null or d\.user_id = filter_user_id/);
   assert.match(sql, /limit greatest\(1, least\(coalesce\(match_count, 5\), 50\)\)/);
   assert.match(sql, /revoke all on function public\.match_document_chunks\(extensions\.vector, double precision, integer, uuid\) from anon/);

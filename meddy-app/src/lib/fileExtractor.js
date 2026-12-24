@@ -1,19 +1,23 @@
 // استخراج النص من الملفات داخل المتصفح
 
 export async function extractTextFromPDF(file) {
-  const pdfjsLib = await import('pdfjs-dist');
+  const pdfjsLib = await import('pdfjs-dist/build/pdf.min.mjs');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjsLib.GlobalWorkerOptions.workerSrc = worker.default;
 
   const arrayBuffer = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
   let fullText = '';
 
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    const pageText = content.items.map(item => item.str).join(' ');
-    fullText += `\n--- صفحة ${i} ---\n${pageText}\n`;
+  try {
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const pageText = content.items.map(item => item.str).join(' ');
+      fullText += `\n--- صفحة ${i} ---\n${pageText}\n`;
+    }
+  } finally {
+    try { await pdf.destroy(); } catch { /* التنظيف أفضل جهد */ }
   }
 
   return fullText;
