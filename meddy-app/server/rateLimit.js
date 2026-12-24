@@ -16,6 +16,10 @@ export const RATE_PRESETS = {
   quiz: { limit: 8, windowSec: 900, label: 'توليد الأسئلة' },
 };
 
+/** سقف التكلفة اليومي المشترك لكل مسارات الذكاء الاصطناعي (نافذة UTC). */
+export const DAILY_AI_WINDOW_SEC = 86400;
+export const DEFAULT_AI_DAILY_LIMIT = 500;
+
 const memory = new Map();
 const MEMORY_CAP = 2000;
 
@@ -115,10 +119,10 @@ export async function checkRateLimit({
 }
 
 /** استجابة 429 موحّدة مع ترويسات واضحة للعميل. */
-export function rateLimitedResponse(result) {
+export function rateLimitedResponse(result, message = 'الطلبات كثيرة الآن. انتظر قليلاً ثم أعد المحاولة.') {
   return json(
     {
-      error: 'الطلبات كثيرة الآن. انتظر قليلاً ثم أعد المحاولة.',
+      error: message,
       retryAfter: result.retryAfter,
     },
     429,
@@ -151,6 +155,32 @@ export async function enforceRateLimit({
   });
 
   return result.allowed ? null : rateLimitedResponse(result);
+}
+
+/** حدّ التكلفة اليومي المشترك: يقرأ AI_DAILY_LIMIT أو يعود إلى الافتراضي. */
+export function dailyAiLimit(env) {
+  const parsed = Number(env?.AI_DAILY_LIMIT);
+  if (Number.isFinite(parsed) && parsed >= 1) return Math.floor(parsed);
+  return DEFAULT_AI_DAILY_LIMIT;
+}
+
+/**
+ * بوابة السقف اليومي المشترك بين كل المستخدمين ومسارات الذكاء الاصطناعي.
+ * null إن سمح الطلب، أو Response 429 عند بلوغ السقف اليومي.
+ */
+export async function enforceDailyAiBudget({ env, now = Date.now() }) {
+  const result = await checkRateLimit({
+    env,
+    key: 'global:ai',
+    limit: dailyAiLimit(env),
+    windowSec: DAILY_AI_WINDOW_SEC,
+    now,
+  });
+  if (result.allowed) return null;
+  return rateLimitedResponse(
+    result,
+    'بلغ التطبيق حدّه اليومي لطلبات الذكاء الاصطناعي. جرّب مجدداً غداً.',
+  );
 }
 
 /** للاختبارات فقط: تصفير عدّادات الذاكرة. */

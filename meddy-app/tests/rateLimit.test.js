@@ -2,9 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  checkRateLimit, enforceRateLimit, rateLimitIdentity, resetRateLimits, RATE_PRESETS,
+  checkRateLimit,
+  dailyAiLimit,
+  DEFAULT_AI_DAILY_LIMIT,
+  enforceDailyAiBudget,
+  enforceRateLimit,
+  rateLimitIdentity,
+  resetRateLimits,
+  RATE_PRESETS,
 } from '../server/rateLimit.js';
 import { onRequestPost as chatPost } from '../functions/api/chat.js';
+import { onRequestPost as coachPost } from '../functions/api/langgraph.js';
 import { onRequestPost as quizPost } from '../functions/api/generate-quiz.js';
 import { onRequestGet as healthGet } from '../functions/api/health.js';
 import { AUTH_TEST_ENV, authUserResponse, isAuthRequest } from './helpers/authMock.js';
@@ -212,6 +220,132 @@ test('توليد الأسئلة يرفض الطلب التاسع لنفس الم
       assert.equal(calls, RATE_PRESETS.quiz.limit);
     },
   );
+});
+
+/* ── السقف اليومي المشترك ─────────────────────────────────────────────────── */
+test('حدّ الذكاء اليومي يقرأ AI_DAILY_LIMIT ويعود للافتراضي عند القيمة غير الصالحة', () => {
+  assert.equal(dailyAiLimit({}), DEFAULT_AI_DAILY_LIMIT);
+  assert.equal(dailyAiLimit({ AI_DAILY_LIMIT: '7' }), 7);
+  assert.equal(dailyAiLimit({ AI_DAILY_LIMIT: '2.9' }), 2);
+  for (const invalid of ['', '0', '-5', 'abc', null, undefined]) {
+    assert.equal(
+      dailyAiLimit({ AI_DAILY_LIMIT: invalid }),
+      DEFAULT_AI_DAILY_LIMIT,
+      `قيمة غير صالحة: ${invalid}`,
+    );
+  }
+});
+
+test('السقف اليومي يرفض بعد الحد ثم يفتح في اليوم التالي', async () => {
+  resetRateLimits();
+  const env = { AI_DAILY_LIMIT: '2' };
+
+  assert.equal(await enforceDailyAiBudget({ env, now: NOW }), null);
+  assert.equal(await enforceDailyAiBudget({ env, now: NOW + 1000 }), null);
+
+  const blocked = await enforceDailyAiBudget({ env, now: NOW + 2000 });
+  assert.ok(blocked, 'الطلب الثالث فوق السقف');
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.headers.get('X-RateLimit-Limit'), '2');
+  assert.equal(blocked.headers.get('X-RateLimit-Remaining'), '0');
+  const retryAfter = Number(blocked.headers.get('Retry-After'));
+  assert.ok(retryAfter > 0 && retryAfter <= 86400);
+  const body = await blocked.json();
+  assert.match(body.error, /اليومي/);
+  assert.equal(body.retryAfter, retryAfter);
+
+  const nextDay = await enforceDailyAiBudget({ env, now: NOW + 86400_000 });
+  assert.equal(nextDay, null, 'السقف يُصفَّر مع اليوم التالي');
+});
+
+test('سقف اليوم المشترك يوقف المدرب قبل المزوّد حتى لمستخدمين مختلفين', async () => {
+  resetRateLimits();
+  const tokenA = fakeToken({ sub: 'user-a' });
+  const tokenB = fakeToken({ sub: 'user-b' });
+  const env = {
+    GROQ_API_KEYS: 'key',
+    AI_DAILY_LIMIT: '1',
+    ...AUTH_TEST_ENV,
+  };
+  let providerCalls = 0;
+
+  await withFetch(
+    async (url, init) => {
+      if (isAuthRequest(url)) {
+        const auth = String(init?.headers?.Authorization || '');
+        return authUserResponse(auth.includes(tokenA) ? 'user-a' : 'user-b');
+      }
+      providerCalls += 1;
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: 'إجابة' } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    },
+    async () => {
+      const first = await coachPost({
+        request: post('/api/langgraph', { query: 'سؤال' }, { Authorization: `Bearer ${tokenA}` }),
+        env,
+      });
+      assert.equal(first.status, 200);
+
+      const second = await coachPost({
+        request: post('/api/langgraph', { query: 'سؤال' }, { Authorization: `Bearer ${tokenB}` }),
+        env,
+      });
+      assert.equal(second.status, 429);
+      const body = await second.json();
+      assert.match(body.error, /اليومي/);
+      assert.equal(providerCalls, 1, 'الطلب المرفوض لم يصل إلى المزوّد');
+    },
+  );
+  resetRateLimits();
+});
+
+test('سقف اليوم المشترك يوقف توليد الأسئلة قبل المزوّد', async () => {
+  resetRateLimits();
+  const tokenA = fakeToken({ sub: 'quiz-a' });
+  const tokenB = fakeToken({ sub: 'quiz-b' });
+  const env = {
+    GROQ_API_KEYS: 'key',
+    AI_DAILY_LIMIT: '1',
+    ...AUTH_TEST_ENV,
+  };
+  const body = { subject: 'تشريح', useFiles: false, numQuestions: 2 };
+  const reply = JSON.stringify({
+    questions: [{ q: 'س؟', options: ['أ', 'ب', 'ج', 'د'], correct: 0, explanation: 'شرح' }],
+  });
+  let providerCalls = 0;
+
+  await withFetch(
+    async (url, init) => {
+      if (isAuthRequest(url)) {
+        const auth = String(init?.headers?.Authorization || '');
+        return authUserResponse(auth.includes(tokenA) ? 'quiz-a' : 'quiz-b');
+      }
+      providerCalls += 1;
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: reply } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    },
+    async () => {
+      const first = await quizPost({
+        request: post('/api/generate-quiz', body, { Authorization: `Bearer ${tokenA}` }),
+        env,
+      });
+      assert.equal(first.status, 200);
+
+      const second = await quizPost({
+        request: post('/api/generate-quiz', body, { Authorization: `Bearer ${tokenB}` }),
+        env,
+      });
+      assert.equal(second.status, 429);
+      const error = await second.json();
+      assert.match(error.error, /اليومي/);
+      assert.equal(providerCalls, 1, 'الطلب المرفوض لم يصل إلى المزوّد');
+    },
+  );
+  resetRateLimits();
 });
 
 test('health يعلن خلفية الحد الحالية دون كشف أي إعداد', async () => {

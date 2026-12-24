@@ -10,7 +10,7 @@ import {
   retrieveChunks,
 } from '../../server/ai.js';
 import { verifyAccessToken } from '../../server/auth.js';
-import { enforceRateLimit } from '../../server/rateLimit.js';
+import { enforceDailyAiBudget, enforceRateLimit } from '../../server/rateLimit.js';
 
 const MAX_QUESTIONS = 20;
 const MAX_EXCLUDED = 10;
@@ -68,7 +68,9 @@ export async function onRequestPost({ request, env }) {
   if (!auth.ok) return json({ error: auth.error }, auth.status);
   const userId = auth.user.id;
 
-  // حدّ التكلفة قبل الاسترجاع والتوليد: هذا أغلى مسار في التطبيق.
+  // حدّ التكلفة قبل الاسترجاع والتوليد: السقف اليومي المشترك أولاً ثم حدّ المستخدم.
+  const daily = await enforceDailyAiBudget({ env });
+  if (daily) return daily;
   const limited = await enforceRateLimit({
     request, env, userId, preset: 'quiz',
   });

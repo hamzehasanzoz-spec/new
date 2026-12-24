@@ -14,7 +14,7 @@ import {
   streamCompletion,
 } from '../../server/ai.js';
 import { verifyAccessToken } from '../../server/auth.js';
-import { enforceRateLimit } from '../../server/rateLimit.js';
+import { enforceDailyAiBudget, enforceRateLimit } from '../../server/rateLimit.js';
 
 const GROQ_MODEL_NOTE = 'openai/gpt-oss-20b';
 const HISTORY_LIMIT = 10;
@@ -221,7 +221,9 @@ export async function onRequestPost({ request, env }) {
   if (!auth.ok) return json({ error: auth.error }, auth.status);
   const userId = auth.user.id;
 
-  // حدّ التكلفة قبل أي استرجاع أو توليد: المدرب أغلى من رد عادي.
+  // حدّ التكلفة قبل أي استرجاع أو توليد: السقف اليومي المشترك أولاً ثم حدّ المستخدم.
+  const daily = await enforceDailyAiBudget({ env });
+  if (daily) return daily;
   const limited = await enforceRateLimit({
     request, env, userId, preset: 'coach',
   });

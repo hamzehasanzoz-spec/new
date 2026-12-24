@@ -8,7 +8,7 @@ import {
   readJson,
   streamCompletion,
 } from '../../server/ai.js';
-import { enforceRateLimit } from '../../server/rateLimit.js';
+import { enforceDailyAiBudget, enforceRateLimit } from '../../server/rateLimit.js';
 
 const MAX_MESSAGES = 40;
 const MAX_CONTENT = 12000;
@@ -48,7 +48,9 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'messages is required' }, 400);
   }
 
-  // الدردشة متاحة للزائر أيضاً: الحد بالـ IP (بصمة مجهولة) لا بالحساب.
+  // الدردشة متاحة للزائر أيضاً: السقف اليومي المشترك أولاً ثم الحد بالـ IP (بصمة مجهولة).
+  const daily = await enforceDailyAiBudget({ env });
+  if (daily) return daily;
   const limited = await enforceRateLimit({ request, env, preset: 'chat' });
   if (limited) return limited;
 
