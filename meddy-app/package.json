@@ -22,6 +22,7 @@
     "cap:ios": "cap open ios",
     "snapshots": "node scripts/visual-snapshots.mjs",
     "snapshots:update": "node scripts/visual-snapshots.mjs --update",
+    "e2e": "node scripts/e2e-journeys.mjs",
     "audit:lighthouse": "lhci autorun",
     "audit:a11y": "node scripts/a11y-audit.mjs",
     "build:cap": "npm run build && cap sync"

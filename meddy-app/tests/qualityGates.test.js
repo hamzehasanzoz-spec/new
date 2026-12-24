@@ -13,6 +13,7 @@ test('أوامر اللقطات المرجعية وLighthouse CI موثّقة و
   assert.equal(pkg.scripts['snapshots:update'], 'node scripts/visual-snapshots.mjs --update');
   assert.equal(pkg.scripts['audit:lighthouse'], 'lhci autorun');
   assert.equal(pkg.scripts['audit:a11y'], 'node scripts/a11y-audit.mjs');
+  assert.equal(pkg.scripts.e2e, 'node scripts/e2e-journeys.mjs');
   assert.ok(pkg.devDependencies['@lhci/cli'], '@lhci/cli ضمن devDependencies');
   assert.ok(pkg.devDependencies['axe-core'], 'axe-core ضمن devDependencies');
   assert.ok(pkg.devDependencies.pixelmatch && pkg.devDependencies.pngjs, 'أدوات مقارنة الصور');
@@ -84,6 +85,7 @@ test('خط CI يشغّل Lighthouse ويساري اللقطات على Windows �
   assert.match(ci, /uses: browser-actions\/setup-chrome@v1/, 'تثبيت نسخة Chrome');
   assert.match(ci, /run: npm run snapshots/, 'تشغيل اللقطات');
   assert.match(ci, /run: npm run audit:a11y/, 'تشغيل فحص axe-core التفاعلي');
+  assert.match(ci, /run: npm run e2e/, 'تشغيل رحلات E2E الحرجة');
   assert.match(ci, /SNAPSHOT_TOLERANCE: '0\.02'/, 'تسامح CI');
   // كل وظيفة تبني dist يجب أن تمرّر قيم Supabase الوهمية وإلا سقطت الجلسة التجريبية إلى صفحة الزائر.
   const placeholderCount = (ci.match(/VITE_SUPABASE_URL: https:\/\/placeholder\.supabase\.co/g) || []).length;
@@ -93,7 +95,7 @@ test('خط CI يشغّل Lighthouse ويساري اللقطات على Windows �
 
 test('تقارير Lighthouse واللقطات الفاشلة لا تُرفع إلى Git', () => {
   const ignore = readFileSync(join(root, '.gitignore'), 'utf8');
-  for (const entry of ['.lighthouseci/', 'lhci-reports/', 'tests/visual/diff/', 'a11y-report.json']) {
+  for (const entry of ['.lighthouseci/', 'lhci-reports/', 'tests/visual/diff/', 'a11y-report.json', 'e2e-report.json']) {
     assert.ok(ignore.includes(entry), `.gitignore يتضمن ${entry}`);
   }
 });

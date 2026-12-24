@@ -101,12 +101,24 @@ jobs:
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: npm run audit:a11y
+      # رحلات المستخدم الحرجة من طرف لطرف في Chrome حقيقي مع اعتراض Supabase وواجهات API.
+      - name: Browser E2E journeys (guest, practice, library, coach)
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: npm run e2e
       - name: Upload accessibility report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: a11y-report
           path: meddy-app/a11y-report.json
+          if-no-files-found: ignore
+      - name: Upload E2E report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: meddy-app/e2e-report.json
           if-no-files-found: ignore
       - name: Upload visual diffs
         if: failure()

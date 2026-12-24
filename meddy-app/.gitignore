@@ -15,6 +15,7 @@ __pycache__/
 lhci-reports/
 tests/visual/diff/
 a11y-report.json
+e2e-report.json
 
 # أصول الهوية المصدرية (لا تُنشر مع التطبيق)
 brand-source/
