@@ -79,18 +79,50 @@ create table if not exists public.user_streaks (
 );
 
 -- ═══ RLS: كل مستخدم يرى بياناته فقط ═══
-do $$
-declare t text;
-begin
-  foreach t in array array['user_progress','lesson_attempts','hearts','user_currency','league_members','daily_quests','user_streaks']
-  loop
-    execute format('alter table public.%I enable row level security;', t);
-    execute format('drop policy if exists own_%I on public.%I;', t, t);
-    execute format('create policy own_%I on public.%I for all using (auth.uid() = user_id) with check (auth.uid() = user_id);', t, t);
-  end loop;
-end $$;
+alter table public.user_progress enable row level security;
+alter table public.lesson_attempts enable row level security;
+alter table public.hearts enable row level security;
+alter table public.user_currency enable row level security;
+alter table public.league_members enable row level security;
+alter table public.daily_quests enable row level security;
+alter table public.user_streaks enable row level security;
 
--- الدوريات: قراءة عامة
+drop policy if exists own_user_progress on public.user_progress;
+create policy own_user_progress on public.user_progress
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists own_lesson_attempts on public.lesson_attempts;
+create policy own_lesson_attempts on public.lesson_attempts
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists own_hearts on public.hearts;
+create policy own_hearts on public.hearts
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists own_user_currency on public.user_currency;
+create policy own_user_currency on public.user_currency
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists own_league_members on public.league_members;
+create policy own_league_members on public.league_members
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists own_daily_quests on public.daily_quests;
+create policy own_daily_quests on public.daily_quests
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists own_user_streaks on public.user_streaks;
+create policy own_user_streaks on public.user_streaks
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- الدوريات: قراءة للمستخدمين المسجلين فقط
 alter table public.leagues enable row level security;
 drop policy if exists read_leagues on public.leagues;
-create policy read_leagues on public.leagues for select using (true);
+create policy read_leagues on public.leagues for select to authenticated using (true);

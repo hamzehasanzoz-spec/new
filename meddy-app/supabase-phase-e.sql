@@ -1,5 +1,5 @@
 -- supabase-phase-e.sql — المرحلة E: الأسئلة + الملفات + تغطية المنهاج
--- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-learn.sql.
+-- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-core.sql و supabase-learn.sql.
 
 -- ═══════════════════════════════════════════════════════════════════
 -- 1) جدول الأسئلة (مسودة → مراجعة → نشر)
@@ -53,7 +53,8 @@ create index if not exists idx_files_status on public.files(status);
 -- ═══════════════════════════════════════════════════════════════════
 -- 3) عرض التغطية (يتحدث تلقائياً من جدول الأسئلة)
 -- ═══════════════════════════════════════════════════════════════════
-create or replace view public.coverage_view as
+create or replace view public.coverage_view
+with (security_invoker = true) as
 select
   subject_id,
   count(*) as authored,
@@ -82,12 +83,16 @@ alter table public.files enable row level security;
 -- قراءة الأسئلة المنشورة لكل المستخدمين المسجلين
 drop policy if exists questions_read_published on public.questions;
 create policy questions_read_published on public.questions
-  for select using (status = 'published');
+  for select
+  to authenticated
+  using (status = 'published');
 
 -- قراءة كل الأسئلة للمشرف
 drop policy if exists questions_admin_all on public.questions;
 create policy questions_admin_all on public.questions
-  for all using (
+  for all
+  to authenticated
+  using (
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
   )
   with check (
@@ -97,11 +102,15 @@ create policy questions_admin_all on public.questions
 -- الملفات: المنشور للجميع، والكل للمشرف
 drop policy if exists files_read_published on public.files;
 create policy files_read_published on public.files
-  for select using (status = 'published');
+  for select
+  to authenticated
+  using (status = 'published');
 
 drop policy if exists files_admin_all on public.files;
 create policy files_admin_all on public.files
-  for all using (
+  for all
+  to authenticated
+  using (
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
   )
   with check (
@@ -112,7 +121,10 @@ create policy files_admin_all on public.files
 -- 5) تحديث updated_at تلقائياً
 -- ═══════════════════════════════════════════════════════════════════
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger
+language plpgsql
+set search_path = public
+as $$
 begin
   new.updated_at = now();
   return new;

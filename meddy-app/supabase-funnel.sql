@@ -1,5 +1,5 @@
 -- supabase-funnel.sql — قراءة إدارية لجدول analytics_events لعرض قمع المنتج.
--- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-analytics.sql
+-- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-core.sql و supabase-analytics.sql
 -- (يعتمد على public.profiles وعلى تفعيل RLS في analytics_events).
 --
 -- الكتابة تبقى من /api/analytics بمفتاح service role فقط؛ هذه السياسة تسمح

@@ -20,12 +20,18 @@ alter table public.game_results enable row level security;
 
 drop policy if exists "game_results_select_own" on public.game_results;
 create policy "game_results_select_own" on public.game_results
-  for select using (auth.uid() = user_id);
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
 
 drop policy if exists "game_results_insert_own" on public.game_results;
 create policy "game_results_insert_own" on public.game_results
-  for insert with check (auth.uid() = user_id);
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
 
 drop policy if exists "game_results_delete_own" on public.game_results;
 create policy "game_results_delete_own" on public.game_results
-  for delete using (auth.uid() = user_id);
+  for delete
+  to authenticated
+  using (auth.uid() = user_id);

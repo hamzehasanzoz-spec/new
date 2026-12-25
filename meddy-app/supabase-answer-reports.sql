@@ -1,5 +1,5 @@
 -- supabase-answer-reports.sql — بلاغات الطلاب عن إجابات المدرّب لـ MEDDY BUDDY
--- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-chat-files.sql
+-- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-core.sql و supabase-chat-files.sql
 -- (يعتمد على public.conversations و public.profiles).
 
 create table if not exists public.answer_reports (
@@ -22,7 +22,9 @@ alter table public.answer_reports enable row level security;
 
 drop policy if exists answer_reports_insert_own on public.answer_reports;
 create policy answer_reports_insert_own on public.answer_reports
-  for insert with check (
+  for insert
+  to authenticated
+  with check (
     auth.uid() = user_id
     and (
       conversation_id is null
@@ -35,11 +37,14 @@ create policy answer_reports_insert_own on public.answer_reports
 
 drop policy if exists answer_reports_select_own on public.answer_reports;
 create policy answer_reports_select_own on public.answer_reports
-  for select using (auth.uid() = user_id);
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
 
 drop policy if exists answer_reports_admin_all on public.answer_reports;
 create policy answer_reports_admin_all on public.answer_reports
   for all
+  to authenticated
   using (
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
   )

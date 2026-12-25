@@ -1,5 +1,5 @@
 -- supabase-chat-files.sql — محادثات المدرّب وملفات الطالب وفهرستها الدلالية (RAG) لـ MEDDY BUDDY
--- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-phase-e.sql (يعتمد على public.profiles).
+-- شغّل هذا الملف في Supabase → SQL Editor بعد supabase-core.sql و supabase-phase-e.sql (يعتمد على public.profiles).
 -- يتطلب امتداد pgvector؛ السطر التالي يفعّله في مخطط extensions حيث تضعه Supabase.
 
 create extension if not exists vector with schema extensions;
@@ -71,7 +71,10 @@ create index if not exists idx_document_chunks_embedding
 -- 3) تحديث updated_at تلقائياً
 -- ═══════════════════════════════════════════════════════════════════
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger
+language plpgsql
+set search_path = public
+as $$
 begin
   new.updated_at = now();
   return new;
@@ -96,11 +99,15 @@ alter table public.document_chunks enable row level security;
 
 drop policy if exists conversations_own on public.conversations;
 create policy conversations_own on public.conversations
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
 drop policy if exists messages_own on public.messages;
 create policy messages_own on public.messages
   for all
+  to authenticated
   using (
     exists (
       select 1 from public.conversations c
@@ -117,6 +124,7 @@ create policy messages_own on public.messages
 drop policy if exists documents_admin_all on public.documents;
 create policy documents_admin_all on public.documents
   for all
+  to authenticated
   using (
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
   )
@@ -126,19 +134,26 @@ create policy documents_admin_all on public.documents
 
 drop policy if exists documents_select_own on public.documents;
 create policy documents_select_own on public.documents
-  for select using (auth.uid() = user_id);
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
 
 drop policy if exists documents_insert_own on public.documents;
 create policy documents_insert_own on public.documents
-  for insert with check (auth.uid() = user_id and status = 'pending');
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id and status = 'pending');
 
 drop policy if exists documents_delete_own on public.documents;
 create policy documents_delete_own on public.documents
-  for delete using (auth.uid() = user_id);
+  for delete
+  to authenticated
+  using (auth.uid() = user_id);
 
 drop policy if exists document_chunks_admin_all on public.document_chunks;
 create policy document_chunks_admin_all on public.document_chunks
   for all
+  to authenticated
   using (
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
   )
@@ -148,7 +163,9 @@ create policy document_chunks_admin_all on public.document_chunks
 
 drop policy if exists document_chunks_select_own on public.document_chunks;
 create policy document_chunks_select_own on public.document_chunks
-  for select using (
+  for select
+  to authenticated
+  using (
     exists (
       select 1 from public.documents d
       where d.id = document_id and d.user_id = auth.uid()
@@ -157,7 +174,9 @@ create policy document_chunks_select_own on public.document_chunks
 
 drop policy if exists document_chunks_insert_own on public.document_chunks;
 create policy document_chunks_insert_own on public.document_chunks
-  for insert with check (
+  for insert
+  to authenticated
+  with check (
     exists (
       select 1 from public.documents d
       where d.id = document_id and d.user_id = auth.uid()
@@ -166,7 +185,9 @@ create policy document_chunks_insert_own on public.document_chunks
 
 drop policy if exists document_chunks_delete_own on public.document_chunks;
 create policy document_chunks_delete_own on public.document_chunks
-  for delete using (
+  for delete
+  to authenticated
+  using (
     exists (
       select 1 from public.documents d
       where d.id = document_id and d.user_id = auth.uid()

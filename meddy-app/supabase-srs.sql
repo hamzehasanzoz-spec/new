@@ -19,16 +19,25 @@ alter table public.srs_cards enable row level security;
 
 drop policy if exists srs_select_own on public.srs_cards;
 create policy srs_select_own on public.srs_cards
-  for select using (auth.uid() = user_id);
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
 
 drop policy if exists srs_insert_own on public.srs_cards;
 create policy srs_insert_own on public.srs_cards
-  for insert with check (auth.uid() = user_id);
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
 
 drop policy if exists srs_update_own on public.srs_cards;
 create policy srs_update_own on public.srs_cards
-  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
 drop policy if exists srs_delete_own on public.srs_cards;
 create policy srs_delete_own on public.srs_cards
-  for delete using (auth.uid() = user_id);
+  for delete
+  to authenticated
+  using (auth.uid() = user_id);
