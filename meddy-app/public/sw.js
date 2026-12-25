@@ -5,7 +5,8 @@
 //  - لا نعترض طلبات الـ API
 // v5: Rive WASM وملف .riv يُخزَّنان عند الطلب فقط، ولا يدخلان PRECACHE.
 // v6: هوية MEDDY BUDDY الجديدة (أيقونات السحابة الطبية) تستبدل الكاش القديم.
-const VERSION = 'v6';
+// v7: لا نخزّن إلا استجابات التنقل الناجحة (res.ok) كي لا تثبّت صفحة خطأ 5xx.
+const VERSION = 'v7';
 const CACHE = `meddy-${VERSION}`;
 
 const PRECACHE = [
@@ -95,7 +96,10 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
-        .then((res) => { cachePut(req, res.clone()); return res; })
+        .then((res) => {
+          if (res && res.ok) cachePut(req, res.clone());
+          return res;
+        })
         .catch(() => caches.match(req).then((r) => r || caches.match('/index.html')))
     );
     return;

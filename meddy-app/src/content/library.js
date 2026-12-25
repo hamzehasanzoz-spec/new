@@ -4,10 +4,17 @@
 import { normalizeQuestion, validateQuestion } from './schema.js';
 import { requestPersistentStorage } from '../lib/persist.js';
 
-const BASE = String(
-  import.meta.env?.VITE_CONTENT_BASE
-  || `${import.meta.env?.BASE_URL || '/'}content`,
-).replace(/\/+$/, '');
+// وصول مباشر لخاصيتي VITE_ كي يستبدلهما Vite وقت البناء ولا يُحقن كائن import.meta.env كاملاً.
+function readContentBase() {
+  try {
+    const custom = import.meta.env.VITE_CONTENT_BASE;
+    const baseUrl = import.meta.env.BASE_URL;
+    return String(custom || `${baseUrl || '/'}content`).replace(/\/+$/, '');
+  } catch {
+    return '/content';
+  }
+}
+const BASE = readContentBase();
 const CACHE_NAME = 'meddy-content-v1';
 
 let manifest = null;

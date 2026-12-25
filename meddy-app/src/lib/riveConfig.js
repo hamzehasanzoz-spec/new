@@ -14,8 +14,10 @@ const BUNDLED_MASCOT_URL = new URL('../assets/rive/meddy.riv', import.meta.url).
 export { isRiveEnabled };
 
 export function getRiveMascotSrc() {
+  // ملاحظة: وصول مباشر لخاصية VITE_ كي يستبدلها Vite وقت البناء
+  // ولا يُحقن كائن import.meta.env كاملاً (وفيه أسماء مفاتيح الخادم) في الحزمة.
   try {
-    const override = import.meta.env && import.meta.env.VITE_RIVE_MASCOT_URL;
+    const override = import.meta.env.VITE_RIVE_MASCOT_URL;
     if (override) return override;
   } catch {
     // خارج Vite (اختبارات Node) نعود إلى عنوان الملف المرفق.

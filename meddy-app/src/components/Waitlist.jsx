@@ -4,6 +4,7 @@ import { m } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { friendlyAction } from '../lib/friendlyError';
 import { track } from '../lib/analytics';
+import { MIN_PASSWORD, validateNewPassword } from '../lib/passwords';
 import Logo from './Logo';
 import Button from './ui/Button';
 
@@ -21,7 +22,9 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.faculty_slug || !form.year) return setError('الرجاء اختيار الكلية والسنة.');
-    if (form.password.length < 6) return setError('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+    const issue = validateNewPassword(form.password, form.password);
+    if (issue === 'short') return setError(`كلمة المرور يجب أن تكون ${MIN_PASSWORD} أحرف على الأقل.`);
+    if (issue === 'weak') return setError('كلمة المرور سهلة التخمين؛ اختر عبارة غير متوقعة.');
 
     setLoading(true);
     setError('');
@@ -30,6 +33,7 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
+        options: { data: { full_name: form.full_name.trim() } },
       });
 
       if (authError) {
@@ -40,10 +44,10 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
       }
 
       const { error: dbError } = await supabase.from('waitlist').insert([{
-        full_name: form.full_name,
-        email: form.email,
+        full_name: form.full_name.trim(),
+        email: form.email.trim().toLowerCase(),
         faculty_slug: form.faculty_slug,
-        year: form.year,
+        year: Number(form.year),
       }]);
 
       if (dbError && dbError.code !== '23505') {
@@ -181,7 +185,8 @@ export default function Waitlist({ onSuccess, onBack, onLoginClick }) {
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   className="form-control"
-                  placeholder="6 أحرف على الأقل"
+                  minLength={MIN_PASSWORD}
+                  placeholder={`${MIN_PASSWORD} أحرف على الأقل`}
                 />
               </div>
 

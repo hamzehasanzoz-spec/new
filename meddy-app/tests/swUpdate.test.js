@@ -126,7 +126,9 @@ test('sw.js نفسه ينتظر الأمر بدل skipWaiting التلقائي',
   const installBlock = sw.slice(sw.indexOf("addEventListener('install'"), sw.indexOf("addEventListener('activate'"));
   assert.doesNotMatch(installBlock, /self\.skipWaiting\(\)/, 'لا تفعيل تلقائي أثناء install');
   assert.match(sw, /e\.data === 'SKIP_WAITING'[\s\S]*skipWaiting/);
-  assert.match(sw, /const VERSION = 'v6'/);
+  assert.match(sw, /const VERSION = 'v7'/);
+  assert.match(sw, /if \(res && res\.ok\) cachePut\(req, res\.clone\(\)\)/, 'لا يخزّن استجابة تنقل فاشلة');
+  assert.equal(/cachePut\(req, res\.clone\(\)\); return res;/.test(sw), false, 'لا يخزّن أي استجابة تنقل بلا فحص');
 });
 
 test('التطبيق يعلن التحديث عبر شريط قابل للوصول بدل تفعيله بصمت', () => {

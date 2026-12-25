@@ -44,9 +44,12 @@ export default function ProfileSettings({ session }) {
     if (pwBusy) return;
     const issue = validateNewPassword(pw, pwConfirm);
     if (issue) {
-      setPwError(issue === 'short'
-        ? `كلمة المرور ${MIN_PASSWORD} أحرف على الأقل.`
-        : 'الكلمتان غير متطابقتين.');
+      const messages = {
+        short: `كلمة المرور ${MIN_PASSWORD} أحرف على الأقل.`,
+        weak: 'كلمة المرور سهلة التخمين؛ اختر عبارة غير متوقعة.',
+        mismatch: 'الكلمتان غير متطابقتين.',
+      };
+      setPwError(messages[issue] || 'تعذّر قبول كلمة المرور.');
       return;
     }
     setPwError('');

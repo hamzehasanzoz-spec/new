@@ -321,12 +321,13 @@ test('سقف اليوم المشترك يوقف توليد الأسئلة قبل
   resetRateLimits();
 });
 
-test('health يعلن خلفية الحد الحالية دون كشف أي إعداد', async () => {
+test('health فحص توفر بسيط لا يكشف خلفية الحد أو أي إعداد داخلي', async () => {
   const memory = await healthGet({ env: { GROQ_API_KEYS: 'k' } }).json();
-  assert.equal(memory.rateLimit, 'memory');
+  assert.deepEqual(memory, { ok: true, app: 'MEDDY BUDDY' });
 
   const kv = await healthGet({
     env: { GROQ_API_KEYS: 'k', RATE_LIMIT: { get: async () => null, put: async () => {} } },
   }).json();
-  assert.equal(kv.rateLimit, 'kv');
+  assert.deepEqual(kv, { ok: true, app: 'MEDDY BUDDY' });
+  assert.equal('rateLimit' in kv, false, 'لا يكشف خلفية الحد');
 });

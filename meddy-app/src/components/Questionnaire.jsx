@@ -147,7 +147,10 @@ export default function Questionnaire({ session, onComplete }) {
   const submitFinal = async () => {
     try {
       setSubmitting(true);
-      const { error } = await supabase.from('profiles').update(answers).eq('id', session.user.id);
+      const { error } = await supabase
+        .from('profiles')
+        .update({ ...answers, questionnaire_completed: true })
+        .eq('id', session.user.id);
       if (error) throw error;
       if (onComplete) onComplete();
     } catch (err) {

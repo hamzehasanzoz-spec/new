@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
-  cleanProps, cleanEvents, cleanAnalyticsRow,
+  cleanProps, cleanEvents, cleanAnalyticsRow, cleanEventTime,
   MAX_EVENTS, MAX_PROPS, MAX_PROP_LEN,
 } from '../server/analyticsPayload.js';
 import { safeRead } from './helpers/sourceScan.js';
@@ -63,7 +63,7 @@ test('cleanAnalyticsRow يبني صفاً ثابت الشكل مهما كان ا
     extra: 'ignored',
   });
   assert.equal(Object.keys(row).sort().join(','), 'events,meta,path,session_id,vitals');
-  assert.equal(row.session_id.length, 64);
+  assert.equal(row.session_id, '', 'معرّف أطول من 64 أو بمحارف غير مسموحة يُرفض');
   assert.equal(row.path, '/learn');
   assert.equal(row.vitals.lcp, 1200);
   assert.equal(row.vitals.cls, 0.02);
@@ -71,6 +71,39 @@ test('cleanAnalyticsRow يبني صفاً ثابت الشكل مهما كان ا
   assert.equal(row.events[0].p.subject.length, MAX_PROP_LEN);
   assert.equal(row.meta.evil, undefined);
   assert.equal(row.extra, undefined);
+});
+
+test('cleanSessionId و cleanPath يقبلان الصالح فقط', () => {
+  const validSid = 'Ab12Cd34Ef56';
+  assert.equal(cleanAnalyticsRow({ sid: validSid }).session_id, validSid);
+  for (const bad of ['', 'short', 'has space here', 'x'.repeat(65), 'a/b/c/d/e', '<script>', 12345678]) {
+    assert.equal(cleanAnalyticsRow({ sid: bad }).session_id, '', `sid غير صالح: ${bad}`);
+  }
+  assert.equal(cleanAnalyticsRow({ path: '/learn/step-1' }).path, '/learn/step-1');
+  for (const bad of ['https://evil.test/x', '//evil.test', '/learn?x=1', '/learn#x', 'javascript:alert(1)', '']) {
+    assert.equal(cleanAnalyticsRow({ path: bad }).path, '', `path غير صالح: ${bad}`);
+  }
+});
+
+test('cleanEventTime يثق بوقت العميل ضمن نافذة ±5 دقائق فقط', () => {
+  const now = 1_700_000_000_000;
+  assert.equal(cleanEventTime(now - 60_000, now), now - 60_000);
+  assert.equal(cleanEventTime(now + 300_000, now), now + 300_000);
+  assert.equal(cleanEventTime(1, now), now, 'وقت قديم جداً يُستبدل بوقت الخادم');
+  assert.equal(cleanEventTime(now + 300_001, now), now, 'وقت مستقبلي بعيد يُستبدل بوقت الخادم');
+  assert.equal(cleanEventTime('123', now), now);
+  assert.equal(cleanEventTime(Number.NaN, now), now);
+});
+
+test('cleanEvents يرفض أسماء الأحداث غير الصالحة ويقصّها', () => {
+  const now = 1_700_000_000_000;
+  const cleaned = cleanEvents([
+    { n: 'session_start', t: now },
+    { n: '<script>alert(1)</script>', t: now },
+    { n: 'has spaces and stuff' },
+    { n: 'x'.repeat(60) },
+  ], now);
+  assert.deepEqual(cleaned.map((e) => e.n), ['session_start', 'x'.repeat(40)]);
 });
 
 test('cleanAnalyticsRow لا ينهار على جسم غير صالح', () => {

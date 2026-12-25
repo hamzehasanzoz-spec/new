@@ -164,7 +164,7 @@ export async function exportHTMLToPDF(htmlContent, options = {}) {
     </style>
     <div class="header">
       <div class="header-title">MEDDY BUDDY</div>
-      <div class="header-subtitle">${title || 'منصة الامتحان الوطني للطب في سوريا'}</div>
+      <div class="header-subtitle">${escapeHTML(title || 'منصة الامتحان الوطني للطب في سوريا')}</div>
       <div class="header-subtitle" style="margin-top: 8px; font-size: 12px;">
         ${new Date().toLocaleDateString('ar-EG', {
           weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
@@ -253,7 +253,7 @@ export async function exportWrongAnswersPDF(answers, profile, filterSubject = ''
   });
 
   const statsHTML = Object.entries(bySubject)
-    .map(([s, c]) => `<li><strong>${s}:</strong> ${c} سؤال</li>`)
+    .map(([s, c]) => `<li><strong>${escapeHTML(s)}:</strong> ${c} سؤال</li>`)
     .join('');
 
   const answersHTML = answers.map((item, i) => {
@@ -278,7 +278,7 @@ export async function exportWrongAnswersPDF(answers, profile, filterSubject = ''
       <div class="question">
         <div class="question-num">${i + 1}. ${escapeHTML(item.question)}</div>
         <div style="font-size: 11px; color: #64748B; margin-bottom: 8px;">
-          ${item.subject || ''}${item.topic ? ` — ${item.topic}` : ''}
+          ${escapeHTML(item.subject || '')}${item.topic ? ` — ${escapeHTML(item.topic)}` : ''}
         </div>
         ${optionsHTML}
         ${item.explanation ? `<div class="explanation">${escapeHTML(item.explanation)}</div>` : ''}

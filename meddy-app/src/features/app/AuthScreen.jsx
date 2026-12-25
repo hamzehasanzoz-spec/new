@@ -3,6 +3,7 @@ import Logo from '../../components/Logo';
 import OfflineBanner from '../../components/ui/OfflineBanner';
 import { Button, Input } from '../../components/ui';
 import { LogIn, UserPlus, Check, AlertCircle, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { MIN_PASSWORD } from '../../lib/passwords';
 
 /** شاشة الدخول/إنشاء الحساب — واجهة فقط، والمصادقة في useAppAuth. */
 export default function AuthScreen({ auth, onBackToLanding, onWaitlist }) {
@@ -103,9 +104,9 @@ export default function AuthScreen({ auth, onBackToLanding, onWaitlist }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                minLength={isSignUp ? 6 : undefined}
+                minLength={isSignUp ? MIN_PASSWORD : undefined}
                 label="كلمة المرور"
-                hint={isSignUp ? '6 أحرف على الأقل' : undefined}
+                hint={isSignUp ? `${MIN_PASSWORD} أحرف على الأقل` : undefined}
                 trailing={(
                   <button
                     type="button"

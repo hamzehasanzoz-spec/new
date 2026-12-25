@@ -9,7 +9,7 @@ export const RIVE_WASM_URL = `/rive/rive-${RIVE_RUNTIME_VERSION}.wasm`;
 // القيمة الافتراضية مفعّلة؛ أوقفه بـ VITE_RIVE_ENABLED=false.
 export function isRiveEnabled() {
   try {
-    const raw = import.meta.env && import.meta.env.VITE_RIVE_ENABLED;
+    const raw = import.meta.env.VITE_RIVE_ENABLED;
     if (raw === undefined || raw === null || raw === '') return true;
     return !['0', 'false', 'off', 'no'].includes(String(raw).trim().toLowerCase());
   } catch {

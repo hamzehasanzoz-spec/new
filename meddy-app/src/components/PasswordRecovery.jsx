@@ -10,6 +10,7 @@ import { track } from '../lib/analytics';
 
 const MESSAGES = {
   short: `كلمة المرور ${MIN_PASSWORD} أحرف على الأقل.`,
+  weak: 'كلمة المرور سهلة التخمين؛ اختر عبارة غير متوقعة.',
   mismatch: 'الكلمتان غير متطابقتين.',
 };
 

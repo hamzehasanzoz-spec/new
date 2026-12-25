@@ -4,13 +4,16 @@ import {
   MIN_PASSWORD, validateNewPassword, looksLikeEmail,
 } from '../src/lib/passwords.js';
 
-test('validateNewPassword يرفض القصير وغير المتطابق', () => {
+test('validateNewPassword يرفض القصير والضعيف وغير المتطابق', () => {
   assert.equal(validateNewPassword('', ''), 'short');
-  assert.equal(validateNewPassword('12345', '12345'), 'short');
-  assert.equal(validateNewPassword('123456', '1234567'), 'mismatch');
-  assert.equal(validateNewPassword('123456', '123456'), '');
+  assert.equal(validateNewPassword('1234567', '1234567'), 'short');
+  assert.equal(validateNewPassword('12345678', '12345678'), 'weak');
+  assert.equal(validateNewPassword('password1', 'password1'), 'weak');
+  assert.equal(validateNewPassword('aaaaaaaa', 'aaaaaaaa'), 'weak');
+  assert.equal(validateNewPassword('Strong!Pass9', 'Strong!Pass8'), 'mismatch');
+  assert.equal(validateNewPassword('Strong!Pass9', 'Strong!Pass9'), '');
   assert.equal(validateNewPassword('كلمةمرور', 'كلمةمرور'), '');
-  assert.equal(MIN_PASSWORD, 6);
+  assert.equal(MIN_PASSWORD, 8);
   assert.equal(validateNewPassword(null, null), 'short');
 });
 

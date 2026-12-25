@@ -81,9 +81,10 @@ export default function useAdminData() {
   // ── الطلاب ────────────────────────────────────────────────────────────────
   const updateUser = async (id, data) => {
     try {
+      const parsedYear = parseInt(data.year, 10);
       const { error } = await supabase.from('profiles').update({
         role: data.role,
-        year: data.year,
+        year: Number.isInteger(parsedYear) ? parsedYear : null,
       }).eq('id', id);
       if (error) throw error;
       toast.success('تم تحديث بيانات الطالب');
@@ -98,8 +99,21 @@ export default function useAdminData() {
   const deleteUser = async (id) => {
     if (!(await confirmDialog('هل أنت متأكد من حذف هذا الطالب نهائياً؟'))) return false;
     try {
-      const { error } = await supabase.from('profiles').delete().eq('id', id);
-      if (error) throw error;
+      // الحذف الكامل (Auth + البيانات) يجري في دالة الخادم بمفتاح الخدمة؛
+      // العميل يرسل جلسته فقط ولا يملك صلاحية حذف الحساب.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) throw new Error('سجّل الدخول من جديد.');
+      const response = await fetch('/api/admin-delete-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ userId: id }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload?.error || 'تعذّر حذف حساب الطالب.');
       toast.success('تم حذف الطالب');
       await fetchData();
       return true;

@@ -6,7 +6,7 @@ import { track } from '../lib/analytics';
 import { formatReminderHour, getReminderHour } from '../lib/setupPrefs';
 import {
   enableDailyPush, hasAskedPush, isIOSNotInstalled, isPushConfigured,
-  isPushSupported, markPushAsked,
+  isPushDeliveryEnabled, isPushSupported, markPushAsked,
 } from '../lib/push';
 
 /**
@@ -19,7 +19,12 @@ export default function ReminderPrompt({ userId, className = '' }) {
   const [done, setDone] = useState(false);
 
   if (!userId || hidden || done) return null;
-  if (!isPushSupported() || !isPushConfigured() || isIOSNotInstalled()) return null;
+  if (
+    !isPushDeliveryEnabled()
+    || !isPushSupported()
+    || !isPushConfigured()
+    || isIOSNotInstalled()
+  ) return null;
   if (typeof Notification === 'undefined' || Notification.permission !== 'default') return null;
   if (hasAskedPush()) return null;
 

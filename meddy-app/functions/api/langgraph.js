@@ -254,10 +254,10 @@ export async function onRequestPost({ request, env }) {
   const meta = { mode, grounded: chunks.length > 0, sources, depth };
 
   if (body.stream === true) {
-    const hasGroq = parseKeys(envValue(env, 'GROQ_API_KEYS', 'VITE_GROQ_API_KEYS')).length > 0;
-    const hasOpenRouter = Boolean(envValue(env, 'OPENROUTER_KEY', 'VITE_OPENROUTER_KEY'));
+    const hasGroq = parseKeys(envValue(env, 'GROQ_API_KEYS')).length > 0;
+    const hasOpenRouter = Boolean(envValue(env, 'OPENROUTER_KEY'));
     if (!hasGroq && !hasOpenRouter) {
-      return json({ error: 'مفتاح الذكاء الاصطناعي GROQ_API_KEYS غير مضبوط على الخادم.' }, 500);
+      return json({ error: 'خدمة الذكاء الاصطناعي غير مهيأة على الخادم.' }, 500);
     }
 
     try {
@@ -269,11 +269,7 @@ export async function onRequestPost({ request, env }) {
         temperature: 0.4,
       });
       if (!upstream.ok || !upstream.body) {
-        const errBody = await upstream.json().catch(() => ({}));
-        return json(
-          { error: errBody.error || 'تعذّر توليد الرد', details: errBody.details },
-          upstream.status === 500 ? 502 : upstream.status,
-        );
+        return json({ error: 'تعذّر توليد الرد من المزوّد حالياً.' }, 502);
       }
       const headers = { ...SSE_HEADERS };
       const provider = upstream.headers.get('X-Provider');
@@ -281,8 +277,8 @@ export async function onRequestPost({ request, env }) {
       if (provider) headers['X-Provider'] = provider;
       if (model) headers['X-Model'] = model;
       return new Response(coachEventStream(upstream.body, meta), { status: 200, headers });
-    } catch (error) {
-      return json({ error: error?.message || 'حدث خطأ غير متوقع' }, 502);
+    } catch {
+      return json({ error: 'تعذّر توليد الرد من المزوّد حالياً.' }, 502);
     }
   }
 
@@ -301,9 +297,7 @@ export async function onRequestPost({ request, env }) {
       mode,
       sources,
       debugInfo: {
-        userId,
         chunksFound: chunks.length,
-        dbError: retrievalError,
         model,
         preferredModel: GROQ_MODEL_NOTE,
         depth,
@@ -311,8 +305,8 @@ export async function onRequestPost({ request, env }) {
         hasContext: Boolean(context),
       },
     });
-  } catch (error) {
-    return json({ error: error.message || 'حدث خطأ غير متوقع' }, 500);
+  } catch {
+    return json({ error: 'تعذّر توليد الرد من المزوّد حالياً.' }, 500);
   }
 }
 

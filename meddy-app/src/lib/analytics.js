@@ -1,7 +1,15 @@
 // analytics.js — قياس أداء (RUM) وأحداث مجهولة، بلا أي بيانات شخصية.
 // لا كوكيز ولا معرّفات دائمة: معرّف الجلسة عشوائي ويُحفظ في sessionStorage فقط.
 // الإرسال دفعة واحدة عند إخفاء الصفحة عبر sendBeacon، وإلى /api/analytics افتراضياً.
-const ENDPOINT = import.meta.env?.VITE_ANALYTICS_ENDPOINT || '/api/analytics';
+// وصول مباشر لخاصية VITE_ كي يستبدله Vite وقت البناء ولا يُحقن كائن import.meta.env كاملاً.
+function readAnalyticsEndpoint() {
+  try {
+    return import.meta.env.VITE_ANALYTICS_ENDPOINT || '/api/analytics';
+  } catch {
+    return '/api/analytics';
+  }
+}
+const ENDPOINT = readAnalyticsEndpoint();
 const ENABLED_KEY = 'meddy_analytics_enabled';
 const SESSION_KEY = 'meddy_analytics_sid';
 const MAX_EVENTS = 50;

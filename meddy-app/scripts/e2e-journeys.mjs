@@ -669,7 +669,7 @@ async function journeyGuestToAuth() {
   assert(await evaluate(`document.querySelector('input[name="email"]').required && document.querySelector('input[name="password"]').required`), 'حقول الدخول إلزامية');
 
   assert(await clickByText('أنشئ حساباً', { exact: true }), 'تبديل الوضع إلى إنشاء حساب');
-  await waitFor(`document.body.innerText.includes('إنشاء حساب جديد') && document.body.innerText.includes('6 أحرف على الأقل')`, 'وضع إنشاء الحساب');
+  await waitFor(`document.body.innerText.includes('إنشاء حساب جديد') && document.body.innerText.includes('8 أحرف على الأقل')`, 'وضع إنشاء الحساب');
 
   assert(await clickByText('الرئيسية', { exact: true }), 'العودة من الدخول إلى الترحيب');
   await waitFor(LANDING_READY, 'عودة شاشة الترحيب');

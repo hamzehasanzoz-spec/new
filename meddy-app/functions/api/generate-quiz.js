@@ -142,7 +142,7 @@ export async function onRequestPost({ request, env }) {
     try {
       parsed = JSON.parse(cleaned);
     } catch {
-      return json({ error: 'أعاد المزوّد نصاً ليس JSON صالحاً', details: cleaned.slice(0, 120) }, 502);
+      return json({ error: 'أعاد المزوّد نصاً ليس JSON صالحاً' }, 502);
     }
 
     const questions = Array.isArray(parsed?.questions)
@@ -154,8 +154,8 @@ export async function onRequestPost({ request, env }) {
     }
 
     return json({ success: true, model, sourcesUsed, questions });
-  } catch (error) {
-    return json({ error: 'فشل التوليد من المزوّد', details: error.message }, 502);
+  } catch {
+    return json({ error: 'فشل التوليد من المزوّد' }, 502);
   }
 }
 

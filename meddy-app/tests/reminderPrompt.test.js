@@ -9,7 +9,10 @@ const read = (rel) => safeRead(join(root, rel));
 
 test('طلب التذكير لا يظهر إلا بعد أول إنجاز وبشروط الإشعارات كاملة', () => {
   const prompt = read('src/components/ReminderPrompt.jsx');
-  assert.match(prompt, /!isPushSupported\(\) \|\| !isPushConfigured\(\) \|\| isIOSNotInstalled\(\)/, 'لا يظهر إن لم تكن الإشعارات جاهزة');
+  assert.match(prompt, /!isPushDeliveryEnabled\(\)/, 'لا يظهر قبل تفعيل تسليم الإشعارات');
+  assert.match(prompt, /!isPushSupported\(\)/);
+  assert.match(prompt, /!isPushConfigured\(\)/);
+  assert.match(prompt, /isIOSNotInstalled\(\)/, 'لا يظهر إن لم تكن الإشعارات جاهزة');
   assert.match(prompt, /Notification\.permission !== 'default'/, 'لا يظهر إن سبق الحظر أو السماح');
   assert.match(prompt, /hasAskedPush\(\)/, 'مرة واحدة فقط');
   assert.match(prompt, /markPushAsked\(\)/, 'يُعلَّم بعد السؤال');

@@ -181,7 +181,7 @@ function validVector(vector) {
  * يعيد { ok:true, embeddings } أو { ok:false, status, error } بلا رمي.
  */
 export async function embedChunks({ env, chunks, fetchImpl = fetch }) {
-  const jinaKey = envValue(env, 'JINA_API_KEY', 'VITE_JINA_API_KEY');
+  const jinaKey = envValue(env, 'JINA_API_KEY');
   if (!jinaKey) {
     return { ok: false, status: 500, error: 'مفتاح الفهرسة JINA_API_KEY غير مضبوط على الخادم.' };
   }

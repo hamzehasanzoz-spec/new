@@ -36,7 +36,7 @@ export function methodNotAllowed(allow = 'POST') {
   return json({ error: 'Method not allowed' }, 405, { Allow: allow });
 }
 
-/** أول متغيّر بيئة غير فارغ من الأسماء المعطاة (يدعم الأسماء القديمة والجديدة). */
+/** أول متغيّر بيئة غير فارغ من الأسماء المعطاة. */
 export function envValue(env, ...names) {
   for (const name of names) {
     const raw = env?.[name];
@@ -75,7 +75,7 @@ function siteReferer(env, request) {
     || 'https://meddy-buddy.pages.dev';
 }
 
-function streamHeaders(provider, model, extra = {}) {
+function streamHeaders(provider, model) {
   return {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
@@ -83,19 +83,18 @@ function streamHeaders(provider, model, extra = {}) {
     'X-Content-Type-Options': 'nosniff',
     'X-Provider': provider,
     'X-Model': model,
-    ...extra,
   };
 }
 
 /**
  * يجرّب Groq بكل المفاتيح والنماذج ثم OpenRouter، ويعيد بثّ الرد كما هو.
- * يعيد Response جاهزاً: إمّا stream من المزوّد أو 502 مع تفاصيل الأخطاء.
+ * يعيد Response جاهزاً: إمّا stream من المزوّد أو 502 برسالة عامة بلا تفاصيل داخلية.
  */
 export async function streamCompletion({
   env, request, messages, maxTokens = 4000, temperature = 0.4,
 }) {
-  const groqKeys = parseKeys(envValue(env, 'GROQ_API_KEYS', 'VITE_GROQ_API_KEYS'));
-  const openrouterKey = envValue(env, 'OPENROUTER_KEY', 'VITE_OPENROUTER_KEY');
+  const groqKeys = parseKeys(envValue(env, 'GROQ_API_KEYS'));
+  const openrouterKey = envValue(env, 'OPENROUTER_KEY');
   const errors = [];
 
   for (const apiKey of shuffled(groqKeys)) {
@@ -117,17 +116,17 @@ export async function streamCompletion({
         });
 
         if (!upstream.ok) {
-          const text = await upstream.text().catch(() => '');
-          errors.push(`groq*${apiKey.slice(-6)}/${model}: HTTP ${upstream.status} ${text.slice(0, 60)}`);
+          await upstream.text().catch(() => '');
+          errors.push(`groq/${model}: HTTP ${upstream.status}`);
           continue;
         }
 
         return new Response(upstream.body, {
           status: 200,
-          headers: streamHeaders('groq', model, { 'X-Key-Hint': apiKey.slice(-6) }),
+          headers: streamHeaders('groq', model),
         });
-      } catch (error) {
-        errors.push(`groq/${model}: ${error.message}`);
+      } catch {
+        errors.push(`groq/${model}: network`);
       }
     }
   }
@@ -155,8 +154,8 @@ export async function streamCompletion({
         });
 
         if (!upstream.ok) {
-          const text = await upstream.text().catch(() => '');
-          errors.push(`or/${model}: HTTP ${upstream.status} ${text.slice(0, 60)}`);
+          await upstream.text().catch(() => '');
+          errors.push(`or/${model}: HTTP ${upstream.status}`);
           continue;
         }
 
@@ -164,13 +163,13 @@ export async function streamCompletion({
           status: 200,
           headers: streamHeaders('openrouter', model),
         });
-      } catch (error) {
-        errors.push(`or/${model}: ${error.message}`);
+      } catch {
+        errors.push(`or/${model}: network`);
       }
     }
   }
 
-  return json({ error: 'تعذر الاتصال بجميع المزودين', details: errors }, 502);
+  return json({ error: 'تعذر الاتصال بجميع المزودين' }, 502);
 }
 
 /**
@@ -180,7 +179,7 @@ export async function streamCompletion({
 export async function completeText({
   env, request, messages, maxTokens = 700, temperature = 0.4, jsonMode = false,
 }) {
-  const groqKeys = parseKeys(envValue(env, 'GROQ_API_KEYS', 'VITE_GROQ_API_KEYS'));
+  const groqKeys = parseKeys(envValue(env, 'GROQ_API_KEYS'));
   if (!groqKeys.length) {
     throw new Error('مفتاح الذكاء الاصطناعي GROQ_API_KEYS غير مضبوط على الخادم.');
   }
@@ -205,8 +204,8 @@ export async function completeText({
         });
 
         if (!upstream.ok) {
-          const text = await upstream.text().catch(() => '');
-          errors.push(`${model}: HTTP ${upstream.status} ${text.slice(0, 80)}`);
+          await upstream.text().catch(() => '');
+          errors.push(`${model}: HTTP ${upstream.status}`);
           continue;
         }
 
@@ -214,13 +213,13 @@ export async function completeText({
         const text = data?.choices?.[0]?.message?.content;
         if (typeof text === 'string' && text.trim()) return { text, model };
         errors.push(`${model}: رد فارغ`);
-      } catch (error) {
-        errors.push(`${model}: ${error.message}`);
+      } catch {
+        errors.push(`${model}: network`);
       }
     }
   }
 
-  const error = new Error(`تعذّر الحصول على رد. التفاصيل: ${errors.slice(0, 2).join(' | ') || 'لا تفاصيل'}`);
+  const error = new Error('تعذّر الحصول على رد من مزوّد الذكاء الاصطناعي.');
   error.attempts = errors;
   throw error;
 }
@@ -232,9 +231,9 @@ export async function completeText({
 export async function retrieveChunks({
   env, query, userId, accessToken = '', limit = 5, threshold = 0,
 }) {
-  const jinaKey = envValue(env, 'JINA_API_KEY', 'VITE_JINA_API_KEY');
-  const supabaseUrl = envValue(env, 'VITE_SUPABASE_URL', 'SUPABASE_URL');
-  const supabaseKey = envValue(env, 'VITE_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY');
+  const jinaKey = envValue(env, 'JINA_API_KEY');
+  const supabaseUrl = envValue(env, 'SUPABASE_URL', 'VITE_SUPABASE_URL');
+  const supabaseKey = envValue(env, 'SUPABASE_ANON_KEY', 'VITE_SUPABASE_ANON_KEY');
 
   if (!jinaKey || !supabaseUrl || !supabaseKey || !userId) {
     return { chunks: [], error: null };

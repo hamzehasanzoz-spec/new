@@ -1,4 +1,5 @@
 import React from 'react';
+import { safeExternalUrl } from '../../lib/safeUrl';
 
 /**
  * MarkdownLite - عرض نص الرد بشكل منسّق دون مكتبات ثقيلة
@@ -12,8 +13,10 @@ function renderInline(text) {
   return parts.map((part, i) => {
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
+      const href = safeExternalUrl(linkMatch[2]);
+      if (!href) return linkMatch[1];
       return (
-        <a key={i} href={linkMatch[2]} target="_blank" rel="noopener noreferrer" className="text-brand underline break-all">
+        <a key={i} href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-brand underline break-all">
           {linkMatch[1]}
         </a>
       );

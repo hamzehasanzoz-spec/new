@@ -12,7 +12,32 @@ export { DEFAULT_REMINDER_HOUR } from './setupPrefs.js';
 // مفتاح «سُئل مرة واحدة» — لا نطلب إذن الإشعارات أكثر من مرة بعد أول إنجاز.
 export const PUSH_ASK_KEY = 'meddy_push_ask_v1';
 
-const VAPID_PUBLIC = import.meta.env?.VITE_VAPID_PUBLIC_KEY || '';
+// وصول مباشر لخاصية VITE_ (لا import.meta.env كاملاً) كي لا تُحقن أسماء متغيرات الخادم في الحزمة.
+function readVapidPublic() {
+  try {
+    return import.meta.env.VITE_VAPID_PUBLIC_KEY || '';
+  } catch {
+    return '';
+  }
+}
+
+// الإرسال الفعلي غير مفعّل بعد؛ لا نُظهر واجهة اشتراك توهم الطالب بأن التذكير سيعمل.
+// يُفعَّل صراحة بـ VITE_PUSH_ENABLED=true بعد إضافة مرسل الإشعارات.
+function readPushDeliveryEnabled() {
+  try {
+    return import.meta.env.VITE_PUSH_ENABLED === 'true';
+  } catch {
+    return false;
+  }
+}
+
+const VAPID_PUBLIC = readVapidPublic();
+const PUSH_DELIVERY_ENABLED = readPushDeliveryEnabled();
+
+/** هل مفعّل تسليم الإشعارات صراحة في هذه النسخة؟ */
+export function isPushDeliveryEnabled(enabled = PUSH_DELIVERY_ENABLED) {
+  return enabled === true;
+}
 
 // العميل يُحمَّل عند الحاجة فقط، كما في srsCloud، لتسهيل الاختبار بعميل وهمي.
 let clientPromise = null;
@@ -142,7 +167,7 @@ function withTimeout(promise, ms = 8000) {
 /** حالة التذكير كما تظهر في الإعدادات. لا ترمي أبداً. */
 export async function getPushState({ scope = globalThis } = {}) {
   const supported = isPushSupported(scope);
-  const configured = isPushConfigured();
+  const configured = isPushDeliveryEnabled() && isPushConfigured();
   const permission = supported ? scope.Notification.permission : 'default';
   let subscribed = false;
   if (supported && permission === 'granted') {
@@ -193,10 +218,11 @@ export async function removeSubscription(endpoint, { client } = {}) {
  */
 export async function enableDailyPush(userId, {
   hour, scope = globalThis, client, now = Date.now(), vapidKey = VAPID_PUBLIC,
+  deliveryEnabled = PUSH_DELIVERY_ENABLED,
 } = {}) {
   if (!userId) return 'error';
   if (!isPushSupported(scope)) return 'unsupported';
-  if (!isPushConfigured(vapidKey)) return 'unconfigured';
+  if (!isPushDeliveryEnabled(deliveryEnabled) || !isPushConfigured(vapidKey)) return 'unconfigured';
 
   const reminderHour = Number.isFinite(Number(hour))
     ? Math.max(0, Math.min(23, Math.round(Number(hour))))

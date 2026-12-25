@@ -11,9 +11,10 @@ globalThis.localStorage = {
 };
 
 const {
-  isPushSupported, pushSupport, isPushConfigured, urlBase64ToUint8Array,
-  subscriptionToRow, saveSubscription, removeSubscription, enableDailyPush,
-  disableDailyPush, markReminderDay, remindedToday, PUSH_TABLE, LAST_REMINDER_KEY,
+  isPushSupported, pushSupport, isPushConfigured, isPushDeliveryEnabled,
+  urlBase64ToUint8Array, subscriptionToRow, saveSubscription, removeSubscription,
+  enableDailyPush, disableDailyPush, markReminderDay, remindedToday,
+  PUSH_TABLE, LAST_REMINDER_KEY,
 } = await import('../src/lib/push.js');
 
 const VAPID = 'B'.repeat(87);
@@ -90,10 +91,14 @@ test('isPushSupported يتطلب العناصر الثلاثة كلها', () => 
   assert.equal(pushSupport(fakeScope()).notification, true);
 });
 
-test('isPushConfigured يقيس طول المفتاح العام', () => {
+test('isPushConfigured يقيس طول المفتاح العام و isPushDeliveryEnabled يفحص التفعيل الصريح', () => {
   assert.equal(isPushConfigured(VAPID), true);
   assert.equal(isPushConfigured('short'), false);
   assert.equal(isPushConfigured(''), false);
+  // في اختبارات Node (بلا Vite) التسليم معطّل افتراضياً
+  assert.equal(isPushDeliveryEnabled(), false);
+  assert.equal(isPushDeliveryEnabled(true), true);
+  assert.equal(isPushDeliveryEnabled('true'), false);
 });
 
 test('urlBase64ToUint8Array يفكّ الترميز بحشو أو بدونه', () => {
@@ -142,33 +147,50 @@ test('saveSubscription و removeSubscription يتحمّلان الفشل', async
 test('enableDailyPush: المسار الكامل من الإذن إلى الحفظ', async () => {
   const scope = fakeScope();
   const client = fakeClient();
-  const outcome = await enableDailyPush('u1', { scope, client, vapidKey: VAPID, hour: 20 });
+  const outcome = await enableDailyPush('u1', {
+    scope, client, vapidKey: VAPID, hour: 20, deliveryEnabled: true,
+  });
   assert.equal(outcome, 'enabled');
   assert.equal(scope.state.permission, 'granted');
   assert.equal(client.calls.upserts.length, 1);
   assert.equal(client.calls.upserts[0].row.user_id, 'u1');
 });
 
+test('enableDailyPush لا يشترك حين يكون التسليم معطّلاً حتى لو المفتاح موجود', async () => {
+  const scope = fakeScope();
+  const client = fakeClient();
+  const outcome = await enableDailyPush('u1', { scope, client, vapidKey: VAPID, hour: 20 });
+  assert.equal(outcome, 'unconfigured');
+  assert.equal(client.calls.upserts.length, 0);
+  assert.equal(scope.state.permission, 'default', 'لا يطلب الإذن أصلاً');
+});
+
 test('enableDailyPush يعيد الأسباب بوضوح', async () => {
   assert.equal(await enableDailyPush('', { scope: fakeScope(), vapidKey: VAPID }), 'error');
   assert.equal(await enableDailyPush('u1', { scope: {}, vapidKey: VAPID }), 'unsupported');
   assert.equal(
-    await enableDailyPush('u1', { scope: fakeScope(), client: fakeClient(), vapidKey: 'short' }),
+    await enableDailyPush('u1', {
+      scope: fakeScope(), client: fakeClient(), vapidKey: 'short', deliveryEnabled: true,
+    }),
     'unconfigured',
   );
   assert.equal(
-    await enableDailyPush('u1', { scope: fakeScope({ granted: 'denied' }), client: fakeClient(), vapidKey: VAPID }),
+    await enableDailyPush('u1', {
+      scope: fakeScope({ granted: 'denied' }), client: fakeClient(), vapidKey: VAPID, deliveryEnabled: true,
+    }),
     'denied',
   );
   // فشل الحفظ يلغي الاشتراك ولا يترك حالة كاذبة
   const failing = fakeScope();
   const outcome = await enableDailyPush('u1', {
-    scope: failing, client: fakeClient({ failUpsert: true }), vapidKey: VAPID,
+    scope: failing, client: fakeClient({ failUpsert: true }), vapidKey: VAPID, deliveryEnabled: true,
   });
   assert.equal(outcome, 'error');
   const broken = fakeScope({ failSubscribe: true });
   assert.equal(
-    await enableDailyPush('u1', { scope: broken, client: fakeClient(), vapidKey: VAPID }),
+    await enableDailyPush('u1', {
+      scope: broken, client: fakeClient(), vapidKey: VAPID, deliveryEnabled: true,
+    }),
     'error',
   );
 });

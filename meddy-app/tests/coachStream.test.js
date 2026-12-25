@@ -377,7 +377,7 @@ test('المدرب بلا ملفات يعلن إجابة عامة ويعيد JSO
   );
 });
 
-test('المدرب مع stream وبلا مفاتيح ذكاء اصطناعي يعيد 500 واضحاً', async () => {
+test('المدرب مع stream وبلا مفاتيح ذكاء اصطناعي يعيد 500 برسالة عامة بلا كشف إعدادات', async () => {
   await withFetch(
     async (url) => authUserResponse('user-nokey'),
     async () => {
@@ -391,7 +391,8 @@ test('المدرب مع stream وبلا مفاتيح ذكاء اصطناعي ي�
       });
       assert.equal(response.status, 500);
       const body = await response.json();
-      assert.match(body.error, /GROQ_API_KEYS/);
+      assert.equal(body.error, 'خدمة الذكاء الاصطناعي غير مهيأة على الخادم.');
+      assert.equal(/GROQ_API_KEYS|OPENROUTER_KEY|details/.test(JSON.stringify(body)), false);
     },
   );
 });

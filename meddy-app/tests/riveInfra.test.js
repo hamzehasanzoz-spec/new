@@ -54,7 +54,7 @@ test('WASM و.riv يُخدمان بكاش طويل وMIME صحيح ولا يدخ
   const sw = read('public/sw.js');
   const precache = sw.slice(sw.indexOf('const PRECACHE'), sw.indexOf('];', sw.indexOf('const PRECACHE')));
   assert.doesNotMatch(precache, /\.wasm|\/rive\//, 'WASM لا يُحمَّل مسبقاً مع التثبيت');
-  assert.match(sw, /VERSION = 'v6'/);
+  assert.match(sw, /VERSION = 'v7'/);
   assert.match(sw, /Rive WASM/);
 
   for (const file of ['scripts/a11y-audit.mjs', 'scripts/visual-snapshots.mjs']) {
