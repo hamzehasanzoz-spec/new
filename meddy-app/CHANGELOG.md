@@ -3,6 +3,34 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-26 — تحصين أمني، قاعدة بيانات موحّدة، وتنظيم التوثيق
+
+**الأسرار والمدخلات**
+- قراءات البيئة في العميل (القياس، Rive، المكتبة، الإشعارات) صارت `import.meta.env.VITE_*` مباشرة بدل كائن البيئة الكامل، فلا تتسرّب أسماء متغيّرات الخادم إلى الحزمة.
+- مسارات AI (`langgraph`, `generate-quiz`) و`server/ai.js` لم تعد تعيد أجزاء مفاتيح ولا `X-Key-Hint` ولا تفاصيل المزوّد أو `details`/`userId`/`dbError`؛ `/api/health` يعيد `{ ok: true, app: 'MEDDY BUDDY' }` فقط.
+- `/api/analytics` محصّن: حد 60 طلباً/دقيقة لكل بصمة IP، حجم أقصى 8192 بايت، `session_id` بصيغة صارمة، مسارات محلية فقط، وقت الحدث مقصوص ±5 دقائق، ولا كتابة بلا مفاتيح خدمة.
+- حُذف احتياط `VITE_JINA_API_KEY` من الخادم (`server/ingest.js` يتطلب `JINA_API_KEY` فقط)، وأُعادت كتابة `.env.example` بفصل واضح بين متغيّرات المتصفح وأسرار الخادم.
+- حد كلمة المرور صار 8 أحرف مع رفض الأنماط الشائعة (`src/lib/passwords.js`)، وروابط Markdown تمر عبر `safeUrl.js` (http/https/mailto فقط ورفض `javascript:`/`data:` والمحارف التحكمية)، وتصدير PDF يهرّب الحقول النصية.
+- `src/lib/supabase.js` بلا `console`، وService Worker v7 لا يخزّن استجابات التنقل الفاشلة.
+- واجهة Web Push (`ReminderPrompt`/`PushToggle`) مخفية افتراضياً ولا تظهر إلا بـ`VITE_PUSH_ENABLED=true` لأن دالة الإرسال غير منفّذة بعد.
+
+**حذف الحساب من الإدارة عبر الخادم**
+- دالة جديدة `functions/api/admin-delete-user.js`: تتحقق من توكن المدير، وتمنع حذف الحساب الحالي، وتستخدم `SUPABASE_SERVICE_ROLE_KEY` على الخادم فقط لحذف حساب Auth ثم الصف؛ العميل (`useAdminData.js`) لم يعد يحذف `profiles` مباشرة.
+
+**قاعدة البيانات (SQL)**
+- `supabase-core.sql` جديد (يُنفَّذ أولاً): `profiles` مع trigger إنشاء تلقائي من `auth.users` وtrigger يمنع ترقية `role`/تغيير `id` لغير المدير، و`is_admin()`، و`waitlist`، و`subjects`/`professors`/`professor_styles`، و`student_grades`/`weekly_performance`/`wrong_answers`/`user_activity`.
+- كل ملفات SQL: RLS مفعّل على كل جدول، سياسات بدور صريح (`to authenticated` / `to anon` لقائمة الانتظار)، `coverage_view` بـ`security_invoker = true`، تثبيت `search_path` لكل الدوال، و`supabase-chat-files.sql` بلا `security definer`.
+- إصلاحات عميل مرتبطة بالمخطط: `Questionnaire` يضبط `questionnaire_completed: true`، الإدارة تحوّل السنة الفارغة إلى `null`، وقائمة الانتظار تطبّع البريد/السنة.
+
+**الاختبارات والتحقق**
+- اختبارات جديدة: `tests/securityAudit.test.js`، `tests/safeUrl.test.js`، `tests/sqlSecurity.test.js`، وتحديث اختبارات الصلاحيات/الحدود/التحليلات/الدفع/Rive/E2E.
+- `npm test` 612/612 · `npm run build` ناجح · `npm run size` 103.8 / 11.4 / 140.3 / 821.9 KB gzip (108 حزمة) · `npm run audit:a11y` 26/26 · `npm run snapshots` 11/11 (0.00%) · `npm run e2e` 5/5.
+- فحص `dist` لا يحتوي أسماء مفاتيح سرية ولا `X-Key-Hint` ولا `SUPABASE_SERVICE_ROLE_KEY`.
+- ملفات SQL مختبَرة آلياً بفحوص بنيوية فقط، ولم تُنفَّذ بعد على مشروع Supabase حقيقي لغياب المفاتيح.
+
+**التوثيق**
+- تحديث `docs/DEPLOY_CLOUDFLARE.md` (ترتيب SQL، الدوال الست، المتغيّرات، الحدود)، وإعادة كتابة `docs/WEB_PUSH_SETUP.md` و`REVIEW.md`، وتحديث حالة `docs/PROFESSIONAL_ROADMAP_2027.md`، وإزالة بقايا Vercel من الأدلة والتعليقات.
+
 ## 2026-12-24 — لوحة قمع المنتج في الإدارة
 
 **قمع المنتج من أحداث مجهولة**

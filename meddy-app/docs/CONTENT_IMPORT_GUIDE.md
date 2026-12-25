@@ -105,4 +105,4 @@ npm run content:import -- library.csv --replace
 1. `npm run content:validate` — يجب أن ينتهي بلا أخطاء.
 2. `npm run content:import -- <ملفاتك>`.
 3. `npm test` ثم `npm run build`.
-4. ارفع التغييرات؛ ملفات `public/content` تُنشر كملفات ثابتة على Vercel.
+4. ارفع التغييرات؛ ملفات `public/content` تُنشر كملفات ثابتة على Cloudflare Pages.

@@ -1,102 +1,162 @@
 # 🩺 MEDDY BUDDY — المراجعة الشاملة للمشروع
 
-> ملف واحد يجمع مراجعة كاملة لتطوير منصة **MEDDY BUDDY** (منصة تعليم طب عربية ذكية) إلى تطبيق محمول احترافي بمسار تعلّم متدرّج خاص بها — ضمن نفس التقنية (React 18 + Vite + Tailwind) وبنفس البنية الخلفية (Supabase + LangGraph/Groq).
+> مراجعة موحّدة لحالة **MEDDY BUDDY** (منصة تعليم طب عربية ذكية) بعد جولة التحصين الأمني
+> وتنظيم قاعدة البيانات وتحديث التوثيق — 26 ديسمبر 2026.
+> التقنيات: React 18 + Vite 5 + Tailwind 3 + Framer Motion + Supabase + Cloudflare Pages Functions
+> + PWA + Rive (اختياري) + Capacitor (scaffold).
 
 ---
 
 ## 1. النظرة العامة
 
-- **الاسم المستخدم:** MEDDY BUDDY
-- **الهدف:** رفع مستوى المنصة الحالية إلى تطبيق محمول احترافي للطالب الطبي.
-- **النطاق الحالي:** USMLE Step 1 & 2 كأساس، لاحقاً مكتبة كاملة حسب التخصص (طب/أسنان/صيدلة) + AI/RAG.
-- **التقنيات:** React 18 + Vite + Tailwind CSS + Framer Motion + Supabase + LangGraph API (`/api/langgraph`) + Capacitor (PWA/Web) + Rive (ماسوك).
-- **المنصة:** Vercel (جانب ويب) ← GitHub `hamzehasanzoz-spec/new`.
+- **الاسم في الواجهة والوثائق:** MEDDY BUDDY فقط.
+- **الهدف:** تطبيق محمول عربي أولاً (RTL) للطالب الطبي: مسار تعلّم قصير، مراجعة ذكية، محاكاة
+  امتحان، مدرّب AI بمصادر من ملفات الطالب، وإدارة محتوى وقمع منتج.
+- **النطاق الحالي:** USMLE Step 1 & 2 كإطار، وثلاث كليات (طب بشري / أسنان / صيدلة) في
+  المحتوى التجريبي. المكتبة الحقيقية لم تُسلَّم بعد، والمحتوى الحالي تجريبي (23 درساً).
+- **المنصة:** Cloudflare Pages + `functions/api/*` (لا Vercel). المستودع:
+  GitHub `hamzehasanzoz-spec/new`، المجلد `meddy-app/`.
 
 ---
 
-## 2. حالة المراحل (M0 → M8)
+## 2. الهوية البصرية والواجهة
 
-| المرحلة | الهدف | الحالة |
-|---|---|---|
-| M0 | دمج المشروع في `meddy-app/` (إزالة الازدواجية) | ✅ مكتمل |
-| الهوية v2 | بنفسجي `#7C3AED` + أكسنت `#0F766E` + ذهبي `#F5B301` + خطر `#DC2626` + تحذير `#B45309` — تباين WCAG AA | ✅ مكتمل |
-| M1 | فحص الموبايل (عرض Toast، مدخلات/اختيارات/مستندات بـ 44px) | ✅ مكتمل |
-| M2 | سجل المحتوى (3 كليات: طب/أسنان/صيدلة + medicine/dentistry/pharmacy) | ✅ مكتمل |
-| M3 | مسار تعلّم متدرّج (LearnPath + جلسات 8–12 سؤالاً + progress) | ✅ مكتمل |
-| M4 | التحفيز (دوريات/مهام يومية/قلوب/جواهر) + `supabase-learn.sql` | ✅ مكتمل |
-| M5 | الصفحات المتحركة (AnimatePresence + motion) + Onboarding متحرك + micro-interactions | ✅ مكتمل |
-| M6 | Offline PWA (Service Worker + manifest + install prompt + offline banner + push handlers) + i18n (البنية موجودة، الترجمة الكاملة لاحقاً) | ✅ مكتمل |
-| M7 | بناء تطبيقي (Capacitor): scaffold Android + `capacitor.config.ts` + scripts `cap:*` | ✅ scaffold مكتمل (البناء الكامل يحتاج JDK) |
-| M8 | QA نهائي: build + tests + فحص حي (صفر أخطاء + بلا زحام أفقي) | ✅ مكتمل |
+| العنصر | القيمة الحالية |
+|---|---|
+| أزرق العلامة | `#2563EB` (hover `#1D4ED8`، sky `#5BA4FF`، light `#EAF3FF`، dark `#0F1F3D`) |
+| الأكسنت/النجاح | `#0F766E` (hover `#115E59`) |
+| الذهبي | `#F5B301` |
+| التحذير | `#B45309` |
+| الخطر | `#DC2626` |
+| الخطوط | Tajawal / Inter مستضافة ذاتياً |
+| الأوضاع | فاتح وليلي عبر متغيّرات CSS، RTL كامل |
 
-## 3. محتوى وتوسيعات
-- **+10 دروس** (GI / renal / heme / MSK / micro / preventive، أسنان perio/endo، صيدلة PK/safety).
-- **ألعاب مدمجة:** التحدي اليومي، Rapid Fire، مطابقة المصطلحات (حُذف أرشيف GamesHub/MedWordle/Triage).
-- **محاكاة امتحان:** 3 presets (30/45د، 50/75د، 100/150د) عبر `/api/generate-quiz`; تم حذف `ExamCountdown`.
-- **الدردشة:** depth simple/medium/deep + `depthConfig` في backend + textarea auto-grow + typing indicator + AbortController 45s.
-
-## 4. ميزات التطبيق الحالية
-- **Learn:** مسار متدرّج (وحدات/مراحل/جلسات)، تصحيح فوري، بنك أخطاء، تدريب حر، **مراجعة متباعدة (SRS)** تلقائية كل خطأ + «مراجعة اليوم» بلا قلوب، **ومكتبة محتوى تُحمَّل لكل مادة على حدة** (خارج حزمة JS) مع استيراد CSV/JSON.
-- **Gamification:** XP/Levels, Hearts (5→8), Gems, Streaks + Streak Freeze, Leagues, DailyQuests, HeartsShop, **هدف XP يومي قابل للتعديل (20/30/50/100)**.
-- **Games:** لوحة + نماذج + نتائج (saveGameResult) + GameStats.
-- **Exam:** محاكاة كاملة + results + أخطاء محفوظة.
-- **Chat:** مساعد MEDDY BUDDY (LangGraph) + أزرار عمق.
-- **Profile:** إحصائيات، subject_levels، target_subjects.
-- **PWA:** offline-first (Cache-first للأصول، network-first للتنقل).
-- **i18n:** مفتاح `meddy_lang` (localStorage) + events `meddy-lang-change` — البنية جاهزة، الترجمة الكاملة قيد العمل.
-- **Mascot:** `FloatingCoachPro` + `CoachMascotPro` + `RiveMascotPro` + `coachMascotAPI` (events: happy/sad/thinking/talking/success/error/welcome/idle/celebrate/hide/show).
-
-## 5. طبقة الحركة (Animations) — آخر الإضافات
-- **Confetti** عند إكمال الدرس (`src/components/ui/Confetti.jsx`).
-- **AnimatedNumber** (Count-up via framer-motion) — `src/components/ui/AnimatedNumber.jsx` (لم يعد مستخدماً في الرئيسية بعد التبسيط).
-- **LearnPath:** نابضة حلقة الحالة الحالية، node scale، hero blobs.
-- **Dashboard:** بطاقة «التالي في مسارك» + شريط أرقام هادئ بدل شبكة StatCards.
-- **StreakCard:** زر ثابت بلا نبض/دوران لا نهائي (تحسين أداء 9 ديسمبر).
-- **Disclosure/ShowMore:** انتقالات قصيرة تحترم `prefers-reduced-motion`.
-
-## 6. الربط مع Supabase (best-effort)
-- `src/features/learn/sync.js`: `syncLesson`, `fetchCloudProgress`, `mergeCloudIntoLocal`.
-- مزامنة تلقائية عند دخول المستخدم (merge local + cloud).
-
-## 7. حالة النشر
-- **Vercel:** `https://new-theta-five-73.vercel.app/`
-- **آخر commit:** `d08403b` — `feat: add scalable lazy content library with CSV/JSON import`.
-- **حالة البناء:** أخضر (~30s).
-- **الاختبارات:** 91/91 pass (منها 28 اختباراً لبنية المحتوى والمكتبة الكسولة).
-- **الحزمة:** `index-*.js` ≈ 258 KB خام / 84.9 KB gzip؛ `LearnPath` 30 KB؛ `FloatingCoachPro` 4.7 KB؛ Rive (407 KB) حزمة كسولة لا تُحمّل بلا ملف `.riv`. أسئلة المواد تُخزَّن في `public/content/subjects/*.json` ولا تدخل الحزمة.
-- **فحص حي:** 0 console errors، overflowX = 0 على 390px و1280px (فاتح/داكن)، Lighthouse a11y/BP/SEO = 100.
-- **التقييم الاستراتيجي الكامل:** راجع `UX_STRATEGY.md` (بطاقة تقييم، فجوات، بنية محتوى قابلة للتوسّع، وخطة Now/Next/Later).
-
-## 8. ما تبقى (Next steps)
-1. تعبئة `ACADEMIC_SUBJECTS` بأسماء المواد الحقيقية، ثم استيراد مكتبة الأسئلة عبر `npm run content:import` (البنية والتحقق جاهزان — دليل: `docs/CONTENT_IMPORT_GUIDE.md`).
-2. ربط Supabase الحقيقي (`.env.local` ما زال placeholder) + تنفيذ SQL والتحقق من RLS.
-3. إنشاء ملف `.riv` لـ MEDDY BUDDY + ضبط `VITE_RIVE_MASCOT_URL`.
-4. بناء APK: `npm run build:cap` بعد تثبيت JDK. بناء iOS: macOS.
-5. مزامنة بطاقات SRS سحابياً + إشعار «مراجعتك جاهزة» (Web Push).
-6. إكمال i18n قبل إعادة مبدّل اللغة.
+- تنقّل جوال من خمسة تبويبات مع شريط جانبي لسطح المكتب.
+- هدف أساسي واحد فوق الطية على 390×844 مع ≤60 كلمة ظاهرة.
+- حالات مشتركة للتحميل/الفراغ/الخطأ (`LoadingState`/`EmptyState`/`ErrorState`)، حوارات بفخ
+  تركيز (`useDialogA11y`)، احترام `prefers-reduced-motion` والتباين العالي.
+- الصفحات الرئيسية: الترحيب (مع تجربة ضيف)، الانتظار، الدخول/التسجيل، الرئيسية، تعلّم،
+  تدرّب، المكتبة، المدرّب، حسابي (هوية/سجل أكاديمي/إعدادات/بياناتي)، الإدارة (نظرة عامة/
+  قمع/طلاب/مواد/ملفات/دكاترة/مراجعة)، والامتحان.
 
 ---
 
-## 9. قائمة التعديلات الكبرى (مرحلة → ملفات/ميزات)
+## 3. الميزات الحالية
 
-- **M0:** دمج `meddy app` → `meddy-app`.
-- **الهوية:** `src/index.css`.
-- **M1:** Toast + inputs 44px.
-- **M2/M3:** `src/content/*`, `src/features/learn/*`, Navigation learn.
-- **M4:** `src/features/learn/Gamification.jsx`, `supabase-learn.sql`.
-- **M5:** App transitions, Onboarding, Button.
-- **M6:** `public/sw.js`, `src/main.jsx`, `src/lib/installPrompt.js`, `src/lib/i18n.js`, Navigation/Onboarding/LearnPath via `t()`.
-- **M7:** `@capacitor/*` ^6، `capacitor.config.ts`, package scripts, `android/`.
-- **M8:** QA.
-- **Motion:** Confetti/AnimatedNumber/LearnPath/GamesHub/LessonPlayer/Dashboard/Streak.
-- **Sync:** `src/features/learn/sync.js`.
-- **Rive:** `src/components/RiveMascotPro.jsx`, FloatingCoachPro switch, App mount, ChatCoach/QuizGame/Exam/LessonPlayer reactions, gate fix.
+- **التعلّم:** مسار متدرّج (سنة → مادة → جلسة 8–12 سؤالاً)، تصحيح فوري، شرح دائم، «لا أعرف»
+  بلا خسارة قلب، بنك أخطاء، **مراجعة متباعدة (SRS)**، «مراجعة اليوم»، تصدير PDF لبنك الأخطاء.
+- **التحفيز:** XP ومستويات، قلوب (5→8)، جواهر، Streak، تجميد سلسلة، دوريات، مهام يومية،
+  هدف XP يومي، وبطاقة إنجاز قابلة للمشاركة/الحفظ كصورة.
+- **المكتبة:** محتوى يُحمَّل لكل مادة على حدة خارج الحزمة، استيراد CSV/JSON، وفهرسة ملفات
+  الطالب للمدرّب (RAG عبر pgvector + Jina) مع مراجعة إدارية وحذف من الفهرس.
+- **الامتحان:** محاكاة بثلاثة أحجام مع مؤقت وتسليم تلقائي، بطاقة جاهزية موزونة، سجل محلي
+  لآخر 20 محاكاة، مراجعة أخطاء الامتحان وإعادة المحاولة عليها.
+- **الرؤى:** خريطة نشاط 12 أسبوعاً، اتجاه 8 أسابيع، توقّع مراجعة 7 أيام ونضج البطاقات،
+  المواد الأضعف.
+- **المدرّب:** بثّ SSE مع مصادر من ملفات الطالب، أزرار عمق، أسئلة متابعة سياقية، الإبلاغ عن
+  إجابة خاطئة بحوار متاح وجدول `answer_reports` بسياسات RLS، وعرض Markdown آمن.
+- **الإدارة:** إدارة الطلاب (تعديل الصلاحية والسنة، حذف كامل عبر دالة الخادم)، المواد،
+  الملفات ومراجعتها ومعاينتها، الدكاترة وأنماطهم، ولوحة «القمع» من أحداث مجهولة.
+- **PWA:** Service Worker v7 (لا يخزّن استجابات التنقل الفاشلة)، تحديث حزمة مع إعادة تحميل
+  واحدة عند تغيّر النشر، حزم محتوى دون اتصال، تنبيه امتلاء التخزين.
+- **الماسكوت:** Rive اختياري يُحمَّل كسولاً ولا يُحمَّل بلا ملف `.riv`؛ وعند تعطيله تظهر
+  الصورة الثابتة.
+- **القياس:** أحداث وقمع وWeb Vitals مجهولة عبر `/api/analytics`، مع حد معدل وحجم أقصى
+  وتحقق من الشكل ووقت الخادم.
 
 ---
 
-## 10. المتغيرات البيئية (الجديدة)
-- `VITE_RIVE_MASCOT_URL=` (رابط ملف الـ Rive — يفعّل الماسوك).
+## 4. التحصين الأمني والبيانات (26 ديسمبر 2026)
+
+**الأسرار والبيانات الحساسة**
+- كل قراءات البيئة في العميل صارت `import.meta.env.VITE_*` مباشرة داخل `try/catch` بدل
+  كائن `import.meta.env` كاملاً (كان يمكن أن يتسرّب معه أسماء متغيّرات الخادم).
+- أُزيل `console` من `src/lib/supabase.js`، وصار `/api/health` يعيد `{ ok: true, app: 'MEDDY BUDDY' }`
+  فقط بلا مزوّدين أو حالة إعدادات.
+- مسارات AI لا تعيد أجزاء مفاتيح ولا `X-Key-Hint` ولا نصوص المزوّد ولا `details` ولا
+  `userId`/`dbError`؛ ورسائل غياب المفاتيح عامة.
+- `SUPABASE_SERVICE_ROLE_KEY` و`JINA_API_KEY` و`GROQ_API_KEYS` و`OPENROUTER_KEY` و
+  `VAPID_PRIVATE_KEY` خادمية فقط ولا تُقرأ من أي متغيّر `VITE_`، وحُذف حتى الاحتياط
+  `VITE_JINA_API_KEY` من الخادم.
+
+**كلمات المرور والإدخال**
+- الحد الأدنى 8 أحرف (كان 6) مع رفض الأنماط الشائعة (تكرار، تسلسل، كلمات مثل password و
+  welcome)، موحّداً في `src/lib/passwords.js` وكل الشاشات ورسائل الخطأ.
+- روابط Markdown في ردود المدرّب تمر عبر `safeUrl.js`: http/https/mailto فقط، ورفض
+  `javascript:`/`data:`/`vbscript:` والمحارف التحكمية والمسارات البديلة بـ`//`.
+- تصدير PDF يهرّب كل الحقول النصية القادمة من البيانات (`escapeHTML`).
+
+**النقاط الخلفية**
+- `/api/analytics`: حد 60 طلباً/دقيقة لكل بصمة IP، حجم أقصى 8192 بايت، `session_id` بصيغة
+  صارمة، مسارات محلية فقط، وقت الحدث مقصوص ±5 دقائق من وقت الخادم، ولا كتابة بلا مفاتيح
+  خدمة (204).
+- `/api/admin-delete-user`: حذف حساب طالب كامل (Auth + البيانات) من الخادم فقط: يتحقق من
+  توكن الجلسة، ثم من `profiles.role = admin` بمفتاح الخدمة، ويمنع حذف الحساب الحالي،
+  ويستخدم رسائل أخطاء عربية عامة. العميل لم يعد يحذف صف `profiles` مباشرة.
+- Service Worker v7 يخزّن استجابة التنقل فقط عندما `res.ok` (لا يستبدل الصفحة الجيدة
+  بصفحة خطأ).
+- Web Push: الواجهة (`ReminderPrompt` و`PushToggle`) مخفية افتراضياً ولا تظهر إلا بـ
+  `VITE_PUSH_ENABLED=true` بعد نشر دالة إرسال غير منفّذة بعد؛ لا وعود بتذكير غير عامل.
+
+**قاعدة البيانات (SQL)**
+- ملف جديد `supabase-core.sql` أولاً: `profiles` (كل أعمدة الاستبيان والإعدادات + إنشاء
+  تلقائي عبر trigger على `auth.users` من `raw_user_meta_data.full_name`)، `waitlist`،
+  `subjects`، `professors`، `professor_styles`، `student_grades`، `weekly_performance`،
+  `wrong_answers`، `user_activity`.
+- حماية `profiles.role`: trigger يمنع أي مستخدم غير مشرف من تغيير `role` أو `id`، وسياسات
+  الإدراج تشترط `role = 'student'`، ودالة `public.is_admin()` بـ`security definer` و
+  `search_path` ثابت.
+- RLS مفعّل على كل الجداول في كل ملفات SQL، وكل سياسة مقيّدة بدور صريح (`to authenticated`؛
+  إدراج قائمة الانتظار `to anon, authenticated` بتحقق من الحقول، والقراءة/الحذف للمشرف فقط).
+- `coverage_view` صار `security_invoker = true`، وكل دوال SQL تثبّت `search_path`، و
+  `supabase-chat-files.sql` خالٍ من `security definer` (دالة البحث تعمل بصلاحية المستدعي).
+- `Questionnaire` صار يضبط `questionnaire_completed: true` عند الإنهاء، والإدارة تحوّل السنة
+  الفارغة إلى `null`، وقائمة الانتظار تطبّع البريد وتخزّن السنة رقماً.
+
+> **حدود مهمة:** كل ملفات SQL مختبَرة آلياً بفحوص بنيوية (جداول، أعمدة، RLS، أدوار السياسات،
+> triggers، view، search_path)، لكنها **لم تُنفَّذ بعد على مشروع Supabase حقيقي** لغياب
+> المفاتيح؛ اختبار RLS الفعلي بصلاحيتين يبقى بنداً عند الربط.
 
 ---
 
-*آخر تحديث: 10 ديسمبر 2026.*
+## 5. التحقق المحلي (26 ديسمبر 2026)
+
+| البوابة | النتيجة |
+|---|---|
+| `npm test` | 612/612 اختباراً |
+| `npm run build` | ناجح (تحذيرات Vite غير حاجزة إن وُجدت) |
+| `npm run size` | 103.8 / 11.4 / 140.3 / 821.9 KB gzip (108 حزمة) — ضمن الحدود |
+| `npm run audit:a11y` | 26/26 شاشة/حالة بلا مخالفات WCAG |
+| `npm run snapshots` | 11/11 لقطة مطابقة (0.00%) |
+| `npm run e2e` | 5/5 رحلات حرجة في Chrome حقيقي |
+| فحص `dist` | لا أسماء مفاتيح سرية ولا `X-Key-Hint` ولا `SUPABASE_SERVICE_ROLE_KEY` |
+
+---
+
+## 6. ما تبقى (واعٍ ومحدود)
+
+1. **المكتبة الحقيقية:** تعبئة `ACADEMIC_SUBJECTS` ثم استيراد المحتوى وفق
+   `docs/CONTENT_IMPORT_GUIDE.md`؛ لا نضيف محتوى تجريبياً جديداً قبلها.
+2. **Supabase حقيقي:** تنفيذ ملفات SQL بالترتيب (انظر `docs/DEPLOY_CLOUDFLARE.md`)، واختبار
+   RLS بصلاحيتين، والمزامنة متعددة الأجهزة.
+3. **مفاتيح الخدمة:** `JINA_API_KEY` و`GROQ_API_KEYS` و`SUPABASE_SERVICE_ROLE_KEY` في أسرار
+   Cloudflare، ونشر أول ناجح عبر `deploy-pages.yml` بعد إضافة `CLOUDFLARE_API_TOKEN` و
+   `CLOUDFLARE_ACCOUNT_ID`.
+4. **Web Push:** بناء دالة الإرسال والمجدول ثم `VITE_PUSH_ENABLED=true`
+   (الخطوات في `docs/WEB_PUSH_SETUP.md`).
+5. **Rive:** تصدير ملف `.riv` مناسب وضبط `VITE_RIVE_MASCOT_URL` (تصدير بلا شاشة إقلاع
+   يتطلب خطة مدفوعة).
+6. **الوصولية اليدوية:** جولة NVDA/VoiceOver على المسارات الأساسية.
+7. **النمو:** تجربة A/B، بريد أسبوعي، إحالة/قائمة انتظار موسّعة (تحتاج خدمة بريد).
+8. **التطبيقات:** بناء APK (يتطلب JDK) وiOS (يتطلب macOS).
+
+---
+
+## 7. مراجع
+
+- `docs/DEPLOY_CLOUDFLARE.md` — النشر، ترتيب SQL، المتغيّرات، حدود الطلبات.
+- `docs/WEB_PUSH_SETUP.md` — تفعيل التذكير المسائي خطوة بخطوة.
+- `docs/PROFESSIONAL_ROADMAP_2027.md` — خطة التطوير والحالة التاريخية للموجات.
+- `CHANGELOG.md` — سجل التغييرات ونتائج كل دفعة.
+- `docs/CONTENT_IMPORT_GUIDE.md` — استيراد مكتبة الأسئلة.
+- `UX_STRATEGY.md`, `docs/UX_DEEP_STUDY_2026.md` — دراسة تجربة المستخدم (مرجع تاريخي).

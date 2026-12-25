@@ -5,7 +5,7 @@
 //   npm run vapid
 //
 // ثم انسخ المفتاح العام إلى VITE_VAPID_PUBLIC_KEY (متغير عام وقت البناء)
-// والخاص إلى VAPID_PRIVATE_KEY على الخادم فقط (Vercel → Environment Variables).
+// والخاص إلى VAPID_PRIVATE_KEY في أسرار الخادم فقط (Cloudflare Pages → Variables and Secrets).
 import { generateKeyPairSync } from 'node:crypto';
 
 const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
