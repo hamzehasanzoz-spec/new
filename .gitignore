@@ -10,3 +10,7 @@ __pycache__/
 # Keep the "meddy-app/" project self-contained
 meddy-app/node_modules/
 meddy-app/dist/
+# مخرجات بناء المحتوى (تُولَّد من public/content وlibrary-media)
+meddy-app/public/content/bundle/
+meddy-app/content-dist/
+meddy-app/library-media/

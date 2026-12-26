@@ -1,11 +1,21 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const pdfOptionalStub = fileURLToPath(new URL('./src/lib/pdfOptionalStub.js', import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
+  // استبدال تبعيات jsPDF الاختيارية غير المستخدمة (canvg/dompurify) ببديل صغير
+  // يمنع إنتاج حزم كسولة ضخمة (~60KB gzip) لا تُحمَّل أبداً في مسار التصدير الحالي.
+  resolve: {
+    alias: [
+      { find: /^canvg$/, replacement: pdfOptionalStub },
+      { find: /^dompurify$/, replacement: pdfOptionalStub },
+    ],
+  },
   // نصوص التراخيص محفوظة في public/third-party-notices.txt بدل تكرارها في كل حزمة.
   esbuild: { legalComments: 'none' },
   define: {

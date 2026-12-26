@@ -62,6 +62,7 @@ jobs:
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
           SITE_URL: ${{ vars.SITE_URL || 'https://meddy-buddy.pages.dev' }}
           VITE_SITE_URL: ${{ vars.SITE_URL || 'https://meddy-buddy.pages.dev' }}
+          VITE_MEDIA_BASE: ${{ vars.VITE_MEDIA_BASE }}
         run: npm run build
 
       - name: Performance budget

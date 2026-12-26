@@ -101,7 +101,10 @@ test('loadSubject لمادة غير موجودة في manifest لا يطلب ا�
   const entry = await loadSubject('physiology');
   assert.equal(entry.found, false);
   assert.deepEqual(entry.questions, []);
-  assert.equal(calls.length, 1);
+  // طلبان فقط: فحص manifest الحزمة المضمّنة (404) ثم manifest القديم.
+  assert.equal(calls.length, 2);
+  assert.ok(calls[0].startsWith('/content/bundle/manifest.json'));
+  assert.ok(calls[1].startsWith('/content/manifest.json'));
 });
 
 test('loadSubject يعيد حالة فشل هادئة عند خطأ ملف المادة', async () => {

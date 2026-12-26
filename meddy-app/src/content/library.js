@@ -1,8 +1,13 @@
-// library.js — تحميل مكتبة الأسئلة خارج حزمة JS (manifest + ملف لكل مادة).
-// الأسئلة تبقى في public/content/subjects/*.json وتُحمَّل عند فتح المادة فقط،
-// ثم تُخزَّن في الذاكرة + Cache Storage (إن توفر) لتفادي الشبكة في الزيارات التالية.
+// library.js — تحميل مكتبة الأسئلة المضمّنة (manifest+وحدات) ووسائط R2 للعمل بلا إنترنت.
+// الأولوية لـ bundle/manifest.json (schemaVersion 2: وحدات لكل مادة داخل الحزمة)،
+// مع توافق خلفي مع manifest.json القديم (schemaVersion 1: ملف لكل مادة).
 import { normalizeQuestion, validateQuestion } from './schema.js';
 import { requestPersistentStorage } from '../lib/persist.js';
+import {
+  clearMediaCache, downloadSubjectMedia, getMediaBase, removeSubjectMedia,
+} from './media.js';
+
+export { getMediaBase, loadMediaManifest, getMediaPack, resolveMediaUrl, setMediaBase } from './media.js';
 
 // وصول مباشر لخاصيتي VITE_ كي يستبدلهما Vite وقت البناء ولا يُحقن كائن import.meta.env كاملاً.
 function readContentBase() {
@@ -15,7 +20,10 @@ function readContentBase() {
   }
 }
 const BASE = readContentBase();
+const BUNDLE_BASE = `${BASE}/bundle`;
 const CACHE_NAME = 'meddy-content-v1';
+const BUNDLE_MANIFEST = 'bundle/manifest.json';
+const LEGACY_MANIFEST = 'manifest.json';
 
 let manifest = null;
 let manifestPromise = null;
@@ -68,28 +76,41 @@ async function writeCached(url, data) {
   } catch {}
 }
 
-/** يعيد manifest المحتوى، أو manifestاً فارغاً إن لم يوجد (لا يكسر التطبيق). */
+function normalizeManifest(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.kind === 'media') return null;
+  const core = data.kind === 'core' || Number(data.schemaVersion) >= 2;
+  return {
+    schemaVersion: core ? 2 : 1,
+    kind: core ? 'core' : 'legacy',
+    generatedAt: data.generatedAt || null,
+    subjects: data.subjects && typeof data.subjects === 'object' && !Array.isArray(data.subjects)
+      ? data.subjects
+      : {},
+  };
+}
+
+/** يعيد manifest المحتوى (الحزمة المضمّنة أولاً)، أو manifestاً فارغاً إن لم يوجد. */
 export async function loadManifest({ force = false } = {}) {
   if (manifest && !force) return manifest;
   if (manifestPromise && !force) return manifestPromise;
-  manifestPromise = (async () => {
-    try {
-      const res = await fetch(`${BASE}/manifest.json`, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`manifest ${res.status}`);
-      const data = await res.json();
-      manifest = {
-        schemaVersion: 1,
-        generatedAt: null,
-        subjects: {},
-        ...data,
-        subjects: data?.subjects && typeof data.subjects === 'object' ? data.subjects : {},
-      };
-    } catch {
-      manifest = { schemaVersion: 1, generatedAt: null, subjects: {} };
+  const task = (async () => {
+    for (const rel of [BUNDLE_MANIFEST, LEGACY_MANIFEST]) {
+      try {
+        const res = await fetch(`${BASE}/${rel}`, { cache: 'no-cache' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const normalized = normalizeManifest(data);
+        if (normalized) {
+          manifest = normalized;
+          return manifest;
+        }
+      } catch {}
     }
+    manifest = { schemaVersion: 1, kind: 'legacy', generatedAt: null, subjects: {} };
     return manifest;
   })();
-  return manifestPromise;
+  manifestPromise = task;
+  return task;
 }
 
 function sanitizeQuestions(rawList) {
@@ -103,9 +124,38 @@ function sanitizeQuestions(rawList) {
   return out;
 }
 
+async function fetchJson(url, { force = false } = {}) {
+  if (!force) {
+    const cached = await readCached(url);
+    if (cached) return cached;
+  }
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  await writeCached(url, data);
+  return data;
+}
+
+function textUrlsFor(meta) {
+  if (!meta || typeof meta !== 'object') return [];
+  const versionKey = encodeURIComponent(meta.version ?? meta.count ?? 1);
+  if (Array.isArray(meta.units)) {
+    return meta.units
+      .filter((unit) => unit && typeof unit.file === 'string')
+      .map((unit) => {
+        const v = encodeURIComponent(unit.sha256 ? String(unit.sha256).slice(0, 16) : versionKey);
+        return `${BUNDLE_BASE}/${String(unit.file).replace(/^\/+/, '')}?v=${v}`;
+      });
+  }
+  if (typeof meta.file === 'string' && meta.file) {
+    return [`${BASE}/${meta.file.replace(/^\/+/, '')}?v=${versionKey}`];
+  }
+  return [];
+}
+
 /**
- * يحمّل ملف مادة واحدة (أو يعيد المحمّل سابقاً).
- * إن لم يكن للمادة ملف في manifest يعيد { found:false, questions:[] } بلا شبكة.
+ * يحمّل أسئلة مادة واحدة (وحدات الحزمة أو ملفاً قديماً)، أو يعيد المحمّل سابقاً.
+ * إن لم تكن للمادة بيانات في manifest يعيد { found:false, questions:[] } بلا شبكة.
  */
 export async function loadSubject(subjectId, { force = false } = {}) {
   if (!subjectId) return null;
@@ -115,24 +165,27 @@ export async function loadSubject(subjectId, { force = false } = {}) {
   const task = (async () => {
     const data = await loadManifest();
     const meta = data.subjects?.[subjectId];
-    if (!meta?.file) {
+    const hasUnits = Array.isArray(meta?.units);
+    const hasFile = typeof meta?.file === 'string' && meta.file;
+    if (!meta || typeof meta !== 'object' || (!hasUnits && !hasFile)) {
       const empty = { subjectId, questions: [], found: false, version: null };
       subjects.set(subjectId, empty);
       return empty;
     }
 
-    const versionKey = encodeURIComponent(meta.version ?? meta.count ?? 1);
-    const url = `${BASE}/${String(meta.file).replace(/^\/+/, '')}?v=${versionKey}`;
-
-    let raw = force ? null : await readCached(url);
-    if (!raw) {
-      const res = await fetch(url, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`subject ${subjectId}: ${res.status}`);
-      raw = await res.json();
-      await writeCached(url, raw);
+    const urls = textUrlsFor(meta);
+    let list;
+    if (hasUnits) {
+      const unitLists = await Promise.all(urls.map(async (url) => {
+        const raw = await fetchJson(url, { force });
+        return Array.isArray(raw) ? raw : (raw?.questions || []);
+      }));
+      list = unitLists.flat();
+    } else {
+      const raw = await fetchJson(urls[0], { force });
+      list = Array.isArray(raw) ? raw : (raw?.questions || []);
     }
 
-    const list = Array.isArray(raw) ? raw : (raw?.questions || []);
     const entry = {
       subjectId,
       questions: sanitizeQuestions(list),
@@ -165,7 +218,8 @@ export function getLoadedSubjectIds() {
 
 /* ── حزم أوفلاين لكل مادة ────────────────────────────────────────────────── */
 // الأسئلة تُخزَّن تلقائياً في Cache Storage عند أول تحميل. «تنزيل الحزمة» يعني
-// تحميلها الآن + تسجيلها حتى يجدها الطالب جاهزة بلا إنترنت.
+// تحميلها الآن + وسائط R2 الخاصة بها (إن ضُبط VITE_MEDIA_BASE) + تسجيلها حتى
+// يجدها الطالب جاهزة بلا إنترنت.
 const PACKS_KEY = 'meddy_offline_packs_v1';
 
 function readPacks() {
@@ -188,10 +242,20 @@ export function getSubjectPack(subjectId) {
   return readPacks()[subjectId] || null;
 }
 
-/** حمّل أسئلة المادة الآن وعلّمها كحزمة أوفلاين. */
-export async function downloadSubjectPack(subjectId, { title } = {}) {
+/**
+ * حمّل أسئلة المادة (ووسائطها إن ضُبط عنوان R2) الآن وعلّمها كحزمة أوفلاين.
+ * يعيد `{ ok:true, count }` أو مع `media` إن كان R2 مفعّلاً.
+ */
+export async function downloadSubjectPack(subjectId, { title, onProgress } = {}) {
   const entry = await loadSubject(subjectId);
   if (!entry?.found) return { ok: false, reason: entry?.error ? 'error' : 'missing' };
+
+  let media = null;
+  if (getMediaBase()) {
+    media = await downloadSubjectMedia(subjectId, { onProgress });
+    if (!media.ok) return { ok: false, reason: media.reason, media };
+  }
+
   const packs = readPacks();
   packs[subjectId] = {
     at: Date.now(),
@@ -202,7 +266,7 @@ export async function downloadSubjectPack(subjectId, { title } = {}) {
   writePacks(packs);
   // اطلب من المتصفح عدم حذف الحزمة عند ضغط المساحة (قد يرفض، فلا يهم).
   requestPersistentStorage();
-  return { ok: true, count: entry.questions.length };
+  return { ok: true, count: entry.questions.length, ...(media ? { media } : {}) };
 }
 
 /** كل الحزم المخزّنة، الأحدث أولاً (للإدارة والمسح من الإعدادات). */
@@ -224,7 +288,7 @@ export function listSubjectPacks() {
     .sort((a, b) => b.at - a.at);
 }
 
-/** أزل ملف المادة من الكاش وامسح تسجيل الحزمة (يبقى manifest). */
+/** أزل ملف/وحدات المادة من الكاش ووسائطها المحلية وامسح تسجيل الحزمة (يبقى manifest). */
 export async function removeSubjectPack(subjectId) {
   const packs = readPacks();
   delete packs[subjectId];
@@ -232,17 +296,18 @@ export async function removeSubjectPack(subjectId) {
   try {
     const data = await loadManifest();
     const meta = data.subjects?.[subjectId];
-    if (meta?.file && typeof caches !== 'undefined') {
+    if (meta && typeof caches !== 'undefined') {
       const cache = await caches.open(CACHE_NAME);
-      const versionKey = encodeURIComponent(meta.version ?? meta.count ?? 1);
-      const url = `${BASE}/${String(meta.file).replace(/^\/+/, '')}?v=${versionKey}`;
-      await cache.delete(url);
+      for (const url of textUrlsFor(meta)) {
+        await cache.delete(url);
+      }
     }
   } catch {}
+  try { await removeSubjectMedia(subjectId); } catch {}
   return true;
 }
 
-/** يفرّغ الذاكرة و manifest و Cache Storage (للتحديث القسري أو الاختبارات). */
+/** يفرّغ الذاكرة و manifest و Cache Storage وحزم الوسائط (للتحديث القسري أو الاختبارات). */
 export async function clearContentCache() {
   manifest = null;
   manifestPromise = null;
@@ -252,4 +317,5 @@ export async function clearContentCache() {
   if (typeof caches !== 'undefined') {
     try { await caches.delete(CACHE_NAME); } catch {}
   }
+  await clearMediaCache();
 }

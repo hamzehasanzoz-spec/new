@@ -56,11 +56,13 @@
 | --- | --- | --- |
 | `VITE_SITE_URL` | بناء الويب/التطبيق | النطاق العام للمشاركة وروابط البريد داخل التطبيق |
 | `VITE_API_BASE_URL` | بناء الويب/التطبيق | خادم `/api` منفصل (اختياري؛ افتراضياً مسار نسبي على الويب والموقع العام داخل التطبيق) |
+| `VITE_MEDIA_BASE` | بناء الويب/التطبيق | العنوان العام لوسائط R2 (صور/PDF/كتب)؛ فارغ = تعطيل تنزيل الوسائط |
 | `SITE_URL` | Cloudflare Pages (خادم) | أصل مسموح في CORS + عنوان المرجع للذكاء الاصطناعي + حقن canonical/OG |
 | `CORS_ORIGINS` | Cloudflare Pages (خادم) | أصول إضافية مسموحة لـ CORS (مثل نطاق معاينة) |
 
-`deploy-pages.yml` يمرّر `VITE_SITE_URL` أثناء البناء من `vars.SITE_URL` (أو النطاق المؤقت).
-لبناء APK يتصل بخادم مختلف، مرّر `VITE_SITE_URL` و`VITE_API_BASE_URL` قبل `npm run build`.
+`deploy-pages.yml` يمرّر `VITE_SITE_URL` أثناء البناء من `vars.SITE_URL` (أو النطاق المؤقت)
+ويمرّر `VITE_MEDIA_BASE` من `vars.VITE_MEDIA_BASE`.
+لبناء APK يتصل بخادم مختلف، مرّر `VITE_SITE_URL` و`VITE_API_BASE_URL` و`VITE_MEDIA_BASE` قبل `npm run build`.
 
 > ملاحظة: النطاق الرسمي لم يُؤكَّد بعد؛ الافتراضي المؤقت هو `https://meddy-buddy.pages.dev`.
 > عند اعتماد النطاق النهائي، حدّث `vars.SITE_URL` في Cloudflare و`VITE_SITE_URL` في بناء
@@ -112,6 +114,68 @@ Set-Location android
 - توقيع الإصدار (`keystore`) لم يُضبط بعد؛ يجب إنشاؤه محلياً/في CI دون إدخاله في Git.
 - `npx cap doctor` يتحقق من توافق حزم Capacitor.
 
+## المكتبة الذكية والمحتوى دون اتصال (المرحلة 3)
+
+خط البناء `scripts/build-content.mjs` (يعمل تلقائياً داخل `npm run build` و`npm run verify`
+وأيضاً عبر `npm run content:build`) يفصل المحتوى إلى مخرجين:
+
+- **`public/content/bundle/`** (يُضمَّن في الويب وAPK، ومُستثنى من Git):
+  - `manifest.json` بإصدار مخطط 2 و`kind: "core"` — لكل مادة `version` و`count` و`units[]`
+    (لكل وحدة `id`, `title`, `file`, `count`, `bytes`, `sha256`).
+  - `subjects/<subjectId>/<unit>.json` — نصوص الأسئلة فقط، مقسّمة حسب الموضوع، بترتيب حتمي.
+    إعادة البناء بنفس المدخلات تعطي نفس البصمات.
+- **`content-dist/remote/`** (يُرفع إلى حاوية R2 خاصة بالمحتوى، ومُستثنى من Git):
+  - `manifest.json` بإصدار مخطط 2 و`kind: "media"` — لكل مادة `version` و`totalBytes` و
+    `files[]` (لكل ملف `path` مثل `media/anatomy/img/x.png`، `kind`: image/pdf/book/file،
+    `bytes`, `sha256`, `title`).
+  - `media/<subjectId>/...` — نسخ الوسائط كما هي.
+
+المصادر:
+
+- نصوص الأسئلة: `public/content/manifest.json` القديم إن احتوى مواد، وإلا يُفحص
+  `public/content/subjects/*.json`. الأسئلة غير الصالحة تُستبعد ويُذكر عددها.
+- الوسائط: `library-media/<subjectId>/...` مع `media-meta.json` اختياري للعناوين
+  (`{"files":{"anatomy/pdfs/notes.pdf":{"title":"..."}}}`). الملفات خارج مجلدات المواد
+  تُتخطّى.
+
+**حد النصوص**: 100 MiB (قابل للتغيير بـ `--text-limit-mb=<رقم>`). يُحسب الحجم الخام قبل
+أي حذف أو كتابة، وإن تجاوز الحد يفشل البناء برسالة تذكر الحجم الحالي والحد وعدد المواد
+والوحدات والأسئلة ثم يخرج بالرمز 1 دون لمس المخارج.
+
+أوامر:
+```powershell
+npm run content:build
+node scripts/build-content.mjs --media-src=library-media --text-limit-mb=100
+# رفع محتوى R2 (مثال بعد ضبط Wrangler وحاوية R2):
+npx wrangler r2 object put <bucket>/manifest.json --file content-dist/remote/manifest.json
+npx wrangler r2 object put <bucket>/media/anatomy/img/x.png --file content-dist/remote/media/anatomy/img/x.png
+```
+
+**سلوك العميل** (`src/content/library.js`, `src/content/media.js`):
+
+- يفضّل `bundle/manifest.json` (مخطط 2) ويعيد التوافق مع `manifest.json` القديم (مخطط 1)
+  إن غاب الأول. وحدات المادة تُطلب بعنوان يحمل بصمة sha في الاستعلام (`?v=<sha[:16]>`)
+  وتُخزَّن في Cache Storage (`meddy-content-v1`)؛ يُدمج المحتوى ويتحقق من كل سؤال.
+- `downloadSubjectPack(subjectId)` يحمّل نصوص المادة ثم — فقط إن ضُبط `VITE_MEDIA_BASE` —
+  ينزّل وسائطها من R2:
+  - manifest الوسائط يُقرأ من `<VITE_MEDIA_BASE>/manifest.json`؛
+  - الملفات ذات نفس `sha256`/`bytes` والموجودة محلياً تُتخطّى بلا أي طلب شبكة؛
+  - الملفات المُزالة من manifest الجديد تُحذف من الجهاز؛
+  - قبل التنزيل يُفحص `navigator.storage.estimate()` ويُرفض البدء إن لم تتوفر المساحة
+    (`reason: "storage"`)؛
+  - التنزيل يتدفّق إلى ذاكرة مؤقتة، وعند انقطاع الشبكة يُحفظ الجزء المنزَّل ويُستكمل
+    بطلب `Range: bytes=<n>-` (مع إعادة المحاولة عند 416)، ثم يُتحقق من الحجم وSHA-256
+    قبل الكتابة النهائية (فشل التحقق `reason: "integrity"`)؛
+  - التخزين على الويب/WebView في Cache Storage (`meddy-media-v1`) وفي التطبيق الأصلي
+    في نظام ملفات التطبيق الخاص عبر `@capacitor/filesystem` (يُستورد ديناميكياً).
+- `resolveMediaUrl(path)` يعيد عنوان `blob:`/محلي إن كان الملف مخزّناً، وإلا عنوان R2.
+- `removeSubjectPack` يحذف وحدات النصوص ووسائط المادة وحالتها، و`cancel`/التقدم متاح عبر
+  `onProgress({ loaded, totalBytes, file, fileIndex, totalFiles })`.
+- ملاحظات نشر R2: فعّل CORS للقراءة (GET/HEAD + `Range`) من أصل التطبيق والويب
+  (`https://localhost` و`capacitor://localhost` والنطاق الرسمي)، واسمح بـ`Cache-Control`
+  طويل الأجل. إن اختلف نطاق الوسائط عن نطاق التطبيق فأضف أصله إلى `connect-src`
+  و`img-src` و`media-src` في `public/_headers` (مثال CSP).
+
 ## حالة المراحل
 
 - **المرحلة 1 (الأساس)**: Capacitor 9 + Node 24 + هوية أندرويد + تشديد manifest + CI/نشر
@@ -119,10 +183,10 @@ Set-Location android
 - **المرحلة 2 (الإصلاحات الحرجة)**: platform/api helpers، CORS للدوال الست، إصلاح
   `sendBeacon` عبر الأصول، `siteUrl` للمشاركة/البريد، تعطيل SW/PWA داخل التطبيق، مؤقّت
   الامتحان بالموعد المطلق، تكامل أصلي كسول — منجزة ومغطّاة باختبارات.
-- **المرحلة 3 (المكتبة الذكية)**: لم تبدأ بعد — المطلوب خط بناء يفصل نصوص الأسئلة إلى
-  `bundle/` داخل الحزمة والوسائط/الكتب/PDF إلى `remote/` على R2 مع manifest إصدارات
-  وتحميل لكل مادة وتخزين محلي دائم وتحقّق SHA-256 واستئناف التحميل. عند تجاوز نصوص
-  الأسئلة ~100MB يجب الإبلاغ قبل التجاوز.
+- **المرحلة 3 (المكتبة الذكية)**: خط بناء `bundle/` + `remote/` مع manifest إصدارات
+  وحد 100 MiB للنصوص، وعميل يفضّل الحزمة المضمّنة، وتنزيل وسائط R2 لكل مادة مع تخطّي
+  غير المتغيّر وفحص المساحة والاستئناف والتحقق من SHA-256 والتخزين الدائم — منجزة
+  ومغطّاة باختبارات.
 - **المرحلة 5 (الحسابات والإشعارات)**: OTP من 6 أرقام داخل التطبيق لتأكيد البريد
   والاستعادة، إشعارات محلية فقط، حذف الحساب داخل التطبيق + صفحة عامة، الإبلاغ عن محتوى
   الذكاء الاصطناعي، وحساب مراجع تجريبي — لاحقاً.
