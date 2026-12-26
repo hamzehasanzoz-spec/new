@@ -14,6 +14,7 @@ import {
   streamCompletion,
 } from '../../server/ai.js';
 import { verifyAccessToken } from '../../server/auth.js';
+import { preflight, withCors } from '../../server/cors.js';
 import { enforceDailyAiBudget, enforceRateLimit } from '../../server/rateLimit.js';
 
 const GROQ_MODEL_NOTE = 'openai/gpt-oss-20b';
@@ -207,7 +208,7 @@ export function coachEventStream(upstreamBody, meta) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
   const body = await readJson(request);
   if (!body || typeof body !== 'object') {
     return json({ error: 'الرسالة فارغة' }, 400);
@@ -308,6 +309,15 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ error: 'تعذّر توليد الرد من المزوّد حالياً.' }, 500);
   }
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context || {};
+  return withCors(await handlePost({ request, env }), request, env);
+}
+
+export function onRequestOptions({ request, env } = {}) {
+  return preflight(request, env);
 }
 
 export function onRequest() {

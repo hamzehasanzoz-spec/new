@@ -36,11 +36,11 @@ jobs:
             echo "::notice title=النشر متوقف::أضف CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID في أسرار المستودع لتفعيل النشر."
           fi
 
-      - name: Node 22
+      - name: Node 24
         if: steps.guard.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: meddy-app/package-lock.json
 
@@ -61,6 +61,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
           SITE_URL: ${{ vars.SITE_URL || 'https://meddy-buddy.pages.dev' }}
+          VITE_SITE_URL: ${{ vars.SITE_URL || 'https://meddy-buddy.pages.dev' }}
         run: npm run build
 
       - name: Performance budget

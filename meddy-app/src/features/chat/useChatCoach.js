@@ -7,6 +7,7 @@ import { coachMascotAPI } from '../../lib/mascotApi';
 import { consumeAskCoach } from '../../lib/askCoach';
 import { friendlyError, friendlyAction } from '../../lib/friendlyError';
 import { buildConversationHistory, buildStudentContext, consumeCoachStream } from '../../lib/coachStream';
+import { apiUrl } from '../../lib/api';
 import { buildFollowUps } from './followUps';
 
 const GREETING = 'مرحباً بك. أنا مساعدك الطبي الذكي. كيف يمكنني مساعدتك اليوم؟';
@@ -147,7 +148,7 @@ export default function useChatCoach({ session, profile, addToast }) {
 
       let res;
       try {
-        res = await fetch('/api/langgraph', {
+        res = await fetch(apiUrl('/api/langgraph'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

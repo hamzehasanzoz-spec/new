@@ -6,6 +6,7 @@
 //  - الصلاحية تُتحقق من الخادم (profiles.role = admin) وليس من واجهة العميل.
 import { bearerToken, envValue, json, methodNotAllowed, readJson } from '../../server/ai.js';
 import { verifyAccessToken } from '../../server/auth.js';
+import { preflight, withCors } from '../../server/cors.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -53,7 +54,7 @@ async function deleteProfileRow({ url, serviceKey, userId }) {
   }
 }
 
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
   const body = await readJson(request);
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return json({ error: ERRORS.badRequest }, 400);
@@ -103,6 +104,15 @@ export async function onRequestPost({ request, env }) {
 
   await deleteProfileRow({ url, serviceKey, userId: targetId });
   return json({ ok: true });
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context || {};
+  return withCors(await handlePost({ request, env }), request, env);
+}
+
+export function onRequestOptions({ request, env } = {}) {
+  return preflight(request, env);
 }
 
 export function onRequest() {

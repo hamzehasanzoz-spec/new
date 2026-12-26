@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { apiUrl } from '../../lib/api';
 
 /**
  * توليد دفعة أسئلة من الخادم بجلسة حديثة.
@@ -12,7 +13,7 @@ export async function generateQuizBatch({
 
   if (!subject) throw new Error('الرجاء اختيار أو كتابة اسم المادة');
 
-  const res = await fetch('/api/generate-quiz', {
+  const res = await fetch(apiUrl('/api/generate-quiz'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

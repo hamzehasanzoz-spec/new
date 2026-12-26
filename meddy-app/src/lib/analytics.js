@@ -2,6 +2,8 @@
 // لا كوكيز ولا معرّفات دائمة: معرّف الجلسة عشوائي ويُحفظ في sessionStorage فقط.
 // الإرسال دفعة واحدة عند إخفاء الصفحة عبر sendBeacon، وإلى /api/analytics افتراضياً.
 // وصول مباشر لخاصية VITE_ كي يستبدله Vite وقت البناء ولا يُحقن كائن import.meta.env كاملاً.
+import { apiUrl, isCrossOriginUrl } from './api.js';
+
 function readAnalyticsEndpoint() {
   try {
     return import.meta.env.VITE_ANALYTICS_ENDPOINT || '/api/analytics';
@@ -9,7 +11,7 @@ function readAnalyticsEndpoint() {
     return '/api/analytics';
   }
 }
-const ENDPOINT = readAnalyticsEndpoint();
+const ENDPOINT = apiUrl(readAnalyticsEndpoint());
 const ENABLED_KEY = 'meddy_analytics_enabled';
 const SESSION_KEY = 'meddy_analytics_sid';
 const MAX_EVENTS = 50;
@@ -121,9 +123,13 @@ export function flushAnalytics(beacon = false) {
   events = [];
 
   try {
-    if (beacon && navigator.sendBeacon) {
-      navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }));
-      return;
+    // sendBeacon لا يستطيع إرسال طلب JSON عبر أصول مختلفة (يفرض preflight).
+    // داخل التطبيق أو عند خادم API منفصل نستخدم fetch keepalive بدلاً منه.
+    const pageOrigin = typeof location !== 'undefined' ? location.origin : undefined;
+    const crossOrigin = isCrossOriginUrl(ENDPOINT, pageOrigin);
+    if (beacon && navigator.sendBeacon && !crossOrigin) {
+      const sent = navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }));
+      if (sent) return;
     }
     fetch(ENDPOINT, {
       method: 'POST',

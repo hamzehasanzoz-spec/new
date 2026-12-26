@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { toast, confirmDialog } from '../../lib/toast';
 import { friendlyAction } from '../../lib/friendlyError';
+import { apiUrl } from '../../lib/api';
 
 /**
  * useAdminData — مصدر واحد لبيانات لوحة الإدارة وعملياتها.
@@ -104,7 +105,7 @@ export default function useAdminData() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
       if (!token) throw new Error('سجّل الدخول من جديد.');
-      const response = await fetch('/api/admin-delete-user', {
+      const response = await fetch(apiUrl('/api/admin-delete-user'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

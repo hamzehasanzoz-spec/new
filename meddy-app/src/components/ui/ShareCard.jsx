@@ -5,6 +5,7 @@ import useDialogA11y from '../../hooks/useDialogA11y';
 import { toast } from '../../lib/toast';
 import { feedback } from '../../lib/feedback';
 import { buildShareText, copyText, shareText } from '../../lib/achievements';
+import { getSiteOrigin } from '../../lib/platform';
 
 /**
  * ShareCard — بطاقة إنجاز هادئة قابلة للمشاركة.
@@ -27,10 +28,8 @@ export default function ShareCard({
   const cardRef = useRef(null);
   const [busy, setBusy] = useState(null);
 
-  const url = useMemo(
-    () => (typeof window !== 'undefined' && window.location ? window.location.origin : ''),
-    [],
-  );
+  // داخل Capacitor أصل الصفحة هو https://localhost وليس موقعاً عاماً؛ نستخدم النطاق الحقيقي.
+  const url = useMemo(() => getSiteOrigin(), []);
   const body = useMemo(
     () => text || buildShareText({ title, detail: subtitle, url }),
     [text, title, subtitle, url],

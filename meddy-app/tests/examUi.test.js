@@ -32,7 +32,7 @@ test('hook الامتحان يحتفظ بتوليد الدفعات والحفظ 
   const api = read('src/features/exam/examApi.js');
   const run = read('src/features/exam/examRunHelpers.js');
   assert.match(hook, /buildBatchPlan\(total\)/);
-  assert.match(api, /fetch\('\/api\/generate-quiz'/);
+  assert.match(api, /fetch\(apiUrl\('\/api\/generate-quiz'\)/);
   assert.match(run, /scoreExam\(questions, answers\)/);
   assert.match(hook, /saveManyWrongAnswers\(freshSession\.user\.id, wrongList, subject, 'محاكاة امتحان'\)/);
   assert.match(hook, /saveExamResult\(\{/);
@@ -80,7 +80,8 @@ test('آخر سؤال يسلّم الامتحان والمؤقت يستخدم أ
   const timer = read('src/features/exam/useExamTimer.js');
   assert.match(timer, /handleAutoSubmitRef\.current = handleAutoSubmit/);
   assert.match(timer, /handleAutoSubmitRef\.current\?\.\(\)/);
-  assert.match(timer, /setTimeLeft\(prev => Math\.max\(0, prev - 1\)\)/);
+  assert.match(timer, /const deadline = Date\.now\(\) \+ initial \* 1000/);
+  assert.match(timer, /const next = remainingSeconds\(deadline\)/);
   assert.equal(/setInterval\(\(\) => \{[\s\S]*?handleAutoSubmit\(\)/.test(timer), false, 'لا استدعاء للتسليم داخل مُحدِّث الحالة');
   assert.match(hook, /useExamTimer\(\{/);
 

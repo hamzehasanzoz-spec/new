@@ -71,7 +71,7 @@ test('لا تسريب لأجزاء المفاتيح أو تفاصيل المزو
 test('health لا يكشف المزوّدين أو الإعدادات الداخلية', () => {
   const src = read('functions/api/health.js');
   assert.equal(/providers|rateLimit|jina|groq|openrouter/i.test(src.replace(/\/\/.*$/gm, '')), false);
-  assert.match(src, /return json\(\{ ok: true, app: 'MEDDY BUDDY' \}\)/);
+  assert.match(src, /return withCors\(json\(\{ ok: true, app: 'MEDDY BUDDY' \}\), request, env\)/);
 });
 
 test('analytics محصّن: حدّ معدل، حجم بالبايت، وقت من الخادم، وsid صالح', () => {
@@ -103,7 +103,7 @@ test('كلمة المرور 8 أحرف على الأقل في المصدر وا�
 
 test('حذف الطالب من الإدارة يمرّ بدالة الخادم المحمية لا بحذف profiles مباشرة', () => {
   const hook = read('src/features/admin/useAdminData.js');
-  assert.match(hook, /fetch\('\/api\/admin-delete-user'/);
+  assert.match(hook, /fetch\(apiUrl\('\/api\/admin-delete-user'\)/);
   assert.match(hook, /Authorization: `Bearer \$\{token\}`/);
   assert.equal(/from\('profiles'\)\.delete/.test(hook), false);
 

@@ -60,7 +60,7 @@ test('أخطاء Supabase التي تُعاد في error لا تُبتلع بص�
     ['src/features/profile/AcademicRecords.jsx', /from\('student_grades'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
     ['src/features/profile/AcademicRecords.jsx', /from\('student_grades'\)\.insert[\s\S]{0,420}if \(error\) throw error/],
     ['src/features/admin/useAdminData.js', /from\('profiles'\)\.update[\s\S]{0,220}if \(error\) throw error/],
-    ['src/features/admin/useAdminData.js', /fetch\('\/api\/admin-delete-user'[\s\S]{0,600}if \(!response\.ok\) throw new Error/],
+    ['src/features/admin/useAdminData.js', /fetch\(apiUrl\('\/api\/admin-delete-user'\)[\s\S]{0,600}if \(!response\.ok\) throw new Error/],
     ['src/features/admin/useAdminData.js', /from\('subjects'\)\.update[\s\S]{0,120}if \(error\) throw error/],
     ['src/features/admin/useAdminData.js', /from\('subjects'\)\.delete[\s\S]{0,80}if \(error\) throw error/],
     ['src/features/admin/useAdminData.js', /from\('professors'\)\.delete[\s\S]{0,80}if \(error\) throw error/],

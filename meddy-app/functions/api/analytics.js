@@ -4,6 +4,7 @@
 // تُضبط مفاتيح الخدمة (القياس أفضل جهد ولا يعطّل التطبيق).
 import { envValue, methodNotAllowed } from '../../server/ai.js';
 import { cleanAnalyticsRow } from '../../server/analyticsPayload.js';
+import { preflight, withCors } from '../../server/cors.js';
 import { enforceRateLimit } from '../../server/rateLimit.js';
 
 const MAX_BODY = 8192;
@@ -11,7 +12,7 @@ const MAX_BODY = 8192;
 /** حدّ عام للـ IP الواحد: دفعة قياس واحدة عند إخفاء الصفحة لا تقترب منه. */
 export const ANALYTICS_RATE_LIMIT = { limit: 60, windowSec: 60 };
 
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_BODY) {
     return new Response(null, { status: 413 });
@@ -63,6 +64,15 @@ export async function onRequestPost({ request, env }) {
   }
 
   return new Response(null, { status: 204 });
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context || {};
+  return withCors(await handlePost({ request, env }), request, env);
+}
+
+export function onRequestOptions({ request, env } = {}) {
+  return preflight(request, env);
 }
 
 export function onRequest() {

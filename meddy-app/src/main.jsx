@@ -13,6 +13,7 @@ import {
 import { useMotionReduced } from './hooks/useMotionReduced';
 import { registerServiceWorker, UPDATE_EVENT } from './lib/swUpdate';
 import { applyTheme, resolveTheme, watchTheme } from './lib/theme';
+import { isNativePlatform } from './lib/platform';
 import './index.css';
 
 // نطبّق تفضيل الحركة قبل أول رسم كي لا يومض شيء متحرك.
@@ -58,12 +59,21 @@ installErrorMonitor();
 // يتابع تغيّر سمة النظام بينما لم يختر الطالب، ويزامن التبويبات المفتوحة.
 watchTheme();
 
-// التقاط حدث تثبيت PWA باكراً قبل تحميل شاشة الحساب
-initInstallPrompt();
+// PWA (تثبيت + Service Worker) للمتصفح فقط. داخل تطبيق Capacitor الأصول محلية
+// أصلاً ولا يوجد beforeinstallprompt، وتسجيل SW قد يخدم نسخة قديمة من الحزمة.
+if (isNativePlatform()) {
+  // حزم Capacitor الأصلية تُحمّل ديناميكياً بعد أول رسم كي تبقى حزمة الويب الأولية خفيفة.
+  import('./lib/nativeRuntime')
+    .then(({ initNativeRuntime }) => initNativeRuntime())
+    .catch(() => {});
+} else {
+  // التقاط حدث تثبيت PWA باكراً قبل تحميل شاشة الحساب
+  initInstallPrompt();
 
-// تسجيل Service Worker مع إعلان النسخ الجديدة بدل تفعيلها بصمت.
-registerServiceWorker({
-  onUpdate: (applyUpdate) => {
-    window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: { applyUpdate } }));
-  },
-});
+  // تسجيل Service Worker مع إعلان النسخ الجديدة بدل تفعيلها بصمت.
+  registerServiceWorker({
+    onUpdate: (applyUpdate) => {
+      window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: { applyUpdate } }));
+    },
+  });
+}

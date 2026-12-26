@@ -10,6 +10,7 @@ import {
   retrieveChunks,
 } from '../../server/ai.js';
 import { verifyAccessToken } from '../../server/auth.js';
+import { preflight, withCors } from '../../server/cors.js';
 import { enforceDailyAiBudget, enforceRateLimit } from '../../server/rateLimit.js';
 
 const MAX_QUESTIONS = 20;
@@ -56,7 +57,7 @@ function normalizeQuestion(question) {
   };
 }
 
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
   const body = await readJson(request);
   if (!body || typeof body !== 'object') {
     return json({ error: 'الطلب غير صالح' }, 400);
@@ -157,6 +158,15 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ error: 'فشل التوليد من المزوّد' }, 502);
   }
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context || {};
+  return withCors(await handlePost({ request, env }), request, env);
+}
+
+export function onRequestOptions({ request, env } = {}) {
+  return preflight(request, env);
 }
 
 export function onRequest() {

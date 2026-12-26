@@ -1,6 +1,7 @@
 // documentIngest.js — فهرسة ملفات الطالب للمدرّب: استخراج النص في المتصفح ثم إرساله للخادم.
 // الخادم هو من يولّد التمثيلات الدلالية ويحفظها في Supabase بتوكن المستخدم (RLS).
 import { friendlyError } from './friendlyError.js';
+import { apiUrl } from './api.js';
 
 export const MAX_INGEST_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_INGEST_TEXT_CHARS = 80000;
@@ -84,7 +85,7 @@ export async function indexDocumentText({
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let response;
   try {
-    response = await fetchImpl('/api/ingest-document', {
+    response = await fetchImpl(apiUrl('/api/ingest-document'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

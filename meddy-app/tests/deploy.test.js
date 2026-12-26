@@ -55,7 +55,7 @@ test('البناء يفحص حزم الخادم قبل البناء كي لا ي
   assert.match(pkg.scripts.build, /check-server-imports/);
   assert.match(pkg.scripts.verify, /check-server-imports/);
   assert.match(pkg.scripts.verify, /npm test/);
-  assert.match(pkg.engines.node, /^22\.x$/);
+  assert.equal(pkg.engines.node, '>=24 <25');
   assert.match(readFileSync(join(root, 'scripts/check-server-imports.mjs'), 'utf8'), /process\.exit\(1\)/);
 });
 
@@ -130,14 +130,15 @@ test('سكربتات الخادم لا تعتمد على Node فقط (Buffer/pro
   assert.doesNotMatch(shared, /process\.env/);
 });
 
-test('CI والنشر يعملان على Node 22 ويشغّلان الاختبارات والبناء', () => {
+test('CI والنشر يعملان على Node 24 ويشغّلان الاختبارات والبناء', () => {
   const ci = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
-  assert.match(ci, /node-version: 22/);
+  assert.match(ci, /node-version: 24/);
   assert.match(ci, /check-server-imports/);
   assert.match(ci, /npm test/);
   assert.match(ci, /npm run build/);
 
   const deploy = readFileSync(join(repo, '.github/workflows/deploy-pages.yml'), 'utf8');
+  assert.match(deploy, /node-version: 24/);
   assert.match(deploy, /cloudflare\/wrangler-action/);
   assert.match(deploy, /pages deploy dist --project-name=meddy-buddy/);
   assert.match(deploy, /CLOUDFLARE_API_TOKEN/);

@@ -8,6 +8,7 @@ import {
   buildWrongList,
   computeExamMetrics,
 } from '../src/features/exam/examRunHelpers.js';
+import { remainingSeconds } from '../src/features/exam/useExamTimer.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => safeRead(join(root, rel));
@@ -31,7 +32,7 @@ test('examApi يولّد الدفعات ويتحقق من الجلسة والم�
   assert.match(api, /supabase\.auth\.getSession\(\)/);
   assert.match(api, /if \(!freshSession\?\.access_token\) throw new Error\('انتهت الجلسة'\)/);
   assert.match(api, /if \(!subject\) throw new Error\('الرجاء اختيار أو كتابة اسم المادة'\)/);
-  assert.match(api, /fetch\('\/api\/generate-quiz'/);
+  assert.match(api, /fetch\(apiUrl\('\/api\/generate-quiz'\)/);
   assert.match(api, /if \(!res\.ok\) throw new Error/);
   assert.match(api, /if \(!data\.questions\?\.length\) throw new Error\('لم يتم توليد أسئلة'\)/);
   assert.match(api, /return data\.questions;/);
@@ -49,20 +50,33 @@ test('useExamSetup يجلب المواد والأساتذة ويحفظ أخطا�
   assert.match(hook, /setLoading\(false\)/);
 });
 
-test('useExamTimer يدير العدّ التنازلي والتسليم التلقائي بأحدث نسخة', () => {
+test('useExamTimer يعتمد موعداً مطلقاً ويعوّض توقّف المؤقتات في الخلفية', () => {
   const timer = read('src/features/exam/useExamTimer.js');
   assert.match(timer, /export default function useExamTimer\(\{/);
+  assert.match(timer, /export function remainingSeconds\(deadline, now = Date\.now\(\)\)/);
   assert.match(timer, /const timerRef = useRef\(null\)/);
   assert.match(timer, /const autoSubmittingRef = useRef\(false\)/);
   assert.match(timer, /const handleAutoSubmitRef = useRef\(handleAutoSubmit\)/);
   assert.match(timer, /handleAutoSubmitRef\.current = handleAutoSubmit/);
-  assert.match(timer, /if \(stage !== 'running' \|\| timeLeft <= 0\) return undefined/);
-  assert.match(timer, /setInterval\(\(\) => \{/);
+  assert.match(timer, /const deadline = Date\.now\(\) \+ initial \* 1000/);
+  assert.match(timer, /const next = remainingSeconds\(deadline\)/);
+  assert.match(timer, /setInterval\(tick, 250\)/);
   assert.match(timer, /return \(\) => clearInterval\(timerRef\.current\)/);
   assert.match(timer, /if \(timeLeft === 0 && !autoSubmittingRef\.current\)/);
   assert.match(timer, /autoSubmittingRef\.current = true/);
   assert.match(timer, /handleAutoSubmitRef\.current\?\.\(\)/);
   assert.match(timer, /if \(stage !== 'running'\)/);
+  assert.match(timer, /\}, \[stage\]\);/);
+});
+
+test('remainingSeconds يحسب المتبقي حتى موعد مطلق ولا يصبح سالباً', () => {
+  assert.equal(remainingSeconds(1_000_000, 1_000_000), 0);
+  assert.equal(remainingSeconds(1_000_000, 999_999), 1);
+  assert.equal(remainingSeconds(1_000_000, 999_001), 1);
+  assert.equal(remainingSeconds(1_000_000, 990_000), 10);
+  assert.equal(remainingSeconds(1_000_000, 1_005_000), 0);
+  assert.equal(remainingSeconds(Number.NaN, 1_000), 0);
+  assert.equal(remainingSeconds(1_000, Number.NaN), 0);
 });
 
 test('examRunHelpers: دفعات البداية وقائمة الأخطاء وقياسات النتيجة', () => {

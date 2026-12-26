@@ -31,7 +31,7 @@ test('hook الدردشة يرسل السياق والتاريخ ويتلقّى 
   assert.match(hook, /history,/);
   assert.match(hook, /stream: true/);
   assert.match(hook, /consumeCoachStream\(res, \{/);
-  assert.match(hook, /fetch\('\/api\/langgraph'/);
+  assert.match(hook, /fetch\(apiUrl\('\/api\/langgraph'\)/);
   assert.match(hook, /const retryLast = \(\) => \{/);
   assert.match(hook, /requestAnswer\(pending, conversationId, lastHistoryRef\.current\)/);
   assert.match(hook, /setPending\(text\)/);

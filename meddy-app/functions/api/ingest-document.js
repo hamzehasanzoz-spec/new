@@ -4,6 +4,7 @@
 // → { success: true, documentId, chunks }
 import { bearerToken, json, methodNotAllowed } from '../../server/ai.js';
 import { verifyAccessToken } from '../../server/auth.js';
+import { preflight, withCors } from '../../server/cors.js';
 import {
   ingestDocument,
   normalizeIngestPayload,
@@ -11,7 +12,7 @@ import {
 } from '../../server/ingest.js';
 import { enforceDailyAiBudget, enforceRateLimit } from '../../server/rateLimit.js';
 
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
   const token = bearerToken(request);
   if (!token) return json({ error: 'Authorization مفقود' }, 401);
   const auth = await verifyAccessToken({ env, token });
@@ -43,6 +44,15 @@ export async function onRequestPost({ request, env }) {
     documentId: result.documentId,
     chunks: result.chunks,
   });
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context || {};
+  return withCors(await handlePost({ request, env }), request, env);
+}
+
+export function onRequestOptions({ request, env } = {}) {
+  return preflight(request, env);
 }
 
 export function onRequest() {

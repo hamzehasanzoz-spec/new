@@ -4,6 +4,7 @@ import { authErrorMessage } from '../../lib/authErrors';
 import { looksLikeEmail } from '../../lib/passwords';
 import { toast } from '../../lib/toast';
 import { track } from '../../lib/analytics';
+import { siteUrl } from '../../lib/platform';
 
 /**
  * useAppAuth — مصدر واحد للجلسة والملف الشخصي ودورة المصادقة.
@@ -137,7 +138,7 @@ export default function useAppAuth({ onSignedOut } = {}) {
     try {
       const client = await loadSupabase();
       const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/`,
+        redirectTo: siteUrl('/'),
       });
       if (error) throw error;
       track('password_reset_request', {});
