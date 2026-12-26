@@ -3,6 +3,23 @@
 سجل مقروء للإصدارات، مشتق من رسائل الكوميت ومن `docs/PROFESSIONAL_ROADMAP_2027.md`.
 الترتيب من الأحدث إلى الأقدم. كل إصدار يُقفل عند دفعة ناجحة في `main`.
 
+## 2026-12-27 — تطبيق أندرويد (Capacitor 9) ومكتبة ذكية دون اتصال
+
+**المرحلة 1+2 — الأساس والتكامل الأصلي (`dc4d24c`)**
+- Capacitor 9.2.1 مع `appId = com.meddybuddy.app` و`webDir = dist` بلا `server.url`؛ Node 24 في `engines` وCI والنشر؛ إعادة توليد مشروع `android/` (minSdk 26، compile/target 37، AGP 9.4.1، Gradle 9.8.2، versionName 1.0.0).
+- هوية أندرويد: أيقونات adaptive/legacy/round و11 شاشة بداية من أصول العلامة، خلفية `#EAF3FF`، أيقونة إشعار `ic_stat_meddy`، وتشديد `AndroidManifest` (`allowBackup=false`، `dataExtractionRules`، `usesCleartextTraffic=false`، إزالة `SCHEDULE_EXACT_ALARM`).
+- تكامل أصلي كسول في `src/lib/nativeRuntime.js` (أشرطة النظام مع السمة، إخفاء شاشة البداية، لوحة المفاتيح، زر الرجوع: حوار → سجل → تصغير) بلا أي استيراد ثابت لحزم Capacitor في حزمة الويب.
+- `platform.js`/`api.js` لتوجيه `/api` وروابط المشاركة خارج `https://localhost` داخل التطبيق؛ `server/cors.js` مع `withCors`/`preflight` لكل دوال `/api` الست؛ إصلاح `sendBeacon` عبر الأصول إلى `fetch keepalive`؛ مؤقّت الامتحان بموعد مطلق؛ تعطيل PWA داخل التطبيق؛ فتح الروابط الخارجية في المتصفح.
+- `docs/MOBILE_ANDROID.md` يوثّق البنية والبناء (JDK 21 إلزامي لحزم Capacitor 9) والمتغيّرات والعوائق.
+
+**المرحلة 3 — المكتبة الذكية (`a471bc9`)**
+- `scripts/build-content.mjs` + `scripts/content-bundles.mjs`: تقسيم نصوص الأسئلة إلى `public/content/bundle/` (manifest مخطط 2 `kind: core` + وحدات حسب المادة/الموضوع ببصمات sha256) ووسائط إلى `content-dist/remote/` (manifest `kind: media` + ملفات) مع حد 100 MiB للنصوص يُفحص قبل أي كتابة/حذف، وتخطّي الأسئلة غير الصالحة.
+- العميل: `src/content/library.js` يفضّل manifest الحزمة المضمّنة مع توافق خلفي مع manifest القديم؛ `src/content/media.js` + `mediaStore.js` + `nativeMediaStore.js`: تنزيل وسائط R2 لكل مادة مع تخطّي غير المتغيّر، فحص المساحة، استئناف `Range`، تحقّق SHA-256، تخزين Cache Storage أو نظام ملفات التطبيق (استيراد ديناميكي)، وحذف نظيف عند إزالة الحزمة.
+- `src/lib/sha256.js` (SHA-256 تزايدي نقي JS) و`src/lib/pdfOptionalStub.js` مع alias في `vite.config.js` لتبعيتي jsPDF غير المستخدمتين (canvg/dompurify) → توفير ~51 KB gzip (إجمالي JS 776.0/830 KB).
+- `VITE_MEDIA_BASE` في `.env.example` و`deploy-pages.yml` و`docs/MOBILE_ANDROID.md`؛ قواعد كاش جديدة في `public/_headers` لحزمة الأسئلة.
+- اختبارات: 654/654 ناجحة (`tests/buildContent.test.js`, `tests/contentBundleClient.test.js` + تحديث `contentLibrary.test.js`)، 26/26 a11y، 11/11 لقطات، 5/5 E2E، CI وDeploy ناجحان.
+- `docs/HANDOFF.md` جديد: حالة التسليم، بيئة البناء، حالة APK، وخطة المرحلة 5 (OTP داخل التطبيق، إشعارات محلية، حذف الحساب وصفحته العامة، الإبلاغ عن محتوى AI، حساب المراجع التجريبي).
+
 ## 2026-12-26 — تحصين أمني، قاعدة بيانات موحّدة، وتنظيم التوثيق
 
 **الأسرار والمدخلات**
